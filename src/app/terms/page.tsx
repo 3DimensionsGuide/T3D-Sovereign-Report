@@ -134,9 +134,20 @@ export default function TermsPage() {
             <li style={S.li}>interfere with the service or try to break it</li>
           </ul>
           <p style={S.p}>
-            We may limit or close access that does these things. You can delete your own data at
-            any time from the My Chart tab in the app, or by writing to{' '}
-            <a href={`mailto:${PRIVACY_EMAIL}`} style={S.link}>{PRIVACY_EMAIL}</a>.
+            We may limit or close access that does these things.
+          </p>
+          <p style={S.p}>
+            You can delete your own data at any time. In the app: the <strong>My Chart</strong>{' '}
+            tab, then <strong>About &amp; your data</strong>, then <strong>Delete my data</strong>.
+            Or write to <a href={`mailto:${PRIVACY_EMAIL}`} style={S.link}>{PRIVACY_EMAIL}</a> and
+            we will do it.
+          </p>
+          <p style={S.p}>
+            One part does not go. If you have bought a report, the payment record stays, because
+            we keep those for accounting and for handling refunds. Your name, email address, birth
+            details and results are erased from it, so what remains is an order with nobody
+            attached. The <a href="/privacy" style={S.link}>privacy policy</a> sets out exactly
+            what that leaves.
           </p>
 
           <h2 style={S.h2}>Availability</h2>
