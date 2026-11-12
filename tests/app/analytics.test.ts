@@ -91,6 +91,21 @@ test('the privacy policy describes what was just added', () => {
   assert.match(privacy, /not your birth date, time or place/);
 });
 
+/**
+ * The policy gained a section saying PostHog runs, while an older section four screens down went
+ * on saying no third-party analytics tool runs. Both were live. A policy that contradicts itself
+ * is worse than one that admits the tool, because the reader cannot tell which half is current.
+ */
+test('the privacy policy does not deny the analytics it describes', () => {
+  const flat = privacy.replace(/\s+/g, ' ');
+  assert.ok(
+    !/do not run a third-party analytics tool/.test(flat),
+    'the policy still claims no third-party analytics tool runs, while also describing PostHog',
+  );
+  // And the browser identifier PostHog stores is disclosed where cookies are discussed.
+  assert.match(flat, /stores an identifier in your browser/);
+});
+
 test('the privacy policy describes the source record too', () => {
   assert.match(privacy, /How You Found Us/);
   assert.match(privacy, /not in a cookie/);

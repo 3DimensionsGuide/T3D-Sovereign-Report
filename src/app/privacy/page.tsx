@@ -182,10 +182,12 @@ export default function PrivacyPage() {
 
           <h2 style={S.h2}>Cookies &amp; Analytics</h2>
           <p style={S.p}>
-            We do not run a third-party analytics tool on the website, and we do not use
-            advertising or tracking cookies. We do not sell your data. Our hosting provider
-            keeps standard server logs (such as your IP address and the pages requested) for
-            security and reliability.
+            We do not use advertising or tracking cookies, we do not sell your data, and nothing
+            here follows you to other websites. We do run one analytics tool on the website —
+            PostHog, described under <strong>Website Analytics</strong> above. It stores an
+            identifier in your browser so that someone visiting twice is counted once rather than
+            as two people. Our hosting provider also keeps standard server logs, such as your IP
+            address and the pages requested, for security and reliability.
           </p>
           <p style={S.p}>
             When you run the calculator, your browser saves your name and email on your own
