@@ -127,9 +127,6 @@ export default function PremiumScreen() {
             Subscriptions renew automatically until you cancel. You will be able to cancel any time in your Apple ID settings.
           </Text>
           <Text style={styles.small}>
-            Bought the Sovereign report? You get {PRICES.reportBuyerMonths} months of Premium free.
-          </Text>
-          <Text style={styles.small}>
             T3D is for reflection and entertainment. It does not predict events and is not medical, legal or financial advice.
           </Text>
           <GoldButton

@@ -9,12 +9,12 @@
  * Usage:
  *   npx tsx scripts/upsert-product.ts <slug> <name> <description> <priceCents> <generatorKey> [active]
  *
- * Example (the Advanced Sovereign Report, at $97):
+ * Example (the Advanced Sovereign Report, at $33):
  *   npx tsx scripts/upsert-product.ts \
  *     advanced-sovereign-report \
  *     "Advanced Sovereign Report" \
  *     "The Vehicle, the Road, and the Stoplight — deepened. Every gate and channel, every Pinnacle and Challenge, every personal and outer planet, plus your live transits." \
- *     9700 \
+ *     3300 \
  *     advanced-sovereign-report
  *
  * Idempotent: re-running with the same slug updates that row (by its

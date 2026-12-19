@@ -2,7 +2,7 @@
  * What T3D Premium includes and what it costs, in one place for the Premium screen.
  * Until purchases exist the prices here are the planned ones; the App Store's own price will replace them.
  */
-export const PRICES = { monthly: 9.99, yearly: 79.99, trialDays: 7, reportBuyerMonths: 12 } as const;
+export const PRICES = { monthly: 9.99, yearly: 79.99, trialDays: 7 } as const;
 
 export const money = (n: number): string => `$${n.toFixed(2)}`;
 

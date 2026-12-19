@@ -9,8 +9,8 @@
  * moment (someone who just paid and is about to read their results), not
  * a guess at where else to put it.
  *
- * Price is shown as a static "$53" rather than fetched — it mirrors the
- * `advanced-sovereign-report` products row (5300 cents) set via
+ * Price is shown as a static "$33" rather than fetched — it mirrors the
+ * `advanced-sovereign-report` products row (3300 cents) set via
  * scripts/upsert-product.ts. If that price ever changes, update this
  * string to match; checkout itself always shows the authoritative price
  * from the database regardless of what this teaser says.
@@ -90,7 +90,7 @@ export default function AdvancedReportUpsell({ leadId }: { leadId: number }) {
           color: 'var(--amber)',
           fontWeight: 400,
         }}>
-          $53
+          $33
         </span>
 
         <Link

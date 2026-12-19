@@ -6,7 +6,7 @@
  * standalone under the 'base-report' slug) and the Advanced Report
  * (advancedSovereignReportGenerator — the deepened 38-page report, sold
  * standalone under 'advanced-sovereign-report') into a single zip, so
- * someone buying "the complete Sovereign Report" for $97 gets both
+ * someone buying "the complete Sovereign Report" for $44 gets both
  * documents from one purchase instead of two.
  *
  * Deliberately a zip of the two existing, independently-verified PDFs

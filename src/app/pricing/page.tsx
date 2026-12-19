@@ -225,7 +225,7 @@ export default async function PricingPage() {
             </dl>
             <p className="t3d-body" style={{ fontSize: 15, marginTop: 24 }}>
               Already have the Base Report? The Advanced Report completes it into
-              the full Sovereign Report for $53 — the same $97 total either way,
+              the full Sovereign Report for $33 — the same $44 total either way,
               whether you buy everything now or go deeper later.
             </p>
           </section>

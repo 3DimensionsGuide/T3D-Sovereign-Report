@@ -35,7 +35,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
   'base-report': {
     slug:       'base-report',
     name:       'Base Report',
-    priceLabel: '$44',
+    priceLabel: '$11',
     eyebrow:    'Where to start',
     tagline:    'Human Design, Numerology, and Astrology — woven into one navigation guide built from your exact birth data.',
     ctaLabel:   'START WITH THE BASE REPORT',
@@ -49,7 +49,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
   'advanced-sovereign-report': {
     slug:       'advanced-sovereign-report',
     name:       'Advanced Report',
-    priceLabel: '$53',
+    priceLabel: '$33',
     eyebrow:    'Go deeper',
     tagline:    'The same three systems, read at full depth instead of summary — every gate, every Pinnacle, every live transit.',
     ctaLabel:   'GO DEEPER WITH THE ADVANCED REPORT',
@@ -63,7 +63,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
   'sovereign-report': {
     slug:       'sovereign-report',
     name:       'Sovereign Report',
-    priceLabel: '$97',
+    priceLabel: '$44',
     eyebrow:    'The complete set',
     tagline:    'The Base Report and the Advanced Report together — nothing held back, nothing to unlock later.',
     ctaLabel:   'GET THE COMPLETE SOVEREIGN REPORT',
@@ -71,7 +71,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
       { label: 'Base',      text: 'The full Base Report — all three systems, woven into one guide' },
       { label: 'Advanced',  text: 'The full Advanced Report — every gate, every Pinnacle, every transit' },
       { label: 'Format',    text: 'Both reports delivered together as one download' },
-      { label: 'Value',     text: 'The same $97 as buying both separately ($44 + $53)' },
+      { label: 'Value',     text: 'The same $44 as buying both separately ($11 + $33)' },
     ],
     featured: true,
   },

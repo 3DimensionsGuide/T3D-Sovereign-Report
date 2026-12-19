@@ -102,7 +102,7 @@ const COMPLETE_INCLUDES = [
   { label: 'Base Report',     text: 'The full Base Report — all three systems, Human Design, Numerology, and Astrology, woven into one navigation guide.' },
   { label: 'Advanced Report', text: 'The full Advanced Report — every gate and channel, all Four Pinnacles and Challenges, every personal and outer planet, plus your live transits.' },
   { label: 'Delivery',   text: 'Both complete reports, delivered together as one download — nothing held back, nothing to unlock later.' },
-  { label: 'Price',    text: 'The same $97 as buying both separately ($44 + $53) — priced as one purchase because this is the version most people actually want.' },
+  { label: 'Price',    text: 'The same $44 as buying both separately ($11 + $33) — priced as one purchase because this is the version most people actually want.' },
 ] as const;
 
 interface IncludeItem { label: string; text: string; }
@@ -227,7 +227,7 @@ function CheckoutPageInner() {
   // PaymentIntent coming back — keeps the order summary in sync with the
   // switcher right away instead of showing the previous tier's numbers.
   const fallbackDisplay = PRODUCT_DISPLAY[productSlug];
-  const priceLabel  = product ? `$${Math.round(product.priceCents / 100)}` : (fallbackDisplay?.priceLabel ?? '$97');
+  const priceLabel  = product ? `$${Math.round(product.priceCents / 100)}` : (fallbackDisplay?.priceLabel ?? '$44');
   const productName = product?.name ?? fallbackDisplay?.name ?? 'Sovereign Report';
 
   // Switching tiers means a different price, so it needs a brand-new
