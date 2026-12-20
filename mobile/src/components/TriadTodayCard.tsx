@@ -85,12 +85,7 @@ export function TriadTodayCard({ data, isToday = true }: { data: TriadToday; isT
       />
 
       {compact ? (
-        <Disclosure label="How to use today">
-          {restOfFrame ? <Text style={styles.body}>{restOfFrame}</Text> : null}
-          {data.vehicle.cue ? <Text style={styles.body}>{data.vehicle.cue}</Text> : null}
-          {steps}
-          <Text style={styles.closing}>{data.closing}</Text>
-        </Disclosure>
+        <HowToUseToday data={data} />
       ) : (
         <>
           {steps}
@@ -98,6 +93,32 @@ export function TriadTodayCard({ data, isToday = true }: { data: TriadToday; isT
         </>
       )}
     </Glass>
+  );
+}
+
+/**
+ * The rest of the day's frame, folded away: what is left of the frame after its first sentence, the
+ * Vehicle's cue, the Road and sky checks, and the closing line. It sits at the foot of the signal lamp.
+ */
+export function HowToUseToday({ data }: { data: TriadToday }) {
+  const [, restOfFrame] = firstSentence(data.frame);
+  const checks = data.steps.filter((t) => /^(Road|Sky) check/.test(t));
+  const shown = checks.length ? checks : data.steps;
+  return (
+    <Disclosure label="How to use today">
+      {restOfFrame ? <Text style={styles.body}>{restOfFrame}</Text> : null}
+      {data.vehicle.cue ? <Text style={styles.body}>{data.vehicle.cue}</Text> : null}
+      <View style={styles.steps}>
+        <Text style={styles.stepsLabel}>{shown.length === 2 ? 'Your two checks' : 'Your four checks'}</Text>
+        {shown.map((s, i) => (
+          <View key={s} style={styles.stepRow}>
+            <Text style={styles.stepNum}>{i + 1}</Text>
+            <Text style={[styles.body, styles.stepText]}>{s.replace(/^Sky check/, 'Stoplight check')}</Text>
+          </View>
+        ))}
+      </View>
+      <Text style={styles.closing}>{data.closing}</Text>
+    </Disclosure>
   );
 }
 

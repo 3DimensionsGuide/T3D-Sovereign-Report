@@ -173,7 +173,7 @@ test('the signal lamp pairs every lamp with a shape and a word, and honours Redu
   assert.match(lamp, /isReduceMotionEnabled/);
   assert.match(lamp, /Conditions favor waiting/);
   const today = read('mobile/src/app/(tabs)/today.tsx');
-  assert.match(today, /<SignalLamp /);
+  assert.match(today, /<SignalLamp\b/);
 });
 
 test('the Sun and Moon longitudes stay on the server and feed the Vehicle lamp', () => {
@@ -225,10 +225,22 @@ test('with the signal lamp, Today drops the cards that repeat it', () => {
   assert.match(card, /const compact = !!data\.signal/);
 });
 
-test('Today is condensed: frame before the Road strip, one sky card, collapsed details', () => {
+// Group C of the app audit: the lamp is the one hero, and each lens row opens into its own day, so the frame
+// card and the three folds no longer repeat it below. Older saved copies without a lamp keep that old layout.
+test('Today is condensed: the lamp holds the frame, and each lens row opens into its day', () => {
   const today = read('mobile/src/app/(tabs)/today.tsx');
-  assert.ok(today.indexOf('<SignalLamp') < today.indexOf('<TriadTodayCard'), 'lamp first');
-  assert.ok(today.indexOf('<TriadTodayCard') < today.indexOf('<RoadStrip'), 'the frame comes before the Road strip');
+  const lampAt = today.indexOf('<SignalLamp');
+  const fallbackAt = today.indexOf('{!triad?.signal ? (');
+  assert.ok(lampAt > 0 && fallbackAt > lampAt, 'the lamp comes first; the old layout is only the fallback');
+  const lampBlock = today.slice(lampAt, fallbackAt);
+  assert.match(lampBlock, /frame=\{firstSentence\(triad\.frame\)\[0\]\}/);
+  const v = lampBlock.indexOf('vehicle: ('), r = lampBlock.indexOf('road: ('), st = lampBlock.indexOf('stoplight: (');
+  assert.ok(v > 0 && v < r && r < st, 'Vehicle, Road, Stoplight');
+  assert.ok(lampBlock.indexOf('<BodygraphChip') > v && lampBlock.indexOf('<BodygraphChip') < r);
+  assert.ok(lampBlock.indexOf('<RoadStrip') > r && lampBlock.indexOf('<RoadStrip') < st);
+  assert.ok(lampBlock.indexOf('<SkyTodayCard') > st);
+  assert.match(lampBlock, /footer=\{<HowToUseToday data=\{triad\} \/>\}/);
+  assert.doesNotMatch(lampBlock, /<TriadTodayCard|<Fold /, 'nothing repeats the lamp');
   assert.match(today, /<SkyTodayCard today=\{today\} onSelectTransit=\{setSelectedHit\} \/>/);
   assert.doesNotMatch(today, /THE MOON|THE SUN/, 'Moon and Sun are one card');
   assert.match(today, /TRANSITS_SHOWN/);
@@ -242,7 +254,8 @@ test('Today is condensed: frame before the Road strip, one sky card, collapsed d
   const day = read('mobile/src/components/DayNumerologyCard.tsx');
   assert.match(day, /accessibilityState=\{\{ expanded: open \}\}/, 'the day-number card collapses');
   const lamp = read('mobile/src/components/SignalLamp.tsx');
-  assert.match(lamp, /numberOfLines=\{open \? undefined : 1\}/, 'lens rows are one line until tapped');
+  assert.match(lamp, /summaryLine\(text, 90\)/, 'a closed lens row is a whole sentence, never cut mid-word');
+  assert.match(lamp, /\{open && details \? <View style=\{styles\.details\}>/);
   assert.match(lamp, /Conditions, not a decision\./);
 });
 

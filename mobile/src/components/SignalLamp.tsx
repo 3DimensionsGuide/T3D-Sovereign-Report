@@ -1,5 +1,5 @@
-import { teaser } from '@/lib/teaser';
-import { useEffect, useRef, useState } from 'react';
+import { summaryLine } from '@/lib/copyText';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { LENS_LABEL, LENS_TEXT, SIGNAL_COLOR, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
@@ -88,7 +88,7 @@ export function lampTally(signal: DailySignal): string {
  * One line per lens: shape, word and the start of the reason. Tap it to read the full sentence.
  * A lens with nothing to read is a plain line with no tap.
  */
-function LensRow({ lens, lamp, missing }: { lens: LensName; lamp: Lamp | null; missing: string }) {
+function LensRow({ lens, lamp, missing, details }: { lens: LensName; lamp: Lamp | null; missing: string; details?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const word = lamp ? WORD[lamp.state] : 'Not read';
   const text = lamp ? lamp.reason : missing;
@@ -100,16 +100,18 @@ function LensRow({ lens, lamp, missing }: { lens: LensName; lamp: Lamp | null; m
         <View style={styles.rowWord}>
           {lamp ? <SignalMarker kind={SHAPE[lamp.state]} size={14} color={COLOR[lamp.state]} /> : null}
           <Text maxFontSizeMultiplier={1.3} style={styles.rowWordText}>{word}</Text>
-          {text ? <Chevron open={open} style={styles.chevron} /> : null}
+          {text || details ? <Chevron open={open} style={styles.chevron} /> : null}
         </View>
       </View>
-      {text ? <Text maxFontSizeMultiplier={1.3} style={styles.rowText} numberOfLines={open ? undefined : 1}>{open ? text : teaser(text, 40)}</Text> : null}
+      {/* Closed, the reason is its first whole sentence; never cut mid-word. */}
+      {text ? <Text maxFontSizeMultiplier={1.3} style={styles.rowText}>{open ? text : summaryLine(text, 90)}</Text> : null}
     </>
   );
-  if (!text) {
+  if (!text && !details) {
     return <View accessible accessibilityLabel={`${LENS_LABEL[lens]}, ${word}.`} style={styles.row}>{body}</View>;
   }
   return (
+    <View style={open && details ? styles.rowOpen : undefined}>
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
@@ -123,15 +125,24 @@ function LensRow({ lens, lamp, missing }: { lens: LensName; lamp: Lamp | null; m
     >
       {body}
     </Pressable>
+    {/* Opened, the row holds that lens's whole day: what used to be its own card or fold further down. */}
+    {open && details ? <View style={styles.details}>{details}</View> : null}
+    </View>
   );
 }
 
 interface Props {
   signal: DailySignal;
   isToday: boolean;
+  /** The day's frame in one sentence, under the verdict. */
+  frame?: string | null;
+  /** What each lens row opens into. */
+  details?: Partial<Record<LensName, ReactNode>>;
+  /** Folded extras at the foot of the lamp ("How to use today"). */
+  footer?: ReactNode;
 }
 
-export function SignalLamp({ signal, isToday }: Props) {
+export function SignalLamp({ signal, isToday, frame, details, footer }: Props) {
   const { overall } = signal;
   return (
     <Glass hero style={styles.card}>
@@ -151,11 +162,15 @@ export function SignalLamp({ signal, isToday }: Props) {
         </View>
       </View>
 
+      {frame ? <Text maxFontSizeMultiplier={1.3} style={styles.frame}>{frame}</Text> : null}
+
+      {/* Always Vehicle, Road, Stoplight: the order the brand names them. */}
       <View style={styles.rows}>
-        <LensRow lens="vehicle" lamp={signal.vehicle} missing="Your Vehicle needs your Human Design chart to read." />
-        <LensRow lens="road" lamp={signal.road} missing="" />
-        <LensRow lens="stoplight" lamp={signal.stoplight} missing="" />
+        <LensRow lens="vehicle" lamp={signal.vehicle} missing="Your Vehicle needs your Human Design chart to read." details={details?.vehicle} />
+        <LensRow lens="road" lamp={signal.road} missing="" details={details?.road} />
+        <LensRow lens="stoplight" lamp={signal.stoplight} missing="" details={details?.stoplight} />
       </View>
+      {footer}
     </Glass>
   );
 }
@@ -188,4 +203,7 @@ const styles = StyleSheet.create({
   rowWordText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
   chevron: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 22, color: colors.gold, marginLeft: 2 },
   rowText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
+  frame: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 26, color: colors.parchment },
+  rowOpen: { paddingBottom: space.sm },
+  details: { gap: space.md, paddingTop: space.sm },
 });

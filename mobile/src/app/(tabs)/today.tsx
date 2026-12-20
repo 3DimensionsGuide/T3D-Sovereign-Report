@@ -26,7 +26,8 @@ import { useCoachStore } from '@/store/useCoachStore';
 import { aspectWord, bodyName, natalName } from '@/lib/skyText';
 import { Term } from '@/components/Explain';
 import { TimeNote } from '@/components/TimeNote';
-import { TriadTodayCard } from '@/components/TriadTodayCard';
+import { HowToUseToday, TriadTodayCard } from '@/components/TriadTodayCard';
+import { firstSentence } from '@/lib/copyText';
 import { SkyTally, TodaySignal } from '@/components/TodaySignal';
 import { SignalLamp } from '@/components/SignalLamp';
 import { RoadStrip } from '@/components/RoadStrip';
@@ -289,7 +290,7 @@ export default function Today() {
       <FadeIn>
         <View style={styles.header}>
           <View style={styles.eyebrowRow}>
-            <Text style={[styles.eyebrow, styles.flexText]}>{isToday ? 'Today\u2019s sky' : relation}</Text>
+            <Text style={[styles.eyebrow, styles.flexText]}>{isToday ? 'Today' : relation}</Text>
             {/* The person's own seal: a lens they have no data for is drawn hollow. */}
             <TriadSeal
               size={36}
@@ -357,8 +358,70 @@ export default function Today() {
         <>
           <TimeNote scope="sky" />
           {triad?.signal ? (
+            // The one hero: the lamp. Each lens row opens into that lens's whole day, so the frame card and
+            // the three folds that used to repeat it below are gone. Order is always Vehicle, Road, Stoplight.
             <FadeIn delay={10}>
-              <SignalLamp signal={triad.signal} isToday={isToday} />
+              <SignalLamp
+                signal={triad.signal}
+                isToday={isToday}
+                frame={firstSentence(triad.frame)[0]}
+                details={{
+                  vehicle: (
+                    <>
+                      {triad.vehicle.strategy ? <Text style={styles.body}>{triad.vehicle.strategy}</Text> : null}
+                      {triad.vehicle.authority ? <Text style={styles.body}>{triad.vehicle.authority}</Text> : null}
+                      <BodygraphChip today={today} />
+                    </>
+                  ),
+                  road: (
+                    <>
+                      <RoadStrip date={localDateString(shown)} personalYear={dayNum?.personalYear ?? null} />
+                      {dayNum ? <DayNumerologyCard data={dayNum} /> : null}
+                    </>
+                  ),
+                  stoplight: (
+                    <>
+                      <SkyTodayCard today={today} onSelectTransit={setSelectedHit} />
+                    <View style={styles.sectionHead}>
+                      <Text style={styles.nestedTitle}>Active transits to your chart</Text>
+                      <Text style={styles.sub}>
+                        Tightest first. Within 1° is peak; within 3° is still active.
+                      </Text>
+                      {triad?.signal ? <SkyTally today={today} bare /> : null}
+                    </View>
+                    {today.transits.length ? (
+                      <View style={styles.transitList}>
+                        <TransitMiniWheel hits={today.transits} onPickNumber={pickNumber} />
+                        {(allTransits ? today.transits : today.transits.slice(0, TRANSITS_SHOWN)).map((hit, i) => (
+                          <TransitRow key={`${hit.transiting}-${hit.natal}-${hit.aspect}`} hit={hit} number={numbered && i < MAX_WHEEL_CHORDS ? i + 1 : undefined} focused={numbered && i + 1 === focusNum} innerRef={(node) => { rowRefs.current[i + 1] = node; }} onSelect={setSelectedHit} />
+                        ))}
+                        {today.transits.length > TRANSITS_SHOWN ? (
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityState={{ expanded: allTransits }}
+                            accessibilityLabel={allTransits ? 'Show fewer transits' : `Show all ${today.transits.length} transits`}
+                            onPress={() => {
+                              select();
+                              setAllTransits((v) => !v);
+                            }}
+                            style={({ pressed }) => [styles.showAll, pressed && { opacity: 0.7 }]}
+                          >
+                            <Text style={styles.showAllText}>
+                              {allTransits ? 'Show fewer' : `Show all ${today.transits.length}`}
+                            </Text>
+                          </Pressable>
+                        ) : null}
+                      </View>
+                    ) : (
+                      <Text style={styles.body}>
+                        A quiet sky {dayWord}: no close contacts to your chart. That is a real reading, not missing data.
+                      </Text>
+                    )}
+                    </>
+                  ),
+                }}
+                footer={<HowToUseToday data={triad} />}
+              />
             </FadeIn>
           ) : (
             <FadeIn delay={20}>
@@ -378,6 +441,9 @@ export default function Today() {
             />
           ) : null}
           {isToday ? <MeetTriadCard /> : null}
+          {/* A saved copy from before the signal lamp has no lamp to open, so it keeps the frame card and the folds. */}
+          {!triad?.signal ? (
+            <>
           {triad ? (
             <FadeIn delay={40}>
               <TriadTodayCard data={triad} isToday={isToday} />
@@ -445,6 +511,8 @@ export default function Today() {
           </FadeIn>
 
           </Fold>
+            </>
+          ) : null}
 
           {!triad ? (
           <FadeIn delay={320}>
@@ -499,6 +567,8 @@ const styles = StyleSheet.create({
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },
   sectionHead: { gap: 4, marginTop: space.sm, marginBottom: space.sm },
   sectionTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
+  /** A heading inside the lamp's Stoplight row: a card-level title, since it sits inside a card. */
+  nestedTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   transitList: { gap: 10 },
   showAll: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   showAllText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
