@@ -607,11 +607,11 @@ main:focus { outline: none; }
 /* The orbit loop: a halo centred on the seal, faded to nothing well before the headline. */
 .hero-orbit {
   position: absolute; left: 50%; top: 50%; z-index: -1;
-  width: 200%; aspect-ratio: 16 / 9;
+  width: 290%; aspect-ratio: 16 / 9;
   transform: translate(-50%, -50%);
-  opacity: 0.55; pointer-events: none;
-  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
-          mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
+  opacity: 0.75; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
