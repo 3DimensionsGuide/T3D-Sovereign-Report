@@ -1,51 +1,121 @@
-import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { buildBodygraphScene } from '@/charts/bodygraph';
 import { SceneView } from '@/components/SceneView';
+import { Pressable } from '@/components/Pressable';
+import { LENS_TEXT } from '@/components/Lens';
+import { tap } from '@/lib/haptics';
 import { useChartData } from '@/lib/useChartData';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
-import { LENS_TEXT } from '@/components/Lens';
+import { colors, fonts, labelStyle, radius, space, themes, TOUCH } from '@/theme/tokens';
 
 const T = themes.readings;
 
-/** Your bodygraph at a glance, above the long reading. */
+/** Widest the inline bodygraph gets, so on a large phone it stays a figure and not a wall. */
+const FIGURE_MAX = 340;
+
+/**
+ * Your bodygraph at the top of the Vehicle reading: the full width of the card, so its centers and gate
+ * numbers can be read, with your Type, Authority and Profile underneath. Tap it to open it full screen,
+ * where it can be pinched up to four times larger.
+ */
 export function VehicleSnapshot() {
   const chart = useT3DStore((s) => s.chart);
   const hd = useChartData(chart?.leadId).data?.humanDesign;
   const scene = useMemo(() => (hd ? buildBodygraphScene(hd) : null), [hd]);
+  const [zoomed, setZoomed] = useState(false);
   if (!hd || !scene) return null;
   const rows: [string, string][] = [
     ['Type', hd.type],
     ['Authority', hd.authority],
     ['Profile', hd.profile],
   ];
+  const label = `Your bodygraph. ${rows.map(([k, v]) => `${k}: ${v}`).join('. ')}. ${hd.definedCenters.length} of 9 centers defined.`;
   return (
-    <View style={styles.card} accessibilityRole="summary">
-      <View style={styles.figure}>
-        <SceneView scene={scene} label={`Your bodygraph. ${rows.map(([k, v]) => `${k}: ${v}`).join('. ')}.`} />
-      </View>
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label} Double tap to open it full screen and zoom in.`}
+        onPress={() => { tap(); setZoomed(true); }}
+        style={({ pressed }) => [styles.figure, pressed && { opacity: 0.85 }]}
+      >
+        <SceneView scene={scene} label={label} />
+      </Pressable>
+      <Text style={styles.hint}>Tap to enlarge</Text>
       <View style={styles.facts}>
         {rows.map(([k, v]) => (
-          <View key={k}>
+          <View key={k} style={styles.fact}>
             <Text style={styles.k}>{k}</Text>
             <Text style={styles.v}>{v}</Text>
           </View>
         ))}
-        <Text style={styles.k}>{`${hd.definedCenters.length} of 9 centers defined`}</Text>
       </View>
+      <Text style={styles.count}>{`${hd.definedCenters.length} of 9 centers defined`}</Text>
+      <BodygraphZoom visible={zoomed} onClose={() => setZoomed(false)} scene={scene} label={label} />
     </View>
+  );
+}
+
+/**
+ * The bodygraph full screen. The iPhone's own scroll view does the pinch (one to four times) and the pan,
+ * so it feels like zooming a photo. Close sits at the top within thumb reach of the status bar.
+ */
+function BodygraphZoom({ visible, onClose, scene, label }: { visible: boolean; onClose: () => void; scene: NonNullable<ReturnType<typeof buildBodygraphScene>>; label: string }) {
+  const { width } = useWindowDimensions();
+  return (
+    <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose}>
+      <SafeAreaView style={styles.zoomRoot} edges={['top', 'bottom']}>
+        <View style={styles.zoomBar}>
+          <Text accessibilityRole="header" style={styles.zoomTitle}>Your bodygraph</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={onClose}
+            style={({ pressed }) => [styles.close, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={styles.closeText}>Close</Text>
+          </Pressable>
+        </View>
+        <ScrollView
+          style={styles.zoomScroll}
+          contentContainerStyle={styles.zoomContent}
+          maximumZoomScale={4}
+          minimumZoomScale={1}
+          bouncesZoom
+          centerContent
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={{ width: width - space.lg * 2 }}>
+            <SceneView scene={scene} label={label} />
+          </View>
+        </ScrollView>
+        <Text style={styles.zoomHint}>Pinch to zoom. Drag to move around.</Text>
+      </SafeAreaView>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row', alignItems: 'center', gap: space.md,
+    gap: space.sm, alignItems: 'center',
     borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge,
     backgroundColor: colors.obsidian, padding: space.md,
   },
-  figure: { width: 130 },
-  facts: { flex: 1, gap: space.sm },
-  k: { fontFamily: fonts.body, fontSize: 13, color: LENS_TEXT.vehicle },
-  v: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, color: colors.parchment },
+  figure: { width: '100%', maxWidth: FIGURE_MAX },
+  hint: { ...labelStyle, color: colors.parchmentMuted },
+  facts: { flexDirection: 'row', alignSelf: 'stretch', gap: space.sm, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
+  fact: { flex: 1, gap: 2, alignItems: 'center' },
+  k: { ...labelStyle, color: LENS_TEXT.vehicle },
+  v: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 23, color: colors.parchment, textAlign: 'center' },
+  count: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
+  zoomRoot: { flex: 1, backgroundColor: colors.obsidian },
+  zoomBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: TOUCH },
+  zoomTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  close: { minHeight: TOUCH, minWidth: TOUCH, alignItems: 'flex-end', justifyContent: 'center' },
+  closeText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.gold },
+  zoomScroll: { flex: 1 },
+  zoomContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
+  zoomHint: { ...labelStyle, color: colors.parchmentMuted, textAlign: 'center', paddingVertical: space.md },
 });

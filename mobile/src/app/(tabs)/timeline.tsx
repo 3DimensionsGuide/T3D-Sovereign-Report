@@ -16,7 +16,7 @@ import { Segmented } from '@/components/Segmented';
 import { aspectWord, bodyName, capFirst, houseTheme, natalName, ordinal } from '@/lib/skyText';
 import { withPeriod } from '@/lib/copyText';
 import { LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
-import { SpineAxis, SpineKey, SpineRow, type SpineSeason } from '@/components/TimeSpine';
+import { SpineAxis, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
 import type { ActiveSeason, CycleWindow, TimelineEvent, TimelineKind, TimelineResult } from '@/lib/timelineTypes';
 import { useTimeline } from '@/lib/useTimeline';
@@ -205,7 +205,7 @@ function cycleUntil(name: string, c: CycleWindow): string {
 function spineSeason(s: ActiveSeason, i: number): SpineSeason {
   const reaches = s.exactAt.length > 0
     ? `Exact ${s.exactAt.map((a) => shortDate(localKey(new Date(a)))).join(', ')}`
-    : `Closest ${s.closest.orb.toFixed(1)}° on ${shortDate(localKey(new Date(s.closest.at)))}, never quite exact`;
+    : `Closest ${s.closest.orb.toFixed(1)}° on ${shortDate(localKey(new Date(s.closest.at)))}`;
   return {
     key: `${s.body}-${s.natal}-${s.aspect}-${i}`,
     title: `${bodyName(s.body)} ${aspectWord(s.aspect)} your ${natalName(s.natal)}`,
@@ -464,7 +464,6 @@ export default function Timeline() {
             <FadeIn delay={100}>
               <Panel label="Slow transits in effect" lens="stoplight">
                 <SpineAxis from={localKey(new Date(data.from))} to={localKey(new Date(data.to))} fromLabel="Today" toLabel={shortDate(localKey(new Date(data.to)))} />
-                <SpineKey />
                 {(showAllSeasons ? data.seasons : data.seasons.slice(0, SEASONS_SHOWN)).map((s, i) => (
                   <SpineRow key={`${s.body}-${s.natal}-${s.aspect}-${i}`} s={spineSeason(s, i)} from={localKey(new Date(data.from))} to={localKey(new Date(data.to))} />
                 ))}
@@ -480,7 +479,7 @@ export default function Timeline() {
                   </Pressable>
                 ) : null}
                 <Text style={styles.footnote}>
-                  Each bar runs from when the planet comes within 3° of your chart to when it leaves. ★ marks your Lord of the Year.
+                  Each bar runs from when the planet comes within 3° of your chart to when it leaves; a faded end means it began earlier or carries on later. The dark mark is the exact day, and a transit that never reaches exact shows its closest pass. ★ marks your Lord of the Year.
                 </Text>
               </Panel>
             </FadeIn>

@@ -1,4 +1,6 @@
+import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { LENS_COLOR, SIGNAL_COLOR, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
 import { cycleBar, monthTicks, progressWords, seasonBar } from '@/lib/timelineSpine';
 import { colors, fonts, radius, themes } from '@/theme/tokens';
@@ -26,11 +28,23 @@ export function SpineAxis({ from, to, fromLabel, toLabel }: { from: string; to: 
   );
 }
 
-/** One line under the axis that says what the marks on the bars mean. */
-export function SpineKey() {
+/**
+ * The end of a bar that runs past the axis fades out into the track, so "it began earlier" or "it carries on"
+ * is drawn rather than spelled in a legend of arrows.
+ */
+function CutFade({ side }: { side: 'left' | 'right' }) {
+  const id = `cut${side}${useId().replace(/\W/g, '')}`;
   return (
-    <View accessible accessibilityLabel="Key. A left arrow means the transit began earlier. A right arrow means it continues later. A dark mark is the exact day." style={styles.key}>
-      <Text maxFontSizeMultiplier={1.3} style={styles.keyText}>{'‹ began earlier   › continues later   ▮ exact day'}</Text>
+    <View pointerEvents="none" style={[styles.cutFade, side === 'left' ? { left: 0 } : { right: 0 }]}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1={side === 'left' ? '0' : '1'} y1="0" x2={side === 'left' ? '1' : '0'} y2="0">
+            <Stop offset="0" stopColor={colors.obsidian} stopOpacity={0.95} />
+            <Stop offset="1" stopColor={colors.obsidian} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
     </View>
   );
 }
@@ -52,9 +66,11 @@ export function SpineRow({ s, from, to }: { s: SpineSeason; from: string; to: st
   const color = SIGNAL_COLOR[s.nature];
   return (
     <View accessible accessibilityLabel={`${s.title}. ${TIMING_LABEL[s.nature]}. ${s.meta}`} style={styles.row}>
+      {/* The bar's colour and the word under it say Go or Pause, so the row head carries no square icon
+          that could read as a collapse button. The Lord of the Year star is gold, like every mark of it. */}
       <View style={styles.rowHead}>
-        <SignalMarker kind={s.nature} size={15} />
-        <Text maxFontSizeMultiplier={1.3} style={styles.rowTitle}>{s.title}{s.lord ? '  ★' : ''}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={styles.rowTitle}>{s.title}</Text>
+        {s.lord ? <Text maxFontSizeMultiplier={1.3} style={styles.star} accessibilityLabel="Lord of the Year">★</Text> : null}
       </View>
       <View style={styles.track}>
         <View
@@ -65,8 +81,8 @@ export function SpineRow({ s, from, to }: { s: SpineSeason; from: string; to: st
             bar.cutRight && styles.cutRight,
           ]}
         />
-        {bar.cutLeft ? <Text maxFontSizeMultiplier={1.3} style={[styles.cut, { left: bar.exact.some((f) => f < 0.05) ? 12 : 4 }]}>{'‹'}</Text> : null}
-        {bar.cutRight ? <Text maxFontSizeMultiplier={1.3} style={[styles.cut, { right: bar.exact.some((f) => f > 0.95) ? 12 : 4 }]}>{'›'}</Text> : null}
+        {bar.cutLeft ? <CutFade side="left" /> : null}
+        {bar.cutRight ? <CutFade side="right" /> : null}
         {bar.exact.map((f, i) => (
           <View key={i} style={[styles.exact, { left: pct(f) }]} />
         ))}
@@ -118,16 +134,15 @@ const styles = StyleSheet.create({
   // The tick starts 4 down, so 15 here lines its label up with the end labels at 19.
   tickLabel: { position: 'absolute', top: 15, left: -12, width: 26, textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: colors.parchmentMuted },
   endLabel: { position: 'absolute', top: 19, fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.parchment },
-  key: { paddingBottom: 4 },
-  keyText: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
   row: { gap: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.hairline },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowTitle: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 21, color: colors.parchment },
+  rowTitle: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchment },
+  star: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.gold },
   track: { height: 14, borderRadius: 7, backgroundColor: colors.obsidian, overflow: 'hidden' },
   bar: { position: 'absolute', top: 0, bottom: 0, borderRadius: 7 },
   cutLeft: { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
   cutRight: { borderTopRightRadius: 0, borderBottomRightRadius: 0 },
-  cut: { position: 'absolute', top: -3, fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 19, color: colors.obsidian },
+  cutFade: { position: 'absolute', top: 0, bottom: 0, width: 28 },
   exact: { position: 'absolute', top: 2, bottom: 2, width: 3, marginLeft: -1, borderRadius: 1, backgroundColor: colors.obsidian },
   meta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   cycle: { gap: 6 },
