@@ -552,7 +552,7 @@ export default function CalculatorForm() {
         localStorage.setItem('t3d_email', data.email.toLowerCase().trim());
         localStorage.setItem('t3d_name',  [data.firstName, data.lastName].filter(Boolean).join(' '));
       }
-      setResults({ leadId:json.leadId, email:data.email.toLowerCase().trim(), optInCode:json.optInCode, astrology:json.data.astrology, numerology:json.data.numerology, humanDesign:json.data.humanDesign });
+      setResults({ leadId:json.leadId, email:data.email.toLowerCase().trim(), optInCode:json.optInCode, sampleUrl: typeof json.sampleUrl === 'string' && json.sampleUrl.startsWith('/api/sample-chart?') ? json.sampleUrl : undefined, astrology:json.data.astrology, numerology:json.data.numerology, humanDesign:json.data.humanDesign });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
       setIsCalculating(false);

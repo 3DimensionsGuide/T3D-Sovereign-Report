@@ -22,6 +22,8 @@ import { limitRequest } from '@/server/rateLimit';
 import { makeAppSessionToken } from '@/server/appTokens';
 import { ENGINE_VERSION } from '@/server/engines/version';
 import { validateInput } from '@/server/calculatorInput';
+import { sampleDownloadUrl, SAMPLE_EMAILED_LINK_SECONDS, SAMPLE_PAGE_LINK_SECONDS } from '@/server/sampleLinks';
+import { sendSampleChartEmail } from '@/lib/email/sendSampleChartEmail';
 
 // ─── ROUTE HANDLER ────────────────────────────────────────────────────────────
 export async function POST(
@@ -203,11 +205,30 @@ export async function POST(
       optInCode = issued === 'sent' ? 'sent' : issued === 'already-opted-in' ? 'already-opted-in' : 'failed';
     }
 
+    // 5c. Someone already on the list needs no code, so they get their free chart pages straight
+    //     away: a button on the page and the same link by email. The pages are built from the chart
+    //     this very request just stored, so the link opens nothing the visitor did not just enter.
+    let sampleUrl: string | null = null;
+    if (optInCode === 'already-opted-in') {
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
+      const pageUrl = sampleDownloadUrl(siteUrl, leadId, SAMPLE_PAGE_LINK_SECONDS);
+      const mailUrl = sampleDownloadUrl(siteUrl, leadId, SAMPLE_EMAILED_LINK_SECONDS);
+      if (pageUrl) sampleUrl = new URL(pageUrl).pathname + new URL(pageUrl).search;
+      if (mailUrl && email) {
+        try {
+          await sendSampleChartEmail({ to: email, firstName: body.firstName.trim(), url: mailUrl });
+        } catch (error: unknown) {
+          console.error('[Sample Email]', error instanceof Error ? error.message : 'unknown');
+        }
+      }
+    }
+
     // 6. Return curated response (raw formulas stay server-side)
     return NextResponse.json({
       success: true,
       leadId,
       optInCode,
+      ...(sampleUrl ? { sampleUrl } : {}),
       ...(sessionToken ? { sessionToken } : {}),
       data: {
         astrology: {

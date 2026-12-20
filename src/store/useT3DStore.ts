@@ -8,6 +8,8 @@ export interface CalculationResults {
   email?: string;
   /** Where the marketing opt-in stands after the calculation. */
   optInCode?: 'not-requested' | 'sent' | 'failed' | 'already-opted-in';
+  /** A signed link to the free chart pages, for someone already on the list (no code needed). */
+  sampleUrl?: string;
   astrology:   Record<string, unknown>;
   numerology:  Record<string, unknown>;
   humanDesign: Record<string, unknown>;

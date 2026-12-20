@@ -21,6 +21,26 @@ export default function EmailOptInConfirm() {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 
   const status = results?.optInCode;
+
+  // Already on the list: no code is needed, so the free chart pages are offered straight away.
+  if (results && results.email && status === 'already-opted-in' && results.sampleUrl) {
+    return (
+      <section aria-labelledby="optin-title" style={{ border: '1px solid var(--card-border)', padding: 'clamp(16px,3vw,24px)', marginBottom: 32 }}>
+        <h3 id="optin-title" className="t3d-label" style={{ color: 'var(--parchment)', marginBottom: 10 }}>YOUR FREE CHART PAGES</h3>
+        <p className="t3d-body" style={{ fontSize: 14, marginBottom: 14 }}>
+          You are already on the T3D list, so there is no code to enter. Your free chart pages are ready, and we have emailed you a link too.
+        </p>
+        <a
+          href={results.sampleUrl} download className="t3d-cta"
+          onClick={() => track('sample_downloaded')}
+          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+        >
+          DOWNLOAD YOUR FREE CHART PAGES
+        </a>
+      </section>
+    );
+  }
+
   if (!results || !results.email || (status !== 'sent' && status !== 'failed')) return null;
   if (phase === 'skipped') return null;
 

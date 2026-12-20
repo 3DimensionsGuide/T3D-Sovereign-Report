@@ -56,3 +56,11 @@ test('the wheel symbols font ships with the project and is registered with its l
   assert.match(read('public/fonts/T3DAstroSymbols-LICENSE.txt'), /DejaVu/);
   assert.match(read('src/lib/report/fonts.ts'), /family: 'T3D Astro Symbols'/);
 });
+
+test('someone already on the list gets their free chart pages straight away instead of a silent nothing', () => {
+  const calc = read('src/app/api/calculate-t3d/route.ts');
+  assert.match(calc, /optInCode === 'already-opted-in'[\s\S]*sampleDownloadUrl\(/);
+  assert.match(calc, /sampleUrl/);
+  const ui = read('src/components/calculator/EmailOptInConfirm.tsx');
+  assert.match(ui, /status === 'already-opted-in' && results\.sampleUrl/);
+});
