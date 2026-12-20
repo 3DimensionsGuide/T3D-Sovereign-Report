@@ -69,3 +69,11 @@ test('the reports frame motif is carried onto the site cards, as decoration that
   assert.match(read('src/components/home/Origins.tsx'), /className="origins__card t3d-framed"/);
   assert.match(home, /className="calc-panel t3d-framed"/);
 });
+
+test('the two pinned sections are short enough that the calculator comes sooner', () => {
+  const story = read('src/components/home/TriadStory.tsx');
+  const m = /height: isMobile \? '(\d+)svh' : '(\d+)vh'/.exec(story)!;
+  assert.ok(Number(m[1]) <= 240 && Number(m[2]) <= 240, 'three-lens story at most 240vh');
+  const track = /\.inside-track \{ height: (\d+)vh/.exec(css)!;
+  assert.ok(Number(track[1]) <= 200, 'report carousel at most 200vh');
+});

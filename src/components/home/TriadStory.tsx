@@ -367,7 +367,7 @@ export default function TriadStory() {
   return (
     <section id="framework" aria-labelledby="framework-heading" style={{ background: 'var(--base)', position: 'relative' }}>
       <Header />
-      <div id="system" ref={sectionRef} style={{ height: isMobile ? '320svh' : '340vh', position: 'relative' }}>
+      <div id="system" ref={sectionRef} style={{ height: isMobile ? '230svh' : '230vh', position: 'relative' }}>
       <div style={{
         position: 'sticky', top: 0, height: isMobile ? '100svh' : '100vh', overflow: 'hidden',
         background: `radial-gradient(90% 80% at 25% 50%, ${active === 0 ? 'rgba(229,169,60,0.10)' : active === 1 ? 'rgba(31,138,77,0.12)' : 'rgba(217,83,83,0.10)'} 0%, var(--base) 70%)`,

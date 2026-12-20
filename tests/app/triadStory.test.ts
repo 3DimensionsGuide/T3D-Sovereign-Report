@@ -36,6 +36,6 @@ test('no layout properties are animated in the scroll story', () => {
 
 test('phones get the pinned scroll story too, stacked and sized to the screen', () => {
   assert.match(src, /const static_ = reduced;/);
-  assert.match(src, /isMobile \? '320svh'/);
+  assert.match(src, /isMobile \? '230svh'/);
   assert.match(src, /gridTemplateColumns: isMobile \? '1fr' : '1fr 1fr'/);
 });

@@ -426,7 +426,8 @@ main:focus { outline: none; }
    while the section is pinned. Without pinning it is an ordinary swipe strip,
    so the content and its order never depend on the effect.
    ══════════════════════════════════════════════════════════════════════════ */
-.inside-track { height: 300vh; position: relative; }
+/* About one screen of scrolling moves all six pages past (it was two). */
+.inside-track { height: 190vh; position: relative; }
 .inside-stage {
   position: sticky; top: 64px;
   height: calc(100svh - 64px);
