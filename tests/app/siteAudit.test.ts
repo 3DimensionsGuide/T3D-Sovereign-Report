@@ -51,3 +51,13 @@ test('the calculator owns its section; the intro video opens from the hero link 
   // one heading in the calculator's header: the form's own step questions carry the rest
   assert.doesNotMatch(section, /Discover your profile/);
 });
+
+test('each pricing card shows real pages from its report, and the cards line up', () => {
+  const pricing = read('src/app/pricing/page.tsx');
+  assert.match(pricing, /src=\{`\/report\/tier-\$\{display\.slug\}\.webp`\}/);
+  for (const slug of ['base-report', 'advanced-sovereign-report', 'sovereign-report']) {
+    assert.ok(existsSync(`public/report/tier-${slug}.webp`), slug);
+  }
+  assert.match(pricing, /alignItems: 'stretch'/);
+  assert.match(pricing, /position: 'absolute',\s*top: -11,/);
+});

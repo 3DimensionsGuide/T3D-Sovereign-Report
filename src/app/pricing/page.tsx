@@ -24,6 +24,7 @@
  */
 
 import Link from 'next/link';
+import Image from 'next/image';
 import Nav from '@/components/navigation/Nav';
 import Footer from '@/components/navigation/Footer';
 import { getActiveProducts } from '@/lib/products/queries';
@@ -115,13 +116,14 @@ export default async function PricingPage() {
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
             gap: 'clamp(20px,3vw,28px)',
-            alignItems: 'start',
+            alignItems: 'stretch',
           }}>
             {tiers.map(({ dbProduct, display }) => (
               <div
                 key={display.slug}
                 className="t3d-card"
                 style={{
+                  position: 'relative',
                   display: 'flex',
                   flexDirection: 'column',
                   padding: 'clamp(28px,3.5vw,36px)',
@@ -143,13 +145,24 @@ export default async function PricingPage() {
                     textTransform: 'uppercase',
                     color: 'var(--base)',
                     background: 'var(--amber)',
-                    alignSelf: 'flex-start',
+                    position: 'absolute',
+                    top: -11,
+                    left: 'clamp(28px,3.5vw,36px)',
                     padding: '5px 12px',
-                    marginBottom: 20,
                   }}>
                     Most Complete
                   </span>
                 )}
+
+                {/* What you are buying: real pages from this report, made for an invented person. */}
+                <Image
+                  src={`/report/tier-${display.slug}.webp`}
+                  alt={`Pages from the ${display.name}`}
+                  width={900}
+                  height={651}
+                  sizes="(max-width: 767px) 86vw, 340px"
+                  style={{ width: '100%', height: 'auto', marginBottom: 24 }}
+                />
 
                 <p className="t3d-label" style={{
                   color: display.featured ? 'var(--amber)' : 'var(--parchment-40)',
@@ -209,6 +222,7 @@ export default async function PricingPage() {
                   href={`/?product=${display.slug}#calculator`}
                   className="t3d-cta"
                   style={{
+                    marginTop: 'auto',
                     width: '100%',
                     padding: '16px 20px',
                     ...(display.featured
