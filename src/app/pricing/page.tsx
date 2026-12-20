@@ -61,7 +61,7 @@ export default async function PricingPage() {
     '@graph': tiers.map(({ dbProduct, display }) => ({
       '@type': 'Product',
       name: display.name,
-      description: dbProduct.description,
+      description: display.tagline,
       brand: { '@type': 'Brand', name: 'The 3 Dimensions' },
       offers: {
         '@type': 'Offer',

@@ -7,6 +7,8 @@ import './globals.css';
 import VideoBackground from '@/components/VideoBackground';
 import RefBeacon from '@/components/RefBeacon';
 
+const SITE = process.env.NEXT_PUBLIC_APP_URL ?? 'https://3dimensions.guide';
+
 export const metadata: Metadata = {
   title: {
     default: 'Free Human Design, Numerology & Astrology Calculator | The 3 Dimensions',
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
   },
   description:
     'Enter your birth details and see your Human Design Type, Life Path number and birth chart. T3D reads Human Design, Numerology and Astrology together, so you can decide with more clarity.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://3dimensions.guide'),
+  metadataBase: new URL(SITE),
   applicationName: 'The 3 Dimensions',
   alternates: { canonical: '/' },
   openGraph: {
@@ -40,19 +42,19 @@ const JSON_LD = {
   '@graph': [
     {
       '@type': 'Organization',
-      '@id': 'https://3dimensions.guide/#organization',
+      '@id': `${SITE}/#organization`,
       name: 'The 3 Dimensions',
       alternateName: 'T3D',
-      url: 'https://3dimensions.guide',
-      logo: 'https://3dimensions.guide/logos/T3D_seal.png',
+      url: SITE,
+      logo: `${SITE}/logos/T3D_seal.png`,
     },
     {
       '@type': 'WebSite',
-      '@id': 'https://3dimensions.guide/#website',
-      url: 'https://3dimensions.guide',
+      '@id': `${SITE}/#website`,
+      url: SITE,
       name: 'The 3 Dimensions',
       description: 'Human Design, Numerology and Astrology, calculated from your birth details and read together.',
-      publisher: { '@id': 'https://3dimensions.guide/#organization' },
+      publisher: { '@id': `${SITE}/#organization` },
       inLanguage: 'en',
     },
   ],
