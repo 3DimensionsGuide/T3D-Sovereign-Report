@@ -208,7 +208,7 @@ export default async function PricingPage() {
                       padding: '11px 0',
                       borderBottom: i < display.includes.length - 1 ? '1px solid var(--card-border)' : 'none',
                     }}>
-                      <span className="t3d-label" style={{ color: 'var(--parchment-40)', flexShrink: 0, width: 78, fontSize: 9.5 }}>
+                      <span className="t3d-label" style={{ color: 'var(--parchment-40)', flexShrink: 0, width: 84, fontSize: 10.5 }}>
                         {item.label}
                       </span>
                       <span className="t3d-body" style={{ fontSize: 13, margin: 0 }}>

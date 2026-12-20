@@ -361,7 +361,9 @@ export default function TriadStory() {
   const roadBuild = clamp01((progress - 0.34) / 0.26);
   const signalBuild = clamp01((progress - 0.67) / 0.26);
   // The drawing for the lens you are on is bright; ones already passed stay as a faint ghost; ones ahead are hidden.
-  const dimFor = (i: number) => (active === i ? 1 : active > i ? 0.16 : 0);
+  // Only the scene just behind the current one shows through, faintly; older ones clear away,
+  // so the Stoplight is not drawn over both earlier drawings.
+  const dimFor = (i: number) => (active === i ? 1 : active - i === 1 ? 0.08 : 0);
   const scene = SCENES[active];
 
   return (

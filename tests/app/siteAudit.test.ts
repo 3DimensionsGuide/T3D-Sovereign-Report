@@ -77,3 +77,13 @@ test('the two pinned sections are short enough that the calculator comes sooner'
   const track = /\.inside-track \{ height: (\d+)vh/.exec(css)!;
   assert.ok(Number(track[1]) <= 200, 'report carousel at most 200vh');
 });
+
+test('polish: phone headline centred, small labels a size up, Stoplight scene clear, nav marks the right section', () => {
+  assert.match(css, /\.hero-h1 \{ font-size: clamp\(34px, 9\.6vw, 50px\); text-align: center; \}/);
+  assert.match(css, /\.t3d-label \{[^}]*font-size: 11px/);
+  const story = read('src/components/home/TriadStory.tsx');
+  assert.match(story, /active - i === 1 \? 0\.08 : 0/);
+  const nav = read('src/components/navigation/Nav.tsx');
+  assert.match(nav, /'framework', 'system', 'origins', 'calculator', 'inside', 'faq'/);
+  assert.doesNotMatch(nav, /id === 'calculator' && section === 'inside'/);
+});

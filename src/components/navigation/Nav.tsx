@@ -23,8 +23,9 @@ const NAV_LINKS = [
   { href: '/#faq',        label: 'FAQ',          id: 'faq'        },
 ] as const;
 
-// Sections of the homepage, in order. The scroll story belongs to "How it works".
-const HOME_SECTIONS = ['framework', 'system', 'calculator', 'inside', 'faq'] as const;
+// Sections of the homepage, in order. The scroll story and the origins primer belong to "How it works".
+// The report section has no link of its own, so nothing is marked while it is on screen.
+const HOME_SECTIONS = ['framework', 'system', 'origins', 'calculator', 'inside', 'faq'] as const;
 
 export default function Nav() {
   const pathname = usePathname();
@@ -57,13 +58,13 @@ export default function Nav() {
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) { if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id); }
       const first = HOME_SECTIONS.find((id) => seen.has(id)) ?? null;
-      setSection(first === 'system' ? 'framework' : first);
+      setSection(first === 'system' || first === 'origins' ? 'framework' : first);
     }, { rootMargin: '-45% 0px -50% 0px' });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [pathname]);
 
-  const isCurrent = (id: string) => (id === 'pricing' ? pathname === '/pricing' : pathname === '/' && (section === id || (id === 'calculator' && section === 'inside')));
+  const isCurrent = (id: string) => (id === 'pricing' ? pathname === '/pricing' : pathname === '/' && section === id);
 
   // ── Lock body scroll when menu open ───────────────────────────────────────
   useEffect(() => {
