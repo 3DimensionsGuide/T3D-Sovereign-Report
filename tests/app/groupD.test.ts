@@ -46,3 +46,20 @@ test('onboarding dims its stars behind text, and the privacy link is a quiet lin
   }
   assert.match(read('mobile/src/components/Screen.tsx'), /quietArt \? 0\.3 : 1/);
 });
+
+test('the tab icons: My Chart is the Triad triangle, Practice is a check-in, neither a caution sign nor a stoplight', () => {
+  const icons = read('mobile/src/components/TabIcons.tsx');
+  const chart = icons.slice(icons.indexOf("name === 'chart'"));
+  assert.match(chart, /<Polygon points="12,3\.5 20\.5,19 3\.5,19"/);
+  assert.doesNotMatch(chart, /<Line /, 'no bar down the middle');
+  const practice = icons.slice(icons.indexOf("name === 'practice'"), icons.indexOf("name === 'chart'"));
+  assert.match(practice, /<Path d="M8 12\.4 L10\.9 15\.2 L16\.2 9"/);
+  assert.equal((practice.match(/<Circle /g) ?? []).length, 0, 'no traffic-light lamps');
+});
+
+test('the portrait sparks are lens-coloured, not near-white', () => {
+  const c = read('mobile/src/components/TriadCircuit.tsx');
+  assert.doesNotMatch(c, /FFF6D6/);
+  assert.match(c, /const SPARK_LIFT = 0\.25;/);
+  assert.match(c, /sparkGradient=\{`url\(#s\$\{gradients\[i\]\.id\}\)`\}/);
+});

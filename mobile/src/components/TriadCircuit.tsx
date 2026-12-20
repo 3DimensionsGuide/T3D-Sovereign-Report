@@ -18,7 +18,11 @@ const AnimatedG = Animated.createAnimatedComponent(G);
 const AnimatedText = Animated.createAnimatedComponent(SvgText);
 
 const LENSES = [LENS_COLOR.vehicle, LENS_COLOR.road, LENS_COLOR.stoplight] as const;
-const SPARK = '#FFF6D6';
+/**
+ * How much white is mixed into a spark. The sparks were near-white and read as glitches on the flat style;
+ * now each one is its own lens colour, only lifted a little so it still reads as light.
+ */
+const SPARK_LIFT = 0.25;
 const PULSE_DASH = 9;
 const SPOKE_DASH = 5;
 
@@ -32,7 +36,7 @@ interface Clock {
 }
 
 /** One triangle edge: a trace that draws itself in, then carries a travelling spark. */
-function Edge({ trace, index, gradient, clock, animate }: { trace: Trace; index: number; gradient: string; clock: Clock; animate: boolean }) {
+function Edge({ trace, index, gradient, sparkGradient, clock, animate }: { trace: Trace; index: number; gradient: string; sparkGradient: string; clock: Clock; animate: boolean }) {
   const { on, t, surge } = clock;
   const len = trace.length;
   const base = useAnimatedProps(() => ({ strokeDashoffset: len * (1 - stagger(on.value, index, 3)) }));
@@ -40,7 +44,7 @@ function Edge({ trace, index, gradient, clock, animate }: { trace: Trace; index:
     const lit = clamp01((on.value - 0.55) * 4);
     return {
       strokeDashoffset: pulseOffset(wrap01(t.value + index / 3), len, PULSE_DASH),
-      strokeOpacity: lit * (0.9 + surge.value * 0.1),
+      strokeOpacity: lit * (0.75 + surge.value * 0.25),
       strokeWidth: 1.1 + surge.value * 1.2,
     };
   });
@@ -58,7 +62,7 @@ function Edge({ trace, index, gradient, clock, animate }: { trace: Trace; index:
       {animate ? (
         <>
           <AnimatedLine x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={LENSES[index]} strokeWidth={3} strokeLinecap="round" strokeDasharray={`${PULSE_DASH} ${len * 2}`} animatedProps={glow} />
-          <AnimatedLine x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={SPARK} strokeLinecap="round" strokeDasharray={`${PULSE_DASH} ${len * 2}`} animatedProps={spark} />
+          <AnimatedLine x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={sparkGradient} strokeLinecap="round" strokeDasharray={`${PULSE_DASH} ${len * 2}`} animatedProps={spark} />
         </>
       ) : null}
     </>
@@ -74,7 +78,7 @@ function Spoke({ trace, index, clock, animate }: { trace: Trace; index: number; 
   const padFade = useAnimatedProps(() => ({ fillOpacity: stagger(on.value, index, 3) }));
   const flow = useAnimatedProps(() => ({
     strokeDashoffset: pulseOffset(wrap01(t.value * 1.5 + 0.5 + index / 3), len, SPOKE_DASH),
-    strokeOpacity: clamp01((on.value - 0.7) * 3.3) * (0.95 + surge.value * 0.05),
+    strokeOpacity: clamp01((on.value - 0.7) * 3.3) * (0.8 + surge.value * 0.2),
     strokeWidth: 0.9 + surge.value * 1.1,
   }));
   const { from, to } = trace;
@@ -84,7 +88,7 @@ function Spoke({ trace, index, clock, animate }: { trace: Trace; index: number; 
       <AnimatedCircle cx={from.x} cy={from.y} r={0.95} fill={color} animatedProps={padFade} />
       <AnimatedCircle cx={to.x} cy={to.y} r={0.95} fill={color} animatedProps={padFade} />
       {animate ? (
-        <AnimatedLine x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={mixHex(color, '#FFFFFF', 0.55)} strokeLinecap="round" strokeDasharray={`${SPOKE_DASH} ${len * 2}`} animatedProps={flow} />
+        <AnimatedLine x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={mixHex(color, '#FFFFFF', SPARK_LIFT)} strokeLinecap="round" strokeDasharray={`${SPOKE_DASH} ${len * 2}`} animatedProps={flow} />
       ) : null}
     </>
   );
@@ -109,7 +113,7 @@ function Node({ at, index, kind, gid, clock, animate }: { at: Pt; index: number;
         {kind === 'diamond' ? <Polygon points={`${x},${y - 4.8} ${x + 4.8},${y} ${x},${y + 4.8} ${x - 4.8},${y}`} fill={`url(#${gid})`} /> : null}
         {kind === 'triangle' ? <Polygon points={`${x},${y - 4.8} ${x + 4.8},${y + 3.8} ${x - 4.8},${y + 3.8}`} fill={`url(#${gid})`} /> : null}
         {kind === 'dot' ? <Circle cx={x} cy={y} r={4.4} fill={`url(#${gid})`} /> : null}
-        <Circle cx={x - 1.3} cy={y - 1.6} r={0.9} fill="#FFFFFF" fillOpacity={0.55} />
+        <Circle cx={x - 1.3} cy={y - 1.6} r={0.9} fill="#FFFFFF" fillOpacity={0.3} />
       </AnimatedG>
     </>
   );
@@ -139,7 +143,7 @@ function Core({ clock, animate }: { clock: Clock; animate: boolean }) {
       <Circle cx={CORE.x} cy={CORE.y} r={CORE_RING} fill="none" stroke={colors.gold} strokeOpacity={0.28} strokeWidth={1.5} strokeDasharray="2.2 2.15" />
       <AnimatedCircle cx={CORE.x} cy={CORE.y} r={CORE_RING} fill="none" stroke={colors.gold} strokeWidth={1.5} strokeDasharray={`${C} ${C}`} animatedProps={charge} />
       {animate ? (
-        <AnimatedCircle cx={CORE.x} cy={CORE.y} r={CORE_RING} fill="none" stroke={SPARK} strokeWidth={2} strokeLinecap="round" strokeDasharray={`3.5 ${C}`} animatedProps={comet} />
+        <AnimatedCircle cx={CORE.x} cy={CORE.y} r={CORE_RING} fill="none" stroke={colors.sun} strokeWidth={2} strokeLinecap="round" strokeDasharray={`3.5 ${C}`} animatedProps={comet} />
       ) : null}
     </G>
     {/* Drawn inside the tilting layer so the glass of the core can never cover it. */}
@@ -221,6 +225,13 @@ export function TriadCircuit({ reduce, surge, paused = false }: Props) {
               <Stop offset="1" stopColor={g.c1} />
             </LinearGradient>
           ))}
+          {/* The same edge colours, lifted a little, for the spark that travels along each edge. */}
+          {gradients.map((g) => (
+            <LinearGradient key={`s${g.id}`} id={`s${g.id}`} gradientUnits="userSpaceOnUse" x1={g.a.x} y1={g.a.y} x2={g.b.x} y2={g.b.y}>
+              <Stop offset="0" stopColor={mixHex(g.c0, '#FFFFFF', SPARK_LIFT)} />
+              <Stop offset="1" stopColor={mixHex(g.c1, '#FFFFFF', SPARK_LIFT)} />
+            </LinearGradient>
+          ))}
           {LENSES.map((c, i) => (
             <RadialGradient key={i} id={id(`n${i}`)} cx="0.35" cy="0.3" r="0.8">
               <Stop offset="0" stopColor={mixHex(c, '#FFFFFF', 0.55)} />
@@ -243,7 +254,7 @@ export function TriadCircuit({ reduce, surge, paused = false }: Props) {
         <Polygon points={front} fill={colors.amethyst} fillOpacity={0.55} />
 
         {EDGES.map((e, i) => (
-          <Edge key={i} trace={e} index={i} gradient={`url(#${gradients[i].id})`} clock={clock} animate={animate} />
+          <Edge key={i} trace={e} index={i} gradient={`url(#${gradients[i].id})`} sparkGradient={`url(#s${gradients[i].id})`} clock={clock} animate={animate} />
         ))}
         {SPOKES.map((s, i) => (
           <Spoke key={i} trace={s} index={i} clock={clock} animate={animate} />

@@ -1,4 +1,4 @@
-import Svg, { Circle, Line, Path, Polygon, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
 import { colors } from '@/theme/tokens';
 
 export type TabName = 'today' | 'timeline' | 'readings' | 'practice' | 'chart';
@@ -39,19 +39,21 @@ export function TabIcon({ name, color, focused, size = 26 }: Props) {
           <Circle cx="17.6" cy="16.8" r="3.4" fill={fill} stroke={color} strokeWidth={sw} />
         </>
       ) : null}
+      {/* Practice: a daily check-in, a rounded square with a check. Not a traffic light, which is the Stoplight's. */}
       {name === 'practice' ? (
         <>
-          <Rect x="6.5" y="2.5" width="11" height="19" rx="3.5" fill={fill} stroke={color} strokeWidth={sw} />
-          <Circle cx="12" cy="7.6" r="1.7" fill={focused ? colors.obsidian : 'none'} stroke={focused ? colors.obsidian : color} strokeWidth={1.4} />
-          <Circle cx="12" cy="12" r="1.7" fill={focused ? colors.obsidian : 'none'} stroke={focused ? colors.obsidian : color} strokeWidth={1.4} />
-          <Circle cx="12" cy="16.4" r="1.7" fill={focused ? colors.obsidian : 'none'} stroke={focused ? colors.obsidian : color} strokeWidth={1.4} />
+          <Rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill={fill} stroke={color} strokeWidth={sw} />
+          <Path d="M8 12.4 L10.9 15.2 L16.2 9" fill="none" stroke={focused ? colors.obsidian : color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
         </>
       ) : null}
+      {/* My Chart: the T3D triangle with a point at each corner, the same shape as the portrait on the tab.
+          (The old diamond with a bar down it read as a caution sign.) */}
       {name === 'chart' ? (
         <>
-          <Polygon points="12,2.5 21.5,12 12,21.5 2.5,12" fill={fill} stroke={color} strokeWidth={sw} strokeLinejoin="round" />
-          <Line x1="12" y1="8" x2="12" y2="16" stroke={focused ? colors.obsidian : color} strokeWidth={1.4} strokeLinecap="round" />
-          <Rect x="0" y="0" width="0" height="0" />
+          <Polygon points="12,3.5 20.5,19 3.5,19" fill={fill} stroke={color} strokeWidth={sw} strokeLinejoin="round" />
+          <Circle cx="12" cy="3.5" r="2.1" fill={focused ? colors.obsidian : color} stroke={color} strokeWidth={1.2} />
+          <Circle cx="3.5" cy="19" r="2.1" fill={focused ? colors.obsidian : color} stroke={color} strokeWidth={1.2} />
+          <Circle cx="20.5" cy="19" r="2.1" fill={focused ? colors.obsidian : color} stroke={color} strokeWidth={1.2} />
         </>
       ) : null}
     </Svg>
