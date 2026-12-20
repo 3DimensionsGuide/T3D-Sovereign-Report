@@ -331,7 +331,7 @@ export default function TriadStory() {
 
   const cta = (
     <Link href="/#calculator" className="t3d-cta" style={{ width: 'auto', display: 'inline-flex', padding: isMobile ? '14px 28px' : '16px 40px', marginTop: isMobile ? 16 : 32 }}>
-      BEGIN CALCULATION
+      CALCULATE MY PROFILE
     </Link>
   );
 

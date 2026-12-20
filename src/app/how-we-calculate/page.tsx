@@ -91,7 +91,7 @@ export default function HowWeCalculatePage() {
           <div style={S.divider} />
           <p style={S.p}>
             <Link href="/#calculator" className="t3d-cta" style={{ display: 'inline-flex', padding: '16px 36px' }}>
-              CALCULATE YOUR CHART
+              CALCULATE MY PROFILE
             </Link>
           </p>
         </div>

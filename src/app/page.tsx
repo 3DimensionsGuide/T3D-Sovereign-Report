@@ -83,7 +83,8 @@ export default function HomePage() {
 
               <p className="hero-sub" style={{ animation: 'rise 0.8s var(--ease) 0.45s both' }}>
                 Three ancient systems. One precision instrument.<br />
-                Enter your birth details and see your Human Design Type, Life Path and birth chart. Free, in about a minute.
+                Enter your birth details and see your Human Design Type, Life Path and birth chart. Free, in about a minute.<br />
+                Add your email and get your chart pages as a free PDF.
               </p>
 
               <div className="hero-actions" style={{ animation: 'rise 0.8s var(--ease) 0.55s both', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -141,7 +142,6 @@ export default function HomePage() {
 
             {/* LEFT — Calculator panel */}
             <div style={{
-              overflow: 'auto',
               padding: 'clamp(28px,3.5vw,48px)',
               background: 'rgba(13,13,14,0.88)',
               backdropFilter: 'blur(10px)',
@@ -160,6 +160,9 @@ export default function HomePage() {
                 <p className="t3d-body" style={{ fontSize: 14 }}>
                   Free, instant, no credit card required.
                 </p>
+                <p className="t3d-body" style={{ fontSize: 14, marginTop: 6, color: 'var(--parchment-70)' }}>
+                  Add your email and we will send your free chart pages too: your Bodygraph, your four Pinnacles and your birth chart, as a PDF.
+                </p>
               </div>
 
               <div className="t3d-divider" style={{ marginBottom: 28 }} />
@@ -171,7 +174,7 @@ export default function HomePage() {
             </div>
 
             {/* RIGHT — Concept video */}
-            <div id="intro" style={{ scrollMarginTop: 72,
+            <div id="intro" className="calc-video" style={{ scrollMarginTop: 72,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
@@ -223,6 +226,32 @@ export default function HomePage() {
 
         <div className="t3d-divider" />
 
+        {/* Closing invitation: the page used to end on the questions. This is the free chart
+            pages offer, for whoever has read all the way down. */}
+        <section className="closing-band" aria-labelledby="closing-title">
+          <div className="closing-grid">
+            <div>
+              <p className="t3d-label" style={{ color: 'var(--amber)', marginBottom: 14 }}>Free with your calculation</p>
+              <h2 id="closing-title" className="t3d-h2" style={{ marginBottom: 16 }}>Your chart, on paper.</h2>
+              <p className="t3d-body" style={{ maxWidth: 460, marginBottom: 28 }}>
+                Run the calculator, add your email, and we will send your Bodygraph, your four Pinnacles
+                and your birth chart as a PDF. Free, and yours to keep.
+              </p>
+              <Link href="/#calculator" className="t3d-cta" style={{ width: 'auto', display: 'inline-flex', padding: '16px 40px' }}>
+                CALCULATE MY PROFILE
+              </Link>
+            </div>
+            <Image
+              src="/report/sample-pages.webp"
+              alt="The three free chart pages: a Bodygraph, the four Pinnacles and a birth chart wheel"
+              width={1399}
+              height={1000}
+              sizes="(max-width: 767px) 92vw, 560px"
+              style={{ width: '100%', height: 'auto' }}
+            />
+          </div>
+        </section>
+
 
 
       </main>
@@ -236,7 +265,7 @@ export default function HomePage() {
           paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         }}>
           <Link href="/#calculator" className="t3d-cta" style={{ borderRadius: 0 }}>
-            CALCULATE MY PROFILE — FREE
+            CALCULATE MY PROFILE
           </Link>
         </div>
       )}

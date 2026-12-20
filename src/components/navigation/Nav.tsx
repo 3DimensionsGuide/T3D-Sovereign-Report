@@ -171,7 +171,7 @@ export default function Nav() {
                 className="t3d-cta"
                 style={{ marginLeft: 12, width: 'auto', padding: '10px 20px', minHeight: 40 }}
               >
-                CALCULATE FREE
+                CALCULATE MY PROFILE
               </Link>
             </div>
           )}
@@ -289,7 +289,7 @@ export default function Nav() {
               className="t3d-cta"
               style={{ marginBottom: 24 }}
             >
-              CALCULATE MY PROFILE — FREE
+              CALCULATE MY PROFILE
             </Link>
             <p style={{
               fontFamily: "'DM Sans', sans-serif",

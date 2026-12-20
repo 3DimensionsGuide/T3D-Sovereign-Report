@@ -183,7 +183,7 @@ export default function WhatsInside() {
           key={page.src}
           role="listitem"
           className="inside-page"
-          style={{ opacity: pinned ? (i === active ? 1 : 0.55) : 1 }}
+          style={{ opacity: pinned ? (i === active ? 1 : 0.75) : 1 }}
         >
           <Image
             src={page.src}

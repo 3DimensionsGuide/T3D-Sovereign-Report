@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const read = (p: string) => readFileSync(p, 'utf8');
+const css = read('src/app/globals.css');
+const home = read('src/app/page.tsx');
+
+test('the calculator form is not boxed into a fixed height that can cut off its button', () => {
+  assert.doesNotMatch(css, /\.calc-grid \{[^}]*height: 84vh/);
+  assert.doesNotMatch(css, /\.calc-section \{[^}]*height: 150vh/);
+  const panel = home.slice(home.indexOf('LEFT — Calculator panel'), home.indexOf('<CalculatorForm />'));
+  assert.doesNotMatch(panel, /overflow: 'auto'/);
+  assert.match(home, /className="calc-video"/);
+});
+
+test('the main action has one name everywhere it appears', () => {
+  const files = ['src/app/page.tsx', 'src/components/navigation/Nav.tsx', 'src/components/home/TriadStory.tsx',
+    'src/app/how-we-calculate/page.tsx', 'src/app/tropical-vs-sidereal/page.tsx', 'src/app/human-design/[type]/page.tsx',
+    'src/components/calculator/CalculatorForm.tsx'];
+  for (const f of files) {
+    const s = read(f);
+    assert.doesNotMatch(s, /CALCULATE FREE|BEGIN CALCULATION|CALCULATE YOUR CHART|FIND YOUR TYPE FREE|MY PROFILE — FREE/, f);
+    assert.match(s, /CALCULATE MY PROFILE/, f);
+  }
+});
+
+test('the free chart pages are offered in the hero, by the calculator and at the end of the page', () => {
+  assert.match(home, /get your chart pages as a free PDF/);
+  assert.match(home, /we will send your free chart pages too/);
+  assert.match(home, /className="closing-band"/);
+  assert.match(home, /\/report\/sample-pages\.webp/);
+  assert.ok(existsSync('public/report/sample-pages.webp'));
+});

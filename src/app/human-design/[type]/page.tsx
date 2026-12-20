@@ -127,7 +127,7 @@ export default async function HumanDesignTypePage({ params }: Props) {
 
           <p style={S.p}>
             <Link href="/#calculator" className="t3d-cta" style={{ display: 'inline-flex', padding: '16px 36px' }}>
-              FIND YOUR TYPE FREE
+              CALCULATE MY PROFILE
             </Link>
           </p>
           <p style={S.p}>

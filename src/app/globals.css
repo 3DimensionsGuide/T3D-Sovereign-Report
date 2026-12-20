@@ -395,8 +395,11 @@ main:focus { outline: none; }
   line-height: 1.6; max-width: 40ch; margin: 0 0 26px;
 }
 .hero-actions { max-width: 320px; margin: 0; }
-.calc-section { height: 150vh; position: relative; }
-.calc-grid { position: sticky; top: 8vh; display: grid; grid-template-columns: 45% 1fr; gap: 0; height: 84vh; }
+.calc-section { position: relative; }
+/* The form grows as tall as it needs (it was boxed at 84vh with its own scrollbar, which cut off its
+   button on laptop screens). The video column is the part that stays in view while the form scrolls. */
+.calc-grid { position: relative; display: grid; grid-template-columns: 45% 1fr; gap: 0; align-items: stretch; }
+.calc-video { position: sticky; top: 72px; align-self: start; min-height: calc(100vh - 72px); }
 @media (max-width: 767px) {
   .hero-section { padding-top: 80px; padding-bottom: 48px; }
   .hero-col { width: 100%; text-align: center; }
@@ -404,8 +407,8 @@ main:focus { outline: none; }
   .hero-h1 { font-size: clamp(34px, 9.6vw, 50px); }
   .hero-sub { margin: 0 auto 26px; text-align: center; }
   .hero-actions { max-width: 100%; margin: 0 auto; }
-  .calc-section { height: auto; }
-  .calc-grid { position: relative; top: auto; grid-template-columns: 1fr; height: auto; }
+  .calc-grid { grid-template-columns: 1fr; }
+  .calc-video { position: relative; top: auto; min-height: 0; }
 }
 .hero-intro-link {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -725,4 +728,11 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .origins__bar, .origins__mark { transform: none !important; }
   .origins__caption { opacity: 1; transition: none; }
+}
+
+/* Closing invitation under the questions: the free chart pages offer. */
+.closing-band { padding: clamp(64px, 10vw, 120px) clamp(20px, 6vw, 96px); }
+.closing-grid { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+@media (max-width: 767px) {
+  .closing-grid { grid-template-columns: 1fr; }
 }
