@@ -59,20 +59,38 @@ export const fonts = {
   displayRegular: 'PlayfairDisplay_400Regular',
   displayItalic: 'PlayfairDisplay_400Regular_Italic',
   /** The guidance voice: soft italic for the lines that explain or invite, never for data or buttons. */
-  voice: 'CormorantGaramond_500Medium_Italic',
+  voice: 'PlayfairDisplay_400Regular_Italic',
   body: 'DMSans_400Regular',
   bodyMedium: 'DMSans_500Medium',
   bodyBold: 'DMSans_700Bold',
 } as const;
 
-/** The guidance voice as a ready-made text style, for the line under a page title. */
+/**
+ * The guidance voice as a ready-made text style, for the line under a page title. Playfair italic, the
+ * display face's own italic, so the app uses two typefaces (Playfair and DM Sans) instead of three. Keep these
+ * lines to two at most.
+ */
 export const guidance = {
-  fontFamily: 'CormorantGaramond_500Medium_Italic',
-  fontSize: 20,
-  lineHeight: 28,
-  letterSpacing: 0.3,
+  fontFamily: 'PlayfairDisplay_400Regular_Italic',
+  fontSize: 17,
+  lineHeight: 25,
   color: colors.parchmentMuted,
 } as const;
+
+/**
+ * The one small-label style (eyebrows, "What it means", card kickers): DM Sans Medium, sentence case, never
+ * all caps or tracked out. Set the color where it is used: muted by default, a lens text color when the
+ * label belongs to a lens.
+ */
+export const labelStyle = {
+  fontFamily: 'DMSans_500Medium',
+  fontSize: 13,
+  lineHeight: 18,
+  letterSpacing: 0.3,
+} as const;
+
+/** The three heading steps: a page title, a section title, a card title. */
+export const HEADING = { page: 32, section: 24, card: 20 } as const;
 
 /**
  * Equal-width digits, so numbers that change (days, counts, scores) do not shift the text around

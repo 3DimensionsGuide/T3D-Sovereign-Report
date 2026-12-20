@@ -1,10 +1,10 @@
 import { SIGN_GLYPH } from '@/lib/signGlyphs';
 import { StyleSheet, Text, View } from 'react-native';
 import { Disclosure } from '@/components/Disclosure';
-import { LensIcon } from '@/components/Lens';
+import { LENS_TEXT, LensIcon } from '@/components/Lens';
 import type { MoonDay, MoonDaySegment } from '@/lib/timelineTypes';
 import { ordinal } from '@/lib/skyText';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.timeline;
 
@@ -55,7 +55,6 @@ export function MoonToday({ day, dayLabel = null }: { day: MoonDay; dayLabel?: s
       {day.segments.map((s, i) => (
         <SignBlock key={`${s.sign}-${s.until}`} s={s} index={i} total={day.segments.length} dayWord={dayWord} />
       ))}
-      <Text style={styles.foot}>The Moon is weather, not a command. Your Strategy and Authority decide.</Text>
     </View>
   );
 }
@@ -63,12 +62,11 @@ export function MoonToday({ day, dayLabel = null }: { day: MoonDay; dayLabel?: s
 const styles = StyleSheet.create({
   panel: { gap: space.md, padding: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, backgroundColor: T.surface },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headText: { flex: 1, fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.stoplight },
+  headText: { flex: 1, fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
   block: { gap: 8 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule, paddingTop: space.md },
   when: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 24, color: colors.parchment },
-  label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold, marginTop: 4 },
+  title: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 24, color: colors.parchment },
+  label: { ...labelStyle, color: LENS_TEXT.stoplight, marginTop: 4 },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted },
-  foot: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
 });

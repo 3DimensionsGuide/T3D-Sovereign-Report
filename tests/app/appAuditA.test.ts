@@ -9,8 +9,9 @@ test('copy helpers: periods, plurals and the lamp tally', () => {
   assert.equal(withPeriod('Career and public role'), 'Career and public role.');
   assert.equal(withPeriod('Done.'), 'Done.');
   assert.equal(countOf(1, 'day', 'days'), '1 day');
-  assert.equal(ribbonSummary(21, 17, 1), '21 flow, 17 friction and 1 caution day.');
-  assert.equal(ribbonSummary(21, 17, 2), '21 flow, 17 friction and 2 caution days.');
+  // Arguments are Go, Pause, Slow counts; the sentence reads in lamp order.
+  assert.equal(ribbonSummary(21, 17, 1), '21 Go, 1 Slow and 17 Pause days.');
+  assert.equal(ribbonSummary(21, 1, 2), '21 Go, 2 Slow and 1 Pause day.');
   assert.equal(lampTallyText(['go', 'go', 'go']), 'All three lenses say Go.');
   assert.equal(lampTallyText(['pause', 'go', 'go']), 'Two lenses say Go, one says Pause.');
   assert.equal(lampTallyText(['slow', 'go']), 'One lens says Go, one says Slow.');

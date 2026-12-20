@@ -9,7 +9,7 @@ import { TriadCircuit, fireSurge } from '@/components/TriadCircuit';
 import { lensTap, tap } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { CORE, CORE_RING, CORNER_R, CORNER_S, CORNER_V } from '@/lib/triadCircuit';
-import { colors, fonts } from '@/theme/tokens';
+import { labelStyle, colors, fonts } from '@/theme/tokens';
 
 /**
  * The T3D triangle: one corner per lens, joined by lines that blend the lens colours.
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   top: { left: 0, right: 0, alignItems: 'center' },
   left: { left: 0, width: '46%' },
   right: { right: 0, width: '46%', alignItems: 'flex-end' },
-  lens: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.3 },
+  lens: { ...labelStyle },
   head: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 22, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   alignRight: { textAlign: 'right' },

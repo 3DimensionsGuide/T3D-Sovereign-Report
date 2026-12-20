@@ -1,9 +1,9 @@
 import { HexagramGlyph } from '@/components/HexagramGlyph';
 import { StyleSheet, Text, View } from 'react-native';
 import { Disclosure } from '@/components/Disclosure';
-import { LensIcon } from '@/components/Lens';
+import { LENS_TEXT, LensIcon } from '@/components/Lens';
 import type { GateToday, GateTodayResult, MoonChannel } from '@/lib/timelineTypes';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.timeline;
 
@@ -100,11 +100,8 @@ export function VehicleToday({ data, dayLabel = null }: { data: GateTodayResult;
           <Text style={styles.label}>Your anchor</Text>
           {data.strategy ? <Text style={styles.body}>{data.strategy}</Text> : null}
           {data.authority ? <Text style={styles.body}>{data.authority}</Text> : null}
-          <Text style={styles.foot}>Gates are conditions, not decisions. Your Strategy and Authority decide.</Text>
         </View>
-      ) : (
-        <Text style={styles.foot}>Gates are conditions, not decisions. Your Strategy and Authority decide.</Text>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -112,17 +109,16 @@ export function VehicleToday({ data, dayLabel = null }: { data: GateTodayResult;
 const styles = StyleSheet.create({
   panel: { gap: space.md, padding: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, backgroundColor: T.surface },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headText: { flex: 1, fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.vehicle },
+  headText: { flex: 1, fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
   gate: { gap: 8 },
   gateDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule, paddingTop: space.md },
   when: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   titleText: { flex: 1 },
-  gateTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 24, color: colors.parchment },
-  label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold, marginTop: 4 },
+  gateTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 24, color: colors.parchment },
+  label: { ...labelStyle, color: LENS_TEXT.vehicle, marginTop: 4 },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted },
   moonWrap: { gap: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule, paddingTop: space.md },
   moonHead: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 24, color: colors.parchment },
   anchor: { gap: 6 },
-  foot: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
 });

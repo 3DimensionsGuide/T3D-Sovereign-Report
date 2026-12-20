@@ -10,7 +10,7 @@ import { buildBodygraphChip } from '@/lib/bodygraphChip';
 import { lensTap } from '@/lib/haptics';
 import { useChartData } from '@/lib/useChartData';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, space } from '@/theme/tokens';
 
 /**
  * Your bodygraph in miniature. Defined centers are filled; today's Sun and Moon gates are marked when
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   figure: { position: 'relative' },
   text: { flex: 1, gap: 6 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: LENS_TEXT.vehicle, flexShrink: 1 },
+  title: { ...labelStyle, color: LENS_TEXT.vehicle, flexShrink: 1 },
   sentence: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },

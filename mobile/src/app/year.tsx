@@ -12,9 +12,10 @@ import { usePremium } from '@/lib/usePremium';
 import { useTimeline } from '@/lib/useTimeline';
 import { yearQuote } from '@/lib/skyText';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, heroCard, radius, space, TOUCH, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, heroCard, radius, space, TOUCH, guidance } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
+import { LENS_TEXT } from '@/components/Lens';
 function dayLabel(isoDay: string): string {
   const [y, m, d] = isoDay.split('-').map(Number);
   return new Date(y!, (m ?? 1) - 1, d ?? 1).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
@@ -41,9 +42,9 @@ export default function YearAheadScreen() {
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-            <Text style={styles.backText}>← BACK</Text>
+            <Text style={styles.backText}>← Back</Text>
           </Pressable>
-          <Text style={styles.eyebrow}>YOUR YEAR AHEAD</Text>
+          <Text style={styles.eyebrow}>Your year ahead</Text>
           <Text accessibilityRole="header" style={styles.title}>The year in one view</Text>
 
           {!premium ? (
@@ -67,12 +68,12 @@ export default function YearAheadScreen() {
                 Your year runs from {dayLabel(y.startsOn)} to {dayLabel(y.endsOn)}. You are {y.age}.
               </Text>
               <AccentView style={[styles.card, styles.heroCard, { borderLeftColor: colors.gold }]}>
-                <Text style={styles.cardEyebrow}>THE SHORT VERSION</Text>
+                <Text style={styles.cardEyebrow}>The short version</Text>
                 <Text style={styles.body}>{y.summary}</Text>
               </AccentView>
 
               <AccentView style={[styles.card, { borderLeftColor: colors.stoplight }]}>
-                <Text style={[styles.cardEyebrow, { color: colors.stoplight }]}>● THE TOPIC OF THE YEAR</Text>
+                <Text style={[styles.cardEyebrow, { color: LENS_TEXT.stoplight }]}>● The topic of the year</Text>
                 <Text accessibilityRole="header" style={styles.cardTitle}>
                   {y.topic.houseName} (house {y.topic.house}) in {y.topic.sign}
                 </Text>
@@ -82,7 +83,7 @@ export default function YearAheadScreen() {
               </AccentView>
 
               <AccentView style={[styles.card, { borderLeftColor: colors.road }]}>
-                <Text style={[styles.cardEyebrow, { color: colors.road }]}>▲ THE PACE OF THE YEAR</Text>
+                <Text style={[styles.cardEyebrow, { color: LENS_TEXT.road }]}>▲ The pace of the year</Text>
                 {y.pace.personalYear ? (
                   <>
                     <Text accessibilityRole="header" style={styles.cardTitle}>
@@ -95,7 +96,7 @@ export default function YearAheadScreen() {
               </AccentView>
 
               <AccentView style={[styles.card, { borderLeftColor: colors.vehicle }]}>
-                <Text style={[styles.cardEyebrow, { color: colors.vehicle }]}>◆ THE LONGER CHAPTER</Text>
+                <Text style={[styles.cardEyebrow, { color: LENS_TEXT.vehicle }]}>◆ The longer chapter</Text>
                 {y.chapter.items.length === 0 ? (
                   <Text style={styles.body}>{y.chapter.none}</Text>
                 ) : (
@@ -125,16 +126,16 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md },
   back: { minHeight: TOUCH - 4, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1.6, color: colors.parchmentMuted },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 3, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 34, lineHeight: 42, color: colors.parchment },
+  backText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   lede: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted },
   card: {
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   heroCard: { ...heroCard },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
+  cardEyebrow: { ...labelStyle, color: colors.parchmentMuted },
   cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: colors.parchmentMuted },

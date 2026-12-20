@@ -23,7 +23,7 @@ import { isFirstIntroduction } from '@/lib/firstTime';
 import { useCoachStore } from '@/store/useCoachStore';
 import { useJourneyStore } from '@/store/useJourneyStore';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, guidance } from '@/theme/tokens';
 
 const TITLES = ['What is your name?', 'When were you born?', 'Where were you born?'];
 // Two lines at most, so the Continue button stays on screen without scrolling.
@@ -580,10 +580,7 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   hero: { gap: space.md, paddingTop: space.lg },
-  stepNote: {
-    fontFamily: fonts.displayRegular, fontVariant: ['lining-nums'], fontSize: 13, letterSpacing: 3,
-    textTransform: 'uppercase', color: colors.parchmentMuted,
-  },
+  stepNote: { ...labelStyle, color: colors.parchmentMuted },
   progress: { flexDirection: 'row', gap: 6 },
   progressBar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.hairline },
   progressBarOn: { backgroundColor: colors.gold },

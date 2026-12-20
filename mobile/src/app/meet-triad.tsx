@@ -25,7 +25,7 @@ import { useLocalDate } from '@/lib/useLocalDate';
 import { usePremium } from '@/lib/usePremium';
 import { useMeetTriadHydrated, useMeetTriadStore } from '@/store/useMeetTriadStore';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, guidance } from '@/theme/tokens';
 
 function weekdayOf(key: string): string {
   const [y, m, d] = key.split('-').map(Number);
@@ -252,10 +252,10 @@ export default function MeetYourTriad() {
   return (
     <Screen scrollRef={scrollRef} scrollOffset={scrollOffset}>
       <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-        <Text style={styles.backText}>← BACK</Text>
+        <Text style={styles.backText}>← Back</Text>
       </Pressable>
       <FadeIn>
-        <Text style={styles.eyebrow}>MEET YOUR TRIAD</Text>
+        <Text style={styles.eyebrow}>Meet your Triad</Text>
         <Text accessibilityRole="header" style={styles.title}>Seven days, three lenses</Text>
         <Text style={guidance}>
           One stop opens each day. Day {now} of {TOTAL_DAYS} · {doneCount} done.
@@ -325,8 +325,8 @@ export default function MeetYourTriad() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   back: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 1.6, color: colors.gold },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 2, color: colors.parchmentMuted },
+  backText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.3, color: colors.gold },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment, marginTop: 4 },
   sub: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted, marginTop: 6 },
   card: {
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
   glyph: { width: 30, alignItems: 'center' },
   trio: { flexDirection: 'row', gap: 1, width: 30, justifyContent: 'center' },
-  dayLabel: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3 },
+  dayLabel: { ...labelStyle },
   stopTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
   statusCol: { alignItems: 'center', gap: 2, minWidth: 64 },
   statusWord: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchment, textAlign: 'center' },
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   check: { gap: 4, borderLeftWidth: 2, borderLeftColor: colors.hairline, paddingLeft: space.md },
   checkHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   checkStep: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold, width: 14 },
-  checkLens: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3 },
+  checkLens: { ...labelStyle },
   checkWord: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 'auto' },
   checkWordText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
   checkQuestion: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: colors.parchment },

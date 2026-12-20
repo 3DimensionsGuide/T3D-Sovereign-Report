@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
-import { colors } from '@/theme/tokens';
+import { colors, labelStyle } from '@/theme/tokens';
 
 /**
  * The T3D shape language. Every lens and every signal has its own shape AND colour,
@@ -39,9 +39,25 @@ export const SIGNAL_LABEL: Record<SignalKind, string> = {
   neutral: 'Neutral',
 };
 
-/** Signal colours are not lens colours: flow is a calm teal, friction a warm coral, caution the gold. */
+/**
+ * The words for a signal when it is about timing: today's sky and the days ahead read against your chart.
+ * These match the signal lamp (Go = ringed check, Slow = hexagon, Pause = square with a bar), so the whole app
+ * says Go, Slow and Pause. SIGNAL_LABEL keeps Flow and Friction for aspects inside the birth chart itself,
+ * which describe how two of your own planets get along, not timing.
+ */
+export const TIMING_LABEL: Record<SignalKind, string> = {
+  flow: 'Go',
+  friction: 'Pause',
+  caution: 'Slow',
+  neutral: 'Neutral',
+};
+
+/**
+ * Signal colours: one green and one light red, the same tints as the Road and Stoplight text, and the sun
+ * gold for Slow. Shape and word always come with them, so a signal never leans on colour alone.
+ */
 export const SIGNAL_COLOR: Record<SignalKind, string> = {
-  flow: '#4FD1B5',
+  flow: '#5BD08F',
   friction: '#F79A95',
   caution: colors.sun,
   neutral: colors.parchmentMuted,
@@ -125,5 +141,5 @@ export function LensLabel({ lens, children }: { lens: LensName; children: ReactN
 
 const labelStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  text: { fontFamily: 'DMSans_700Bold', fontSize: 13, letterSpacing: 0.3 },
+  text: { ...labelStyle },
 });

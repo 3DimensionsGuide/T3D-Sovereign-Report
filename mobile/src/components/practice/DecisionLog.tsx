@@ -11,7 +11,7 @@ import { localDateString } from '@/lib/useTimeline';
 import { splitRecentDecisions } from '@/lib/decisionRecent';
 import { animateLayout } from '@/lib/motion';
 import { usePracticeStore, type Decision, type Followed, type Outcome } from '@/store/usePracticeStore';
-import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 
 const T = themes.practice;
 
@@ -61,9 +61,9 @@ function Closer({ decision }: { decision: Decision }) {
   const [note, setNote] = useState('');
   return (
     <View style={styles.closer}>
-      <Text style={styles.closerLabel}>WHAT HAPPENED?</Text>
+      <Text style={styles.closerLabel}>What happened?</Text>
       <Pick options={FOLLOWED} value={followed} onChange={setFollowed} />
-      <Text style={styles.closerLabel}>HOW DOES IT FEEL NOW?</Text>
+      <Text style={styles.closerLabel}>How does it feel now?</Text>
       <Pick options={OUTCOMES} value={outcome} onChange={setOutcome} />
       <Field label="A note (optional)" value={note} onChangeText={setNote} maxLength={200} returnKeyType="done" />
       <GoldButton
@@ -86,7 +86,7 @@ function DecisionCard({ decision, verdicts }: { decision: Decision; verdicts: Pr
     <View style={[styles.card, due && { borderColor: colors.gold }]}>
       <View style={styles.cardTop}>
         <Text style={styles.date}>{formatDate(decision.createdAt)}</Text>
-        <Text style={styles.status}>{decision.closed ? 'CLOSED' : due ? 'TIME TO LOOK AGAIN' : 'OPEN'}</Text>
+        <Text style={styles.status}>{decision.closed ? 'Closed' : due ? 'Time to look again' : 'Open'}</Text>
       </View>
       <Text style={styles.decisionText}>{decision.text}</Text>
       {VERDICT_LAMP[decision.verdict as VerdictKey] ? (
@@ -138,7 +138,7 @@ function Pattern({ decisions }: { decisions: Decision[] }) {
   const otherRate = rate('other');
   return (
     <View style={styles.pattern}>
-      <Text style={styles.closerLabel}>YOUR PATTERN SO FAR</Text>
+      <Text style={styles.closerLabel}>Your pattern so far</Text>
       {followedRate ? <Text style={styles.body}>When you followed your checks: {followedRate}.</Text> : null}
       {otherRate ? <Text style={styles.body}>When you went another way: {otherRate}.</Text> : null}
       <Text style={styles.small}>Counts only, from your own entries. A small sample says little, so keep logging.</Text>
@@ -195,15 +195,15 @@ const styles = StyleSheet.create({
   card: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 12 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between' },
   date: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
-  status: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  status: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   decisionText: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 25, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   lampLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   lampWord: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   closer: { gap: 12 },
-  closerLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted },
+  closerLabel: { ...labelStyle, color: colors.parchmentMuted },
   pickRow: { gap: 8 },
   pick: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: T.edge },
   pickText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },

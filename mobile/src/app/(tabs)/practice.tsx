@@ -7,12 +7,11 @@ import { DecideFlow } from '@/components/practice/DecideFlow';
 import { DecisionLog } from '@/components/practice/DecisionLog';
 import { SevenDay } from '@/components/practice/SevenDay';
 import { Together } from '@/components/practice/Together';
-import { LensLabel } from '@/components/Lens';
 import { PremiumGate } from '@/components/PremiumGate';
 import { usePractice } from '@/lib/usePractice';
 import { usePremium } from '@/lib/usePremium';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, space, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, space, guidance } from '@/theme/tokens';
 
 type Mode = 'decide' | 'together' | 'log' | 'week';
 
@@ -40,7 +39,7 @@ export default function Practice() {
   return (
     <Screen room="ritual" refreshing={refreshing} onRefresh={refresh}>
       <View style={styles.head}>
-        <LensLabel lens="vehicle">Put it to work</LensLabel>
+        <Text style={styles.eyebrow}>Put it to work</Text>
         <Text accessibilityRole="header" style={styles.title}>Practice</Text>
         <Text style={guidance}>Decide through your design. Everything you write stays on this phone.</Text>
       </View>
@@ -68,6 +67,8 @@ export default function Practice() {
 }
 
 const styles = StyleSheet.create({
+  // A plain label: Practice spans all three lenses, so it borrows none of their symbols.
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   head: { gap: 6, paddingTop: space.lg, paddingBottom: space.sm },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   explain: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },

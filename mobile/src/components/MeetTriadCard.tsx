@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   },
   shapes: { flexDirection: 'row', gap: 4 },
   text: { flex: 1, gap: 2 },
-  title: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
+  title: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold },
   line: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchment },
   chevron: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.gold },
 });

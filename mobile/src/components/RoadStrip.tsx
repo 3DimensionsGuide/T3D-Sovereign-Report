@@ -8,7 +8,7 @@ import { lensTap } from '@/lib/haptics';
 import { buildRoadStrip } from '@/lib/roadStrip';
 import { useNumerology } from '@/lib/useNumerology';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 interface Props {
   /** The calendar day being shown, YYYY-MM-DD. */
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     padding: space.lg, gap: space.sm,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  lens: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, flexShrink: 1 },
+  lens: { ...labelStyle, flexShrink: 1 },
   stripWrap: { gap: 4, paddingTop: space.xs },
   strip: { flexDirection: 'row', gap: 3 },
   segment: {

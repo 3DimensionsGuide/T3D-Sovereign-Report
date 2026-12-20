@@ -4,7 +4,7 @@ import { Pressable } from '@/components/Pressable';
 import { select } from '@/lib/haptics';
 import { Term } from '@/components/Explain';
 import { LensIcon, lensFromGlyph } from '@/components/Lens';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 export interface TriadRow {
@@ -21,7 +21,7 @@ interface Props {
   accent: string;
   /** Shape glyph — a second signal beyond color. */
   glyph: string;
-  metaphor: 'THE VEHICLE' | 'THE ROAD' | 'THE STOPLIGHT';
+  metaphor: 'The Vehicle' | 'The Road' | 'The Stoplight';
   system: string;
   rows: TriadRow[];
   /** Further rows kept behind a tap, so the card stays short. */
@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
   linkText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   glyph: { fontSize: 24 },
-  metaphor: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
-  system: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, color: colors.parchment },
+  metaphor: { ...labelStyle, color: colors.parchmentMuted },
+  system: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   rows: { gap: 10 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.md },
   rowLabel: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, flexShrink: 0 },

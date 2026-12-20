@@ -36,7 +36,9 @@ test('each tab is its own room, with its own light', () => {
 });
 
 test('the guidance voice is loaded and used under page titles; changing digits use equal-width numbers', () => {
-  assert.match(read('mobile/src/app/_layout.tsx'), /CormorantGaramond_500Medium_Italic,/);
+  // The guidance voice is Playfair's own italic, so the app loads two typefaces, not three.
+  assert.match(read('mobile/src/app/_layout.tsx'), /PlayfairDisplay_400Regular_Italic,/);
+  assert.doesNotMatch(read('mobile/src/app/_layout.tsx'), /Cormorant/);
   for (const f of ['(tabs)/today', '(tabs)/timeline', '(tabs)/readings', '(tabs)/practice', 'glossary', 'year', 'method', 'meet-triad']) {
     assert.match(read(`mobile/src/app/${f}.tsx`), /style=\{guidance\}/, `${f} uses the guidance voice`);
   }

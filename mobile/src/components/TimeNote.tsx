@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.timeline;
 
@@ -17,7 +17,7 @@ export function TimeNote({ scope }: { scope: keyof typeof COPY }) {
   if (!profile || profile.birthTimeKnown !== false) return null;
   return (
     <View accessibilityRole="alert" style={styles.box}>
-      <Text style={styles.label}>◇  APPROXIMATE · NO BIRTH TIME</Text>
+      <Text style={styles.label}>◇  Approximate: no birth time</Text>
       <Text style={styles.body}>{COPY[scope]}</Text>
     </View>
   );
@@ -28,6 +28,6 @@ const styles = StyleSheet.create({
     gap: 6, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.gold,
     backgroundColor: T.surface,
   },
-  label: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted },
+  label: { ...labelStyle, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchment },
 });

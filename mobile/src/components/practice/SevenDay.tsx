@@ -7,7 +7,7 @@ import { GoldButton } from '@/components/GoldButton';
 import type { PracticeData } from '@/lib/practiceTypes';
 import { localDateString } from '@/lib/useTimeline';
 import { addDays, daysBetween, usePracticeStore } from '@/store/usePracticeStore';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.practice;
 
@@ -188,9 +188,9 @@ export function SevenDay({ data }: { data: PracticeData }) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 14 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
+  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pathLine: { position: 'absolute', left: 20, right: 20, top: 19, height: 2, backgroundColor: colors.hairline },

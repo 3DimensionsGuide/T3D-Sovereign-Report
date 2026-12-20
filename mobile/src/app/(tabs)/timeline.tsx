@@ -16,14 +16,14 @@ import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { Segmented } from '@/components/Segmented';
 import { aspectWord, bodyName, capFirst, houseTheme, natalName, ordinal } from '@/lib/skyText';
 import { withPeriod } from '@/lib/copyText';
-import { LENS_TEXT, LensIcon, LensLabel, SIGNAL_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
+import { LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
 import { CycleBar, SpineAxis, SpineKey, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
 import type { ActiveSeason, CycleWindow, TimelineEvent, TimelineKind, TimelineResult } from '@/lib/timelineTypes';
 import { useTimeline } from '@/lib/useTimeline';
 import { OfflineNote } from '@/components/OfflineNote';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, guidance, themes, TOUCH } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, guidance, themes, TOUCH } from '@/theme/tokens';
 import { animateLayout } from '@/lib/motion';
 import { Chevron } from '@/components/Chevron';
 import { LockIcon } from '@/components/LockIcon';
@@ -88,6 +88,17 @@ const KIND_GLYPH: Record<TimelineKind, string> = {
   gate: '◆',
 };
 
+/** Each event's icon takes its lens color: gates are the Vehicle, everything in the sky is the Stoplight. */
+const KIND_COLOR: Record<TimelineKind, string> = {
+  lunation: LENS_TEXT.stoplight,
+  eclipse: LENS_TEXT.stoplight,
+  station: LENS_TEXT.stoplight,
+  ingress: LENS_TEXT.stoplight,
+  transit: LENS_TEXT.stoplight,
+  return: LENS_TEXT.stoplight,
+  gate: LENS_TEXT.vehicle,
+};
+
 const CONTACT_LABEL: Record<NonNullable<TimelineEvent['contact']>, string> = {
   electromagnetic: 'Completes your channel',
   companionship: 'A channel you hold',
@@ -102,7 +113,7 @@ function NatureTag({ nature }: { nature: ActiveSeason['nature'] }) {
   return (
     <View style={styles.natureTag}>
       <SignalMarker kind={NATURE_KIND[nature]} size={14} />
-      <Text style={styles.natureWord}>{SIGNAL_LABEL[NATURE_KIND[nature]]}</Text>
+      <Text style={styles.natureWord}>{TIMING_LABEL[NATURE_KIND[nature]]}</Text>
     </View>
   );
 }
@@ -151,7 +162,7 @@ function Panel({ children, label, lens }: { children: React.ReactNode; label: st
     <View style={styles.panel}>
       <View style={styles.panelHead}>
         <LensIcon lens={lens} size={13} />
-        <Text accessibilityRole="header" style={[styles.panelLabel, { color: LENS_TEXT[lens] }]}>{label}</Text>
+        <Text accessibilityRole="header" style={styles.panelLabel}>{label}</Text>
       </View>
       {children}
     </View>
@@ -247,7 +258,7 @@ function EventRow({ e, open, onToggle, locked, future }: { e: TimelineEvent; ope
       style={({ pressed }) => [styles.event, pressed && styles.eventPressed]}
     >
       <View style={styles.eventHead}>
-        <Text style={styles.eventGlyph}>{KIND_GLYPH[e.kind]}</Text>
+        <Text style={[styles.eventGlyph, { color: KIND_COLOR[e.kind] }]}>{KIND_GLYPH[e.kind]}</Text>
         <View style={styles.eventTitleWrap}>
           <Text style={styles.eventKind}>{KIND_LABEL[e.kind]} · {timeOf(e.at)}</Text>
           <Text style={styles.eventTitle}>{e.title}</Text>
@@ -259,7 +270,7 @@ function EventRow({ e, open, onToggle, locked, future }: { e: TimelineEvent; ope
       ) : null}
       {e.kind === 'gate' && e.contact ? (
         <View style={styles.natureTag}>
-          <Text style={styles.contactGlyph}>{e.contact === 'electromagnetic' ? '✦' : e.contact === 'amplified' ? '▲' : '●'}</Text>
+          <Text style={styles.contactGlyph}>{e.contact === 'electromagnetic' ? '✦' : e.contact === 'amplified' ? '◇' : '◆'}</Text>
           <Text style={styles.natureWord}>{CONTACT_LABEL[e.contact]}</Text>
         </View>
       ) : null}
@@ -432,9 +443,9 @@ export default function Timeline() {
     >
       <FadeIn>
         <View style={styles.header}>
-          <LensLabel lens="road">The road ahead</LensLabel>
+          <Text style={styles.eyebrow}>The road ahead</Text>
           <Text accessibilityRole="header" style={styles.title}>Timeline</Text>
-          <Text style={guidance}>This week first, measured against your own chart. Later weeks and months open further down.</Text>
+          <Text style={guidance}>Your next 60 days, read against your own chart.</Text>
         </View>
       </FadeIn>
 
@@ -556,7 +567,7 @@ export default function Timeline() {
               </>
             ) : (
               <Text style={styles.sub}>
-                The Sun in every new gate, and the days the Moon completes one of your channels. Conditions, not decisions: your Strategy and Authority decide.
+                The Sun in every new gate, and the days the Moon completes one of your channels.
               </Text>
             )
           ) : (
@@ -665,7 +676,7 @@ const styles = StyleSheet.create({
   showMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   showMoreText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.gold },
   header: { gap: 6, paddingTop: space.lg, paddingBottom: space.sm },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 3, color: colors.parchmentMuted },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   center: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl },
@@ -679,12 +690,12 @@ const styles = StyleSheet.create({
     borderColor: T.edge,
   },
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  panelLabel: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26 },
+  panelLabel: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
   natureTag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   contactGlyph: { fontSize: 13, color: colors.vehicle },
-  natureWord: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchment },
+  natureWord: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
   block: { gap: 4 },
-  blockTitle: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.parchment },
+  blockTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   blockBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   footnote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   day: { gap: space.sm, marginTop: space.sm, marginLeft: 8, paddingLeft: 18, borderLeftWidth: 2, borderLeftColor: 'rgba(31,138,77,0.55)' },
@@ -708,7 +719,7 @@ const styles = StyleSheet.create({
   },
   eventPressed: { backgroundColor: T.surface },
   eventHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  eventGlyph: { width: 28, fontSize: 22, color: colors.gold, textAlign: 'center' },
+  eventGlyph: { width: 28, fontSize: 22, textAlign: 'center' },
   eventTitleWrap: { flex: 1, gap: 2 },
   eventKind: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   eventTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 23, color: colors.parchment },

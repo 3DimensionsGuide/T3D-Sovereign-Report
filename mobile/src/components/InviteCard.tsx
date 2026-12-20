@@ -6,7 +6,7 @@ import { inviteMessage } from '@/lib/invite';
 import { success } from '@/lib/haptics';
 import { trackAction } from '@/lib/track';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 /**
  * Invite someone to compare charts. The link carries no birth details; the friend adds their own birth date and
@@ -38,7 +38,7 @@ export function InviteCard() {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>INVITE SOMEONE</Text>
+      <Text style={styles.eyebrow}>Invite someone</Text>
       <Text accessibilityRole="header" style={styles.title}>See how your charts fit together</Text>
       <Text style={styles.body}>
         Send a link. Your friend adds their birth date and sees how the two of you decide, connect and move through time.
@@ -64,8 +64,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
     borderColor: colors.goldEdge, padding: space.lg, gap: space.md,
   },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 52 },
   label: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },

@@ -28,7 +28,7 @@ import { useChartData } from '@/lib/useChartData';
 import { formatLongitude } from '@/lib/api';
 import { useT3DStore } from '@/store/useT3DStore';
 import { TriadEdge } from '@/components/TriadEdge';
-import { colors, fonts, guidance, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, guidance, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.chart;
 
@@ -70,7 +70,7 @@ export default function Chart() {
     <Screen room="observatory" refreshing={drawing.refreshing} onRefresh={drawing.refresh}>
       <FadeIn>
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>YOUR T3D CHART</Text>
+          <Text style={styles.eyebrow}>Your T3D chart</Text>
           <Text accessibilityRole="header" style={styles.name}>
             {[profile.firstName, profile.middleName, profile.lastName].filter(Boolean).join(' ')}
           </Text>
@@ -95,7 +95,7 @@ export default function Chart() {
         <TriadCard
           accent={colors.vehicle}
           glyph="◆"
-          metaphor="THE VEHICLE"
+          metaphor="The Vehicle"
           system="Human Design"
           drawing={drawing.data ? <MiniBody definedCenters={drawing.data.humanDesign.definedCenters} /> : undefined}
           rows={[
@@ -114,7 +114,7 @@ export default function Chart() {
         <TriadCard
           accent={colors.road}
           glyph="▲"
-          metaphor="THE ROAD"
+          metaphor="The Road"
           system="Numerology"
           drawing={<MiniRoad />}
           rows={[
@@ -141,7 +141,7 @@ export default function Chart() {
         <TriadCard
           accent={colors.stoplight}
           glyph="●"
-          metaphor="THE STOPLIGHT"
+          metaphor="The Stoplight"
           system="Astrology"
           drawing={<MiniWheel astro={astro} />}
           rows={[
@@ -229,8 +229,8 @@ export default function Chart() {
 
 const styles = StyleSheet.create({
   header: { gap: 6, paddingTop: space.lg, paddingBottom: space.sm },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 3, color: colors.parchmentMuted },
-  name: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 34, lineHeight: 42, color: colors.parchment },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  name: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   meta: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted, marginTop: space.sm },
   moreStack: { gap: space.md },

@@ -38,7 +38,7 @@ import { TransitMiniWheel } from '@/components/TransitMiniWheel';
 import { NumberBadge } from '@/components/NumberBadge';
 import { hasWheelPositions, MAX_WHEEL_CHORDS } from '@/lib/transitWheel';
 import { select } from '@/lib/haptics';
-import { SIGNAL_COLOR, SIGNAL_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
+import { SIGNAL_COLOR, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
 import type { TriadToday } from '@/lib/triadTypes';
 import { TransitSheet } from '@/components/TransitSheet';
 import { aspectId, natalId, planetId } from '@/lib/termIds';
@@ -46,7 +46,7 @@ import { PremiumGate } from '@/components/PremiumGate';
 import { isTimingLocked } from '@/lib/premiumGates';
 import { usePremium } from '@/lib/usePremium';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, guidance } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 
@@ -88,7 +88,7 @@ function TransitRow({
     <Pressable
       ref={innerRef}
       accessibilityRole="button"
-      accessibilityLabel={`${number ? `Number ${number}. ` : ''}${phrase}. ${SIGNAL_LABEL[NATURE_KIND[hit.nature]]}. ${detail}. Opens the full meaning.`}
+      accessibilityLabel={`${number ? `Number ${number}. ` : ''}${phrase}. ${TIMING_LABEL[NATURE_KIND[hit.nature]]}. ${detail}. Opens the full meaning.`}
       onPress={() => onSelect(hit)}
       style={({ pressed }) => [styles.transitRow, hit.nature === 'friction' && styles.transitFriction, focused && styles.transitFocused, pressed && { opacity: 0.8 }]}
     >
@@ -103,7 +103,7 @@ function TransitRow({
       <Text style={styles.transitDetail}>{detail}</Text>
       <View style={styles.transitNatureRow}>
         <SignalMarker kind={NATURE_KIND[hit.nature]} size={14} />
-        <Text style={styles.transitNature}>{SIGNAL_LABEL[NATURE_KIND[hit.nature]]}</Text>
+        <Text style={styles.transitNature}>{TIMING_LABEL[NATURE_KIND[hit.nature]]}</Text>
       </View>
       <Text style={styles.transitMore}>TAP FOR FULL MEANING ›</Text>
     </Pressable>
@@ -254,7 +254,7 @@ export default function Today() {
   });
   const relation = isToday
     ? null
-    : localDateString(shown) < liveDate ? 'A DAY GONE BY' : 'A DAY AHEAD';
+    : localDateString(shown) < liveDate ? 'A day gone by' : 'A day ahead';
   const locked = isTimingLocked(shown, premium);
   const dayWord = isToday ? 'today' : 'this day';
   const scrollRef = useRef<ScrollView | null>(null);
@@ -289,7 +289,7 @@ export default function Today() {
       <FadeIn>
         <View style={styles.header}>
           <View style={styles.eyebrowRow}>
-            <Text style={[styles.eyebrow, styles.flexText]}>{isToday ? 'TODAY\u2019S SKY' : `THE SKY · ${relation}`}</Text>
+            <Text style={[styles.eyebrow, styles.flexText]}>{isToday ? 'Today\u2019s sky' : relation}</Text>
             {/* The person's own seal: a lens they have no data for is drawn hollow. */}
             <TriadSeal
               size={36}
@@ -449,7 +449,7 @@ export default function Today() {
           {!triad ? (
           <FadeIn delay={320}>
             <AccentView style={[styles.card, { borderLeftColor: colors.vehicle }]}>
-              <Text style={styles.cardEyebrow}>YOUR VEHICLE DECIDES</Text>
+              <Text style={styles.cardEyebrow}>Your Vehicle decides</Text>
               {today.vehicle.type ? (
                 <Text style={styles.cardTitle}>{today.vehicle.type}</Text>
               ) : null}
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
   },
   stepText: { fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 32, color: colors.gold },
   pickerWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 52 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 3, color: colors.parchmentMuted },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   center: { alignItems: 'center', gap: space.sm, paddingVertical: space.xl },
@@ -493,12 +493,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
     borderColor: colors.hairline, borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
-  cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, color: colors.parchment },
+  cardEyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },
   sectionHead: { gap: 4, marginTop: space.sm, marginBottom: space.sm },
-  sectionTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, color: colors.parchment },
+  sectionTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   transitList: { gap: 10 },
   showAll: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   showAllText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
@@ -512,6 +512,6 @@ const styles = StyleSheet.create({
   transitHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   transitPhrase: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   transitDetail: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
-  transitMore: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted, marginTop: 2 },
-  transitNature: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchment },
+  transitMore: { ...labelStyle, color: colors.parchmentMuted, marginTop: 2 },
+  transitNature: { ...labelStyle, color: colors.parchment },
 });

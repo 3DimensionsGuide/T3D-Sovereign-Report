@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Chevron } from '@/components/Chevron';
-import { LensIcon, SIGNAL_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
+import { LensIcon, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
 import { LockIcon } from '@/components/LockIcon';
 import { Pressable } from '@/components/Pressable';
 import { select } from '@/lib/haptics';
@@ -9,7 +9,7 @@ import { animateLayout } from '@/lib/motion';
 import { gateReadingForDay } from '@/lib/gateDay';
 import { isEventLocked } from '@/lib/timelineLock';
 import type { TimelineEvent, TimelineResult } from '@/lib/timelineTypes';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.timeline;
 
@@ -57,13 +57,13 @@ export function DayDetail({ data, index, dayKey, todayKey, premium, events, sign
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: open }}
-                accessibilityLabel={`${e.title}${s ? `, ${SIGNAL_LABEL[s]}` : ''}. ${locked ? 'Part of Premium.' : open ? 'Expanded.' : 'Double tap to read what it means.'}`}
+                accessibilityLabel={`${e.title}${s ? `, ${TIMING_LABEL[s]}` : ''}. ${locked ? 'Part of Premium.' : open ? 'Expanded.' : 'Double tap to read what it means.'}`}
                 onPress={() => toggle(e.id)}
                 style={styles.row}
               >
                 <View style={styles.rowHead}>
                   {s ? <SignalMarker kind={s} size={15} /> : e.kind === 'gate' ? <LensIcon lens="vehicle" size={14} /> : <View style={styles.noMarker} />}
-                  <Text maxFontSizeMultiplier={1.15} style={styles.rowText}>{e.title}{s ? ` · ${SIGNAL_LABEL[s]}` : ''}</Text>
+                  <Text maxFontSizeMultiplier={1.15} style={styles.rowText}>{e.title}{s ? ` · ${TIMING_LABEL[s]}` : ''}</Text>
                   {locked ? <LockIcon size={16} /> : <Chevron open={open} style={styles.chevron} />}
                 </View>
               </Pressable>
@@ -107,7 +107,7 @@ export function DayDetail({ data, index, dayKey, todayKey, premium, events, sign
 
 const styles = StyleSheet.create({
   detail: { gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: T.surface, borderWidth: 1, borderColor: T.edge },
-  title: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment, marginBottom: 2 },
+  title: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment, marginBottom: 2 },
   row: { minHeight: 48, justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchment },
@@ -116,6 +116,6 @@ const styles = StyleSheet.create({
   quiet: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   body: { gap: 6, paddingBottom: space.sm },
   bodyText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
-  label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold, marginTop: 4 },
+  label: { ...labelStyle, color: colors.parchment, marginTop: 4 },
   lockNote: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.gold, paddingBottom: space.sm },
 });

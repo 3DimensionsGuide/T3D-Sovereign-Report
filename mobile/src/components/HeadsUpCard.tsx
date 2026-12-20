@@ -5,7 +5,7 @@ import { toast } from '@/lib/toast';
 import { setAlertOn } from '@/lib/reminder';
 import type { AlertKind } from '@/lib/personalAlerts';
 import { useReminderStore } from '@/store/useReminderStore';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 const ROWS: { kind: AlertKind; label: string; detail: string }[] = [
   { kind: 'gate', label: 'The Sun changes gate', detail: 'About every six days. Your gate for the stretch ahead.' },
@@ -34,7 +34,7 @@ export function HeadsUpCard() {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>SKY HEADS-UPS</Text>
+      <Text style={styles.eyebrow}>Sky heads-ups</Text>
       <Text style={styles.body}>
         A quiet note when something in your own timing changes. Each one says what the sky is doing and nothing
         about your day. Nothing comes between 10 at night and 7 in the morning.
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
     borderColor: colors.hairline, padding: space.lg, gap: space.md,
   },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 56 },
   text: { flex: 1, gap: 2 },

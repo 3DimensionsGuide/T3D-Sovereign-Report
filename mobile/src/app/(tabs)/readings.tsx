@@ -14,7 +14,7 @@ import { StickyMiniWheel } from '@/components/readings/StickyMiniWheel';
 import { VehicleReading } from '@/components/readings/VehicleReading';
 import { nextFocus } from '@/lib/bodygraphFocus';
 import { nextOpenCard } from '@/lib/pinnedBar';
-import { colors, fonts, space, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, space, guidance } from '@/theme/tokens';
 
 const OPTIONS = [
   { value: 'vehicle', label: 'Vehicle', icon: (on: boolean) => <LensIcon lens="vehicle" size={13} color={on ? colors.obsidian : undefined} /> },
@@ -125,7 +125,7 @@ export default function Readings() {
 
 const styles = StyleSheet.create({
   header: { gap: 6, paddingTop: space.lg, paddingBottom: space.sm },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 3 },
+  eyebrow: { ...labelStyle },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
 });

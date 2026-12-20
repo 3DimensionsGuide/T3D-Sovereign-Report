@@ -14,7 +14,7 @@ import { LogoLights } from '@/components/LogoLights';
 import { useReduceMotion } from '@/lib/motion';
 import { ChartRequestError, requestBirthPreview } from '@/lib/api';
 import type { BirthPreview } from '@/lib/previewTypes';
-import { colors, fonts, radius, space, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, guidance } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6 },
+  cardEyebrow: { ...labelStyle },
   cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },

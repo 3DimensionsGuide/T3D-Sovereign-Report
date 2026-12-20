@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { LENS_COLOR, SIGNAL_COLOR, SIGNAL_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
+import { LENS_COLOR, SIGNAL_COLOR, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
 import { cycleBar, monthTicks, progressWords, seasonBar } from '@/lib/timelineSpine';
 import { colors, fonts, radius, themes } from '@/theme/tokens';
 
@@ -51,7 +51,7 @@ export function SpineRow({ s, from, to }: { s: SpineSeason; from: string; to: st
   const bar = seasonBar({ ...s, nature: s.nature === 'friction' ? 'friction' : s.nature === 'flow' ? 'flow' : 'neutral' }, from, to);
   const color = SIGNAL_COLOR[s.nature];
   return (
-    <View accessible accessibilityLabel={`${s.title}. ${SIGNAL_LABEL[s.nature]}. ${s.meta}`} style={styles.row}>
+    <View accessible accessibilityLabel={`${s.title}. ${TIMING_LABEL[s.nature]}. ${s.meta}`} style={styles.row}>
       <View style={styles.rowHead}>
         <SignalMarker kind={s.nature} size={15} />
         <Text maxFontSizeMultiplier={1.3} style={styles.rowTitle}>{s.title}{s.lord ? '  ★' : ''}</Text>
@@ -71,7 +71,7 @@ export function SpineRow({ s, from, to }: { s: SpineSeason; from: string; to: st
           <View key={i} style={[styles.exact, { left: pct(f) }]} />
         ))}
       </View>
-      <Text maxFontSizeMultiplier={1.3} style={styles.meta}>{SIGNAL_LABEL[s.nature]}. {s.meta}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={styles.meta}>{TIMING_LABEL[s.nature]}. {s.meta}</Text>
     </View>
   );
 }

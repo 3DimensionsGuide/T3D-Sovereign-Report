@@ -21,7 +21,7 @@ import { inviteFollowUp } from '@/lib/invite';
 import { trackAction } from '@/lib/track';
 import { localDateString } from '@/lib/useTimeline';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const dateString = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -251,7 +251,7 @@ function MakeChartCard({ who, type, birthDate }: { who: string; type: string | n
   const copy = inviteFollowUp(who === 'A friend' ? null : who, type);
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>YOUR OWN CHART</Text>
+      <Text style={styles.eyebrow}>Your own chart</Text>
       <Text accessibilityRole="header" style={styles.title}>{copy.title}</Text>
       <Text style={styles.body}>{copy.body}</Text>
       <GoldButton
@@ -277,8 +277,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline, padding: space.lg, gap: space.md },
   teaser: { gap: 2, paddingVertical: 4 },
   teaserValue: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },

@@ -1,9 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { LENS_COLOR, LENS_LABEL, LENS_TEXT, LensIcon, SIGNAL_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
+import { LENS_COLOR, LENS_LABEL, LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
 import type { DailyTransitHit, TodayResult } from '@/lib/api';
 import type { TriadToday } from '@/lib/triadTypes';
 import { aspectWord, bodyName, natalName } from '@/lib/skyText';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 interface Props {
   today: TodayResult;
@@ -18,7 +18,7 @@ function Row({ lens, line, sub, signal }: { lens: LensName; line: string; sub: s
   return (
     <View
       accessible
-      accessibilityLabel={`${LENS_LABEL[lens]}${signal ? `, ${SIGNAL_LABEL[signal]}` : ''}. ${line}.${sub ? ` ${sub}` : ''}`}
+      accessibilityLabel={`${LENS_LABEL[lens]}${signal ? `, ${TIMING_LABEL[signal]}` : ''}. ${line}.${sub ? ` ${sub}` : ''}`}
       style={styles.row}
     >
       <View style={styles.rowHead}>
@@ -27,7 +27,7 @@ function Row({ lens, line, sub, signal }: { lens: LensName; line: string; sub: s
         {signal ? (
           <View style={styles.signalTag}>
             <SignalMarker kind={signal} size={13} />
-            <Text style={styles.signalWord}>{SIGNAL_LABEL[signal]}</Text>
+            <Text style={styles.signalWord}>{TIMING_LABEL[signal]}</Text>
           </View>
         ) : null}
       </View>
@@ -43,9 +43,9 @@ export function SkyTally({ today, bare = false }: { today: TodayResult; bare?: b
   const friction = today.transits.filter((t) => t.nature === 'friction').length;
   const retro = today.retrograde.length;
   return (
-    <View style={[styles.tally, bare && styles.tallyBare]} accessible accessibilityLabel={`In the sky: ${flow} flow, ${friction} friction, ${retro} retrograde.`}>
-        <View style={styles.tallyItem}><SignalMarker kind="flow" size={14} /><Text style={styles.tallyText}>{flow} flow</Text></View>
-        <View style={styles.tallyItem}><SignalMarker kind="friction" size={14} /><Text style={styles.tallyText}>{friction} friction</Text></View>
+    <View style={[styles.tally, bare && styles.tallyBare]} accessible accessibilityLabel={`In the sky: ${flow} Go, ${friction} Pause, ${retro} retrograde.`}>
+        <View style={styles.tallyItem}><SignalMarker kind="flow" size={14} /><Text style={styles.tallyText}>{flow} Go</Text></View>
+        <View style={styles.tallyItem}><SignalMarker kind="friction" size={14} /><Text style={styles.tallyText}>{friction} Pause</Text></View>
         <View style={styles.tallyItem}><SignalMarker kind="caution" size={14} /><Text style={styles.tallyText}>{retro} retrograde</Text></View>
       </View>
   );
@@ -84,10 +84,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
     padding: space.lg, gap: space.md,
   },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   row: { gap: 4 },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  lensName: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3 },
+  lensName: { ...labelStyle },
   signalTag: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 'auto' },
   signalWord: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
   line: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 24, color: colors.parchment },

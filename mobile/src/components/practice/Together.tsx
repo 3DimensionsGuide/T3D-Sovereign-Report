@@ -18,7 +18,7 @@ import { TribeIntro, TribeList } from '@/components/practice/Tribe';
 import { localDateString } from '@/lib/useTimeline';
 import { usePartnerStore } from '@/store/usePartnerStore';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 import { TypeShape } from '@/components/practice/TypeShape';
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 12 },
   person: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, borderLeftWidth: 4, padding: space.lg, gap: 8 },
   noteBox: { padding: space.md, borderRadius: radius.md, backgroundColor: T.raised, borderWidth: 1, borderColor: colors.gold },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   personTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
   rowBox: { gap: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.hairline },
   pair: { flexDirection: 'row', gap: space.md, backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg },
   pairCell: { flex: 1, alignItems: 'center', gap: 4 },
-  pairName: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
+  pairName: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   pairType: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted, textAlign: 'center' },
   stepRow: { flexDirection: 'row', gap: 10 },
   stepNum: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 23, color: colors.gold, width: 16 },

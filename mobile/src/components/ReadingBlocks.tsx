@@ -8,7 +8,7 @@ import { capFirst } from '@/lib/skyText';
 import { GoldButton } from '@/components/GoldButton';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { OfflineNote } from '@/components/OfflineNote';
-import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 import { animateLayout } from '@/lib/motion';
 import { Chevron } from '@/components/Chevron';
 
@@ -281,7 +281,7 @@ export function ReadingStatus({
 
 const styles = StyleSheet.create({
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3 },
+  eyebrow: { ...labelStyle },
   contents: { gap: 6 },
   contentsLabel: { fontFamily: fonts.bodyBold, fontSize: 13 },
   contentsRow: { gap: 8, paddingRight: space.md },
@@ -320,13 +320,13 @@ const styles = StyleSheet.create({
   badgeTextLong: { fontSize: 13, letterSpacing: 0.3 },
   headText: { flex: 1, gap: 2 },
   nowTag: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold },
-  cardTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 23, color: colors.parchment },
+  cardTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 23, color: colors.parchment },
   cardSub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
   chevron: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.parchmentMuted, width: 24, textAlign: 'center' },
   cardBody: { gap: space.md, paddingHorizontal: space.md, paddingBottom: space.md },
   noteText: { paddingTop: space.md },
   block: { gap: 4 },
-  blockLabel: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3 },
+  blockLabel: { ...labelStyle },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
   bulletRow: { flexDirection: 'row', gap: 8 },
   bulletDot: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.gold },

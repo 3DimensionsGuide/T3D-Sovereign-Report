@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
+import { LENS_TEXT } from '@/components/Lens';
 import { TriadLoader } from '@/components/TriadLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useExplain } from '@/components/Explain';
 import { ChartRequestError, requestTransitCard, type DailyTransitHit } from '@/lib/api';
 import type { TransitCardData, TransitNature } from '@/lib/transitCardTypes';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 const NATURE_GLYPH: Record<TransitNature, string> = { flow: '◯', friction: '◼', neutral: '◇' };
@@ -69,13 +70,13 @@ export function TransitSheet({ hit, onClose }: { hit: DailyTransitHit | null; on
           <View style={styles.grabber} />
           <View style={styles.topBar}>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.barButton}>
-              <Text style={styles.barButtonText}>CLOSE ✕</Text>
+              <Text style={styles.barButtonText}>Close ✕</Text>
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             {card ? (
               <>
-                <Text style={styles.eyebrow}>● TRANSIT · THE STOPLIGHT</Text>
+                <Text style={styles.eyebrow}>● Transit</Text>
                 <Text accessibilityRole="header" style={styles.title}>{card.title}</Text>
                 <Text style={styles.nature}>{NATURE_GLYPH[card.nature]}  {card.natureLine}</Text>
                 <Text style={styles.muted}>{card.timingState}</Text>
@@ -95,7 +96,7 @@ export function TransitSheet({ hit, onClose }: { hit: DailyTransitHit | null; on
 
                 <Text style={styles.muted}>{card.reminder}</Text>
 
-                <Text style={styles.label}>LEARN THE TERMS</Text>
+                <Text style={styles.label}>Learn the terms</Text>
                 <View style={styles.chipWrap}>
                   {card.related.map((id) => (
                     <Pressable
@@ -143,16 +144,16 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.md },
   barButton: { minHeight: TOUCH - 4, minWidth: 96, justifyContent: 'center', alignItems: 'flex-end' },
-  barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1.6, color: colors.parchmentMuted },
+  barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md },
   center: { alignItems: 'center', gap: space.md, paddingVertical: space.xl },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.stoplight },
+  eyebrow: { ...labelStyle, color: LENS_TEXT.stoplight },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment },
-  nature: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
+  nature: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   muted: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger, textAlign: 'center' },
   section: { gap: 6 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted },
+  label: { ...labelStyle, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
   meet: {
     gap: 8,
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
     borderLeftColor: colors.vehicle,
     backgroundColor: colors.surface,
   },
-  meetLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.vehicle },
+  meetLabel: { ...labelStyle, color: LENS_TEXT.vehicle },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minHeight: TOUCH,

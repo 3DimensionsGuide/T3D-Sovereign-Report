@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, fonts, radius, space, TOUCH, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, TOUCH, guidance } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 interface Section {
@@ -92,9 +92,9 @@ export default function Method() {
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-            <Text style={styles.backText}>← BACK</Text>
+            <Text style={styles.backText}>← Back</Text>
           </Pressable>
-          <Text style={styles.eyebrow}>HOW THIS IS CALCULATED</Text>
+          <Text style={styles.eyebrow}>How this is calculated</Text>
           <Text accessibilityRole="header" style={styles.title}>Our method</Text>
           <Text style={guidance}>
             Accuracy is the point of this app. Here is what goes into your chart, in plain language.
@@ -119,15 +119,15 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md },
   back: { minHeight: TOUCH - 4, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1.6, color: colors.parchmentMuted },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 3, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 34, lineHeight: 42, color: colors.parchment },
+  backText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   lede: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted },
   card: {
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 20 },
-  cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
 });

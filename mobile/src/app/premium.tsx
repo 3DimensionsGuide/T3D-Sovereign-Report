@@ -11,7 +11,7 @@ import { Screen } from '@/components/Screen';
 import { FREE_FEATURES, SUBSCRIPTIONS_OPEN, money, PREMIUM_FEATURES, PRICES, yearlySavingsPercent, type PremiumAccent } from '@/lib/premium';
 import { usePremium } from '@/lib/usePremium';
 import { useMeetTriadStore } from '@/store/useMeetTriadStore';
-import { colors, fonts, guidance, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, guidance, radius, space } from '@/theme/tokens';
 
 const ACCENT: Record<PremiumAccent, string> = { vehicle: colors.vehicle, road: colors.road, stoplight: colors.stoplight };
 const GLYPH: Record<PremiumAccent, string> = { vehicle: '◆', road: '▲', stoplight: '●' };
@@ -33,11 +33,11 @@ export default function PremiumScreen() {
   return (
     <Screen room="ritual">
       <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.back}>
-        <Text style={styles.backText}>‹  BACK</Text>
+        <Text style={styles.backText}>‹  Back</Text>
       </Pressable>
 
       <FadeIn>
-        <Text style={styles.eyebrow}>T3D PREMIUM</Text>
+        <Text style={styles.eyebrow}>T3D Premium</Text>
         <Text accessibilityRole="header" style={styles.title}>Go deeper into your Triad</Text>
         <Text style={[guidance, styles.lede]}>
           Your chart is always free. Premium adds the long explanations, the timing and the daily practice.
@@ -153,13 +153,13 @@ export default function PremiumScreen() {
 
 const styles = StyleSheet.create({
   back: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 1.6, color: colors.gold },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 3, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 34, lineHeight: 42, color: colors.parchment, marginTop: 4 },
+  backText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.3, color: colors.gold },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment, marginTop: 4 },
   lede: { marginTop: space.sm },
   have: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.charcoal, borderRadius: radius.md, borderWidth: 1, borderColor: colors.gold, padding: space.md },
   haveText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold },
-  section: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 28, color: colors.parchment, marginBottom: space.sm },
+  section: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment, marginBottom: space.sm },
   stack: { gap: space.sm },
   card: { backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline, padding: space.md, gap: 4 },
   cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 15 },
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.parchmentMuted },
   radioOn: { borderColor: colors.gold, backgroundColor: colors.gold },
   planText: { flex: 1, gap: 2 },
-  planName: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.parchment },
+  planName: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   planNote: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
   badge: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.obsidian, backgroundColor: colors.gold, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 4, overflow: 'hidden' },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },

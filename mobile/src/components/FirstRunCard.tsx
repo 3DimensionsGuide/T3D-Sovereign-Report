@@ -4,7 +4,7 @@ import { firstRunLine } from '@/lib/reveal';
 import { useCoachStore } from '@/store/useCoachStore';
 import { useT3DStore } from '@/store/useT3DStore';
 import { Glass } from '@/components/Glass';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 /**
  * The first thing on Today for a new person, in place of a tour: one card that says their own Type and
@@ -18,7 +18,7 @@ export function FirstRunCard() {
   if (!hydrated || seen || !chart) return null;
   return (
     <Glass style={styles.card}>
-      <Text style={styles.eyebrow}>WELCOME</Text>
+      <Text style={styles.eyebrow}>Welcome</Text>
       <Text accessibilityRole="header" style={styles.title}>{firstRunLine(chart)}</Text>
       <Text style={styles.body}>
         Start with the signal lamp below. Everything else opens one fold at a time. Any word with a dotted
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     borderColor: colors.goldEdge,
     padding: space.lg, gap: space.md,
   },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 32, color: colors.parchment },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
 });

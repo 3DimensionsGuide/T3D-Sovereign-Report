@@ -116,7 +116,7 @@ export function BackupCard() {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.charcoal, borderRadius: 22, borderWidth: 1, borderColor: colors.goldEdge, padding: space.lg, gap: space.md },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
 });

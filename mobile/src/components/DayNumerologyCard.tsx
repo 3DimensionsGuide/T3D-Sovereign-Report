@@ -2,6 +2,7 @@ import { NumberSigil } from '@/components/NumberSigil';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
+import { LENS_TEXT } from '@/components/Lens';
 import { select } from '@/lib/haptics';
 import type { DayNumberMeaning, DayNumerology } from '@/lib/dayNumerologyTypes';
 import { Term } from '@/components/Explain';
@@ -9,7 +10,7 @@ import { PersonalDial } from '@/components/PersonalDial';
 import { RollingNumber } from '@/components/RollingNumber';
 import { numberId } from '@/lib/termIds';
 import { cycleLine, numberWord } from '@/lib/numberWords';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 import { animateLayout } from '@/lib/motion';
@@ -20,7 +21,7 @@ function numberText(m: DayNumberMeaning): string {
 
 /** `bare` leaves out the badge and title, for when the summary row above already shows them. */
 function DayBlock({ kind, meaning, bare = false }: { kind: 'GLOBAL' | 'YOURS'; meaning: DayNumberMeaning; bare?: boolean }) {
-  const title = kind === 'GLOBAL' ? 'UNIVERSAL DAY' : 'YOUR PERSONAL DAY';
+  const title = kind === 'GLOBAL' ? 'Universal Day' : 'Your Personal Day';
   const caption = kind === 'GLOBAL' ? 'The energy of this date, felt by everyone' : 'The energy of this date, for you';
   return (
     <View
@@ -93,7 +94,7 @@ export function DayNumerologyCard({ data }: { data: DayNumerology }) {
           <RollingNumber value={numberText(p)} style={styles.badgeText} />
         </View>
         <View style={styles.flex}>
-          <Text style={styles.eyebrow}>PERSONAL DAY</Text>
+          <Text style={styles.eyebrow}>Personal Day</Text>
           <Text style={styles.label}>{p.label}</Text>
         </View>
         <Chevron open={open} style={styles.chevron} />
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
   dials: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
   chevron: { fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 26, color: colors.gold },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
+  cardEyebrow: { ...labelStyle, color: colors.parchmentMuted },
   block: { gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   badge: {
@@ -139,8 +140,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, color: colors.parchment },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.road },
-  label: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, color: colors.parchment },
+  eyebrow: { ...labelStyle, color: LENS_TEXT.road },
+  label: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },

@@ -19,7 +19,7 @@ import { useDayLogStore } from '@/store/useDayLogStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useJourneyStore } from '@/store/useJourneyStore';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 interface Section {
@@ -96,9 +96,9 @@ export default function YourData() {
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-            <Text style={styles.backText}>← BACK</Text>
+            <Text style={styles.backText}>← Back</Text>
           </Pressable>
-          <Text style={styles.eyebrow}>ABOUT T3D</Text>
+          <Text style={styles.eyebrow}>About T3D</Text>
           <Text accessibilityRole="header" style={styles.title}>About and your data</Text>
 
           {SECTIONS.map((s) => (
@@ -172,7 +172,7 @@ export default function YourData() {
               onPress={confirmDelete}
               style={[styles.deleteButton, busy && styles.deleteBusy]}
             >
-              <Text style={styles.deleteText}>{busy ? 'DELETING…' : 'DELETE MY DATA'}</Text>
+              <Text style={styles.deleteText}>{busy ? 'Deleting…' : 'Delete my data'}</Text>
             </Pressable>
           </AccentView>
         </ScrollView>
@@ -186,15 +186,15 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md },
   back: { minHeight: TOUCH - 4, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1.6, color: colors.parchmentMuted },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 3, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 34, lineHeight: 42, color: colors.parchment },
+  backText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   card: {
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 20 },
-  cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger },
   deleteButton: {
@@ -202,5 +202,5 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, marginTop: space.sm,
   },
   deleteBusy: { opacity: 0.5 },
-  deleteText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 1.6, color: colors.danger },
+  deleteText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.3, color: colors.danger },
 });

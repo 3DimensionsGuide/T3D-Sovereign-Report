@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { GoldButton } from '@/components/GoldButton';
 import type { BirthProfile } from '@/lib/api';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 function formatDate(iso: string): string {
   const d = new Date(`${iso}T12:00:00`);
@@ -37,7 +37,7 @@ export function BirthDataCard({ profile }: { profile: BirthProfile }) {
   const hasPlace = typeof profile.latitude === 'number' && typeof profile.longitude === 'number';
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>WHAT THIS CHART IS BUILT FROM</Text>
+      <Text style={styles.eyebrow}>What this chart is built from</Text>
       <Row label="Born" value={formatDate(profile.birthDate)} />
       <Row label="Birth time" value={known ? formatTime(profile.birthTime) : '12:00 PM (assumed)'} />
       <Row label="Place" value={profile.placeLabel ?? `${profile.city}, ${profile.country}`} />
@@ -57,8 +57,8 @@ export function BirthDataCard({ profile }: { profile: BirthProfile }) {
       <View style={[styles.badge, known ? styles.badgeOk : styles.badgeWarn]}>
         <Text style={styles.badgeText}>
           {known
-            ? '●  Birth time entered · full accuracy'
-            : '◇  Birth time not entered · Rising, houses and Human Design are approximate'}
+            ? '✓  Birth time entered: full accuracy'
+            : '◇  No birth time: Rising, houses and Human Design are approximate'}
         </Text>
       </View>
       <GoldButton label="How this is calculated" variant="ghost" onPress={() => router.push('/method' as Href)} />
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
     borderColor: colors.hairline, padding: space.lg, gap: 10,
   },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   rowLabel: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, flexShrink: 0 },
   rowValue: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment, textAlign: 'right', flexShrink: 1 },
@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   badge: { padding: space.md, borderRadius: radius.md, borderWidth: 1 },
   badgeOk: { borderColor: colors.road },
   badgeWarn: { borderColor: colors.gold },
-  badgeText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, lineHeight: 19, color: colors.parchment },
+  badgeText: { ...labelStyle, lineHeight: 19, color: colors.parchment },
 });

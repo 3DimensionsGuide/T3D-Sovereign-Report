@@ -206,15 +206,15 @@ test('the Road strip writes its numbers out, opens the Timeline and stays short'
  */
 test('the triad card shows all three lenses, whatever else is condensed', () => {
   const card = read('mobile/src/components/TriadTodayCard.tsx');
-  for (const label of ['THE VEHICLE', 'THE ROAD', 'THE STOPLIGHT']) {
+  for (const label of ['The Vehicle', 'The Road', 'The Stoplight']) {
     assert.match(card, new RegExp(`label="${label}"`), `${label} is missing`);
   }
   // No lens behind a compact check. Condensing a lens to its headline is the point; removing
   // one is what this guards against.
   assert.doesNotMatch(card, /\{compact \? null : \(\s*<Lens/, 'a lens is dropped when compact');
   // And in the order the brand names them.
-  const order = [...card.matchAll(/label="THE (VEHICLE|ROAD|STOPLIGHT)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['VEHICLE', 'ROAD', 'STOPLIGHT']);
+  const order = [...card.matchAll(/label="The (Vehicle|Road|Stoplight)"/g)].map((m) => m[1]);
+  assert.deepEqual(order, ['Vehicle', 'Road', 'Stoplight']);
 });
 
 test('with the signal lamp, Today drops the cards that repeat it', () => {

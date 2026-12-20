@@ -12,7 +12,7 @@ import type { ExplainEntry, GlossaryGroup } from '@/lib/explainTypes';
 import { useT3DStore } from '@/store/useT3DStore';
 import { usePremium } from '@/lib/usePremium';
 import { LockIcon } from '@/components/LockIcon';
-import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
 import { SceneView } from '@/components/SceneView';
@@ -124,13 +124,13 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
             <View style={styles.topBar}>
               {trail.length > 1 ? (
                 <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={back} style={styles.barButton}>
-                  <Text style={styles.barButtonText}>← BACK</Text>
+                  <Text style={styles.barButtonText}>← Back</Text>
                 </Pressable>
               ) : (
                 <View style={styles.barButton} />
               )}
               <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={styles.barButton}>
-                <Text style={styles.barButtonText}>CLOSE ✕</Text>
+                <Text style={styles.barButtonText}>Close ✕</Text>
               </Pressable>
             </View>
 
@@ -171,18 +171,18 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
                       }}
                       style={styles.browse}
                     >
-                      <Text style={styles.browseText}>SEE WHAT PREMIUM INCLUDES</Text>
+                      <Text style={styles.browseText}>See what Premium includes</Text>
                     </Pressable>
                   ) : null}
                   {entry.yours ? (
                     <AccentView style={[styles.yours, { borderLeftColor: accent }]}>
-                      <Text style={styles.yoursLabel}>IN YOUR CHART</Text>
+                      <Text style={styles.yoursLabel}>In your chart</Text>
                       <Text style={styles.body}>{entry.yours}</Text>
                     </AccentView>
                   ) : null}
                   {entry.relatedEntries.length ? (
                     <View style={styles.related}>
-                      <Text style={styles.yoursLabel}>RELATED</Text>
+                      <Text style={styles.yoursLabel}>Related</Text>
                       <View style={styles.chipWrap}>
                         {entry.relatedEntries.map((r) => (
                           <Pressable
@@ -207,7 +207,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
                     }}
                     style={styles.browse}
                   >
-                    <Text style={styles.browseText}>BROWSE ALL TERMS</Text>
+                    <Text style={styles.browseText}>Browse all terms</Text>
                   </Pressable>
                 </>
               ) : null}
@@ -290,12 +290,12 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.md },
   barButton: { minHeight: TOUCH - 4, minWidth: 96, justifyContent: 'center' },
-  barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1.6, color: colors.parchmentMuted },
+  barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md },
   center: { alignItems: 'center', gap: space.md, paddingVertical: space.xl },
   muted: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger, textAlign: 'center' },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2 },
+  eyebrow: { ...labelStyle },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment },
   summary: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 25, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: colors.gold, borderStyle: 'dashed',
   },
   lockedText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.gold },
-  yoursLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted },
+  yoursLabel: { ...labelStyle, color: colors.parchmentMuted },
   related: { gap: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     marginTop: space.sm,
   },
-  browseText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 2, color: colors.parchment },
+  browseText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchment },
   term: {
     textDecorationLine: 'underline',
     textDecorationStyle: 'dotted',

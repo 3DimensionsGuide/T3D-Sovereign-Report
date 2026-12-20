@@ -90,7 +90,11 @@ test('nothing in onboarding is told by colour alone', () => {
 });
 
 test('onboarding text stays at 13 points or more', () => {
-  const sizes = [...onboarding.matchAll(/fontSize: (\d+)/g)].map((m) => Number(m[1]));
+  // A style that spreads the shared label style is 13pt (see labelStyle in tokens.ts).
+  const sizes = [
+    ...[...onboarding.matchAll(/fontSize: (\d+)/g)].map((m) => Number(m[1])),
+    ...[...onboarding.matchAll(/\.\.\.labelStyle/g)].map(() => 13),
+  ];
   assert.ok(sizes.length > 10, `only found ${sizes.length} sizes — the styles moved`);
   const small = sizes.filter((n) => n < 13);
   assert.deepEqual(small, [], `text below 13pt: ${small.join(', ')}`);

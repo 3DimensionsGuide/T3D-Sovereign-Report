@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
-import { LensIcon, SIGNAL_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
+import { LensIcon, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
 import { DayDetail } from '@/components/DayDetail';
 import type { TimelineEvent, TimelineResult } from '@/lib/timelineTypes';
 import { colors, fonts, radius, space, tabular, themes } from '@/theme/tokens';
@@ -86,7 +86,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
               key={d.key}
               accessibilityRole="button"
               accessibilityState={{ selected: isSel }}
-              accessibilityLabel={`${dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}${i === 0 ? ', today' : ''}. ${sig ? SIGNAL_LABEL[sig] : 'Quiet'}. Personal Day ${d.personalDay}.`}
+              accessibilityLabel={`${dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}${i === 0 ? ', today' : ''}. ${sig ? TIMING_LABEL[sig] : 'Quiet'}. Personal Day ${d.personalDay}.`}
               onPress={() => { setSelected(i); onSelectDay?.(i); }}
               style={[styles.cell, isSel && styles.cellOn]}
             >
@@ -118,7 +118,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   ribbon: { gap: 6, paddingVertical: space.sm, paddingRight: space.md },
   cell: {
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     gap: 8, padding: space.md, borderRadius: radius.md, backgroundColor: T.surface,
     borderWidth: 1, borderColor: T.edge,
   },
-  detailTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
+  detailTitle: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   eventLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   noMarker: { width: 15, height: 15 },
   eventText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchment },

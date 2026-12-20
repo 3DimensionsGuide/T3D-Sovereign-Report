@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { TriadToday } from '@/lib/triadTypes';
 import { Disclosure } from '@/components/Disclosure';
-import { lensFromGlyph } from '@/components/Lens';
+import { LENS_TEXT, lensFromGlyph } from '@/components/Lens';
 import { MotionLensIcon } from '@/components/LensMotion';
 import { Glass } from '@/components/Glass';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 function Lens({ glyph, accent, label, title, lines }: {
   glyph: string; accent: string; label: string; title: string; lines: (string | null)[];
@@ -13,7 +13,7 @@ function Lens({ glyph, accent, label, title, lines }: {
     <View style={[styles.lens, { borderLeftColor: accent }]}>
       <View style={styles.lensHead}>
         {lensFromGlyph(glyph) ? <MotionLensIcon lens={lensFromGlyph(glyph)!} size={12} color={accent} /> : null}
-        <Text style={[styles.lensLabel, { color: accent }]}>{label}</Text>
+        <Text style={[styles.lensLabel, { color: lensFromGlyph(glyph) ? LENS_TEXT[lensFromGlyph(glyph)!] : accent }]}>{label}</Text>
       </View>
       <Text style={styles.lensTitle}>{title}</Text>
       {lines.filter((l): l is string => !!l).map((l) => (
@@ -50,7 +50,7 @@ export function TriadTodayCard({ data, isToday = true }: { data: TriadToday; isT
   const checks = shownSteps.length ? shownSteps : data.steps;
   const steps = (
     <View style={styles.steps}>
-      <Text style={styles.stepsLabel}>{checks.length === 2 ? 'YOUR TWO CHECKS' : 'YOUR FOUR CHECKS'}</Text>
+      <Text style={styles.stepsLabel}>{checks.length === 2 ? 'Your two checks' : 'Your four checks'}</Text>
       {checks.map((s, i) => (
         <View key={s} style={styles.stepRow}>
           <Text style={styles.stepNum}>{i + 1}</Text>
@@ -61,16 +61,16 @@ export function TriadTodayCard({ data, isToday = true }: { data: TriadToday; isT
   );
   return (
     <Glass style={styles.card}>
-      <Text style={styles.eyebrow}>{isToday ? "TODAY'S TRIAD" : "THIS DAY'S TRIAD"}</Text>
+      <Text style={styles.eyebrow}>{isToday ? 'Today\u2019s Triad' : 'This day\u2019s Triad'}</Text>
       <Text accessibilityRole="header" style={styles.title}>{isToday ? 'One frame for today' : 'One frame for this day'}</Text>
       <Text style={styles.frame}>{lead}</Text>
 
       <Lens
-        glyph="◆" accent={colors.vehicle} label="THE VEHICLE" title={data.vehicle.heading}
+        glyph="◆" accent={colors.vehicle} label="The Vehicle" title={data.vehicle.heading}
         lines={[data.vehicle.strategy, data.vehicle.authority, compact ? null : data.vehicle.cue]}
       />
       <Lens
-        glyph="▲" accent={colors.road} label="THE ROAD"
+        glyph="▲" accent={colors.road} label="The Road"
         title={`Personal Day ${data.road.numberText}: ${data.road.label}`}
         // Compact takes the theme's first sentence, the same cut the frame above gets. The
         // day-number card below carries it in full, along with lean-in and watch-for.
@@ -79,7 +79,7 @@ export function TriadTodayCard({ data, isToday = true }: { data: TriadToday; isT
           : [data.road.theme, `Lean in: ${data.road.leanIn}`, `Watch for: ${data.road.watchFor}`]}
       />
       <Lens
-        glyph="●" accent={colors.stoplight} label="THE STOPLIGHT"
+        glyph="●" accent={colors.stoplight} label="The Stoplight"
         title={data.stoplight.lead ? data.stoplight.lead.title : 'A quiet sky'}
         lines={[
           data.stoplight.lead ? data.stoplight.lead.natureLine : data.stoplight.quiet,
@@ -109,16 +109,16 @@ const styles = StyleSheet.create({
   card: {
     borderColor: colors.hairline, padding: space.lg, gap: 14,
   },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 30, color: colors.parchment },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   frame: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 27, color: colors.parchment },
   lens: { gap: 6, paddingLeft: space.md, borderLeftWidth: 4 },
   lensHead: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  lensLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6 },
+  lensLabel: { ...labelStyle },
   lensTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   steps: { gap: 10, padding: space.md, borderRadius: radius.md, backgroundColor: colors.amethyst },
-  stepsLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted },
+  stepsLabel: { ...labelStyle, color: colors.parchmentMuted },
   stepRow: { flexDirection: 'row', gap: 10 },
   stepNum: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 23, color: colors.gold, width: 16 },
   stepText: { flex: 1 },

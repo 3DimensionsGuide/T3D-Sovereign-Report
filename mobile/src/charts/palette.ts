@@ -16,7 +16,8 @@ export const chartColors = {
   personality: '#F5F5F3',
   design: '#E0605C',
   /** Aspect line colors (always also distinguished by dash style + legend). */
-  flow: '#4FD1B5',
+  /** The one green: the Road's text tint, also used for Go. */
+  flow: '#5BD08F',
   friction: '#F79A95',
   conjunction: '#D4AF37',
 } as const;

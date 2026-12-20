@@ -14,7 +14,7 @@ import { lampForChoice, VERDICT_LAMP, verdictFor } from '@/lib/practiceLamps';
 import type { PracticeData } from '@/lib/practiceTypes';
 import { localDateString } from '@/lib/useTimeline';
 import { addDays, usePracticeStore } from '@/store/usePracticeStore';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.practice;
 
@@ -151,7 +151,7 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
 
 const styles = StyleSheet.create({
   card: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 14 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   progress: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
@@ -167,5 +167,5 @@ const styles = StyleSheet.create({
   choiceLampText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
   choiceText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
   recap: { gap: 4, paddingLeft: space.md, borderLeftWidth: 4 },
-  recapLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6 },
+  recapLabel: { ...labelStyle },
 });

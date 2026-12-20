@@ -7,7 +7,7 @@ import { lensTap } from '@/lib/haptics';
 import { MotionLensIcon } from '@/components/LensMotion';
 import type { DailySignal, Lamp, LampState } from '@/lib/triadTypes';
 import { Glass } from '@/components/Glass';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 import { animateLayout } from '@/lib/motion';
 import { Chevron } from '@/components/Chevron';
 import { lampTallyText } from '@/lib/copyText';
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
     padding: space.lg, gap: space.md,
   },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   housing: {
     width: 64, paddingVertical: 8, gap: 8, alignItems: 'center',
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   rows: { gap: space.xs, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: colors.hairline },
   row: { gap: 4, minHeight: 48, justifyContent: 'center' },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  lensName: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3 },
+  lensName: { ...labelStyle },
   rowWord: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 'auto' },
   rowWordText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
   chevron: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 22, color: colors.gold, marginLeft: 2 },

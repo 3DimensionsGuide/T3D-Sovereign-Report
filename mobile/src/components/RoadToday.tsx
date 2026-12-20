@@ -4,7 +4,8 @@ import { AccentView } from '@/components/AccentView';
 import { Disclosure } from '@/components/Disclosure';
 import type { RoadDay } from '@/lib/roadDay';
 import { cycleLine } from '@/lib/numberWords';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { LENS_TEXT } from '@/components/Lens';
 
 const T = themes.timeline;
 
@@ -27,7 +28,7 @@ export function RoadToday({ day, dayLabel }: { day: RoadDay; dayLabel?: string |
           <Text style={styles.badgeText}>{numberText(m)}</Text>
         </View>
         <View style={styles.flex}>
-          <Text style={styles.eyebrow}>{dayLabel ? 'PERSONAL DAY' : 'PERSONAL DAY TODAY'}</Text>
+          <Text style={styles.eyebrow}>{dayLabel ? 'Personal Day' : 'Personal Day today'}</Text>
           <Text style={styles.label}>{m.label}</Text>
         </View>
       </View>
@@ -72,8 +73,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, color: colors.parchment },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.road },
-  label: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, color: colors.parchment },
+  eyebrow: { ...labelStyle, color: LENS_TEXT.road },
+  label: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

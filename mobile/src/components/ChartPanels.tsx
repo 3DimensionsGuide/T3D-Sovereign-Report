@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   twoCol: { flexDirection: 'row', gap: space.md },
   gateCol: { flex: 1, gap: 2 },
   gateColHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: T.edge },
-  gateColTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
+  gateColTitle: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   gateColSub: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
   gateRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: TOUCH, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: T.rule },
   gatePlanet: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, flexShrink: 1 },

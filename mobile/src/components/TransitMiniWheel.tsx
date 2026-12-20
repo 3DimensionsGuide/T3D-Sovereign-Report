@@ -144,11 +144,11 @@ export function TransitMiniWheel({ hits, onPickNumber }: { hits: DailyTransitHit
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <SignalMarker kind="flow" size={16} />
-          <Text maxFontSizeMultiplier={1.3} style={styles.legendText}>Flow: solid line</Text>
+          <Text maxFontSizeMultiplier={1.3} style={styles.legendText}>Go: solid line</Text>
         </View>
         <View style={styles.legendItem}>
           <SignalMarker kind="friction" size={16} />
-          <Text maxFontSizeMultiplier={1.3} style={styles.legendText}>Friction: dashed line</Text>
+          <Text maxFontSizeMultiplier={1.3} style={styles.legendText}>Pause: dashed line</Text>
         </View>
       </View>
 

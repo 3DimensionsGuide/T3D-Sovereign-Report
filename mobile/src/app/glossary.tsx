@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   backText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchmentMuted },
   sub: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: space.lg, paddingBottom: 4 },
-  secTitle: { fontFamily: fonts.bodyBold, fontSize: 15, flex: 1 },
+  secTitle: { fontFamily: fonts.bodyMedium, fontSize: 15, flex: 1 },
   secCount: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
   fold: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.hairline },
   foldText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
@@ -290,6 +290,6 @@ const styles = StyleSheet.create({
   },
   bar: { width: 4, borderRadius: 2 },
   rowText: { flex: 1, gap: 2 },
-  rowTitle: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.parchment },
+  rowTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   rowSummary: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
 });

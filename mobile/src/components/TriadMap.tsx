@@ -5,7 +5,7 @@ import { Pressable } from '@/components/Pressable';
 import { TermPressable } from '@/components/Explain';
 import { useReduceMotion } from '@/lib/motion';
 import { triadMapGroups, type MapChart, type MapLens } from '@/lib/triadMap';
-import { colors, fonts, radius } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius } from '@/theme/tokens';
 
 const LENS_COLOR: Record<MapLens, string> = { vehicle: colors.vehicle, road: colors.road, stoplight: colors.stoplight };
 
@@ -87,8 +87,9 @@ export function TriadMap({ chart, birthTimeKnown, onOpenLens }: Props) {
                   key={f.label}
                   id={f.termId}
                   label={`${f.label}: ${f.value}`}
-                  style={[styles.fact, { borderLeftColor: accent }]}
+                  style={styles.fact}
                 >
+                  <View pointerEvents="none" style={[styles.factBar, { backgroundColor: accent }]} />
                   <Text style={styles.factLabel}>{f.label}</Text>
                   <Text style={styles.factValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{f.value}</Text>
                 </TermPressable>
@@ -118,8 +119,10 @@ const styles = StyleSheet.create({
   vline: { position: 'absolute', width: 2, opacity: 0.85 },
   fact: {
     minHeight: FACT_H, justifyContent: 'center', paddingVertical: 3, paddingHorizontal: 12,
-    backgroundColor: colors.charcoal, borderRadius: radius.md, borderLeftWidth: 4,
+    backgroundColor: colors.charcoal, borderRadius: radius.md, paddingLeft: 16,
   },
-  factLabel: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted, textTransform: 'uppercase' },
+  /** A straight bar that stops short of the rounded corners (a left border would bend around them). */
+  factBar: { position: 'absolute', left: 0, top: radius.md / 2, bottom: radius.md / 2, width: 4, borderTopRightRadius: 2, borderBottomRightRadius: 2 },
+  factLabel: { ...labelStyle, color: colors.parchmentMuted },
   factValue: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 22, color: colors.parchment },
 });

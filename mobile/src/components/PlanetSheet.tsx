@@ -3,7 +3,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { TriadLoader } from '@/components/TriadLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SignalMarker, SIGNAL_LABEL } from '@/components/Lens';
+import { LENS_TEXT, SignalMarker, TIMING_LABEL } from '@/components/Lens';
 import { ChartRequestError, requestExplain, type DailyTransitHit, type TodayResult } from '@/lib/api';
 import type { ExplainEntry } from '@/lib/explainTypes';
 import { contactsFor, houseFor, retrogradeNote, signStage, TEMPO } from '@/lib/planetFacts';
@@ -13,7 +13,7 @@ import { houseId, planetId, signId } from '@/lib/termIds';
 import { useExplain } from '@/components/Explain';
 import { usePremium } from '@/lib/usePremium';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
 const cache = new Map<string, ExplainEntry>();
 
@@ -82,12 +82,12 @@ export function PlanetSheet({
           <View style={styles.grabber} />
           <View style={styles.topBar}>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.barButton}>
-              <Text style={styles.barButtonText}>CLOSE ✕</Text>
+              <Text style={styles.barButtonText}>Close ✕</Text>
             </Pressable>
           </View>
           {mark ? (
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-              <Text style={styles.eyebrow}>● THE SKY NOW · THE STOPLIGHT</Text>
+              <Text style={styles.eyebrow}>● The sky now</Text>
               <Text accessibilityRole="header" style={styles.title}>{mark.glyph}  {mark.name} in {mark.sign}</Text>
               <Text style={styles.muted}>
                 {mark.degree}° into {mark.sign}, {signStage(mark.degree)}.{mark.retrograde ? ' Retrograde ℞.' : ''}
@@ -151,7 +151,7 @@ export function PlanetSheet({
                     <Pressable
                       key={`${hit.natal}-${hit.aspect}`}
                       accessibilityRole="button"
-                      accessibilityLabel={`${bodyName(hit.transiting)} ${aspectWord(hit.aspect)} your ${natalName(hit.natal)}. ${SIGNAL_LABEL[hit.nature]}. Opens the full meaning.`}
+                      accessibilityLabel={`${bodyName(hit.transiting)} ${aspectWord(hit.aspect)} your ${natalName(hit.natal)}. ${TIMING_LABEL[hit.nature]}. Opens the full meaning.`}
                       onPress={() => {
                         onClose();
                         // Wait for this sheet to finish closing before the next one opens.
@@ -162,7 +162,7 @@ export function PlanetSheet({
                       <Text style={styles.contactText}>{bodyName(hit.transiting)} {aspectWord(hit.aspect)} your {natalName(hit.natal)}</Text>
                       <View style={styles.nature}>
                         <SignalMarker kind={hit.nature === 'friction' ? 'friction' : hit.nature === 'flow' ? 'flow' : 'neutral'} size={14} />
-                        <Text style={styles.muted}>{SIGNAL_LABEL[hit.nature === 'friction' ? 'friction' : hit.nature === 'flow' ? 'flow' : 'neutral']} · {hit.orb.toFixed(1)}° from exact · tap for the full meaning</Text>
+                        <Text style={styles.muted}>{TIMING_LABEL[hit.nature === 'friction' ? 'friction' : hit.nature === 'flow' ? 'flow' : 'neutral']} · {hit.orb.toFixed(1)}° from exact · tap for the full meaning</Text>
                       </View>
                     </Pressable>
                   ))
@@ -192,13 +192,13 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.md },
   barButton: { minHeight: TOUCH - 4, minWidth: 96, justifyContent: 'center', alignItems: 'flex-end' },
-  barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1.6, color: colors.parchmentMuted },
+  barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.stoplight },
+  eyebrow: { ...labelStyle, color: LENS_TEXT.stoplight },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment },
   muted: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   section: { gap: 6 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.6, color: colors.parchmentMuted },
+  label: { ...labelStyle, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
   strong: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 26, color: colors.parchment },
   link: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold },

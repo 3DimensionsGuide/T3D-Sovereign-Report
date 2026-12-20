@@ -13,11 +13,11 @@ export function countOf(n: number, one: string, many: string): string {
 }
 
 /**
- * "21 flow, 17 friction and 1 caution day." The noun takes the number of the last count, the way
- * the sentence is read aloud.
+ * "21 Go, 1 Slow and 17 Pause days." The app's signal words, in lamp order; the noun takes the number of
+ * the last count, the way the sentence is read aloud.
  */
-export function ribbonSummary(flow: number, friction: number, caution: number): string {
-  return `${flow} flow, ${friction} friction and ${countOf(caution, 'caution day', 'caution days')}.`;
+export function ribbonSummary(go: number, pause: number, slow: number): string {
+  return `${go} Go, ${slow} Slow and ${countOf(pause, 'Pause day', 'Pause days')}.`;
 }
 
 const SMALL_NUMBERS = ['no', 'one', 'two', 'three'];

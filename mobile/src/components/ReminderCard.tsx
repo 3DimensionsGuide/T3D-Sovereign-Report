@@ -7,7 +7,7 @@ import {
   disableReminder, enableReminder, formatReminderTime, setReminderTime,
 } from '@/lib/reminder';
 import { useReminderStore } from '@/store/useReminderStore';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 /** First-time card on Today: explains the reminder, then asks. Hidden once answered. */
 export function ReminderPrompt() {
@@ -27,7 +27,7 @@ export function ReminderPrompt() {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>DAILY REMINDER</Text>
+      <Text style={styles.eyebrow}>Daily reminder</Text>
       {blocked ? (
         <>
           <Text style={styles.body}>
@@ -81,7 +81,7 @@ export function ReminderCard() {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>DAILY REMINDER</Text>
+      <Text style={styles.eyebrow}>Daily reminder</Text>
       <View style={styles.row}>
         <Text style={styles.label}>Remind me when Today{'’'}s frame is ready</Text>
         <Switch
@@ -124,8 +124,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
     borderColor: colors.hairline, padding: space.lg, gap: space.md,
   },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 2, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, color: colors.parchment },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 48 },
   label: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },

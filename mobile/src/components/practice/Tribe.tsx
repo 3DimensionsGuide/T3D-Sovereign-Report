@@ -6,7 +6,7 @@ import { LENS_TEXT, LensLabel } from '@/components/Lens';
 import { Pressable } from '@/components/Pressable';
 import type { TribeMember } from '@/lib/togetherTypes';
 import { canAdd, groupTribe, MAX_TRIBE, RELATION_LABEL, RELATION_LINE, readLabel, tribeCountLine } from '@/lib/tribe';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.practice;
 
@@ -91,7 +91,7 @@ export function TribeList({ people, onOpen, onAdd }: { people: TribeMember[]; on
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 12 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   heroTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   benefit: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, borderLeftWidth: 4, padding: space.lg, gap: 6 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
