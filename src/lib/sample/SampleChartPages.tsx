@@ -19,7 +19,7 @@ import type { ReportData } from '../report/tokens';
 import { CENTER_DISPLAY_NAME } from '../report/section3/hd-content';
 import { BodygraphDiagram, bodygraphModel } from '../report/advanced/vehicle/Page02Bodygraph';
 import {
-  SIGN_ABBR, pointAt, spreadLongitudes, type WheelModel,
+  BODY_GLYPHS, SIGN_GLYPHS, elementOf, findAspects, pointAt, spreadLongitudes, type WheelModel,
 } from './natalWheel';
 
 const S = StyleSheet.create({
@@ -63,7 +63,7 @@ const S = StyleSheet.create({
   lifePathLabel: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.4, color: C.emerald, textTransform: 'uppercase', marginBottom: 3 },
   note: { fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.55, maxWidth: 440 },
 
-  wheelBox: { alignItems: 'center', marginBottom: 14 },
+  wheelBox: { alignItems: 'center', marginTop: -8, marginBottom: 6 },
   tableWrap: { flexDirection: 'row', gap: 24 },
   tableCol: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4.5, borderBottomWidth: 0.5, borderBottomColor: C.ruleFaint },
@@ -71,7 +71,9 @@ const S = StyleSheet.create({
   cPlace: { flex: 1, fontFamily: F.sans, fontSize: 8.5, color: C.base },
   cRx: { width: 16, fontFamily: F.sans, fontSize: 8, fontWeight: 500, color: C.crimson },
   cHouse: { width: 28, fontFamily: F.sans, fontSize: 8, color: C.parchmentFaint, textAlign: 'right' },
-  key: { fontFamily: F.sans, fontSize: 7.5, color: C.parchmentFaint, lineHeight: 1.7, textAlign: 'center', marginTop: 4 },
+  keyBlock: { marginTop: 2 },
+  keyLine: { fontFamily: F.sans, fontSize: 7.5, color: C.parchmentFaint, lineHeight: 1.75 },
+  sym: { fontFamily: 'T3D Astro Symbols', fontSize: 9, color: C.base },
   closing: { marginTop: 18, borderTopWidth: 0.5, borderTopColor: C.rule, paddingTop: 12 },
 });
 
@@ -213,10 +215,18 @@ function PinnaclesPage({ data }: { data: ReportData }) {
 
 const VB = 340;
 const CX = VB / 2;
-const R_OUT = 164;
-const R_SIGN = 136;
-const R_IN = 96;
-const R_LABEL = 117;
+const R_OUT = 166;       // outer edge of the sign band
+const R_SIGN = 136;      // inner edge of the sign band
+const R_LABEL = 119;     // planet symbols
+const R_HOUSE = 94;      // outer edge of the house ring
+const R_ASP = 78;        // the circle the aspect lines are drawn inside
+const SYMBOLS = 'T3D Astro Symbols';
+// Element tints for the sign band: Fire, Earth, Air, Water.
+const ELEMENT_FILL = [C.crimsonLight, C.emeraldLight, C.amberLight, '#E6EDF5'] as const;
+
+// react-pdf's SVG text takes its styling as attributes; its types only know the HTML-like ones.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const svgText = (fontSize: number, fill: string, fontWeight = 500, fontFamily: string = F.sans): any => ({ fontSize, fill, fontWeight, fontFamily, textAnchor: 'middle' });
 
 const arcPoints = (r: number, from: number, to: number, edge: number): string => {
   const pts: string[] = [];
@@ -227,80 +237,103 @@ const arcPoints = (r: number, from: number, to: number, edge: number): string =>
   return pts.join(' ');
 };
 
-// react-pdf's SVG text takes its styling as attributes; its types only know the HTML-like ones.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const svgText = (fontSize: number, fill: string, fontWeight = 500): any => ({ fontSize, fill, fontWeight, fontFamily: F.sans, textAnchor: 'middle' });
-
 function Wheel({ model }: { model: WheelModel }) {
   const edge = model.leftEdge;
   const exact = model.ascLongitude !== null;
+  const firstSign = Math.round(edge / 30);
 
-  const labels: { abbr: string; lon: number; isAsc: boolean }[] = model.bodies.map(b => ({ abbr: b.abbr, lon: b.longitude, isAsc: false }));
-  if (model.ascLongitude !== null) labels.push({ abbr: 'AC', lon: model.ascLongitude, isAsc: true });
-  const shown = spreadLongitudes(labels.map(l => l.lon), 8);
+  const labels: { key: string; glyph: string; lon: number; isAsc: boolean }[] = model.bodies.map(b => ({
+    key: b.key, glyph: BODY_GLYPHS[b.key] ?? b.abbr, lon: b.longitude, isAsc: false,
+  }));
+  const shown = spreadLongitudes([...labels.map(l => l.lon), ...(model.ascLongitude !== null ? [model.ascLongitude] : [])], 9);
+  const ascShown = model.ascLongitude !== null ? shown[labels.length]! : null;
+  const aspects = findAspects(model.bodies);
+  const lonOf = (key: string) => model.bodies.find(b => b.key === key)!.longitude;
 
   return (
-    <Svg viewBox={`0 0 ${VB} ${VB}`} width={380} height={380}>
-      {/* Sign band: every other sign lightly shaded */}
-      {SIGN_ABBR.map((_, k) => {
-        if (k % 2 !== 0) return null;
+    <Svg viewBox={`0 0 ${VB} ${VB}`} width={370} height={370}>
+      {/* Sign band, each sign tinted by its element */}
+      {Array.from({ length: 12 }, (_, k) => {
         const a = edge + k * 30;
         const outer = arcPoints(R_OUT, a, a + 30, edge);
         const inner = arcPoints(R_SIGN, a, a + 30, edge).split(' ').reverse().join(' ');
-        return <Polygon key={k} points={`${outer} ${inner}`} fill={C.ruleFaint} />;
+        return <Polygon key={k} points={`${outer} ${inner}`} fill={ELEMENT_FILL[elementOf(firstSign + k)]} />;
       })}
-      <Circle cx={CX} cy={CX} r={R_OUT} stroke={C.base} strokeWidth={0.8} fill="none" />
+      <Circle cx={CX} cy={CX} r={R_OUT} stroke={C.base} strokeWidth={0.9} fill="none" />
       <Circle cx={CX} cy={CX} r={R_SIGN} stroke={C.base} strokeWidth={0.5} fill="none" />
-      <Circle cx={CX} cy={CX} r={R_IN} stroke={C.parchmentFaint} strokeWidth={0.5} fill="none" />
+      <Circle cx={CX} cy={CX} r={R_HOUSE} stroke={C.parchmentFaint} strokeWidth={0.5} fill="none" />
+      <Circle cx={CX} cy={CX} r={R_ASP} stroke={C.parchmentFaint} strokeWidth={0.5} fill="#FFFFFF" />
 
-      {/* Sign boundaries, sign names, and (with an exact time) house lines and numbers */}
-      {SIGN_ABBR.map((abbr, k) => {
+      {/* Sign boundaries and sign symbols; with an exact time also house lines and numbers */}
+      {Array.from({ length: 12 }, (_, k) => {
         const start = edge + k * 30;
         const a = pointAt(CX, CX, R_SIGN, start, edge);
         const b = pointAt(CX, CX, R_OUT, start, edge);
-        const h0 = pointAt(CX, CX, R_IN, start, edge);
-        const name = pointAt(CX, CX, (R_OUT + R_SIGN) / 2, start + 15, edge);
-        const num = pointAt(CX, CX, R_IN - 13, start + 15, edge);
-        const midOrder = ((k % 12) + 1);
+        const h0 = pointAt(CX, CX, R_ASP, start, edge);
+        const h1 = pointAt(CX, CX, R_HOUSE, start, edge);
+        const sym = pointAt(CX, CX, (R_OUT + R_SIGN) / 2, start + 15, edge);
+        const num = pointAt(CX, CX, (R_HOUSE + R_ASP) / 2, start + 15, edge);
         return (
-          <React.Fragment key={abbr}>
+          <React.Fragment key={k}>
             <Line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={C.base} strokeWidth={0.5} />
-            {exact && <Line x1={h0.x} y1={h0.y} x2={a.x} y2={a.y} stroke={C.parchmentFaint} strokeWidth={0.4} />}
-            <Text x={name.x} y={name.y + 3} {...svgText(7.5, C.base)}>
-              {SIGN_ABBR[Math.floor(((start % 360) + 360) % 360 / 30) % 12]}
+            {exact && <Line x1={h0.x} y1={h0.y} x2={h1.x} y2={h1.y} stroke={C.parchmentFaint} strokeWidth={0.4} />}
+            <Text x={sym.x} y={sym.y + 4.2} {...svgText(12, C.base, 400, SYMBOLS)}>
+              {SIGN_GLYPHS[(firstSign + k) % 12]}
             </Text>
             {exact && (
-              <Text x={num.x} y={num.y + 3} {...svgText(7, C.parchmentFaint, 400)}>
-                {midOrder}
-              </Text>
+              <Text x={num.x} y={num.y + 2.6} {...svgText(7, C.parchmentFaint, 400)}>{k + 1}</Text>
             )}
           </React.Fragment>
         );
       })}
 
+      {/* Aspect lines: tension (squares, oppositions) solid red; ease (trines, sextiles) dashed green */}
+      {aspects.map((asp, i) => {
+        const p = pointAt(CX, CX, R_ASP, lonOf(asp.a), edge);
+        const q = pointAt(CX, CX, R_ASP, lonOf(asp.b), edge);
+        return asp.hard
+          ? <Line key={i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={C.crimson} strokeWidth={0.7} />
+          : <Line key={i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={C.emerald} strokeWidth={0.7} strokeDasharray="3 2" />;
+      })}
+      {model.bodies.map(b => {
+        const p = pointAt(CX, CX, R_ASP, b.longitude, edge);
+        return <Circle key={b.key} cx={p.x} cy={p.y} r={1.5} fill={C.base} />;
+      })}
+
       {!exact && (
         <>
-          <Text x={CX} y={CX - 2} {...svgText(7.5, C.parchmentFaint, 400)}>Birth time not exact:</Text>
-          <Text x={CX} y={CX + 9} {...svgText(7.5, C.parchmentFaint, 400)}>no houses or Ascendant</Text>
+          <Text x={CX} y={CX - 2} {...svgText(6.5, C.parchmentFaint, 400)}>Birth time not exact:</Text>
+          <Text x={CX} y={CX + 8} {...svgText(6.5, C.parchmentFaint, 400)}>no houses or Ascendant</Text>
         </>
       )}
 
-      {/* Bodies: a tick at the true position, a short leader, and the label spread clear of its neighbours */}
+      {/* Planets: a tick at the true position, a short leader, and the symbol spread clear of its neighbours */}
       {labels.map((l, i) => {
         const t0 = pointAt(CX, CX, R_SIGN, l.lon, edge);
-        const t1 = pointAt(CX, CX, R_SIGN - 7, l.lon, edge);
-        const m = pointAt(CX, CX, R_LABEL + 9, shown[i]!, edge);
+        const t1 = pointAt(CX, CX, R_SIGN - 6, l.lon, edge);
+        const m = pointAt(CX, CX, R_LABEL + 8, shown[i]!, edge);
         const p = pointAt(CX, CX, R_LABEL, shown[i]!, edge);
         return (
-          <React.Fragment key={l.abbr}>
-            <Line x1={t0.x} y1={t0.y} x2={t1.x} y2={t1.y} stroke={C.crimson} strokeWidth={l.isAsc ? 1.6 : 1.1} />
+          <React.Fragment key={l.key}>
+            <Line x1={t0.x} y1={t0.y} x2={t1.x} y2={t1.y} stroke={C.crimson} strokeWidth={1.2} />
             <Line x1={t1.x} y1={t1.y} x2={m.x} y2={m.y} stroke={C.crimson} strokeWidth={0.4} />
-            <Text x={p.x} y={p.y + 3} {...svgText(8, l.isAsc ? C.crimson : C.base)}>
-              {l.abbr}
-            </Text>
+            <Text x={p.x} y={p.y + 4.2} {...svgText(12, C.base, 400, SYMBOLS)}>{l.glyph}</Text>
           </React.Fragment>
         );
       })}
+
+      {/* The Ascendant, at the left edge of the first house */}
+      {model.ascLongitude !== null && ascShown !== null && (() => {
+        const t0 = pointAt(CX, CX, R_OUT, model.ascLongitude, edge);
+        const t1 = pointAt(CX, CX, R_HOUSE, model.ascLongitude, edge);
+        const p = pointAt(CX, CX, R_LABEL, ascShown, edge);
+        return (
+          <>
+            <Line x1={t0.x} y1={t0.y} x2={t1.x} y2={t1.y} stroke={C.crimson} strokeWidth={1.6} />
+            <Text x={p.x} y={p.y + 3} {...svgText(8.5, C.crimson, 500)}>AC</Text>
+          </>
+        );
+      })()}
     </Svg>
   );
 }
@@ -314,10 +347,25 @@ function WheelPage({ data, wheel }: { data: ReportData; wheel: WheelModel }) {
       sub="Where the Sun, Moon and planets stood in the sky at your birth, in the tropical zodiac, with Whole Sign houses. Each red tick marks the exact spot."
     >
       <View style={S.wheelBox}><Wheel model={wheel} /></View>
-      <Text style={S.key}>
-        {wheel.bodies.map(b => `${b.abbr} ${b.name}`).join('   ')}{wheel.ascLongitude !== null ? '   AC Ascendant' : ''}
-      </Text>
-      {note && <Text style={[S.note, { marginTop: 10 }]}>{note}</Text>}
+
+      <View style={S.keyBlock}>
+        <Text style={S.keyLine}>
+          <Text style={S.sym}>{SIGN_GLYPHS.slice(0, 6).join('  ')}</Text>
+          {'   '}Aries · Taurus · Gemini · Cancer · Leo · Virgo
+        </Text>
+        <Text style={S.keyLine}>
+          <Text style={S.sym}>{SIGN_GLYPHS.slice(6).join('  ')}</Text>
+          {'   '}Libra · Scorpio · Sagittarius · Capricorn · Aquarius · Pisces
+        </Text>
+        <Text style={S.keyLine}>
+          <Text style={S.sym}>{wheel.bodies.map(b => BODY_GLYPHS[b.key]).join('  ')}</Text>
+          {'   '}{wheel.bodies.map(b => b.name).join(' · ')}{wheel.ascLongitude !== null ? ' · AC Ascendant' : ''}
+        </Text>
+        <Text style={S.keyLine}>
+          Lines inside the wheel join planets in aspect. Solid red: squares and oppositions. Dashed green: trines and sextiles. Sign colors: red fire, green earth, gold air, blue water.
+        </Text>
+      </View>
+      {note && <Text style={[S.note, { marginTop: 8 }]}>{note}</Text>}
 
       <View style={S.closing}>
         <Text style={S.note}>

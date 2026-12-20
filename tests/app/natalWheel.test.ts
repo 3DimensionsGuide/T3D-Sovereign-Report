@@ -96,3 +96,31 @@ test('the Ascendant is read from the stored shapes, and is null rather than 0 wh
   assert.equal(ascendantFromChart({}), null);
   assert.equal(ascendantFromChart(null), null);
 });
+
+import { findAspects, BODY_GLYPHS, SIGN_GLYPHS, WHEEL_BODIES } from '../../src/lib/sample/natalWheel';
+
+test('aspects are found within their orbs, across the 0/360 line, and the node and conjunctions are left out', () => {
+  const asp = findAspects([
+    { key: 'sun', longitude: 10 },        // opposition to Moon (186 apart: 176 across the line)
+    { key: 'moon', longitude: 190 },
+    { key: 'mars', longitude: 130.5 },     // trine to Sun (120.5)
+    { key: 'venus', longitude: 100 },      // square to Sun (90)
+    { key: 'saturn', longitude: 70 },      // sextile to Sun (60)
+    { key: 'jupiter', longitude: 12 },     // conjunction to Sun: not drawn
+    { key: 'northNode', longitude: 190 },  // never drawn
+  ]);
+  const has = (a: string, b: string, kind: string) => asp.some(x => ((x.a === a && x.b === b) || (x.a === b && x.b === a)) && x.kind === kind);
+  assert.ok(has('sun', 'moon', 'opposition'));
+  assert.ok(has('sun', 'mars', 'trine'));
+  assert.ok(has('sun', 'venus', 'square'));
+  assert.ok(has('sun', 'saturn', 'sextile'));
+  assert.ok(!asp.some(x => (x.a === 'sun' && x.b === 'jupiter') || (x.a === 'jupiter' && x.b === 'sun')));
+  assert.ok(!asp.some(x => x.a === 'northNode' || x.b === 'northNode'));
+  assert.equal(asp.find(x => x.kind === 'trine')!.hard, false);
+  assert.equal(asp.find(x => x.kind === 'square')!.hard, true);
+});
+
+test('every body and sign has a glyph', () => {
+  for (const b of WHEEL_BODIES) assert.ok(BODY_GLYPHS[b.key], b.key);
+  assert.equal(SIGN_GLYPHS.length, 12);
+});

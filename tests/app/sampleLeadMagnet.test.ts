@@ -50,3 +50,9 @@ test('the wheel page shows no table of placements, so the sample cannot be paste
   const pages = read('src/lib/sample/SampleChartPages.tsx');
   assert.doesNotMatch(pages, /formatPlacement|\.degree|\.minute|\.house\b/);
 });
+
+test('the wheel symbols font ships with the project and is registered with its license note', () => {
+  assert.ok(readFileSync('public/fonts/T3DAstroSymbols.ttf').length > 1000);
+  assert.match(read('public/fonts/T3DAstroSymbols-LICENSE.txt'), /DejaVu/);
+  assert.match(read('src/lib/report/fonts.ts'), /family: 'T3D Astro Symbols'/);
+});

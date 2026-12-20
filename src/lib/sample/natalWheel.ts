@@ -179,3 +179,44 @@ export function ascendantFromChart(tropical: unknown): number | null {
   const found = pick(h['ascendant']) ?? pick(h['asc']) ?? pick(cusps[0]);
   return found === null ? null : norm360(found);
 }
+
+/** Glyphs for the astrology symbols font (public/fonts/T3DAstroSymbols.ttf). */
+export const SIGN_GLYPHS = ['\u2648', '\u2649', '\u264A', '\u264B', '\u264C', '\u264D', '\u264E', '\u264F', '\u2650', '\u2651', '\u2652', '\u2653'] as const;
+
+export const BODY_GLYPHS: Record<string, string> = {
+  sun: '\u2609', moon: '\u263D', mercury: '\u263F', venus: '\u2640', mars: '\u2642',
+  jupiter: '\u2643', saturn: '\u2644', uranus: '\u2645', neptune: '\u2646', pluto: '\u2647',
+  northNode: '\u260A',
+};
+
+/** Fire, Earth, Air, Water for a sign index 0 to 11. */
+export const ELEMENTS = ['Fire', 'Earth', 'Air', 'Water'] as const;
+export const elementOf = (signIdx: number): number => ((signIdx % 4) + 4) % 4;
+
+export type AspectKind = 'opposition' | 'trine' | 'square' | 'sextile';
+export interface Aspect { a: string; b: string; kind: AspectKind; hard: boolean }
+
+const ASPECTS: { kind: AspectKind; angle: number; orb: number; hard: boolean }[] = [
+  { kind: 'opposition', angle: 180, orb: 7, hard: true },
+  { kind: 'trine',      angle: 120, orb: 7, hard: false },
+  { kind: 'square',     angle: 90,  orb: 6, hard: true },
+  { kind: 'sextile',    angle: 60,  orb: 4, hard: false },
+];
+
+/**
+ * The major aspects between the planets (Sun to Pluto; the Node is left out). Conjunctions are not
+ * drawn, because planets that close already sit together on the wheel.
+ */
+export function findAspects(bodies: Pick<WheelBody, 'key' | 'longitude'>[]): Aspect[] {
+  const list = bodies.filter(b => b.key !== 'northNode');
+  const out: Aspect[] = [];
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const raw = Math.abs(list[i]!.longitude - list[j]!.longitude) % 360;
+      const sep = raw > 180 ? 360 - raw : raw;
+      const hit = ASPECTS.find(x => Math.abs(sep - x.angle) <= x.orb);
+      if (hit) out.push({ a: list[i]!.key, b: list[j]!.key, kind: hit.kind, hard: hit.hard });
+    }
+  }
+  return out;
+}

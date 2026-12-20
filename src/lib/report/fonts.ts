@@ -81,6 +81,13 @@ export function registerFonts() {
   ],
 });
 
+  // Zodiac signs and planet symbols for the free sample's birth-chart wheel (a small subset of
+  // DejaVu Sans; see T3DAstroSymbols-LICENSE.txt). Never used for words.
+  Font.register({
+    family: 'T3D Astro Symbols',
+    fonts: [{ src: path.join(fontsDir, 'T3DAstroSymbols.ttf'), fontWeight: 400, fontStyle: 'normal' }],
+  });
+
   // Disable automatic hyphenation — preserves editorial line breaks
   Font.registerHyphenationCallback((word) => [word]);
 }
