@@ -121,7 +121,7 @@ export default async function PricingPage() {
             {tiers.map(({ dbProduct, display }) => (
               <div
                 key={display.slug}
-                className="t3d-card"
+                className="t3d-card t3d-framed"
                 style={{
                   position: 'relative',
                   display: 'flex',

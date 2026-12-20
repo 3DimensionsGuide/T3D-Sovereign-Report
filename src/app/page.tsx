@@ -150,7 +150,7 @@ export default function HomePage() {
           className="calc-section"
         >
           <div className="calc-grid">
-            <div className="calc-panel">
+            <div className="calc-panel t3d-framed">
               <div style={{ marginBottom: 24 }}>
                 <h2 className="t3d-label" style={{ color: 'var(--amber)', marginBottom: 10 }}>
                   Free calculator

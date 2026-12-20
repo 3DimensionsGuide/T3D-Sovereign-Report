@@ -764,3 +764,20 @@ main:focus { outline: none; }
   background: transparent; color: var(--parchment); border: 0; cursor: pointer;
 }
 .intro-close:focus-visible { outline: 2px solid var(--amber); outline-offset: -4px; }
+
+/* The reports' frame, carried onto the site: a gold hairline set just inside the card's edge,
+   with a small gold diamond at each corner. Decorative only; it never takes clicks. */
+.t3d-framed { position: relative; }
+.t3d-framed::before {
+  content: ''; position: absolute; inset: 6px; pointer-events: none;
+  border: 1px solid rgba(212, 175, 55, 0.26);
+}
+.t3d-framed::after {
+  --d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 0L8 4L4 8L0 4Z' fill='%23D4AF37' fill-opacity='0.75'/%3E%3C/svg%3E");
+  content: ''; position: absolute; inset: 2.5px; pointer-events: none;
+  background:
+    var(--d) left top / 8px 8px no-repeat,
+    var(--d) right top / 8px 8px no-repeat,
+    var(--d) left bottom / 8px 8px no-repeat,
+    var(--d) right bottom / 8px 8px no-repeat;
+}

@@ -11,7 +11,7 @@ test('the calculator form is not boxed into a fixed height that can cut off its 
   assert.doesNotMatch(css, /\.calc-section \{[^}]*height: 150vh/);
   const panel = home.slice(home.indexOf('LEFT — Calculator panel'), home.indexOf('<CalculatorForm />'));
   assert.doesNotMatch(panel, /overflow: 'auto'/);
-  assert.match(home, /className="calc-panel"/);
+  assert.match(home, /className="calc-panel[ "]/);
 });
 
 test('the main action has one name everywhere it appears', () => {
@@ -60,4 +60,12 @@ test('each pricing card shows real pages from its report, and the cards line up'
   }
   assert.match(pricing, /alignItems: 'stretch'/);
   assert.match(pricing, /position: 'absolute',\s*top: -11,/);
+});
+
+test('the reports frame motif is carried onto the site cards, as decoration that never takes clicks', () => {
+  assert.match(css, /\.t3d-framed::before \{[^}]*pointer-events: none/);
+  assert.match(css, /\.t3d-framed::after \{[^}]*pointer-events: none/);
+  assert.match(read('src/app/pricing/page.tsx'), /className="t3d-card t3d-framed"/);
+  assert.match(read('src/components/home/Origins.tsx'), /className="origins__card t3d-framed"/);
+  assert.match(home, /className="calc-panel t3d-framed"/);
 });

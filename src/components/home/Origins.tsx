@@ -201,7 +201,7 @@ export default function Origins() {
 
       <div className="origins__grid">
         {SYSTEMS.map((s) => (
-          <article key={s.key} className="origins__card" style={{ borderTopColor: s.accent }}>
+          <article key={s.key} className="origins__card t3d-framed" style={{ borderTopColor: s.accent }}>
             <p className="origins__lens" style={{ color: s.tint }}>
               <span aria-hidden>{s.glyph}</span> {s.lens}
             </p>
