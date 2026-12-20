@@ -151,7 +151,7 @@ const S = StyleSheet.create({
     paddingBottom: TRANSITS_PAGE_BOTTOM_PADDING,
     backgroundColor: '#F5F5F3', fontFamily: F.sans,
   },
-  crimsonLine: { width: PAGE.width, height: 1.5, backgroundColor: C.crimson },
+  crimsonLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.crimson },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
   // Used only by the split-page shell below, together with `runningHeader`'s
   // own marginTop — see that style's comment (and Page03Bridges.tsx's
@@ -268,7 +268,7 @@ const S = StyleSheet.create({
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    paddingHorizontal: PAGE.marginH, paddingBottom: 24,
+    paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },

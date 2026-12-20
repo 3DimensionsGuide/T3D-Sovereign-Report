@@ -6,7 +6,7 @@ import type { ReportData } from '../tokens';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
-  crimsonLine: { width: PAGE.width, height: 2, backgroundColor: C.crimson },
+  crimsonLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.crimson },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, justifyContent: 'center' },
   sectionNum: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 3, color: C.crimson, textTransform: 'uppercase', marginBottom: 20, opacity: 0.7 },
   sectionTitle: { fontFamily: F.display, fontSize: 32, fontWeight: 700, color: C.parchment, lineHeight: 1.0, letterSpacing: -0.5, marginBottom: 4 },

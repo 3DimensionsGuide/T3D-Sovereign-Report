@@ -1,6 +1,9 @@
 /**
  * T3D Report — Shared Page Components
  *
+ * NOTE (December 2026): TechnicalLines below now draws the premium page frame (ivory paper or
+ * obsidian glow, gold hairline frame). The ruled-line description that follows is historical.
+ *
  * Visual Design System — Layer 8: Technical Line System
  *
  * The TechnicalLines component renders a subtle horizontal rule grid
@@ -27,53 +30,65 @@
  */
 
 import React from 'react';
-import { View } from '@react-pdf/renderer';
+import path from 'path';
+import { View, Image, Svg, Defs, RadialGradient, Stop, Rect, Polygon } from '@react-pdf/renderer';
 
-// ── Configuration ─────────────────────────────────────────────────────────────
-const LINE_INTERVAL = 14;    // pt — matches standard ruled paper pitch
-const LINE_HEIGHT   = 0.35;  // pt — hairline weight
-const PAGE_HEIGHT   = 792;   // pt — US Letter
+// ── The page backdrop ─────────────────────────────────────────────────────────
+//
+// Every report page draws this first. It was a ruled-line grid; it is now the premium page
+// frame approved in December 2026:
+//
+//   light — warm ivory paper with a faint grain, a gold hairline frame and a small gold
+//           diamond at each corner.
+//   dark  — deep obsidian with a soft glow behind the content, the same frame and diamonds.
+//
+// The name stays TechnicalLines so the 70-odd pages that use it pick up the new look without
+// each one being edited. It is `fixed`, so a page that runs onto a second sheet keeps its frame.
+//
+// Geometry every page shares: the frame sits FRAME_INSET points in from the paper edge. Footers
+// sit inside it; a section's colour appears as a short bar on the frame's top edge (SectionMark).
 
-const LINE_COUNT = Math.ceil(PAGE_HEIGHT / LINE_INTERVAL) + 1; // 57 lines
+export const FRAME_INSET = 20;
+const PAGE_W = 612;
+const PAGE_H = 792;
+const GOLD = '#D4AF37';
+const GOLD_INK = '#B8963A';   // a darker gold that reads on ivory
+const OBSIDIAN = '#0E0D10';
+const PAPER = path.join(process.cwd(), 'src/lib/report/assets/paper.jpg');
 
-// ── TechnicalLines ────────────────────────────────────────────────────────────
-/**
- * @param variant
- *   'light' (default) — dark ink on parchment pages
- *   'dark'            — faint parchment on dark/charcoal pages
- */
 interface TechnicalLinesProps {
   variant?: 'light' | 'dark';
+  /** Colour at the centre of a dark page's glow. Defaults to a deep royal purple. */
+  glow?: string;
 }
 
-export function TechnicalLines({ variant = 'light' }: TechnicalLinesProps) {
-  const color   = variant === 'dark' ? '#F5F5F3' : '#0D0D0E';
-  const opacity = variant === 'dark' ? 0.03      : 0.045;
+export function TechnicalLines({ variant = 'light', glow = '#24163A' }: TechnicalLinesProps) {
+  const dark = variant === 'dark';
+  const ink = dark ? GOLD : GOLD_INK;
+  const i = FRAME_INSET;
+  const corners = [[i, i], [PAGE_W - i, i], [i, PAGE_H - i], [PAGE_W - i, PAGE_H - i]];
 
   return (
-    <View
-      style={{
-        position: 'absolute',
-        top:   0,
-        left:  0,
-        right: 0,
-        bottom: 0,
-      }}
-    >
-      {Array.from({ length: LINE_COUNT }, (_, i) => (
-        <View
-          key={i}
-          style={{
-            position:        'absolute',
-            left:            0,
-            right:           0,
-            top:             i * LINE_INTERVAL,
-            height:          LINE_HEIGHT,
-            backgroundColor: color,
-            opacity,
-          }}
-        />
-      ))}
+    <View fixed style={{ position: 'absolute', top: 0, left: 0, width: PAGE_W, height: PAGE_H }}>
+      {dark ? (
+        <Svg viewBox={`0 0 ${PAGE_W} ${PAGE_H}`} width={PAGE_W} height={PAGE_H} style={{ position: 'absolute', top: 0, left: 0 }}>
+          <Defs>
+            <RadialGradient id="t3dGlow" cx={PAGE_W / 2} cy={PAGE_H * 0.42} r={430} gradientUnits="userSpaceOnUse">
+              <Stop offset="0%" stopColor={glow} />
+              <Stop offset="100%" stopColor={OBSIDIAN} />
+            </RadialGradient>
+          </Defs>
+          <Rect x={0} y={0} width={PAGE_W} height={PAGE_H} fill="url(#t3dGlow)" />
+        </Svg>
+      ) : (
+        <Image src={PAPER} style={{ position: 'absolute', top: 0, left: 0, width: PAGE_W, height: PAGE_H }} />
+      )}
+      <Svg viewBox={`0 0 ${PAGE_W} ${PAGE_H}`} width={PAGE_W} height={PAGE_H} style={{ position: 'absolute', top: 0, left: 0 }}>
+        <Rect x={i} y={i} width={PAGE_W - i * 2} height={PAGE_H - i * 2} stroke={ink} strokeWidth={0.6} strokeOpacity={dark ? 0.5 : 0.75} fill="none" />
+        {corners.map(([x, y], k) => (
+          <Polygon key={k} points={`${x},${y - 3.2} ${x + 3.2},${y} ${x},${y + 3.2} ${x - 3.2},${y}`} fill={ink} fillOpacity={dark ? 0.8 : 0.9} />
+        ))}
+      </Svg>
     </View>
   );
 }

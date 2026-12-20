@@ -17,11 +17,7 @@ const S = StyleSheet.create({
   },
 
   // Full-width amber signal line at top
-  amberLine: {
-    width: PAGE.width,
-    height: 2,
-    backgroundColor: C.amber,
-  },
+  amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
 
   content: {
     flex: 1,

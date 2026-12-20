@@ -13,7 +13,7 @@ import type { ReportData } from '../tokens';
 
 const S23 = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV + 40, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
-  emeraldLine: { width: PAGE.width, height: 1.5, backgroundColor: C.emerald },
+  emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
   sectionTag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
   heading: { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8 },
@@ -45,7 +45,7 @@ const S23 = StyleSheet.create({
   note: { marginTop: 10, paddingTop: 10, borderTopWidth: 0.5, borderTopColor: C.base, borderTopStyle: 'solid' },
   noteText: { fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.65 },
 
-  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
   pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
 });
@@ -138,7 +138,7 @@ export function Page23Challenges({ data }: Page23Props) {
 
 const S24 = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
-  emeraldLine: { width: PAGE.width, height: 1.5, backgroundColor: C.emerald },
+  emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
   sectionTag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
   heading: { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 20 },
@@ -161,7 +161,7 @@ const S24 = StyleSheet.create({
   resetTitle: { fontFamily: F.display, fontSize: 13, fontWeight: 400, color: C.parchment },
   resetText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchment, lineHeight: 1.5, opacity: 0.75 },
 
-  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
   pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
 });
@@ -225,7 +225,7 @@ export function Page24RoadFriction({ data }: Page24Props) {
 
 const S25 = StyleSheet.create({
   page: { paddingBottom: 20, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
-  emeraldLine: { width: PAGE.width, height: 2, backgroundColor: C.emerald },
+  emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
   sectionTag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
@@ -259,7 +259,7 @@ const S25 = StyleSheet.create({
   noteLine: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.12 },
 
   emeraldFooter: {
-    backgroundColor: C.emerald, paddingVertical: 14, paddingHorizontal: PAGE.marginH,
+    backgroundColor: C.emerald, paddingVertical: 14, paddingHorizontal: PAGE.marginH - 20, marginHorizontal: 20.3, marginBottom: 20.3,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   emeraldFooterLeft: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.base, opacity: 0.7 },

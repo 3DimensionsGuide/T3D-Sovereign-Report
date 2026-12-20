@@ -27,11 +27,7 @@ const S = StyleSheet.create({
   },
 
   // ── Top rule — single amber hairline ────────────────────────────────────
-  topRule: {
-    width: PAGE.width,
-    height: 1.5,
-    backgroundColor: C.amber,
-  },
+  topRule: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
 
   // ── Content area ─────────────────────────────────────────────────────────
   content: {
@@ -166,7 +162,7 @@ const S = StyleSheet.create({
   // ── Bottom page number ────────────────────────────────────────────────────
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH,
-    paddingBottom: 28,
+    paddingBottom: 38,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

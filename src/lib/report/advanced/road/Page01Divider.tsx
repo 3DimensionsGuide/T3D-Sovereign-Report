@@ -22,11 +22,7 @@ const S = StyleSheet.create({
     fontFamily: F.sans,
   },
 
-  emeraldLine: {
-    width: PAGE.width,
-    height: 2,
-    backgroundColor: C.emerald,
-  },
+  emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
 
   content: {
     flex: 1,

@@ -17,7 +17,7 @@ import type { ReportData } from '../tokens';
 // ── Shared styles ────────────────────────────────────────────────────────────
 const BASE = StyleSheet.create({
   page:     { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
-  triBar:   { flexDirection: 'row', width: PAGE.width },
+  triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   barA:     { flex: 1, height: 1.5, backgroundColor: C.amber },
   barE:     { flex: 1, height: 1.5, backgroundColor: C.emerald },
   barC:     { flex: 1, height: 1.5, backgroundColor: C.crimson },
@@ -29,9 +29,9 @@ const BASE = StyleSheet.create({
   label:    { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, textTransform: 'uppercase' },
   body:     { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85 },
   italic:   { fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.7 },
-  footer:   { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  footerT:  { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum:  { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  footerT: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
   block:    { padding: 14, gap: 5, marginBottom: 12 },
   darkBlock:{ padding: 14, backgroundColor: C.base, gap: 5, marginBottom: 12 },
   noteLine: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.12 },
@@ -349,8 +349,8 @@ export function Page39SevenDay({ data }: P39Props) {
         </View>
       </View>
 
-      {/* Tri-color footer band */}
-      <View style={{ flexDirection: 'row' }}>
+      {/* Tri-color footer band, kept inside the page frame */}
+      <View style={{ flexDirection: 'row', marginHorizontal: 20.3, marginBottom: 20.3 }}>
         <View style={{ flex: 1, backgroundColor: C.amber, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center' }}>
           <Text style={{ fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.base, opacity: 0.7 }}>Vehicle</Text>
         </View>

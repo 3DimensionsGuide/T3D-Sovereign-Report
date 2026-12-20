@@ -34,7 +34,7 @@ const S = StyleSheet.create({
 
 
   // Three bars at top — same as cover but inverted in spirit
-  triBar: { flexDirection: 'row', width: PAGE.width },
+  triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   barA: { flex: 1, height: 2, backgroundColor: C.amber },
   barE: { flex: 1, height: 2, backgroundColor: C.emerald },
   barC: { flex: 1, height: 2, backgroundColor: C.crimson },

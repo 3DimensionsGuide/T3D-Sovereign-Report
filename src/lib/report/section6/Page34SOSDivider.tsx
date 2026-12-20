@@ -11,7 +11,7 @@ import type { ReportData } from '../tokens';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
-  triBar: { flexDirection: 'row', width: PAGE.width },
+  triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   barAmber:   { flex: 1, height: 3, backgroundColor: C.amber },
   barEmerald: { flex: 1, height: 3, backgroundColor: C.emerald },
   barCrimson: { flex: 1, height: 3, backgroundColor: C.crimson },

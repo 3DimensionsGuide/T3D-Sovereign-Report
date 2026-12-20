@@ -20,9 +20,10 @@ import type { ReportData } from '../tokens';
 const STAR_SLATE = '#6D7797';
 
 const S = StyleSheet.create({
-  page: { paddingBottom: 44, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
+  // Inset from the edge so the card sits inside the page frame (FRAME_INSET is 20).
+  page: { paddingTop: 26, paddingBottom: 44, paddingHorizontal: 24, backgroundColor: '#F5F5F3', fontFamily: F.sans },
 
-  triBar: { flexDirection: 'row', width: PAGE.width },
+  triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   barA:   { flex: 1, height: 3, backgroundColor: C.amber },
   barE:   { flex: 1, height: 3, backgroundColor: C.emerald },
   barC:   { flex: 1, height: 3, backgroundColor: C.crimson },
@@ -122,12 +123,12 @@ const S = StyleSheet.create({
   frictionVal:   { fontFamily: F.sans, fontSize: 8, fontWeight: 300, color: C.base, lineHeight: 1.45, opacity: 0.82 },
 
   footerStamp: { position: 'absolute', bottom: 0, left: 0, right: 0,
-    paddingHorizontal: 36, paddingBottom: 14, paddingTop: 8,
+    paddingHorizontal: 36, paddingBottom: 32, paddingTop: 8,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.08)',
   },
   stampText: { fontFamily: F.sans, fontSize: 6.5, fontWeight: 400, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum:   { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
 });
 
 function getSign(formatted: string): string {

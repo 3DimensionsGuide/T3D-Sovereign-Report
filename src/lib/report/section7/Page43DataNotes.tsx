@@ -16,12 +16,14 @@ import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 
 const S = StyleSheet.create({
-  page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
-  triBar: { flexDirection: 'row', width: PAGE.width },
+  // Top and bottom padding on the page itself (not the content), so the sheet this page runs onto
+  // also starts below the frame and stops above the footer.
+  page: { paddingTop: 40, paddingBottom: 72, paddingHorizontal: 0, backgroundColor: '#F5F5F3', fontFamily: F.sans },
+  triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   barA: { flex: 1, height: 1.5, backgroundColor: C.amber },
   barE: { flex: 1, height: 1.5, backgroundColor: C.emerald },
   barC: { flex: 1, height: 1.5, backgroundColor: C.crimson },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
+  content: { flex: 1, paddingHorizontal: PAGE.marginH },
   tag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
   heading: { fontFamily: F.display, fontSize: 20, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 20 },
   rule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
@@ -44,7 +46,7 @@ const S = StyleSheet.create({
   linkText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 400, color: C.emerald, lineHeight: 1.5 },
   smallText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, opacity: 0.8 },
 
-  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   footerT: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
   pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
 });

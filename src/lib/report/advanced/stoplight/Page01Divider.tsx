@@ -22,11 +22,7 @@ const S = StyleSheet.create({
     fontFamily: F.sans,
   },
 
-  crimsonLine: {
-    width: PAGE.width,
-    height: 2,
-    backgroundColor: C.crimson,
-  },
+  crimsonLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.crimson },
 
   content: {
     flex: 1,

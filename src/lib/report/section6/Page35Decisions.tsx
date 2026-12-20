@@ -20,7 +20,7 @@ import type { ReportData } from '../tokens';
 
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
-  triBar: { flexDirection: 'row', width: PAGE.width },
+  triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   barAmber:   { flex: 1, height: 2, backgroundColor: C.amber },
   barEmerald: { flex: 1, height: 2, backgroundColor: C.emerald },
   barCrimson: { flex: 1, height: 2, backgroundColor: C.crimson },
@@ -39,7 +39,7 @@ const S = StyleSheet.create({
 
   // ── Arrow connector ───────────────────────────────────────────────────────
   arrowContainer: { paddingLeft: 24, paddingVertical: 4 },
-  arrowLine: { width: 0.5, height: 16, backgroundColor: C.base, opacity: 0.2, marginLeft: 10 },
+  arrowLine: { width: 0.5, height: 10, backgroundColor: C.base, opacity: 0.2, marginLeft: 10 },
   arrowHead: { fontFamily: F.sans, fontSize: 10.5, color: C.parchmentFaint, marginLeft: 6 },
 
   // ── Step block ────────────────────────────────────────────────────────────
@@ -72,7 +72,7 @@ const S = StyleSheet.create({
   outcomeBlock: { flex: 1, padding: '9 10', borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.15)', alignItems: 'center' },
   outcomeText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 1, textTransform: 'uppercase', color: C.base, textAlign: 'center' },
 
-  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
   pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
 });

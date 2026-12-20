@@ -22,7 +22,7 @@ import { C, F, PAGE } from '../../tokens';
 
 const S = StyleSheet.create({
   page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
-  triLine: { width: PAGE.width, height: 1.5, flexDirection: 'row' },
+  triLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   triLineSeg: { flex: 1, height: 1.5 },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
 
@@ -75,7 +75,7 @@ const S = StyleSheet.create({
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    paddingHorizontal: PAGE.marginH, paddingBottom: 24,
+    paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },

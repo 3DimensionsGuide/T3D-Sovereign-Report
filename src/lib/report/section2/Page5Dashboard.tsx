@@ -22,7 +22,7 @@ const MODULE_GAP = GRID.gap;
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
 
-  triBar: { flexDirection: 'row', width: PAGE.width },
+  triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   barA:   { flex: 1, height: 3, backgroundColor: C.amber },
   barE:   { flex: 1, height: 3, backgroundColor: C.emerald },
   barC:   { flex: 1, height: 3, backgroundColor: C.crimson },
@@ -137,7 +137,7 @@ const S = StyleSheet.create({
   },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
-    paddingHorizontal: PAGE.marginH, paddingBottom: 24,
+    paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },

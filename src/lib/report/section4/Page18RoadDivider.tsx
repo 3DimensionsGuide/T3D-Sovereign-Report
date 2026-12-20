@@ -11,7 +11,7 @@ import type { ReportData } from '../tokens';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
-  emeraldLine: { width: PAGE.width, height: 2, backgroundColor: C.emerald },
+  emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
 
   content: {
     flex: 1, paddingHorizontal: PAGE.marginH,

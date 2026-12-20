@@ -18,7 +18,7 @@ const S = StyleSheet.create({
     padding: 0,
     fontFamily: F.sans,
   },
-  amberLine: { width: PAGE.width, height: 1.5, backgroundColor: C.amber },
+  amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
 
   content: {
     flex: 1,
@@ -124,7 +124,7 @@ const S = StyleSheet.create({
   },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
-    paddingHorizontal: PAGE.marginH, paddingBottom: 24,
+    paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {

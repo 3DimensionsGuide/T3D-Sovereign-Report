@@ -30,10 +30,7 @@ const S = StyleSheet.create({
   },
 
   // ── Three hairline triad rules across full width ──────────────────────────
-  rulesRow: {
-    flexDirection: 'row',
-    width: PAGE.width,
-  },
+  rulesRow: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   ruleAmber: {
     flex: 1,
     height: 2,

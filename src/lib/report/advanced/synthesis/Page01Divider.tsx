@@ -26,11 +26,7 @@ const S = StyleSheet.create({
     fontFamily: F.sans,
   },
 
-  triLine: {
-    width: PAGE.width,
-    height: 2,
-    flexDirection: 'row',
-  },
+  triLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   triLineSeg: { flex: 1, height: 2 },
 
   content: {

@@ -20,11 +20,7 @@ const S = StyleSheet.create({
     padding: 0,
     fontFamily: F.sans,
   },
-  topRule: {
-    width: PAGE.width,
-    height: 2,
-    backgroundColor: C.base,
-  },
+  topRule: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: '#B8963A' },
 
   content: {
     flex: 1,
@@ -185,7 +181,7 @@ const S = StyleSheet.create({
   // ── Footer ────────────────────────────────────────────────────────────────
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH,
-    paddingBottom: 28,
+    paddingBottom: 38,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

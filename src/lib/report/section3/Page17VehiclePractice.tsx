@@ -13,7 +13,7 @@ import type { ReportData } from '../tokens';
 
 const S = StyleSheet.create({
   page: { paddingBottom: 20, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
-  amberLine: { width: PAGE.width, height: 2, backgroundColor: C.amber },
+  amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
 
   sectionTag: {
@@ -78,7 +78,7 @@ const S = StyleSheet.create({
 
   // Amber footer band
   amberFooterBand: {
-    backgroundColor: C.amber, paddingVertical: 14, paddingHorizontal: PAGE.marginH,
+    backgroundColor: C.amber, paddingVertical: 14, paddingHorizontal: PAGE.marginH - 20, marginHorizontal: 20.3, marginBottom: 20.3,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   amberFooterLeft: {

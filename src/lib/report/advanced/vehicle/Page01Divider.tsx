@@ -21,11 +21,7 @@ const S = StyleSheet.create({
     fontFamily: F.sans,
   },
 
-  amberLine: {
-    width: PAGE.width,
-    height: 2,
-    backgroundColor: C.amber,
-  },
+  amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
 
   content: {
     flex: 1,
