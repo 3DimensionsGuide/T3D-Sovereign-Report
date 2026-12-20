@@ -7,6 +7,7 @@ import { GoldButton } from '@/components/GoldButton';
 import type { PracticeData } from '@/lib/practiceTypes';
 import { localDateString } from '@/lib/useTimeline';
 import { addDays, daysBetween, usePracticeStore } from '@/store/usePracticeStore';
+import { firstSentence } from '@/lib/copyText';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.practice;
@@ -151,6 +152,24 @@ function Finale({ data, startedOn }: { data: PracticeData; startedOn: string }) 
   );
 }
 
+/**
+ * The premise as two parts: the idea in a sentence, then the move itself pulled out on its own, so the
+ * instruction is not lost in the middle of a paragraph. A one-sentence premise stays whole.
+ */
+function Premise({ text }: { text: string }) {
+  const [idea, move] = firstSentence(text);
+  if (!move) return <Text style={styles.body}>{text}</Text>;
+  return (
+    <>
+      <Text style={styles.body}>{idea}</Text>
+      <View style={styles.move}>
+        <Text style={styles.moveLabel}>Each day</Text>
+        <Text style={styles.moveText}>{move}</Text>
+      </View>
+    </>
+  );
+}
+
 export function SevenDay({ data }: { data: PracticeData }) {
   const startedOn = usePracticeStore((s) => s.startedOn);
   const start = usePracticeStore((s) => s.startExperiment);
@@ -160,10 +179,11 @@ export function SevenDay({ data }: { data: PracticeData }) {
   if (!startedOn) {
     return (
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>{`Seven-day experiment${data.type ? ` for your ${data.type}` : ''}`}</Text>
+        <Text style={styles.eyebrow}>{data.type ? `${data.type} · 7 days` : '7 days'}</Text>
         <Text accessibilityRole="header" style={styles.title}>{data.experiment.title}</Text>
-        <Text style={styles.body}>{data.experiment.premise}</Text>
-        <Text style={styles.small}>Three short check-ins a day: morning, midday and evening. Your notes stay on this phone.</Text>
+        <Premise text={data.experiment.premise} />
+        {/* Said once here. That notes stay on the phone is said once, under the page title. */}
+        <Text style={styles.small}>Three short check-ins a day: morning, midday and evening.</Text>
         <GoldButton label="Begin day 1" onPress={() => start(today)} />
       </View>
     );
@@ -178,7 +198,8 @@ export function SevenDay({ data }: { data: PracticeData }) {
         <Text style={styles.eyebrow}>{data.experiment.title}</Text>
         <Text accessibilityRole="header" style={styles.title}>Day {dayIndex + 1} of {DAYS}</Text>
         <DayStrip startedOn={startedOn} todayIndex={dayIndex} />
-        <Text style={styles.small}>{data.experiment.premise}</Text>
+        {/* Mid-week, the reminder is the move itself; the idea was read on day 1. */}
+        <Text style={styles.small}>{firstSentence(data.experiment.premise)[1] || data.experiment.premise}</Text>
       </View>
       <Today data={data} date={addDays(startedOn, dayIndex)} day={dayIndex + 1} />
       <GoldButton label="Stop this experiment" variant="ghost" onPress={restart} />
@@ -192,6 +213,10 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
+  /** The instruction, set apart: a raised panel with the label, in ivory so it reads as the thing to do. */
+  move: { gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
+  moveLabel: { ...labelStyle, color: colors.parchmentMuted },
+  moveText: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.parchment },
   strip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pathLine: { position: 'absolute', left: 20, right: 20, top: 19, height: 2, backgroundColor: colors.hairline },
   dot: { width: 40, height: 40, borderRadius: 20, backgroundColor: T.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: T.edge },

@@ -23,8 +23,9 @@ const OPTIONS = [
   { value: 'together', label: 'Together' },
 ] as const;
 
-const EXPLAIN: Record<Mode, string> = {
-  week: 'A seven-day experiment: three short check-ins a day.',
+/** The line under the tabs. My week has none: its card already says what the week is. */
+const EXPLAIN: Record<Mode, string | null> = {
+  week: null,
   decide: 'Run one decision through three checks: Authority, Road, Stoplight.',
   log: 'Your saved decisions, and how each one turned out.',
   together: 'Add friends and romantic interests, and see how you fit with each of them.',
@@ -47,7 +48,7 @@ export default function Practice() {
         <PremiumGate title="The Practice tab" detail="Daily practices that put your Strategy and timing to work: a seven-day experiment, a three-check decision flow, your history, and deciding together." />
       ) : null}
       {premium ? <Segmented options={OPTIONS} value={mode} onChange={setMode} /> : null}
-      {premium ? <Text style={styles.explain}>{EXPLAIN[mode]}</Text> : null}
+      {premium && EXPLAIN[mode] ? <Text style={styles.explain}>{EXPLAIN[mode]}</Text> : null}
       {premium && mode === 'together' ? <Together /> : null}
       {premium && mode !== 'together' ? (
       <ReadingStatus loading={loading} error={error} hasData={!!data} loadingText="Loading your practice…" onRetry={retry} offline={offline} savedAt={savedAt}>

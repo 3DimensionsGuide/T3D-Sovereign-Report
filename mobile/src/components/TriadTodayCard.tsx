@@ -4,6 +4,7 @@ import { Disclosure } from '@/components/Disclosure';
 import { LENS_TEXT, lensFromGlyph } from '@/components/Lens';
 import { MotionLensIcon } from '@/components/LensMotion';
 import { Glass } from '@/components/Glass';
+import { firstSentence } from '@/lib/copyText';
 import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 function Lens({ glyph, accent, label, title, lines }: {
@@ -23,12 +24,7 @@ function Lens({ glyph, accent, label, title, lines }: {
   );
 }
 
-/** Splits a paragraph after its first sentence: ["Let your Sacral Authority lead.", "the rest"]. */
-export function firstSentence(text: string): [string, string] {
-  const m = /^(.+?[.!?])(\s+|$)/.exec(text.trim());
-  if (!m) return [text.trim(), ''];
-  return [m[1]!, text.trim().slice(m[0].length)];
-}
+export { firstSentence };
 
 export function TriadTodayCard({ data, isToday = true }: { data: TriadToday; isToday?: boolean }) {
   // With the signal lamp, the detail below this card repeats what the lenses already say, so the

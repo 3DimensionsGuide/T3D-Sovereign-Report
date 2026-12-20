@@ -57,3 +57,10 @@ export function personalNumber(n: number): string {
   if (n === 33) return '33/6';
   return String(n);
 }
+
+/** Splits a paragraph after its first sentence: ["Let your Sacral Authority lead.", "the rest"]. */
+export function firstSentence(text: string): [string, string] {
+  const m = /^(.+?[.!?])(\s+|$)/.exec(text.trim());
+  if (!m) return [text.trim(), ''];
+  return [m[1]!, text.trim().slice(m[0].length)];
+}
