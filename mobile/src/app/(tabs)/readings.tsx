@@ -45,9 +45,6 @@ const HEADINGS: Record<Lens, { eyebrow: string; title: string; sub: string; acce
   },
 };
 
-/** How far each reading scrolls before its big drawing is out of view and the small one pins to the top. */
-const PIN_AT: Record<Lens, number> = { vehicle: 560, road: 520, stoplight: 520 };
-
 /** Each lens is its own room: its colour of light and its own geometry behind the reading. */
 const READING_ROOM = { vehicle: 'readingVehicle', road: 'readingRoad', stoplight: 'readingStoplight' } as const;
 
@@ -73,7 +70,14 @@ export default function Readings() {
     },
     [lens],
   );
-  const onScrollY = useCallback((y: number) => { const p = y > PIN_AT[lens]; setPinned((prev) => (prev === p ? prev : p)); }, [lens]);
+  // The section chips pin once the "In this reading" row has scrolled out of view, and the lit chip follows the reading.
+  const contentsBottom = useRef(0);
+  const track = useRef<(() => void) | null>(null);
+  const onScrollY = useCallback((y: number) => {
+    const p = contentsBottom.current > 0 && y > contentsBottom.current;
+    setPinned((prev) => (prev === p ? prev : p));
+    if (p) track.current?.();
+  }, []);
   const scrollRef = useRef<ScrollView>(null);
   const scrollOffset = useRef(0);
   const [refresher, setRefresher] = useState<{ run: () => Promise<void> } | null>(null);
@@ -84,6 +88,9 @@ export default function Readings() {
   }, [refresher]);
 
   return (
+    <ReadingLensProvider value={lens}>
+    <ReadingCardOpenProvider value={onCardOpen}>
+    <ReadingJumpProvider scrollRef={scrollRef} scrollOffset={scrollOffset} trackRef={track}>
     <Screen room={READING_ROOM[lens]}
       refreshing={refreshing}
       onRefresh={onRefresh}
@@ -92,14 +99,11 @@ export default function Readings() {
       onScrollY={onScrollY}
       overlay={
         !pinned ? null
-        : lens === 'vehicle' ? <StickyMiniBody focusId={focusCenter} openCard={openCard} />
-        : lens === 'road' ? <StickyMiniRoad openCard={openCard} />
-        : <StickyMiniWheel openCard={openCard} />
+        : lens === 'vehicle' ? <StickyMiniBody focusId={focusCenter} />
+        : lens === 'road' ? <StickyMiniRoad />
+        : <StickyMiniWheel />
       }
     >
-      <ReadingLensProvider value={lens}>
-        <ReadingCardOpenProvider value={onCardOpen}>
-        <ReadingJumpProvider scrollRef={scrollRef} scrollOffset={scrollOffset}>
           <FadeIn>
             <View style={styles.header}>
               <LensLabel lens={lens}>{head.eyebrow}</LensLabel>
@@ -108,7 +112,9 @@ export default function Readings() {
             </View>
           </FadeIn>
           <Segmented options={OPTIONS} value={lens} onChange={setLens} />
-          <ReadingContents />
+          <View onLayout={(e) => { contentsBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
+            <ReadingContents />
+          </View>
           {lens === 'vehicle' ? (
             <VehicleReading onRefreshReady={setRefresher} onFocusCenter={onFocusCenter} />
           ) : lens === 'road' ? (
@@ -116,10 +122,10 @@ export default function Readings() {
           ) : (
             <StoplightReading onRefreshReady={setRefresher} />
           )}
-        </ReadingJumpProvider>
-        </ReadingCardOpenProvider>
-      </ReadingLensProvider>
     </Screen>
+    </ReadingJumpProvider>
+    </ReadingCardOpenProvider>
+    </ReadingLensProvider>
   );
 }
 

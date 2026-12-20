@@ -1,10 +1,12 @@
-import { teaser } from '@/lib/teaser';
 import { readMoreSplit } from '@/lib/readMore';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { LENS_COLOR, LENS_TEXT, LensIcon, type LensName } from '@/components/Lens';
 import { capFirst } from '@/lib/skyText';
+import { readableParagraphs, summaryLine } from '@/lib/copyText';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BarFade } from '@/components/BarFade';
 import { GoldButton } from '@/components/GoldButton';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { OfflineNote } from '@/components/OfflineNote';
@@ -38,15 +40,27 @@ interface JumpContextValue {
   register: (entry: JumpEntry) => void;
   unregister: (id: string) => void;
   jumpTo: (id: string) => void;
+  /** The section being read: the last one whose heading has passed under the pinned bar. */
+  currentId: string | null;
 }
 
-const JumpContext = createContext<JumpContextValue>({ entries: [], register: () => undefined, unregister: () => undefined, jumpTo: () => undefined });
+const JumpContext = createContext<JumpContextValue>({ entries: [], register: () => undefined, unregister: () => undefined, jumpTo: () => undefined, currentId: null });
+
+/** How far below the top of the reading a heading counts as "being read": the pinned bar's height plus a little. */
+export const PINNED_SECTIONS_HEIGHT = 64;
 
 /** Keeps the list of sections on screen and scrolls to one when asked. */
 export function ReadingJumpProvider({
-  scrollRef, scrollOffset, children,
-}: { scrollRef: RefObject<ScrollView | null>; scrollOffset: MutableRefObject<number>; children: ReactNode }) {
+  scrollRef, scrollOffset, trackRef, children,
+}: {
+  scrollRef: RefObject<ScrollView | null>;
+  scrollOffset: MutableRefObject<number>;
+  /** Filled with a function the screen calls as it scrolls, to work out which section is being read. */
+  trackRef?: MutableRefObject<(() => void) | null>;
+  children: ReactNode;
+}) {
   const [entries, setEntries] = useState<JumpEntry[]>([]);
+  const [currentId, setCurrentId] = useState<string | null>(null);
   const register = useCallback((entry: JumpEntry) => {
     setEntries((list) => (list.some((e) => e.id === entry.id) ? list : [...list, entry]));
   }, []);
@@ -66,7 +80,34 @@ export function ReadingJumpProvider({
       });
     });
   }, [entries, scrollRef, scrollOffset]);
-  const value = useMemo(() => ({ entries, register, unregister, jumpTo }), [entries, register, unregister, jumpTo]);
+  // Which section is under the pinned bar. Headings are measured on screen, at most a few times a second.
+  const lastTrack = useRef(0);
+  const track = useCallback(() => {
+    const now = Date.now();
+    if (now - lastTrack.current < 120) return;
+    lastTrack.current = now;
+    const host = scrollRef.current as unknown as { measureInWindow?: (cb: (x: number, y: number) => void) => void } | null;
+    if (!host?.measureInWindow || entries.length === 0) return;
+    host.measureInWindow((_sx, scrollerTop) => {
+      const tops: (number | null)[] = entries.map(() => null);
+      let left = entries.length;
+      entries.forEach((e, i) => {
+        if (!e.ref.current) { left -= 1; return; }
+        e.ref.current.measureInWindow((_x, top) => {
+          tops[i] = top - scrollerTop;
+          left -= 1;
+          if (left > 0) return;
+          let id: string | null = null;
+          tops.forEach((t, j) => { if (t !== null && t <= PINNED_SECTIONS_HEIGHT + 24) id = entries[j]!.id; });
+          setCurrentId((cur) => (cur === id ? cur : id));
+        });
+      });
+    });
+  }, [entries, scrollRef]);
+  useEffect(() => {
+    if (trackRef) trackRef.current = track;
+  }, [trackRef, track]);
+  const value = useMemo(() => ({ entries, register, unregister, jumpTo, currentId }), [entries, register, unregister, jumpTo, currentId]);
   return <JumpContext.Provider value={value}>{children}</JumpContext.Provider>;
 }
 
@@ -95,13 +136,63 @@ export function ReadingContents() {
   );
 }
 
+/**
+ * The sections of the reading, pinned under the status bar once the "In this reading" row has scrolled away.
+ * The section being read is lit in gold, and its chip slides into view; tap any chip to jump there.
+ * A small drawing of the lens sits at the left, as before.
+ */
+export function PinnedSections({ visual }: { visual: ReactNode }) {
+  const { entries, jumpTo, currentId } = useContext(JumpContext);
+  const lens = useReadingLens();
+  const top = useSafeAreaInsets().top;
+  const strip = useRef<ScrollView>(null);
+  const xs = useRef(new Map<string, number>());
+  useEffect(() => {
+    const x = currentId ? xs.current.get(currentId) : undefined;
+    if (x !== undefined) strip.current?.scrollTo({ x: Math.max(0, x - space.lg), animated: true });
+  }, [currentId]);
+  if (entries.length < 3) return null;
+  return (
+    <View style={[styles.pinned, { top }]}>
+      <View style={styles.pinnedVisual} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{visual}</View>
+      <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pinnedRow}>
+        {entries.map((e) => {
+          const on = e.id === currentId;
+          return (
+            <Pressable
+              key={e.id}
+              onLayout={(ev) => xs.current.set(e.id, ev.nativeEvent.layout.x)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`Jump to ${e.title}${on ? ', reading now' : ''}`}
+              onPress={() => jumpTo(e.id)}
+              style={({ pressed }) => [styles.pinnedChip, { borderColor: on ? colors.gold : LENS_COLOR[lens] }, on && styles.pinnedChipOn, pressed && styles.pressed]}
+            >
+              <Text numberOfLines={1} style={[styles.pinnedChipText, on && styles.pinnedChipTextOn]}>{e.title}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <BarFade color={T.surface} />
+    </View>
+  );
+}
+
+/**
+ * A labelled passage. A long one opens with its key sentence in the guidance italic, then short
+ * paragraphs of two sentences, so it reads in steps instead of as one wall.
+ */
 export function Block({ label, text }: { label: string; text: string | null | undefined }) {
   const lens = useReadingLens();
   if (!text) return null;
+  const { lead, paragraphs } = readableParagraphs(text);
   return (
     <View style={styles.block}>
       <Text style={[styles.blockLabel, { color: LENS_TEXT[lens] }]}>{sentence(label)}</Text>
-      <Text style={styles.body}>{text}</Text>
+      {lead ? <Text style={styles.lead}>{lead}</Text> : null}
+      {paragraphs.map((p, i) => (
+        <Text key={i} style={styles.body}>{p}</Text>
+      ))}
     </View>
   );
 }
@@ -238,7 +329,8 @@ export function Accordion({
         <View style={styles.headText}>
           {now ? <Text style={styles.nowTag}>Active now</Text> : null}
           <Text style={styles.cardTitle}>{title}</Text>
-          {subtitle ? <Text style={styles.cardSub} numberOfLines={open ? undefined : 3}>{open ? subtitle : teaser(subtitle)}</Text> : null}
+          {/* Closed, the summary is whole sentences that fit; never cut mid-word by a line limit. */}
+          {subtitle ? <Text style={styles.cardSub}>{open ? subtitle : summaryLine(subtitle)}</Text> : null}
         </View>
         <Chevron open={open} style={styles.chevron} />
       </Pressable>
@@ -287,6 +379,19 @@ const styles = StyleSheet.create({
   contentsRow: { gap: 8, paddingRight: space.md },
   contentsChip: { minHeight: TOUCH, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, backgroundColor: T.surface },
   contentsChipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
+  pinned: {
+    position: 'absolute', left: 0, right: 0, height: PINNED_SECTIONS_HEIGHT,
+    flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md,
+    backgroundColor: T.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
+  },
+  pinnedVisual: { minWidth: 40, height: 48, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  pinnedRow: { gap: space.sm, paddingRight: space.md, alignItems: 'center' },
+  pinnedChip: { minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, backgroundColor: T.surface },
+  pinnedChipOn: { backgroundColor: colors.gold },
+  pinnedChipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
+  pinnedChipTextOn: { color: colors.obsidian },
+  /** The key sentence of a long passage, set apart in the guidance voice. */
+  lead: { fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 26, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   readMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   readMoreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },

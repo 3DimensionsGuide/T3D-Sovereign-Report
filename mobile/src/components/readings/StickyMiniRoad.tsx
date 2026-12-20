@@ -1,29 +1,7 @@
-import { useMemo } from 'react';
 import { MiniRoad } from '@/components/MiniRoad';
-import { LENS_TEXT } from '@/components/Lens';
-import { pinnedLine, roadPin } from '@/lib/pinnedBar';
-import { buildRoadStrip } from '@/lib/roadStrip';
-import { useLocalDate } from '@/lib/useLocalDate';
-import { useNumerology } from '@/lib/useNumerology';
-import { useT3DStore } from '@/store/useT3DStore';
-import { PinnedBar } from './PinnedBar';
+import { PinnedSections } from '@/components/ReadingBlocks';
 
-/** The four Pinnacles pinned to the top of the Road reading, with the card opened last named beside them. */
-export function StickyMiniRoad({ openCard }: { openCard: string | null }) {
-  const chart = useT3DStore((s) => s.chart);
-  const today = useLocalDate();
-  const { data } = useNumerology(chart?.leadId);
-  const pin = useMemo(() => {
-    if (!data) return null;
-    return roadPin(data.lifePath.display, buildRoadStrip(data.pinnacles, data.challenges, today, null));
-  }, [data, today]);
-  if (!pin) return null;
-  return (
-    <PinnedBar
-      visual={<MiniRoad />}
-      title={pin.title}
-      line={pinnedLine(openCard, pin.summary)}
-      lineColor={LENS_TEXT.road}
-    />
-  );
+/** The Road reading's pinned bar: the small road drawing beside the section chips. */
+export function StickyMiniRoad() {
+  return <PinnedSections visual={<MiniRoad />} />;
 }

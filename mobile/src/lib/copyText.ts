@@ -64,3 +64,49 @@ export function firstSentence(text: string): [string, string] {
   if (!m) return [text.trim(), ''];
   return [m[1]!, text.trim().slice(m[0].length)];
 }
+
+/** Splits text into sentences at a full stop, question or exclamation mark followed by a capital or a quote. */
+export function sentences(text: string): string[] {
+  // No lookbehind, which older JavaScript engines on phones do not support.
+  const t = text.trim();
+  const out: string[] = [];
+  const re = /[.!?]["”’)]?\s+(?=["“'‘A-Z0-9])/g;
+  let start = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) {
+    out.push(t.slice(start, m.index + m[0].trimEnd().length));
+    start = m.index + m[0].length;
+  }
+  out.push(t.slice(start));
+  return out.filter(Boolean);
+}
+
+/**
+ * The summary on a closed card: whole sentences that fit, never a word cut in half. The first sentence,
+ * plus the second when both are short. A first sentence too long for a summary falls back to the
+ * shortest clause-ending cut.
+ */
+export function summaryLine(text: string, max = 140): string {
+  const all = sentences(text);
+  const first = all[0] ?? text.trim();
+  if (first.length > max) {
+    const cut = first.slice(0, max);
+    const at = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf('; '), cut.lastIndexOf(': '));
+    return at > max * 0.5 ? `${cut.slice(0, at)}…` : `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+  }
+  const second = all[1];
+  return second && first.length + second.length + 1 <= max ? `${first} ${second}` : first;
+}
+
+/**
+ * A long passage as a lead sentence and short paragraphs (two sentences each), so it reads in steps
+ * instead of as one wall. Short text comes back as a single paragraph with no lead.
+ */
+export function readableParagraphs(text: string, longAt = 300): { lead: string | null; paragraphs: string[] } {
+  const clean = text.trim();
+  if (clean.length < longAt) return { lead: null, paragraphs: [clean] };
+  const [lead, ...rest] = sentences(clean);
+  const paragraphs: string[] = [];
+  for (let i = 0; i < rest.length; i += 2) paragraphs.push(rest.slice(i, i + 2).join(' '));
+  return { lead: lead ?? null, paragraphs };
+}

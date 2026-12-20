@@ -43,7 +43,8 @@ test('the birth date starts empty on the welcome screen and in onboarding', () =
 
 test('pages fade under the status bar and the pinned bars stay inside the screen edges', () => {
   assert.match(read('mobile/src/components/Screen.tsx'), /<TopFade /);
-  for (const p of ['mobile/src/components/TimelinePinBar.tsx', 'mobile/src/components/readings/PinnedBar.tsx']) {
+  // The Readings bar is now the pinned section chips (PinnedSections in ReadingBlocks).
+  for (const p of ['mobile/src/components/TimelinePinBar.tsx', 'mobile/src/components/ReadingBlocks.tsx']) {
     const s = read(p);
     assert.doesNotMatch(s, /borderBottomLeftRadius/, p);
     assert.match(s, /<BarFade /, p);
