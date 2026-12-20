@@ -34,9 +34,9 @@ test('Rising is left off when the birth time is not known', () => {
   assert.deepEqual(stoplight.facts.map((f) => f.label), ['Sun', 'Moon']);
 });
 
-test('the map uses no private details and is shown on My Chart', () => {
+test('the map uses no private details, and My Chart no longer shows it (the portrait and lens cards say it once)', () => {
   const lib = readFileSync('mobile/src/lib/triadMap.ts', 'utf8');
   const view = readFileSync('mobile/src/components/TriadMap.tsx', 'utf8');
   assert.doesNotMatch(lib + view, /firstName|lastName|birthDate|latitude|longitude:|email/);
-  assert.match(readFileSync('mobile/src/app/(tabs)/chart.tsx', 'utf8'), /<TriadMap /);
+  assert.doesNotMatch(readFileSync('mobile/src/app/(tabs)/chart.tsx', 'utf8'), /<TriadMap /);
 });

@@ -6,7 +6,7 @@ import { Screen } from '@/components/Screen';
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
-import { authorityId, planetId, STRATEGY_ID, typeId, profileId } from '@/lib/termIds';
+import { authorityId, planetId, STRATEGY_ID } from '@/lib/termIds';
 import { Disclosure } from '@/components/Disclosure';
 import { MiniBody } from '@/components/MiniBody';
 import { MiniRoad } from '@/components/MiniRoad';
@@ -17,7 +17,6 @@ import { ReminderCard } from '@/components/ReminderCard';
 import { HeadsUpCard } from '@/components/HeadsUpCard';
 import { InviteCard } from '@/components/InviteCard';
 import { Sigil } from '@/components/Sigil';
-import { TriadMap } from '@/components/TriadMap';
 import { TriadCard } from '@/components/TriadCard';
 import { TriadPortrait } from '@/components/TriadPortrait';
 import { BodygraphPanel, WheelPanel } from '@/components/ChartPanels';
@@ -37,6 +36,18 @@ const VIEW_OPTIONS = [
   { value: 'wheel', label: 'Wheel' },
   { value: 'bodygraph', label: 'Bodygraph' },
 ] as const;
+
+/** "September 30, 1993 · 9:51 AM · Los Angeles": the birth line as a person would say it. */
+export function birthLine(isoDate: string, time: string | null, city: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number) as [number, number, number];
+  const date = new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+  let when = 'time unknown';
+  if (time) {
+    const [h, min] = time.split(':').map(Number) as [number, number];
+    when = new Date(2000, 0, 1, h, min).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  }
+  return [date, when, city].filter(Boolean).join(' · ');
+}
 
 export default function Chart() {
   const chart = useT3DStore((state) => state.chart);
@@ -74,10 +85,7 @@ export default function Chart() {
           <Text accessibilityRole="header" style={styles.name}>
             {[profile.firstName, profile.middleName, profile.lastName].filter(Boolean).join(' ')}
           </Text>
-          <Text style={styles.meta}>
-            {profile.birthDate} · {profile.birthTimeKnown ? profile.birthTime : 'time unknown'} ·{' '}
-            {profile.city}
-          </Text>
+          <Text style={styles.meta}>{birthLine(profile.birthDate, profile.birthTimeKnown ? profile.birthTime : null, profile.city)}</Text>
         </View>
       </FadeIn>
 
@@ -98,16 +106,16 @@ export default function Chart() {
           metaphor="The Vehicle"
           system="Human Design"
           drawing={drawing.data ? <MiniBody definedCenters={drawing.data.humanDesign.definedCenters} /> : undefined}
+          drawingCaption="Bodygraph"
+          // Type and Profile are the portrait's headline above, so the card carries the rest.
           rows={[
-            { label: 'Type', value: hd.type, valueId: typeId(hd.type) },
             { label: 'Strategy', value: hd.strategy, labelId: STRATEGY_ID },
             { label: 'Authority', value: hd.authority, valueId: authorityId(hd.authority), labelId: 'hd:authority' },
-            { label: 'Profile', value: hd.profile, valueId: profileId(hd.profile.match(/\d\/\d/)?.[0] ?? hd.profile), labelId: 'hd:profile' },
           ]}
+          notes={[profileNote]}
           onOpen={() => openLens('vehicle')}
           openLabel="Read your Vehicle reading"
         />
-        {profileNote ? <Text style={styles.note}>{profileNote}</Text> : null}
       </FadeIn>
 
       <FadeIn delay={200}>
@@ -117,14 +125,14 @@ export default function Chart() {
           metaphor="The Road"
           system="Numerology"
           drawing={<MiniRoad />}
+          drawingCaption="Pinnacles"
+          // Life Path and Destiny are the portrait's headline above.
           rows={[
-            { label: 'Life Path', value: String(num.lifePath), labelId: 'num:lifepath', valueId: `num:${num.lifePath}` },
-            { label: 'Destiny', value: String(num.destiny), labelId: 'num:destiny', valueId: `num:${num.destiny}` },
             { label: 'Soul Urge', value: String(num.soulUrge), labelId: 'num:soulurge', valueId: `num:${num.soulUrge}` },
-          ]}
-          moreRows={[
             { label: 'Personality', value: String(num.personality), labelId: 'num:personality', valueId: `num:${num.personality}` },
             { label: 'Hidden Passion', value: String(num.hiddenPassion), labelId: 'num:hiddenpassion', valueId: `num:${num.hiddenPassion}` },
+          ]}
+          moreRows={[
             {
               label: 'Karmic Lessons',
               labelId: 'num:karmic',
@@ -144,11 +152,14 @@ export default function Chart() {
           metaphor="The Stoplight"
           system="Astrology"
           drawing={<MiniWheel astro={astro} />}
+          drawingCaption="Birth sky"
+          // The portrait names the Sun and Moon signs; here they get their exact degrees, with the Rising.
           rows={[
             { label: 'Sun', value: astro.tropicalSun.formatted, labelId: planetId('sun') },
             { label: 'Moon', value: astro.tropicalMoon.formatted, labelId: planetId('moon') },
             { label: 'Rising', value: formatLongitude(astro.tropicalAscendant), labelId: 'astro:ascendant' },
           ]}
+          notes={['Tropical leads here: it follows the seasons and is the Western standard. Sidereal is a second lens.', risingNote]}
           moreRows={[
             { label: 'Sidereal Sun', value: astro.siderealSun.formatted, labelId: 'astro:sidereal' },
             { label: 'Sidereal Rising', value: formatLongitude(astro.siderealAscendant), labelId: 'astro:ascendant' },
@@ -157,10 +168,6 @@ export default function Chart() {
           onOpen={() => openLens('stoplight')}
           openLabel="Read your Stoplight reading"
         />
-        <Text style={styles.note}>
-          Tropical leads here: it follows the seasons and is the Western standard. Sidereal is a second lens.
-        </Text>
-        {risingNote ? <Text style={styles.note}>{risingNote}</Text> : null}
       </FadeIn>
 
       <FadeIn delay={340}>
@@ -171,19 +178,15 @@ export default function Chart() {
           <Text style={[guidance, styles.sigilNote]}>
             Drawn only from your chart, so no two are alike: your Vehicle in the centre, your Road around it, and your Sun, Moon and Rising on the outer ring.
           </Text>
-          <GoldButton label="Share your Sigil" variant="ghost" onPress={() => router.push({ pathname: '/share-card', params: { kind: 'sigil' } } as unknown as Href)} />
-          <GoldButton label="Make a wallpaper" variant="ghost" onPress={() => router.push({ pathname: '/share-card', params: { kind: 'wallpaper' } } as unknown as Href)} />
-        </View>
-      </FadeIn>
-
-      <FadeIn delay={350}>
-        <View style={styles.sigilCard}>
-          <TriadEdge />
-          <Text accessibilityRole="header" style={styles.sigilTitle}>Your Triad Map</Text>
-          <Text style={[guidance, styles.sigilNote, styles.mapNote]}>
-            Your whole chart, grouped by lens. Tap a circle to open its reading, or any fact to learn what it means.
-          </Text>
-          <TriadMap chart={chart} birthTimeKnown={profile.birthTimeKnown} onOpenLens={openLens} />
+          {/* Side by side at equal widths, rather than two buttons each sized to its own words. */}
+          <View style={styles.sigilActions}>
+            <View style={styles.half}>
+              <GoldButton label="Share" variant="ghost" onPress={() => router.push({ pathname: '/share-card', params: { kind: 'sigil' } } as unknown as Href)} />
+            </View>
+            <View style={styles.half}>
+              <GoldButton label="Wallpaper" variant="ghost" onPress={() => router.push({ pathname: '/share-card', params: { kind: 'wallpaper' } } as unknown as Href)} />
+            </View>
+          </View>
         </View>
       </FadeIn>
 
@@ -232,7 +235,6 @@ const styles = StyleSheet.create({
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   name: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   meta: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
-  note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted, marginTop: space.sm },
   moreStack: { gap: space.md },
   sigilCard: {
     alignItems: 'center', gap: space.md, padding: space.lg, marginTop: space.md,
@@ -240,7 +242,8 @@ const styles = StyleSheet.create({
   },
   sigilTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 30, color: colors.parchment, alignSelf: 'flex-start' },
   sigilNote: { alignSelf: 'stretch' },
-  mapNote: { fontSize: 17, lineHeight: 24 },
+  sigilActions: { flexDirection: 'row', gap: space.sm, alignSelf: 'stretch' },
+  half: { flex: 1 },
   actions: { marginTop: space.md, gap: 12 },
   chartArea: { marginTop: space.md },
   centerBox: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl },

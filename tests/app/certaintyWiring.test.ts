@@ -57,7 +57,8 @@ test('the Vehicle reading shows the short list and says why', () => {
 
 test('the chart tab says a Profile is unsettled, as it already did for the Rising sign', () => {
   assert.match(chartTab, /const profileNote = profile\.birthTimeKnown/);
-  assert.match(chartTab, /profileNote \? <Text style=\{styles\.note\}>\{profileNote\}<\/Text> : null/);
+  // The note sits inside the Vehicle card, with the facts it qualifies.
+  assert.match(chartTab, /notes=\{\[profileNote\]\}/);
   // The two notes read alike, because they are the same kind of admission.
   assert.match(chartTab, /Rising sign uses 12:00 noon/);
   assert.match(chartTab, /Profile uses 12:00 noon/);
