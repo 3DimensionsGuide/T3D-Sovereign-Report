@@ -10,7 +10,7 @@
  *   UPGRADE 4 — Sharp card borders, zero radius, no shadows
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Nav from '@/components/navigation/Nav';
@@ -45,6 +45,19 @@ export default function HomePage() {
     const io = new IntersectionObserver(([e]) => setCalcInView(e.isIntersecting), { rootMargin: '0px 0px -56px 0px' });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // The intro video opens over the page from the hero link (it used to sit beside the calculator,
+  // competing with the form at the moment someone is entering their details).
+  const introRef = useRef<HTMLDialogElement>(null);
+  const openIntro = (e?: { preventDefault: () => void }) => {
+    e?.preventDefault();
+    const d = introRef.current;
+    if (d && !d.open) d.showModal();
+  };
+  const closeIntro = () => introRef.current?.close();
+  useEffect(() => {
+    if (window.location.hash === '#intro') openIntro();
   }, []);
 
   return (
@@ -94,7 +107,7 @@ export default function HomePage() {
                 <a href="#framework" className="t3d-ghost">
                   SEE HOW IT WORKS
                 </a>
-                <a href="#intro" className="hero-intro-link">
+                <a href="#intro" className="hero-intro-link" onClick={openIntro}>
                   <span aria-hidden>▶</span> Watch the 3-minute intro
                 </a>
               </div>
@@ -129,33 +142,18 @@ export default function HomePage() {
         <div className="t3d-divider" />
 
         {/* ═══════════════════════════════════════════════════════════════════
-            SECTION 3 — CALCULATOR + VIDEO SIDE BY SIDE
-            Left: calculator panel (sticky on desktop)
-            Right: concept video
-            Mobile: calculator full width, video below
+            SECTION 3 — CALCULATOR
+            One centred panel. The form owns this moment; the intro video opens from the hero.
             ═══════════════════════════════════════════════════════════════════ */}
         <section
           id="calculator"
           className="calc-section"
         >
           <div className="calc-grid">
-
-            {/* LEFT — Calculator panel */}
-            <div style={{
-              padding: 'clamp(28px,3.5vw,48px)',
-              background: 'rgba(13,13,14,0.88)',
-              backdropFilter: 'blur(10px)',
-              WebkitBackdropFilter: 'blur(10px)',
-              borderRight: '1px solid var(--card-border)',
-              borderBottom: '1px solid var(--card-border)',
-            }}>
-              {/* Section label */}
+            <div className="calc-panel">
               <div style={{ marginBottom: 24 }}>
-                <p className="t3d-label" style={{ color: 'var(--parchment-40)', marginBottom: 10 }}>
+                <h2 className="t3d-label" style={{ color: 'var(--amber)', marginBottom: 10 }}>
                   Free calculator
-                </p>
-                <h2 className="t3d-h2" style={{ fontSize: 'clamp(22px,2.5vw,36px)', marginBottom: 8 }}>
-                  Discover your profile.
                 </h2>
                 <p className="t3d-body" style={{ fontSize: 14 }}>
                   Free, instant, no credit card required.
@@ -167,52 +165,8 @@ export default function HomePage() {
 
               <div className="t3d-divider" style={{ marginBottom: 28 }} />
 
-              {/* Calculator form */}
-              <div>
-                <CalculatorForm />
-              </div>
+              <CalculatorForm />
             </div>
-
-            {/* RIGHT — Concept video */}
-            <div id="intro" className="calc-video" style={{ scrollMarginTop: 72,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              padding: 'clamp(24px,3vw,40px)',
-              background: 'rgba(13,13,14,0.65)',
-              backdropFilter: 'blur(6px)',
-              WebkitBackdropFilter: 'blur(6px)',
-              borderBottom: '1px solid var(--card-border)',
-              gap: 16,
-            }}>
-              <p className="t3d-label" style={{ color: 'var(--parchment-40)' }}>
-                Watch: what is T3D?
-              </p>
-              <div style={{
-                border: '1px solid var(--card-border)',
-                overflow: 'hidden',
-              }}>
-                <video
-                  controls
-                  playsInline
-                  preload="metadata"
-                  poster="/videos/launchvideo-poster.jpg"
-                  style={{
-                    width: '100%',
-                    display: 'block',
-                    aspectRatio: '16/9',
-                    background: '#000',
-                  }}
-                >
-                  <source src="/videos/launchvideo.mp4" type="video/mp4" />
-                </video>
-              </div>
-              <p className="t3d-body" style={{ fontSize: 13, color: 'var(--parchment-40)' }}>
-                Watch a short introduction, then enter your birth details in the calculator
-                to see your three dimensions.
-              </p>
-            </div>
-
           </div>
         </section>
 
@@ -254,6 +208,23 @@ export default function HomePage() {
 
 
 
+        {/* The 3-minute intro, opened from the hero link. */}
+        <dialog id="intro" ref={introRef} className="intro-dialog" aria-labelledby="intro-title"
+          onClose={() => introRef.current?.querySelector('video')?.pause()}>
+          <div className="intro-head">
+            <h2 id="intro-title" className="t3d-label" style={{ color: 'var(--parchment-70)' }}>What is T3D? A 3-minute introduction</h2>
+            <button type="button" className="intro-close" onClick={closeIntro} aria-label="Close the video">×</button>
+          </div>
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            poster="/videos/launchvideo-poster.jpg"
+            style={{ width: '100%', display: 'block', aspectRatio: '16/9', background: '#000' }}
+          >
+            <source src="/videos/launchvideo.mp4" type="video/mp4" />
+          </video>
+        </dialog>
       </main>
 
       <Footer />

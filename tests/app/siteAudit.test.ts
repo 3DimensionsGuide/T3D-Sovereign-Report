@@ -11,7 +11,7 @@ test('the calculator form is not boxed into a fixed height that can cut off its 
   assert.doesNotMatch(css, /\.calc-section \{[^}]*height: 150vh/);
   const panel = home.slice(home.indexOf('LEFT — Calculator panel'), home.indexOf('<CalculatorForm />'));
   assert.doesNotMatch(panel, /overflow: 'auto'/);
-  assert.match(home, /className="calc-video"/);
+  assert.match(home, /className="calc-panel"/);
 });
 
 test('the main action has one name everywhere it appears', () => {
@@ -40,4 +40,14 @@ test('the orbit loop appears once, as a halo behind the hero seal, not fixed beh
   assert.doesNotMatch(vb, /position: 'fixed'/);
   assert.match(vb, /className="hero-orbit"/);
   assert.match(css, /\.hero-orbit \{[^}]*mask-image: radial-gradient/);
+});
+
+test('the calculator owns its section; the intro video opens from the hero link instead', () => {
+  const section = home.slice(home.indexOf('id="calculator"'), home.indexOf('<WhatsInside />'));
+  assert.doesNotMatch(section, /<video/);
+  assert.match(home, /<dialog id="intro"/);
+  assert.match(home, /href="#intro" className="hero-intro-link" onClick=\{openIntro\}/);
+  assert.match(home, /showModal\(\)/);
+  // one heading in the calculator's header: the form's own step questions carry the rest
+  assert.doesNotMatch(section, /Discover your profile/);
 });
