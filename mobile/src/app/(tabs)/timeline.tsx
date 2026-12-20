@@ -15,6 +15,7 @@ import { Disclosure } from '@/components/Disclosure';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { Segmented } from '@/components/Segmented';
 import { aspectWord, bodyName, capFirst, houseTheme, natalName, ordinal } from '@/lib/skyText';
+import { withPeriod } from '@/lib/copyText';
 import { LENS_TEXT, LensIcon, LensLabel, SIGNAL_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
 import { CycleBar, SpineAxis, SpineKey, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
@@ -173,7 +174,7 @@ function YearCard({ data }: { data: TimelineResult }) {
             Your {ordinal(p.house)} house ({p.sign}) is activated from{' '}
             {yearRangeLabel(p.startsOn, p.endsOn, (d, withYear) =>
               d.toLocaleDateString(undefined, withYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' }))}
-            . {capFirst(houseTheme(p.house))}
+            . {withPeriod(capFirst(houseTheme(p.house)))}
           </Text>
         </View>
         {py ? (
@@ -433,7 +434,7 @@ export default function Timeline() {
         <View style={styles.header}>
           <LensLabel lens="road">The road ahead</LensLabel>
           <Text accessibilityRole="header" style={styles.title}>Timeline</Text>
-          <Text style={guidance}>This week first, measured against your own chart. The rest of the month and later months are under Show more.</Text>
+          <Text style={guidance}>This week first, measured against your own chart. Later weeks and months open further down.</Text>
         </View>
       </FadeIn>
 
@@ -511,7 +512,7 @@ export default function Timeline() {
                   <Text style={styles.showMoreText}>{showAllPersonal ? 'Show less' : 'Show more'}</Text>
                 </Pressable>
               ) : null}
-              <Text style={styles.footnote}>The week ahead first; the rest of the month is under Show more. Tap a day to read it. Pick Stoplight to see the sky events.</Text>
+              <Text style={styles.footnote}>Tap a day to read it. Pick Stoplight to see the sky events.</Text>
             </Panel>
           ) : null}
 

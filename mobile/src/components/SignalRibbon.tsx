@@ -5,6 +5,7 @@ import { LensIcon, SIGNAL_LABEL, SignalMarker, type SignalKind } from '@/compone
 import { DayDetail } from '@/components/DayDetail';
 import type { TimelineEvent, TimelineResult } from '@/lib/timelineTypes';
 import { colors, fonts, radius, space, tabular, themes } from '@/theme/tokens';
+import { ribbonSummary } from '@/lib/copyText';
 
 const T = themes.timeline;
 
@@ -72,7 +73,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
     <View style={styles.wrap}>
       <Text maxFontSizeMultiplier={1.15} accessibilityRole="header" style={styles.title}>The next 60 days</Text>
       <Text maxFontSizeMultiplier={1.15} style={styles.sub}>
-        {counts('flow')} flow, {counts('friction')} friction and {counts('caution')} caution days. Swipe the ribbon and tap a day.
+        {ribbonSummary(counts('flow'), counts('friction'), counts('caution'))} Swipe the ribbon and tap a day.
       </Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ribbon}>
@@ -89,7 +90,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
               onPress={() => { setSelected(i); onSelectDay?.(i); }}
               style={[styles.cell, isSel && styles.cellOn]}
             >
-              <Text maxFontSizeMultiplier={1.15} style={styles.weekday}>{i === 0 ? 'Today' : dt.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>
+              <Text maxFontSizeMultiplier={1.15} style={[styles.weekday, i === 0 && styles.weekdayToday]}>{dt.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>
               <Text maxFontSizeMultiplier={1.15} style={styles.dayNum}>{dt.getDate()}</Text>
               <View style={styles.markerSlot}>
                 {sig ? <SignalMarker kind={sig} size={16} /> : d.events.some((e) => e.kind === 'gate') ? <LensIcon lens="vehicle" size={13} /> : <View style={styles.quiet} />}
@@ -126,6 +127,8 @@ const styles = StyleSheet.create({
   },
   cellOn: { borderColor: colors.gold, backgroundColor: T.wash },
   weekday: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.parchmentMuted },
+  /** "Today" did not fit a 48-point cell, so today keeps its weekday letter and takes the gold instead. */
+  weekdayToday: { fontFamily: fonts.bodyBold, color: colors.gold },
   dayNum: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.parchment, ...tabular },
   markerSlot: { height: 18, alignItems: 'center', justifyContent: 'center' },
   quiet: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.hairline },

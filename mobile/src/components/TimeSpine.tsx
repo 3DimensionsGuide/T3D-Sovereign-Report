@@ -115,7 +115,8 @@ const styles = StyleSheet.create({
   axisLine: { position: 'absolute', top: 8, left: 0, right: 0, height: 1, backgroundColor: colors.hairline },
   today: { position: 'absolute', top: 0, width: 2, height: 17, backgroundColor: colors.gold },
   tick: { position: 'absolute', top: 4, width: 1, height: 9, backgroundColor: colors.parchmentMuted },
-  tickLabel: { position: 'absolute', top: 11, left: -12, width: 26, textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: colors.parchmentMuted },
+  // The tick starts 4 down, so 15 here lines its label up with the end labels at 19.
+  tickLabel: { position: 'absolute', top: 15, left: -12, width: 26, textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: colors.parchmentMuted },
   endLabel: { position: 'absolute', top: 19, fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.parchment },
   key: { paddingBottom: 4 },
   keyText: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },

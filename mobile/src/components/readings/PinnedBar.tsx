@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { BarFade } from '@/components/BarFade';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { colors, fonts, space, themes } from '@/theme/tokens';
 
 const T = themes.readings;
 
@@ -20,6 +21,7 @@ export function PinnedBar({ visual, title, line, lineColor }: { visual: ReactNod
         <Text style={styles.type} numberOfLines={1}>{title}</Text>
         <Text style={[styles.line, { color: lineColor }]} numberOfLines={1}>{line}</Text>
       </View>
+      <BarFade color={T.surface} />
     </View>
   );
 }
@@ -29,8 +31,8 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center', gap: space.md,
     paddingVertical: 8, paddingHorizontal: space.md,
-    borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md,
-    borderWidth: 1, borderTopWidth: 0, borderColor: T.edge,
+    // Full width with only a bottom line: rounded corners and side borders ran off the screen edges.
+    borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
     // Fully solid, so reading text never shows through.
     backgroundColor: T.surface,
   },

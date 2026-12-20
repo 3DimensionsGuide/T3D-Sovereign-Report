@@ -168,7 +168,7 @@ export function DecisionLog({ data, onDecide }: { data: PracticeData; onDecide: 
         const { recent, older } = splitRecentDecisions(decisions, Date.now());
         return (
           <>
-            {recent.length === 0 ? <Text style={styles.small}>Nothing new this week. Your older decisions are under Show more.</Text> : null}
+            {recent.length === 0 ? <Text style={styles.small}>Nothing new this week.</Text> : null}
             {recent.map((d) => <DecisionCard key={d.id} decision={d} verdicts={data.decide.verdicts} />)}
             {older.length > 0 ? (
               <Pressable
@@ -178,7 +178,7 @@ export function DecisionLog({ data, onDecide }: { data: PracticeData; onDecide: 
                 onPress={() => { animateLayout(); setShowOlder((v) => !v); }}
                 style={({ pressed }) => [styles.showMore, pressed && { opacity: 0.8 }]}
               >
-                <Text style={styles.showMoreText}>{showOlder ? 'Show less' : `Show more (${older.length} older)`}</Text>
+                <Text style={styles.showMoreText}>{showOlder ? 'Show less' : `Show ${older.length} older ${older.length === 1 ? 'decision' : 'decisions'}`}</Text>
               </Pressable>
             ) : null}
             {showOlder ? older.map((d) => <DecisionCard key={d.id} decision={d} verdicts={data.decide.verdicts} />) : null}

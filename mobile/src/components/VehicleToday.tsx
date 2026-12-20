@@ -27,7 +27,7 @@ function GateBlock({ g, index, total, dayLabel }: { g: GateToday; index: number;
         <HexagramGlyph gate={g.gate} size={26} />
         <Text accessibilityRole="header" style={[styles.gateTitle, styles.titleText]}>Gate {g.gate}: {g.name}</Text>
       </View>
-      <Text style={styles.body}>{g.meaning} It sits in the {g.center} Center, and the Sun is in line {g.line}.</Text>
+      <Text style={styles.body}>{g.meaning} It sits in the {g.center}, and the Sun is in line {g.line}.</Text>
       <Text style={styles.label}>What the Sun brings</Text>
       <Text style={styles.body}>{g.reading.theme}</Text>
       <Disclosure label="Show more">

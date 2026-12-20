@@ -20,6 +20,9 @@ import {
   longitudeToGate,
 } from '../../server/engines/human_design';
 import { contactFor, type Contact, type VehicleGateData } from './signal';
+import { centerName } from './centerName';
+
+export { centerName };
 
 export type GateBody = 'sun' | 'moon';
 
@@ -58,11 +61,6 @@ const signedDiff = (a: number, b: number): number => ((a - b + 540) % 360) - 180
 
 const STEP: Record<GateBody, number> = { sun: 0.25, moon: 0.05 };
 const WHO: Record<GateBody, string> = { sun: 'Sun', moon: 'Moon' };
-
-export function centerName(id: string): string {
-  const words = id.replace(/_/g, ' ');
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 function bisect(f: (jd: number) => number, a: number, b: number): number {
   let lo = a;

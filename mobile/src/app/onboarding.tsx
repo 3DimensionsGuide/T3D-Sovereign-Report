@@ -14,6 +14,7 @@ import { GoldButton } from '@/components/GoldButton';
 import { CalculatingView } from '@/components/CalculatingView';
 import { RevealView } from '@/components/RevealView';
 import { TriadSeal } from '@/components/TriadSeal';
+import { BirthDateField } from '@/components/BirthDateField';
 import {
   attachEmail, ChartRequestError, confirmOptInCode, requestChart, requestOptInCode, requestPlaceCheck,
   type BirthProfile, type PlaceCandidate,
@@ -25,10 +26,11 @@ import { useT3DStore } from '@/store/useT3DStore';
 import { colors, fonts, radius, space, guidance } from '@/theme/tokens';
 
 const TITLES = ['What is your name?', 'When were you born?', 'Where were you born?'];
+// Two lines at most, so the Continue button stays on screen without scrolling.
 const LEDES = [
-  'Numerology reads your full birth name, letter by letter, so use the name on your birth certificate if you can. Not everyone has a middle name; include yours if you have one.',
+  'Use the full name on your birth certificate. Numerology reads every letter.',
   'Your birth date and time set your Life Path, Sun sign, Rising sign and Human Design.',
-  'City and state, then the country. The place gives us the coordinates and time zone for the exact moment you were born.',
+  'City, state and country give us the coordinates and time zone of your birth.',
 ];
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -58,6 +60,8 @@ export default function Onboarding() {
         ? new Date(`${startDate}T12:00:00`)
         : new Date(1990, 0, 1, 12, 0),
   );
+  /** False until a date is known: from a saved profile, the welcome screen, or the person picking one here. */
+  const [dateChosen, setDateChosen] = useState<boolean>(!!saved || !!(startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate)));
   const [birthTime, setBirthTime] = useState<Date>(
     saved ? new Date(`2000-01-01T${saved.birthTime}:00`) : new Date(2000, 0, 1, 12, 0),
   );
@@ -111,7 +115,7 @@ export default function Onboarding() {
     AccessibilityInfo.announceForAccessibility(stageHeading);
   }, [stage, stageHeading]);
 
-  const onDateChange = (_event: unknown, value: Date) => setBirthDate(value);
+  const onDateChange = (value: Date) => { setBirthDate(value); setDateChosen(true); };
   const onTimeChange = (_event: unknown, value: Date) => setBirthTime(value);
 
   /** A problem happened: buzz, and nudge every error line and field so the eye goes to them. */
@@ -128,7 +132,9 @@ export default function Onboarding() {
     }
     if (which === 1) {
       const cutoff = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
-      if (birthDate > cutoff) {
+      if (!dateChosen) {
+        next.birthDate = 'Please choose your birth date.';
+      } else if (birthDate > cutoff) {
         next.birthDate = 'T3D is for people 13 and older. We can\u2019t create a profile for this birth date.';
       }
     }
@@ -497,11 +503,7 @@ export default function Onboarding() {
 
         {step === 1 ? (
           <>
-            <View style={styles.pickerRow}>
-              <Text style={styles.pickerLabel}>Birth date</Text>
-              <DateTimePicker value={birthDate} mode="date" display="compact" themeVariant="dark"
-                maximumDate={today} onValueChange={onDateChange} accessibilityLabel="Birth date" />
-            </View>
+            <BirthDateField value={dateChosen ? birthDate : null} maximumDate={today} onChange={onDateChange} />
             {errors.birthDate ? (
               <ErrorLine text={errors.birthDate} signal={shake} />
             ) : null}
@@ -515,7 +517,7 @@ export default function Onboarding() {
               )}
             </View>
             <View style={styles.pickerRow}>
-              <Text style={styles.pickerLabel}>I don{'\u2019'}t know my birth time</Text>
+              <Text style={[styles.pickerLabel, styles.switchLabel]}>I don{'\u2019'}t know my birth time</Text>
               <Switch value={!timeKnown} onValueChange={(unknown) => setTimeKnown(!unknown)}
                 trackColor={{ false: colors.switchOff, true: colors.gold }} ios_backgroundColor="#6B6B73"
                 accessibilityLabel="I don't know my birth time" />
@@ -551,7 +553,7 @@ export default function Onboarding() {
         ) : (
           <GoldButton label="Check my birth place" onPress={onCheckPlace} loading={loading} />
         )}
-        {step > 0 ? <GoldButton label="BACK" variant="ghost" onPress={() => setStep((n) => n - 1)} /> : null}
+        {step > 0 ? <GoldButton label="Back" variant="ghost" onPress={() => setStep((n) => n - 1)} /> : null}
       </View>
 
       {step === 0 ? (
@@ -592,7 +594,8 @@ const styles = StyleSheet.create({
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.parchmentMuted, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: colors.gold },
   radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.gold },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 40, lineHeight: 48, color: colors.parchment },
+  // 32 rather than 40: at 40 the headline and lede pushed Continue below the fold on the name and place steps.
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   linkRow: { minHeight: 48, justifyContent: 'center' },
   link: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold, textDecorationLine: 'underline' },
   lede: { ...guidance },
@@ -602,6 +605,8 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   pickerLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment, flexShrink: 1 },
+  /** Takes the free width so the label wraps beside the switch and the switch stays centred on it. */
+  switchLabel: { flex: 1, lineHeight: 22 },
   unknownTime: { fontFamily: fonts.body, fontSize: 17, color: colors.parchmentMuted },
   hint: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   actions: { gap: space.md, marginTop: space.md },

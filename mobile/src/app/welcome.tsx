@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { BirthDateField } from '@/components/BirthDateField';
 import { router, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Screen } from '@/components/Screen';
@@ -25,13 +25,14 @@ export default function Welcome() {
   const reduceMotion = useReduceMotion();
   const focused = useIsFocused();
   const [today] = useState(() => new Date());
-  const [birthDate, setBirthDate] = useState(new Date(1990, 0, 1, 12, 0));
+  const [birthDate, setBirthDate] = useState<Date | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<BirthPreview | null>(null);
 
   async function onShow() {
     setError(null);
+    if (!birthDate) return;
     const cutoff = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
     if (birthDate > cutoff) {
       setError('T3D is for people 13 and older, so we can’t create a profile for this birth date.');
@@ -48,6 +49,7 @@ export default function Welcome() {
   }
 
   function goOn() {
+    if (!birthDate) return;
     router.push({ pathname: '/onboarding', params: { birthDate: toDateString(birthDate) } } as Href);
   }
 
@@ -77,17 +79,14 @@ export default function Welcome() {
 
       <FadeIn delay={120}>
         <View style={styles.pickerRow}>
-          <Text style={styles.pickerLabel}>Birth date</Text>
-          <DateTimePicker value={birthDate} mode="date" display="compact" themeVariant="dark"
-            maximumDate={today} onValueChange={(_e: unknown, v: Date) => { setBirthDate(v); setPreview(null); setError(null); }}
-            accessibilityLabel="Birth date" />
+          <BirthDateField value={birthDate} maximumDate={today} onChange={(v) => { setBirthDate(v); setPreview(null); setError(null); }} />
         </View>
         {error ? (
           <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text>
         ) : null}
         {!preview ? (
           <View style={styles.actions}>
-            <GoldButton label="See my first look" onPress={onShow} loading={loading} />
+            <GoldButton label="See my first look" onPress={onShow} loading={loading} disabled={!birthDate} />
           </View>
         ) : null}
       </FadeIn>
@@ -170,11 +169,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: fonts.displayRegular, fontVariant: ['lining-nums'], fontSize: 15, letterSpacing: 5.5, textTransform: 'uppercase', color: colors.gold },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 40, lineHeight: 48, color: colors.parchment },
   lede: { ...guidance },
-  pickerRow: {
-    minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    gap: space.md, marginTop: space.lg,
-  },
-  pickerLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
+  pickerRow: { marginTop: space.lg },
   actions: { marginTop: space.md },
   error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger, marginTop: space.sm },
   results: { gap: space.md, marginTop: space.md },

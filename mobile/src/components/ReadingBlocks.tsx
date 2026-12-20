@@ -197,7 +197,7 @@ export function Footnote({ text }: { text: string }) {
 
 /** A card that opens to reveal the full interpretation. */
 export function Accordion({
-  accent, badge, badgeShape = 'circle', title, subtitle, defaultOpen = false, now = false, onOpenChange, children,
+  accent, badge, badgeShape = 'circle', title, subtitle, srNote, defaultOpen = false, now = false, onOpenChange, children,
 }: {
   accent: string;
   badge: ReactNode;
@@ -205,6 +205,8 @@ export function Accordion({
   badgeShape?: 'circle' | 'square';
   title: string;
   subtitle?: string | null;
+  /** Read to screen readers only, for state the section heading shows on screen ("Defined.", "Open."). */
+  srNote?: string;
   defaultOpen?: boolean;
   now?: boolean;
   /** Called with the new state each time the card is opened or closed by a tap. */
@@ -221,7 +223,7 @@ export function Accordion({
         onPress={() => { animateLayout(); setOpen(!open); reportOpen(title, !open); onOpenChange?.(!open); }}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${title}. ${subtitle ?? ''}${now ? ' Active now.' : ''} ${open ? 'Expanded.' : 'Double tap to read.'}`}
+        accessibilityLabel={`${title}. ${srNote ? `${srNote} ` : ''}${subtitle ?? ''}${now ? ' Active now.' : ''} ${open ? 'Expanded.' : 'Double tap to read.'}`}
         style={({ pressed }) => [styles.cardHead, pressed && styles.pressed]}
       >
         <View style={[styles.badge, badgeShape === 'square' && styles.badgeSquare, { borderColor: accent }]}>

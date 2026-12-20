@@ -36,6 +36,7 @@ import {
 } from '@/lib/report/advanced/road/road-content';
 import { DAY_NUMBER_CONTENT } from '@/server/engines/dayNumerology';
 import { withArticle } from './article';
+import { centerName } from './centerName';
 
 export type GlossaryGroup = 'Human Design' | 'Astrology' | 'Numerology' | 'Timing';
 
@@ -501,10 +502,9 @@ for (const [n, c] of Object.entries(DAY_NUMBER_CONTENT)) {
 function buildGate(n: number): Static | null {
   const k = GATE_KEYNOTES[n];
   if (!k) return null;
-  const center = CENTER_DISPLAY_NAME[k.center] ?? k.center;
   const gh = findGodheadByGate(n);
   const channels = CHANNELS.filter((c) => c.gates.includes(n));
-  const body = [`Gate ${n}, ${k.ichingName}, sits in the ${center} Center. ${k.coreMeaning}`];
+  const body = [`Gate ${n}, ${k.ichingName}, sits in the ${centerName(k.center)}. ${k.coreMeaning}`];
   if (channels.length) body.push(`It is part of ${channels.map((c) => `${c.name} (${c.gates[0]}–${c.gates[1]})`).join(', ')}.`);
   if (gh) body.push(`It belongs to the Godhead ${gh.name}, ${gh.archetype}.`);
   return {
@@ -527,7 +527,7 @@ function buildChannel(a: number, b: number): Static | null {
     title: `${ch.name} (${ch.gates[0]}–${ch.gates[1]})`,
     summary: `${ch.group} circuitry · ${ch.subCircuit}`,
     body: [
-      `The channel of ${ch.name} joins Gate ${ch.gates[0]} (${ka?.ichingName ?? ''}) in the ${CENTER_DISPLAY_NAME[ka?.center ?? ''] ?? ''} Center with Gate ${ch.gates[1]} (${kb?.ichingName ?? ''}) in the ${CENTER_DISPLAY_NAME[kb?.center ?? ''] ?? ''} Center.`,
+      `The channel of ${ch.name} joins Gate ${ch.gates[0]} (${ka?.ichingName ?? ''}) in the ${centerName(ka?.center ?? '')} with Gate ${ch.gates[1]} (${kb?.ichingName ?? ''}) in the ${centerName(kb?.center ?? '')}.`,
       `${ka?.coreMeaning ?? ''} ${kb?.coreMeaning ?? ''}`.trim(),
       `It belongs to the ${ch.group} family (${circ.keynote}).`,
     ],

@@ -1,5 +1,6 @@
 import { useEffect, type ComponentProps } from 'react';
 import { View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import {
   Accordion as BaseAccordion, Block, Bullets, Footnote, NoteCard, ReadingStatus, SectionTitle,
 } from '@/components/ReadingBlocks';
@@ -12,6 +13,18 @@ import { useT3DStore } from '@/store/useT3DStore';
 import { colors, space } from '@/theme/tokens';
 
 /** Accordion in the Vehicle's amber. */
+/**
+ * A drawn arrow for a Variable's badge. The text arrows (◀ ▶) render as glossy blue emoji on iPhone,
+ * so this is a plain amber triangle instead. Decorative: the card title says Left or Right.
+ */
+function VariableArrow({ left }: { left: boolean }) {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 16 16" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Path d={left ? 'M11.5 2.5 L3.5 8 L11.5 13.5 Z' : 'M4.5 2.5 L12.5 8 L4.5 13.5 Z'} fill={colors.vehicle} strokeLinejoin="round" stroke={colors.vehicle} strokeWidth={1.2} />
+    </Svg>
+  );
+}
+
 function Accordion(props: Omit<ComponentProps<typeof BaseAccordion>, 'accent'>) {
   return <BaseAccordion accent={colors.vehicle} {...props} />;
 }
@@ -149,7 +162,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         <NoteCard text="No Center is defined in your design. Everything in you is open and responsive, which is the Reflector configuration." />
       ) : (
         data.centers.defined.map((c) => (
-          <Accordion key={c.id} badge={<CenterIcon id={c.id} defined />} title={`${c.name} (defined)`} subtitle={c.title} onOpenChange={(o) => onFocusCenter?.(c.id, o)}>
+          <Accordion key={c.id} badge={<CenterIcon id={c.id} defined />} title={c.name} srNote="Defined." subtitle={c.title} onOpenChange={(o) => onFocusCenter?.(c.id, o)}>
             <Block label={c.title.toUpperCase()} text={c.description} />
           </Accordion>
         ))
@@ -160,7 +173,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         <NoteCard text="All nine Centers are defined in your design, so none of them is open." />
       ) : (
         data.centers.open.map((c) => (
-          <Accordion key={c.id} badge={<CenterIcon id={c.id} defined={false} />} title={`${c.name} (open)`} subtitle={c.title} onOpenChange={(o) => onFocusCenter?.(c.id, o)}>
+          <Accordion key={c.id} badge={<CenterIcon id={c.id} defined={false} />} title={c.name} srNote="Open." subtitle={c.title} onOpenChange={(o) => onFocusCenter?.(c.id, o)}>
             <Block label="WHAT GETS AMPLIFIED" text={c.sensitivity} />
             <Block label="THE WISDOM IT BUILDS" text={c.wisdom} />
             <Block label="A KINDER READ" text={c.notDefect} />
@@ -228,7 +241,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         <>
           <SectionTitle eyebrow="YOUR BODY'S SETTINGS" title="Variables" note={data.variables.mechanism} />
           {data.variables.items.map((v) => (
-            <Accordion key={v.key} badge={v.arrow === 'Left' ? '◀' : '▶'} title={`${v.title}: ${v.arrow}, ${v.name}`} subtitle={v.meaning}>
+            <Accordion key={v.key} badge={<VariableArrow left={v.arrow === 'Left'} />} title={`${v.title}: ${v.arrow}, ${v.name}`} subtitle={v.meaning}>
               <Block label="WHAT IT MEANS FOR YOU" text={v.meaning} />
             </Accordion>
           ))}

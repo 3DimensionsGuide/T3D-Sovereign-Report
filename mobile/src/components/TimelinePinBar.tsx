@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { BarFade } from '@/components/BarFade';
 import { Pressable } from '@/components/Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, radius, space, TOUCH, themes } from '@/theme/tokens';
@@ -24,9 +25,10 @@ export function TimelinePinBar({ month, detail, onJumpToday }: { month: string |
           accessibilityLabel="Jump to today"
           style={({ pressed }) => [styles.jump, pressed && { opacity: 0.8 }]}
         >
-          <Text style={styles.jumpText}>▲ Jump to today</Text>
+          <Text style={styles.jumpText}>Jump to today</Text>
         </Pressable>
       ) : null}
+      <BarFade color={T.surface} />
     </View>
   );
 }
@@ -36,8 +38,8 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center', gap: space.md,
     paddingVertical: 6, paddingHorizontal: space.md, minHeight: TOUCH,
-    borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md,
-    borderWidth: 1, borderTopWidth: 0, borderColor: T.edge,
+    // Full width with only a bottom line: rounded corners and side borders ran off the screen edges.
+    borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
     backgroundColor: T.surface,
   },
   text: { flex: 1, gap: 1 },

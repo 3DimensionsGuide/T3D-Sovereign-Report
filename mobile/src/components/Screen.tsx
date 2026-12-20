@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glow } from '@/components/Glow';
 import { RoomArtLayer, SkySun } from '@/components/RoomArt';
 import { ParallaxLayer } from '@/components/ParallaxLayer';
+import { TopFade } from '@/components/TopFade';
 import { useReduceMotion } from '@/lib/motion';
 import { PARALLAX } from '@/lib/parallax';
 import { useSkyLook } from '@/lib/useSkyLook';
@@ -79,6 +80,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
         >
           {children}
         </ScrollView>
+        <TopFade glows={glows} scrollY={scrollY} reduce={reduce} />
         {overlay}
       </SafeAreaView>
     </View>
@@ -88,6 +90,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.obsidian },
+  // TopFade copies this glow under the status bar, so its height there must match.
   glow: { height: 460 },
   safe: { flex: 1 },
   content: { padding: space.lg, paddingBottom: space.xxl, gap: space.md },

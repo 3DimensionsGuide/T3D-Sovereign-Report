@@ -10,6 +10,7 @@ import { Glass } from '@/components/Glass';
 import { colors, fonts, radius, space } from '@/theme/tokens';
 import { animateLayout } from '@/lib/motion';
 import { Chevron } from '@/components/Chevron';
+import { lampTallyText } from '@/lib/copyText';
 
 /**
  * The T3D signal lamp. A real three-lamp housing, top to bottom: Pause, Slow, Go.
@@ -77,14 +78,10 @@ export function Housing({ state }: { state: LampState }) {
   );
 }
 
-/** "2 go, 1 pause": a plain count of the lens lamps, so the overall line needs no paragraph. */
+/** "Two lenses say Go, one says Pause.": a plain count of the lens lamps, so the overall line needs no paragraph. */
 export function lampTally(signal: DailySignal): string {
   const states = [signal.vehicle, signal.road, signal.stoplight].filter((l): l is Lamp => !!l).map((l) => l.state);
-  const part = (s: LampState) => {
-    const n = states.filter((x) => x === s).length;
-    return n ? `${n} ${s}` : null;
-  };
-  return `${[part('go'), part('slow'), part('pause')].filter(Boolean).join(', ')}. Conditions, not a decision.`;
+  return `${lampTallyText(states)} Conditions, not a decision.`.trim();
 }
 
 /**

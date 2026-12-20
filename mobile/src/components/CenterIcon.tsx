@@ -8,7 +8,7 @@ const H = 46;
 /**
  * A tiny bodygraph with all nine Centers faint and the one you are reading drawn bold: filled amber when
  * it is defined, an amber outline when it is open. Where the Center sits tells Throat, Sacral and Root
- * apart, since all three are squares. Decorative: the name and "(defined)" or "(open)" are always written beside it.
+ * apart, since all three are squares. Decorative: the name is written beside it, and the section heading (Defined or Open) gives the state.
  */
 export function CenterIcon({ id, defined, scale = 1 }: { id: string; defined: boolean; scale?: number }) {
   const shapes = bodyMap(id, W, H);
