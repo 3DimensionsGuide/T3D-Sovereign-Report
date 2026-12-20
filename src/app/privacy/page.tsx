@@ -116,7 +116,7 @@ export default function PrivacyPage() {
             Your birth data is used exclusively to calculate your Human Design, Numerology,
             and Astrology placements, and to generate your personalized synthesis paragraphs.
             Your name and email are used to deliver your report and, if you&apos;ve opted in,
-            occasional follow-up communication from T3D. In the app, your details are also used
+            your free chart pages and occasional follow-up communication from T3D. In the app, your details are also used
             to show your readings, your daily view, and the relationship views.
           </p>
           <p style={S.p}>

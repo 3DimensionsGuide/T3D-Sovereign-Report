@@ -8,6 +8,7 @@
 
 import { useState } from 'react';
 import { useT3DStore } from '@/store/useT3DStore';
+import { track } from '@/lib/analytics';
 
 type Phase = 'ask' | 'checking' | 'done' | 'skipped';
 
@@ -17,6 +18,7 @@ export default function EmailOptInConfirm() {
   const [phase, setPhase] = useState<Phase>('ask');
   const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 
   const status = results?.optInCode;
   if (!results || !results.email || (status !== 'sent' && status !== 'failed')) return null;
@@ -32,7 +34,11 @@ export default function EmailOptInConfirm() {
         body: JSON.stringify({ leadId, email, code }),
       });
       const json = await res.json().catch(() => ({}));
-      if (res.ok && json.success) { setPhase('done'); return; }
+      if (res.ok && json.success) {
+        if (typeof json.downloadUrl === 'string' && json.downloadUrl.startsWith('/api/sample-chart?')) setDownloadUrl(json.downloadUrl);
+        setPhase('done');
+        return;
+      }
       setMessage(json.error ?? 'Something went wrong. Please try again.');
     } catch {
       setMessage('Something went wrong. Please try again.');
@@ -65,15 +71,27 @@ export default function EmailOptInConfirm() {
       </h3>
 
       {phase === 'done' ? (
-        <p className="t3d-body" style={{ fontSize: 14 }}>
-          ✓ You are on the T3D list. Thank you.
-        </p>
+        <>
+          <p className="t3d-body" style={{ fontSize: 14, marginBottom: downloadUrl ? 14 : 0 }}>
+            ✓ You are on the T3D list. Thank you.
+            {downloadUrl && ' Your free chart pages are ready, and we have emailed you a link too.'}
+          </p>
+          {downloadUrl && (
+            <a
+              href={downloadUrl} download className="t3d-cta"
+              onClick={() => track('sample_downloaded')}
+              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+            >
+              DOWNLOAD YOUR FREE CHART PAGES
+            </a>
+          )}
+        </>
       ) : (
         <>
           <p className="t3d-body" style={{ fontSize: 14, marginBottom: 14 }}>
             {status === 'failed'
               ? 'We could not send your code yet. Press “Send a new code” to try again.'
-              : `We emailed a 6-digit code to ${email}. Enter it to join the list. Your results below are yours either way.`}
+              : `We emailed a 6-digit code to ${email}. Enter it to get your free chart pages and join the list. Your results below are yours either way.`}
           </p>
           <form
             onSubmit={e => { e.preventDefault(); if (code.trim()) void confirm(); }}

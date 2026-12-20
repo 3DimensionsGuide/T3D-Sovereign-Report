@@ -160,7 +160,11 @@ interface Props {
   data: Pick<ReportData, 'hdDefinedCenters' | 'hdChannels' | 'hdActiveGates'>;
 }
 
-export default function Page02Bodygraph({ data }: Props) {
+/**
+ * What the drawing needs from a chart: which Centers are defined or open, which channel slots are
+ * live, and the hanging gates. Shared by the full page below and by the free sample pages.
+ */
+export function bodygraphModel(data: Props['data']) {
   const definedSet = new Set(data.hdDefinedCenters);
   const openCenters = ALL_CENTERS.filter(c => !definedSet.has(c));
   const activeGateKeys = new Set(data.hdChannels.map(ch => gateKey(ch.gates)));
@@ -181,23 +185,16 @@ export default function Page02Bodygraph({ data }: Props) {
     ).values()
   );
 
+  return { definedSet, openCenters, activeGateKeys, hangingGates };
+}
+
+export type BodygraphModel = ReturnType<typeof bodygraphModel>;
+
+/** The schematic Bodygraph and its key, with no page around it. */
+export function BodygraphDiagram({ model }: { model: BodygraphModel }) {
+  const { definedSet, activeGateKeys, hangingGates } = model;
   return (
-    <Page size="LETTER" style={S.page}>
-      <TechnicalLines />
-
-      <View style={S.amberLine} />
-      <View style={S.content}>
-        <Text style={S.sectionTag}>Advanced Sovereign Report · The Vehicle</Text>
-        <Text style={S.heading}>Your Bodygraph</Text>
-        <Text style={S.subheading}>
-          The same Definition you just read, drawn as the machine it actually describes — filled
-          Centers run consistently, open Centers are where you take in and amplify what&rsquo;s
-          around you, and the lines between them are the specific gates doing the connecting.
-        </Text>
-        <View style={S.headingRule} />
-
-        <View style={S.body}>
-          <View style={S.diagramCol}>
+    <View style={S.diagramCol}>
             <Svg viewBox={`0 0 ${VB_W} ${VB_H}`} width={232} height={Math.round(232 * (VB_H / VB_W))}>
               {/* Channel slots — drawn first so Center shapes sit cleanly on top of the ends */}
               {CENTER_PAIRS.map((pair, i) => {
@@ -299,6 +296,30 @@ export default function Page02Bodygraph({ data }: Props) {
               )}
             </View>
           </View>
+  );
+}
+
+export default function Page02Bodygraph({ data }: Props) {
+  const model = bodygraphModel(data);
+  const { openCenters, hangingGates } = model;
+
+  return (
+    <Page size="LETTER" style={S.page}>
+      <TechnicalLines />
+
+      <View style={S.amberLine} />
+      <View style={S.content}>
+        <Text style={S.sectionTag}>Advanced Sovereign Report · The Vehicle</Text>
+        <Text style={S.heading}>Your Bodygraph</Text>
+        <Text style={S.subheading}>
+          The same Definition you just read, drawn as the machine it actually describes — filled
+          Centers run consistently, open Centers are where you take in and amplify what&rsquo;s
+          around you, and the lines between them are the specific gates doing the connecting.
+        </Text>
+        <View style={S.headingRule} />
+
+        <View style={S.body}>
+          <BodygraphDiagram model={model} />
 
           <View style={S.legendCol}>
             <Text style={S.legendLabel}>Defined Centers</Text>

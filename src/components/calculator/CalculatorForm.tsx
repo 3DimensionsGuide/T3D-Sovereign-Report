@@ -841,7 +841,7 @@ export default function CalculatorForm() {
               <input type="checkbox" checked={data.emailOptIn}
                 onChange={e => { set('emailOptIn', e.target.checked); setTouched(t => ({ ...t, emailOptIn:true })); }} />
               <span className="t3d-body" style={{ fontSize:14 }}>
-                Optional: email me occasional T3D insights. We will email you a code to confirm. No spam. Unsubscribe anytime.
+                Optional: email me my free chart pages (Bodygraph, Pinnacles and birth chart) and occasional T3D insights. We will email you a code to confirm. No spam. Unsubscribe anytime.
               </span>
             </label>
             <p className="t3d-body" style={{ fontSize:13, color:'var(--parchment-40)', margin:0 }}>

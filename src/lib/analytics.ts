@@ -29,7 +29,8 @@ export type AnalyticsEvent =
   | 'optin_ticked'
   | 'checkout_opened'
   | 'purchase_completed'
-  | 'walkthrough_requested';
+  | 'walkthrough_requested'
+  | 'sample_downloaded';
 
 type Props = Record<string, string | number | boolean | undefined>;
 

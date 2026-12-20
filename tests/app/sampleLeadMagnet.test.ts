@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { BUCKETS } from '../../src/server/rateLimitCore';
+
+const read = (p: string) => readFileSync(p, 'utf8');
+
+test('the download route needs a good signed link and is rate limited', () => {
+  const route = read('src/app/api/sample-chart/route.ts');
+  assert.match(route, /limitRequest\(request, 'sample'\)/);
+  assert.match(route, /checkSampleToken\(/);
+  assert.match(route, /Cache-Control': 'no-store'/);
+  assert.match(route, /force-dynamic/);
+  assert.ok(BUCKETS.sample, 'a sample rate-limit bucket exists');
+});
+
+test('a link is only handed out when a fresh code was just proved, never for an address already opted in', () => {
+  const route = read('src/app/api/email-optin/confirm/route.ts');
+  const okBranch = route.slice(route.indexOf("result === 'ok'"));
+  assert.match(okBranch, /sampleDownloadUrl\(/);
+  const alreadyLine = route.split('\n').find(l => l.includes("result === 'already-opted-in'"))!;
+  assert.doesNotMatch(alreadyLine, /downloadUrl/);
+  assert.match(route, /already-opted-in'\) return NextResponse\.json\(\{ success: true \}\)/);
+});
+
+test('the sign-up box tells people they get their free chart pages, with confirmation and unsubscribe', () => {
+  const form = read('src/components/calculator/CalculatorForm.tsx');
+  assert.match(form, /email me my free chart pages \(Bodygraph, Pinnacles and birth chart\) and occasional T3D insights/);
+  assert.match(form, /We will email you a code to confirm\. No spam\. Unsubscribe anytime\./);
+});
+
+test('the sample pages carry no written readings, no price, no page count and no pointers to report sections', () => {
+  const pages = read('src/lib/sample/SampleChartPages.tsx');
+  assert.doesNotMatch(pages, /\$\s?\d/);
+  assert.doesNotMatch(pages, /\b\d+[- ]page\b/i);
+  assert.doesNotMatch(pages, /Where You Need a Bridge|Section \d|PINNACLE_THEMES|TYPE_CONTENT|AUTHORITY_CONTENT/);
+  assert.doesNotMatch(pages, /refund|guarantee/i);
+  assert.match(pages, /3dimensions\.guide\/pricing/);
+});
+
+test('a sample link carries only a lead number and an expiry, never birth data or an address', () => {
+  const links = read('src/server/sampleLinks.ts');
+  assert.doesNotMatch(links, /birthData|birthDate|\.email\b/);
+  assert.match(links, /`sample:v1:\$\{leadId\}:\$\{expiry\}`/);
+  const email = read('src/lib/email/sendSampleChartEmail.ts');
+  assert.doesNotMatch(email, /birthData|birthDate/);
+});
+
+test('the wheel page shows no table of placements, so the sample cannot be pasted into a prompt as a base table', () => {
+  const pages = read('src/lib/sample/SampleChartPages.tsx');
+  assert.doesNotMatch(pages, /formatPlacement|\.degree|\.minute|\.house\b/);
+});
