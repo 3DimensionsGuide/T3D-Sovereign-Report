@@ -33,13 +33,8 @@ export function RoadToday({ day, dayLabel }: { day: RoadDay; dayLabel?: string |
         </View>
       </View>
       <Text style={styles.body}>{m.theme}</Text>
-      <View style={styles.chips}>
-        {m.keyThemes.map((t) => (
-          <View key={t} style={styles.chip}>
-            <Text style={styles.chipText}>{t}</Text>
-          </View>
-        ))}
-      </View>
+      {/* Keywords, not buttons: one plain line instead of outlined pills. */}
+      <Text style={styles.keywords}>{m.keyThemes.join(' · ')}</Text>
       <Disclosure label="Show more">
         <View style={styles.more}>
           <Text style={styles.body}>
@@ -77,9 +72,7 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: T.edge, paddingHorizontal: 12, paddingVertical: 6 },
-  chipText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
+  keywords: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: LENS_TEXT.road },
   more: { gap: 12 },
   divider: { height: 1, backgroundColor: colors.hairline },
 });

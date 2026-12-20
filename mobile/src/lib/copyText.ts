@@ -49,3 +49,11 @@ export function lampTallyText(states: LampWord[]): string {
     })
     .join(', ') + '.';
 }
+
+/** A Personal Day number as the app writes it everywhere: master numbers keep their root, so 11 is "11/2". */
+export function personalNumber(n: number): string {
+  if (n === 11) return '11/2';
+  if (n === 22) return '22/4';
+  if (n === 33) return '33/6';
+  return String(n);
+}

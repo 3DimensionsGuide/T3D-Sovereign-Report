@@ -18,10 +18,14 @@ test('Timeline passes Premium to the ribbon', () => {
   assert.match(read('mobile/src/app/(tabs)/timeline.tsx'), /<SignalRibbon data=\{data\} onSelectDay=\{setSelectedDay\} premium=\{premium\} \/>/);
 });
 
-test('the All lens shows the Personal Day and the gate for the selected day', () => {
+test('a day ahead picked in the ribbon gets its Personal Day and Moon; today stays on the Today tab', () => {
   const t = read('mobile/src/app/(tabs)/timeline.tsx');
-  assert.match(t, /lens === 'all' \|\| lens === 'road' \? \(\s*<FadeIn><RoadDayBlock/);
-  assert.match(t, /lens === 'all' \? \(\s*<FadeIn><VehicleDayBlock/);
+  assert.match(t, /selectedDay > 0 && \(lens === 'all' \|\| lens === 'road'\) \? \(\s*<FadeIn><RoadDayBlock/);
+  assert.match(t, /selectedDay > 0 && \(lens === 'all' \|\| lens === 'stoplight'\) \? \(\s*<FadeIn><StoplightDayBlock/);
+  // Under All the gates are read in the ribbon's day card, so the gate block is not repeated below it.
+  assert.doesNotMatch(t, /lens === 'all' \? \(\s*<FadeIn><VehicleDayBlock/);
+  // Only the Vehicle lens shows today's gate card, where it is what was asked for.
+  assert.match(t, /lens === 'vehicle' && selectedDay === 0 \? \(\s*data\.gateToday/);
 });
 
 test('future days stay behind Premium in the shared day blocks', () => {

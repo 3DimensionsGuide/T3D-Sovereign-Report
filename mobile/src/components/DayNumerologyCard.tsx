@@ -50,13 +50,8 @@ function DayBlock({ kind, meaning, bare = false }: { kind: 'GLOBAL' | 'YOURS'; m
       </View>
       )}
       <Text style={styles.body}>{meaning.theme}</Text>
-      <View style={styles.chips}>
-        {meaning.keyThemes.map((t) => (
-          <View key={t} style={styles.chip}>
-            <Text style={styles.chipText}>{t}</Text>
-          </View>
-        ))}
-      </View>
+      {/* Keywords, not buttons: one plain line instead of outlined pills. */}
+      <Text style={styles.keywords}>{meaning.keyThemes.join(' · ')}</Text>
       <Text style={styles.body}>
         <Text style={styles.strong}>{'Lean in: '}</Text>
         {meaning.leanIn}
@@ -145,12 +140,7 @@ const styles = StyleSheet.create({
   caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    borderRadius: 999, borderWidth: 1, borderColor: colors.hairline,
-    paddingHorizontal: 12, paddingVertical: 6,
-  },
-  chipText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
+  keywords: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: LENS_TEXT.road },
   stack: { gap: 6 },
   divider: { height: 1, backgroundColor: colors.hairline },
 });

@@ -11,13 +11,12 @@ import { pinnedMonthAt, showJumpToday, type PinSection } from '@/lib/timelinePin
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
 import { select } from '@/lib/haptics';
-import { Disclosure } from '@/components/Disclosure';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { Segmented } from '@/components/Segmented';
 import { aspectWord, bodyName, capFirst, houseTheme, natalName, ordinal } from '@/lib/skyText';
 import { withPeriod } from '@/lib/copyText';
 import { LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
-import { CycleBar, SpineAxis, SpineKey, SpineRow, type SpineSeason } from '@/components/TimeSpine';
+import { SpineAxis, SpineKey, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
 import type { ActiveSeason, CycleWindow, TimelineEvent, TimelineKind, TimelineResult } from '@/lib/timelineTypes';
 import { useTimeline } from '@/lib/useTimeline';
@@ -27,13 +26,12 @@ import { labelStyle, colors, fonts, radius, space, guidance, themes, TOUCH } fro
 import { animateLayout } from '@/lib/motion';
 import { Chevron } from '@/components/Chevron';
 import { LockIcon } from '@/components/LockIcon';
-import { VehicleToday } from '@/components/VehicleToday';
-import { gateReadingForDay } from '@/lib/gateDay';
 import { usePremium } from '@/lib/usePremium';
 import { isEventLocked, isLaterMonthLocked } from '@/lib/timelineLock';
 import { PremiumGate } from '@/components/PremiumGate';
 import { dayTitleOf, RoadDayBlock, StoplightDayBlock, VehicleDayBlock } from '@/components/DayLenses';
 import { RoadToday } from '@/components/RoadToday';
+import { VehicleToday } from '@/components/VehicleToday';
 import { roadDayFor } from '@/lib/roadDay';
 
 const T = themes.timeline;
@@ -43,7 +41,6 @@ const BAR_HEIGHT = 120;
 /** Slow transits shown before "Show all": the tightest few, since the list is sorted that way. */
 const SEASONS_SHOWN = 3;
 
-type Filter = 'all' | 'moon' | 'sky' | 'transits';
 /** Timeline lenses. Vehicle shows the Sun's gate changes and the Moon's channel-completing days. */
 type TimelineLens = 'all' | 'vehicle' | 'road' | 'stoplight';
 
@@ -53,20 +50,6 @@ const LENS_OPTIONS = [
   { value: 'road', label: 'Road', icon: (on: boolean) => <LensIcon lens="road" size={13} color={on ? colors.obsidian : undefined} /> },
   { value: 'stoplight', label: 'Stoplight', icon: (on: boolean) => <LensIcon lens="stoplight" size={13} color={on ? colors.obsidian : undefined} /> },
 ] as const;
-
-const FILTERS = [
-  { value: 'all', label: 'All' },
-  { value: 'moon', label: 'Moon' },
-  { value: 'sky', label: 'Sky' },
-  { value: 'transits', label: 'Transits' },
-] as const;
-
-const FILTER_KINDS: Record<Filter, readonly TimelineKind[] | null> = {
-  all: null,
-  moon: ['lunation', 'eclipse'],
-  sky: ['station', 'ingress'],
-  transits: ['transit', 'return'],
-};
 
 const KIND_LABEL: Record<TimelineKind, string> = {
   lunation: 'Moon phase',
@@ -198,31 +181,25 @@ function YearCard({ data }: { data: TimelineResult }) {
             </Text>
           </View>
         ) : null}
-        <Disclosure label={`Pinnacle ${numLabel(data.pinnacle.current.number)} and Challenge ${numLabel(data.challenge.current.number)}`}>
-          <CycleBlock title="Pinnacle" cycle={data.pinnacle.current} next={data.pinnacle.next} today={localKey(new Date())} />
-          <CycleBlock title="Challenge" cycle={data.challenge.current} next={data.challenge.next} today={localKey(new Date())} />
-        </Disclosure>
+        {/* A plain summary, so "Your year ahead" is the card's one call to action. The full cycles are in Readings. */}
+        <View style={styles.block}>
+          <Text style={styles.blockTitle}>
+            Pinnacle {numLabel(data.pinnacle.current.number)} · Challenge {numLabel(data.challenge.current.number)}
+          </Text>
+          <Text style={styles.blockBody}>{cycleUntil('Pinnacle', data.pinnacle.current)} {cycleUntil('Challenge', data.challenge.current)}</Text>
+        </View>
         <GoldButton label="Your year ahead ›" variant="ghost" onPress={() => router.push('/year' as Href)} />
       </Panel>
     </FadeIn>
   );
 }
 
-function CycleBlock({ title, cycle, next, today }: { title: string; cycle: CycleWindow; next: CycleWindow | null; today: string }) {
-  return (
-    <View style={styles.block}>
-      <Text style={styles.blockTitle}>
-        {cycle.label}: {numLabel(cycle.number)}{cycle.theme ? ` · ${cycle.theme}` : ''}
-      </Text>
-      <Text style={styles.blockBody}>
-        {cycle.terrain}
-        {cycle.endsOn
-          ? ` Ages ${cycle.startAge}–${cycle.endAge}, until ${shortDate(cycle.endsOn)}${next ? `, then your ${title.toLowerCase()} becomes ${numLabel(next.number)}` : ''}.`
-          : ` From age ${cycle.startAge} onward.`}
-      </Text>
-      <CycleBar name={title} current={cycle} next={next} today={today} />
-    </View>
-  );
+/** "Pinnacle 7, Expansion, until Mar 3, 2031." or "Challenge 1 from age 54 onward." */
+function cycleUntil(name: string, c: CycleWindow): string {
+  const theme = c.theme ? `, ${c.theme},` : '';
+  return c.endsOn
+    ? `${name} ${numLabel(c.number)}${theme} until ${parseDay(c.endsOn).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}.`
+    : `${name} ${numLabel(c.number)}${theme} from age ${c.startAge} onward.`;
 }
 
 function spineSeason(s: ActiveSeason, i: number): SpineSeason {
@@ -241,10 +218,22 @@ function spineSeason(s: ActiveSeason, i: number): SpineSeason {
   };
 }
 
-function EventRow({ e, open, onToggle, locked, future }: { e: TimelineEvent; open: boolean; onToggle: () => void; locked: boolean; future: boolean }) {
+/**
+ * The contact a gate change makes with your chart, unless the title already says it
+ * ("…: completes your Channel 18–58" would otherwise be followed by "Completes your channel").
+ */
+export function contactNote(title: string, contact: TimelineEvent['contact']): string | null {
+  if (!contact) return null;
+  const label = CONTACT_LABEL[contact];
+  return title.toLowerCase().includes(label.toLowerCase()) ? null : label;
+}
+
+/** One event as a row inside its day's card: icon, title, then one small line with the time, the kind and any tags. */
+function EventRow({ e, open, onToggle, locked, future, first }: { e: TimelineEvent; open: boolean; onToggle: () => void; locked: boolean; future: boolean; first: boolean }) {
   const flags: string[] = [];
   if (e.lord) flags.push('★ Lord of the Year');
   if (e.profectedHouse) flags.push('⌂ Your profected house');
+  const contact = e.kind === 'gate' ? contactNote(e.title, e.contact) : null;
   return (
     <Pressable
       onPress={onToggle}
@@ -255,26 +244,21 @@ function EventRow({ e, open, onToggle, locked, future }: { e: TimelineEvent; ope
           ? `${timeOf(e.at)}. ${e.title}. ${open ? 'The explanation is part of Premium. Subscriptions are not open yet.' : 'Part of Premium. Double tap to learn more.'}`
           : `${timeOf(e.at)}. ${e.title}. ${open ? e.detail : 'Double tap for details.'}`
       }
-      style={({ pressed }) => [styles.event, pressed && styles.eventPressed]}
+      style={({ pressed }) => [styles.event, !first && styles.eventDivider, pressed && styles.eventPressed]}
     >
       <View style={styles.eventHead}>
         <Text style={[styles.eventGlyph, { color: KIND_COLOR[e.kind] }]}>{KIND_GLYPH[e.kind]}</Text>
         <View style={styles.eventTitleWrap}>
-          <Text style={styles.eventKind}>{KIND_LABEL[e.kind]} · {timeOf(e.at)}</Text>
           <Text style={styles.eventTitle}>{e.title}</Text>
+          <View style={styles.eventMeta}>
+            <Text style={styles.eventKind}>{timeOf(e.at)} · {KIND_LABEL[e.kind]}</Text>
+            {e.kind === 'transit' || e.kind === 'return' ? <NatureTag nature={e.nature} /> : null}
+            {contact ? <Text style={styles.eventKind}>{contact}</Text> : null}
+            {flags.length ? <Text style={styles.eventFlags}>{flags.join('  ')}</Text> : null}
+          </View>
         </View>
         {locked ? <View style={styles.lockWrap}><LockIcon size={18} /></View> : <Chevron open={open} style={styles.chevron} />}
       </View>
-      {e.kind === 'transit' || e.kind === 'return' ? (
-        <NatureTag nature={e.nature} />
-      ) : null}
-      {e.kind === 'gate' && e.contact ? (
-        <View style={styles.natureTag}>
-          <Text style={styles.contactGlyph}>{e.contact === 'electromagnetic' ? '✦' : e.contact === 'amplified' ? '◇' : '◆'}</Text>
-          <Text style={styles.natureWord}>{CONTACT_LABEL[e.contact]}</Text>
-        </View>
-      ) : null}
-      {flags.length ? <Text style={styles.eventFlags}>{flags.join('   ')}</Text> : null}
       {open && locked ? (
         <View style={styles.eventBody}>
           <View style={styles.lockedBox}>
@@ -313,12 +297,10 @@ export default function Timeline() {
   const chart = useT3DStore((s) => s.chart);
   const premium = usePremium();
   const { data, error, loading, refreshing, refresh, retry, offline, savedAt } = useTimeline(chart?.leadId, 60);
-  const [filter, setFilter] = useState<Filter>('all');
   const [lens, setLens] = useState<TimelineLens>('all');
   const [openId, setOpenId] = useState<string | null>(null);
   /** The day tapped in the ribbon at the top (0 is today). The Vehicle reading follows it. */
   const [selectedDay, setSelectedDay] = useState(0);
-  const [showMore, setShowMore] = useState(false);
   const [showAllPersonal, setShowAllPersonal] = useState(false);
   /** The Personal Day row that is open, by date. */
   const [openPersonal, setOpenPersonal] = useState<string | null>(null);
@@ -356,12 +338,9 @@ export default function Timeline() {
 
   const groups = useMemo(() => {
     if (!data) return [];
-    // The Vehicle lens only ever lists gate changes, and its filter row is hidden, so a filter picked under
-    // All or Stoplight (Moon, Sky, Transits) must not carry over and empty it.
-    const kinds = lens === 'vehicle' ? null : FILTER_KINDS[filter];
+    // One filter row: the lens row. Stoplight lists the sky, Vehicle lists gate changes, All lists both.
     const byDay = new Map<string, TimelineEvent[]>();
     for (const e of data.events) {
-      if (kinds && !kinds.includes(e.kind)) continue;
       if (lens === 'stoplight' && e.kind === 'gate') continue;
       if (lens === 'vehicle' && e.kind !== 'gate') continue;
       const key = localKey(new Date(e.at));
@@ -370,7 +349,7 @@ export default function Timeline() {
       byDay.set(key, list);
     }
     return [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [data, filter, lens]);
+  }, [data, lens]);
 
   const split = useMemo(() => splitCurrentMonth(groups, localKey(new Date())), [groups]);
   const thisYear = new Date().getFullYear();
@@ -412,9 +391,11 @@ export default function Timeline() {
                     <Text style={styles.dayBadge}>Personal Day {numLabel(personalByDate.get(day)!)}</Text>
                   ) : null}
                 </View>
-                {events.map((e) => (
+                <View style={styles.dayCard}>
+                {events.map((e, i) => (
                   <EventRow
                     key={e.id}
+                    first={i === 0}
                     e={e}
                     open={openId === e.id}
                     locked={isEventLocked(e.kind, day, localKey(new Date()), premium)}
@@ -422,6 +403,7 @@ export default function Timeline() {
                     onToggle={() => { animateLayout(); setOpenId(openId === e.id ? null : e.id); }}
                   />
                 ))}
+                </View>
               </View>
   );
 
@@ -467,16 +449,41 @@ export default function Timeline() {
               compact
             />
           </FadeIn>
-          {lens === 'all' || lens === 'road' ? (
+          {/* Today's own readings live on the Today tab, so here they appear only for a day ahead picked in the ribbon. */}
+          {selectedDay > 0 && (lens === 'all' || lens === 'road') ? (
             <FadeIn><RoadDayBlock data={data} selectedDay={selectedDay} premium={premium} /></FadeIn>
           ) : null}
-
-          {lens === 'all' ? (
+          {selectedDay > 0 && (lens === 'all' || lens === 'stoplight') ? (
+            <FadeIn><StoplightDayBlock data={data} selectedDay={selectedDay} premium={premium} /></FadeIn>
+          ) : null}
+          {selectedDay > 0 && lens === 'vehicle' ? (
             <FadeIn><VehicleDayBlock data={data} selectedDay={selectedDay} premium={premium} /></FadeIn>
           ) : null}
 
-          {lens === 'all' || lens === 'stoplight' ? (
-            <FadeIn><StoplightDayBlock data={data} selectedDay={selectedDay} premium={premium} /></FadeIn>
+          {(lens === 'all' || lens === 'stoplight') && data.seasons.length > 0 ? (
+            <FadeIn delay={100}>
+              <Panel label="Slow transits in effect" lens="stoplight">
+                <SpineAxis from={localKey(new Date(data.from))} to={localKey(new Date(data.to))} fromLabel="Today" toLabel={shortDate(localKey(new Date(data.to)))} />
+                <SpineKey />
+                {(showAllSeasons ? data.seasons : data.seasons.slice(0, SEASONS_SHOWN)).map((s, i) => (
+                  <SpineRow key={`${s.body}-${s.natal}-${s.aspect}-${i}`} s={spineSeason(s, i)} from={localKey(new Date(data.from))} to={localKey(new Date(data.to))} />
+                ))}
+                {data.seasons.length > SEASONS_SHOWN ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: showAllSeasons }}
+                    accessibilityLabel={showAllSeasons ? 'Show fewer slow transits' : `Show all ${data.seasons.length} slow transits`}
+                    onPress={() => { select(); animateLayout(); setShowAllSeasons((v) => !v); }}
+                    style={styles.showMore}
+                  >
+                    <Text style={styles.showMoreText}>{showAllSeasons ? 'Show fewer' : `Show all ${data.seasons.length}`}</Text>
+                  </Pressable>
+                ) : null}
+                <Text style={styles.footnote}>
+                  Each bar runs from when the planet comes within 3° of your chart to when it leaves. ★ marks your Lord of the Year.
+                </Text>
+              </Panel>
+            </FadeIn>
           ) : null}
 
           {lens === 'all' || lens === 'road' ? <YearCard data={data} /> : null}
@@ -527,60 +534,25 @@ export default function Timeline() {
             </Panel>
           ) : null}
 
-          {(lens === 'all' || lens === 'stoplight') && data.seasons.length > 0 ? (
-            <FadeIn delay={100}>
-              <Panel label="Slow transits in effect" lens="stoplight">
-                <SpineAxis from={localKey(new Date(data.from))} to={localKey(new Date(data.to))} fromLabel="Today" toLabel={shortDate(localKey(new Date(data.to)))} />
-                <SpineKey />
-                {(showAllSeasons ? data.seasons : data.seasons.slice(0, SEASONS_SHOWN)).map((s, i) => (
-                  <SpineRow key={`${s.body}-${s.natal}-${s.aspect}-${i}`} s={spineSeason(s, i)} from={localKey(new Date(data.from))} to={localKey(new Date(data.to))} />
-                ))}
-                {data.seasons.length > SEASONS_SHOWN ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ expanded: showAllSeasons }}
-                    accessibilityLabel={showAllSeasons ? 'Show fewer slow transits' : `Show all ${data.seasons.length} slow transits`}
-                    onPress={() => { select(); animateLayout(); setShowAllSeasons((v) => !v); }}
-                    style={styles.showMore}
-                  >
-                    <Text style={styles.showMoreText}>{showAllSeasons ? 'Show fewer' : `Show all ${data.seasons.length}`}</Text>
-                  </Pressable>
-                ) : null}
-                <Text style={styles.footnote}>
-                  Each bar runs from when the planet comes within 3° of your chart to when it leaves. ★ marks your Lord of the Year.
-                </Text>
-              </Panel>
-            </FadeIn>
-          ) : null}
-
           {lens === 'road' ? null : (
           <>
-          {lens === 'vehicle' && selectedDay > 0 ? (
-            <VehicleDayBlock data={data} selectedDay={selectedDay} premium={premium} />
-          ) : lens === 'vehicle' ? (
+          {/* Picking Vehicle asks for the gates, so today's gate card stays here (under All it would repeat Today). */}
+          {lens === 'vehicle' && selectedDay === 0 ? (
             data.gateToday && data.gateToday.gates.length > 0 ? (
               <>
                 <VehicleToday data={data.gateToday} />
-                <Text style={styles.sub}>
-                  Coming up: the Sun in every new gate, and the days the Moon completes one of your channels.
-                </Text>
+                <Text style={styles.sub}>Coming up: the Sun in every new gate, and the days the Moon completes one of your channels.</Text>
               </>
             ) : (
-              <Text style={styles.sub}>
-                The Sun in every new gate, and the days the Moon completes one of your channels.
-              </Text>
+              <Text style={styles.sub}>The Sun in every new gate, and the days the Moon completes one of your channels.</Text>
             )
-          ) : (
-            <FadeIn delay={160}>
-              <Segmented options={FILTERS} value={filter} onChange={(f) => { setFilter(f); setOpenId(null); }} compact />
-            </FadeIn>
-          )}
+          ) : null}
 
           {groups.length === 0 ? (
             <Text style={styles.sub}>
               {lens === 'vehicle'
                 ? 'No gate changes to show. Your Human Design gates may be missing, so recalculate your chart.'
-                : 'Nothing in this filter over the next 60 days.'}
+                : 'Nothing to show over the next 60 days.'}
             </Text>
           ) : (
             <View onLayout={onSectionLayout('now', false)} style={styles.monthBlock}>
@@ -589,7 +561,7 @@ export default function Timeline() {
                 <Text style={styles.monthCount}>This week</Text>
               </View>
               {visibleGroups.length === 0 ? (
-                <Text style={styles.sub}>Nothing in this filter this week.</Text>
+                <Text style={styles.sub}>Nothing this week.</Text>
               ) : (
                 visibleGroups.map((g) => renderDay(g))
               )}
@@ -598,15 +570,7 @@ export default function Timeline() {
 
           {laterDays > 0 ? (
             <View style={styles.moreWrap} onLayout={(e) => { moreY.current = e.nativeEvent.layout.y; }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showMore }}
-                onPress={() => { animateLayout(); setShowMore((v) => !v); setOpenId(null); }}
-                style={({ pressed }) => [styles.showMore, pressed && { opacity: 0.8 }]}
-              >
-                <Text style={styles.showMoreText}>{showMore ? 'Show less' : 'Show more'}</Text>
-              </Pressable>
-              {showMore && restDays > 0 ? (
+              {restDays > 0 ? (
                 <View style={styles.monthBlock} onLayout={onSectionLayout(nowMonthKey, true)}>
                   <Pressable
                     accessibilityRole="button"
@@ -622,8 +586,7 @@ export default function Timeline() {
                   {openMonths.includes(nowMonthKey) ? weekSplit.rest.map((g) => renderDay(g)) : null}
                 </View>
               ) : null}
-              {showMore
-                ? split.laterMonths.map((key) => {
+              {split.laterMonths.map((key) => {
                     const open = openMonths.includes(key);
                     const days = split.later.filter(([d]) => d.startsWith(key));
                     return (
@@ -646,8 +609,7 @@ export default function Timeline() {
                         ) : null}
                       </View>
                     );
-                  })
-                : null}
+                  })}
             </View>
           ) : null}
 
@@ -692,8 +654,7 @@ const styles = StyleSheet.create({
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   panelLabel: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
   natureTag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  contactGlyph: { fontSize: 13, color: colors.vehicle },
-  natureWord: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
+  natureWord: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   block: { gap: 4 },
   blockTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   blockBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
@@ -708,18 +669,14 @@ const styles = StyleSheet.create({
   personalChevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.gold },
   personalDate: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   dayBadge: { fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
-  event: {
-    gap: 6,
-    minHeight: 56,
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: T.surface,
-    borderWidth: 1,
-    borderColor: T.edge,
-  },
-  eventPressed: { backgroundColor: T.surface },
+  /** One card per day; its events are rows inside it, split by a fine rule. */
+  dayCard: { borderRadius: radius.md, backgroundColor: T.surface, borderWidth: 1, borderColor: T.edge, overflow: 'hidden' },
+  event: { gap: 6, minHeight: TOUCH, paddingVertical: 12, paddingHorizontal: space.md },
+  eventDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
+  eventPressed: { backgroundColor: T.raised },
+  eventMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 2 },
   eventHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  eventGlyph: { width: 28, fontSize: 22, textAlign: 'center' },
+  eventGlyph: { width: 24, fontSize: 17, textAlign: 'center' },
   eventTitleWrap: { flex: 1, gap: 2 },
   eventKind: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   eventTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 23, color: colors.parchment },

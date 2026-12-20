@@ -5,7 +5,7 @@ import { LensIcon, TIMING_LABEL, SignalMarker, type SignalKind } from '@/compone
 import { DayDetail } from '@/components/DayDetail';
 import type { TimelineEvent, TimelineResult } from '@/lib/timelineTypes';
 import { colors, fonts, radius, space, tabular, themes } from '@/theme/tokens';
-import { ribbonSummary } from '@/lib/copyText';
+import { personalNumber, ribbonSummary } from '@/lib/copyText';
 
 const T = themes.timeline;
 
@@ -73,7 +73,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
     <View style={styles.wrap}>
       <Text maxFontSizeMultiplier={1.15} accessibilityRole="header" style={styles.title}>The next 60 days</Text>
       <Text maxFontSizeMultiplier={1.15} style={styles.sub}>
-        {ribbonSummary(counts('flow'), counts('friction'), counts('caution'))} Swipe the ribbon and tap a day.
+        {ribbonSummary(counts('flow'), counts('friction'), counts('caution'))} The number under each day is your Personal Day. Tap a day to read it.
       </Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ribbon}>
@@ -86,7 +86,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
               key={d.key}
               accessibilityRole="button"
               accessibilityState={{ selected: isSel }}
-              accessibilityLabel={`${dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}${i === 0 ? ', today' : ''}. ${sig ? TIMING_LABEL[sig] : 'Quiet'}. Personal Day ${d.personalDay}.`}
+              accessibilityLabel={`${dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}${i === 0 ? ', today' : ''}. ${sig ? TIMING_LABEL[sig] : 'Quiet'}. Personal Day ${personalNumber(d.personalDay)}.`}
               onPress={() => { setSelected(i); onSelectDay?.(i); }}
               style={[styles.cell, isSel && styles.cellOn]}
             >
@@ -95,7 +95,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
               <View style={styles.markerSlot}>
                 {sig ? <SignalMarker kind={sig} size={16} /> : d.events.some((e) => e.kind === 'gate') ? <LensIcon lens="vehicle" size={13} /> : <View style={styles.quiet} />}
               </View>
-              <Text maxFontSizeMultiplier={1.15} style={styles.pd}>PD {d.personalDay}</Text>
+              <Text maxFontSizeMultiplier={1.15} style={styles.pd}>{personalNumber(d.personalDay)}</Text>
             </Pressable>
           );
         })}

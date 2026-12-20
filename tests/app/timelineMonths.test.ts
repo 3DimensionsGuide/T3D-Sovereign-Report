@@ -55,11 +55,12 @@ test('an empty week leaves everything in the rest', () => {
   assert.equal(r.rest.length, 1);
 });
 
-test('Timeline shows the week first and the rest of the month behind Show more', () => {
+test('Timeline shows the week first, then each later month as its own row, with no Show more in front', () => {
   const src = readFileSync('mobile/src/app/(tabs)/timeline.tsx', 'utf8');
   assert.match(src, /const visibleGroups = weekSplit\.week;/);
-  assert.match(src, /showMore && restDays > 0/);
+  assert.match(src, /\{restDays > 0 \? \(/);
   assert.match(src, /Rest of \{monthTitle\(nowMonthKey\)\}/);
+  assert.doesNotMatch(src, /setShowMore/);
 });
 
 test('personal days: the week first, then the rest of this month only', async () => {

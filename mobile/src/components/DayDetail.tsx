@@ -9,6 +9,7 @@ import { animateLayout } from '@/lib/motion';
 import { gateReadingForDay } from '@/lib/gateDay';
 import { isEventLocked } from '@/lib/timelineLock';
 import type { TimelineEvent, TimelineResult } from '@/lib/timelineTypes';
+import { personalNumber } from '@/lib/copyText';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.timeline;
@@ -42,7 +43,7 @@ export function DayDetail({ data, index, dayKey, todayKey, premium, events, sign
 
   return (
     <View style={styles.detail} accessibilityLiveRegion="polite">
-      <Text maxFontSizeMultiplier={1.15} style={styles.title}>{title} · Personal Day {personalDay}</Text>
+      <Text maxFontSizeMultiplier={1.15} style={styles.title}>{title} · Personal Day {personalNumber(personalDay)}</Text>
 
       {events.length === 0 ? (
         <Text maxFontSizeMultiplier={1.15} style={styles.quiet}>A quiet sky. Nothing close to your chart.</Text>

@@ -105,7 +105,7 @@ function TransitRow({
         <SignalMarker kind={NATURE_KIND[hit.nature]} size={14} />
         <Text style={styles.transitNature}>{TIMING_LABEL[NATURE_KIND[hit.nature]]}</Text>
       </View>
-      <Text style={styles.transitMore}>TAP FOR FULL MEANING ›</Text>
+      <Text style={styles.transitMore}>Tap for the full meaning ›</Text>
     </Pressable>
   );
 }

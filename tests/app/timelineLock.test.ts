@@ -25,9 +25,10 @@ test('a locked Timeline row still lists, and says the explanation is part of Pre
   assert.match(src, /open && !locked/, 'the explanation text is not rendered at all while locked');
 });
 
-test('the Vehicle lens ignores the hidden Moon, Sky and Transits filter, so it is never emptied by it', () => {
+test('the lens row is the only filter: no second Moon, Sky and Transits row to empty a lens', () => {
   const src = readFileSync('mobile/src/app/(tabs)/timeline.tsx', 'utf8');
-  assert.match(src, /const kinds = lens === 'vehicle' \? null : FILTER_KINDS\[filter\]/);
+  assert.doesNotMatch(src, /FILTER_KINDS|options=\{FILTERS\}/);
+  assert.match(src, /if \(lens === 'vehicle' && e\.kind !== 'gate'\) continue;/);
 });
 
 
