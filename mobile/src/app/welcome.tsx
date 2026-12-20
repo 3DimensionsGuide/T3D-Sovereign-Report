@@ -54,7 +54,7 @@ export default function Welcome() {
   }
 
   return (
-    <Screen>
+    <Screen quietArt>
       <FadeIn>
         <View style={styles.hero}>
           <View
@@ -182,6 +182,7 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   linkRow: { minHeight: 48, justifyContent: 'center', marginTop: space.md },
-  link: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold, textDecorationLine: 'underline' },
+  // A quiet text link, not gold: gold is kept for the actions that move the person forward.
+  link: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchmentMuted, textDecorationLine: 'underline' },
   fine: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted, marginBottom: space.lg },
 });

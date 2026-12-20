@@ -4,7 +4,6 @@ import { ErrorLine } from '@/components/ErrorLine';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Switch, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Screen } from '@/components/Screen';
@@ -14,7 +13,7 @@ import { GoldButton } from '@/components/GoldButton';
 import { CalculatingView } from '@/components/CalculatingView';
 import { RevealView } from '@/components/RevealView';
 import { TriadSeal } from '@/components/TriadSeal';
-import { BirthDateField } from '@/components/BirthDateField';
+import { BirthDateField, BirthTimeField } from '@/components/BirthDateField';
 import {
   attachEmail, ChartRequestError, confirmOptInCode, requestChart, requestOptInCode, requestPlaceCheck,
   type BirthProfile, type PlaceCandidate,
@@ -38,7 +37,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const toDateString = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const toTimeString = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-type FieldErrors = Partial<Record<'firstName' | 'lastName' | 'email' | 'city' | 'country' | 'birthDate', string>>;
+type FieldErrors = Partial<Record<'firstName' | 'lastName' | 'email' | 'city' | 'country' | 'birthDate' | 'birthTime', string>>;
 
 export default function Onboarding() {
   const [today] = useState(() => new Date());
@@ -62,6 +61,8 @@ export default function Onboarding() {
   );
   /** False until a date is known: from a saved profile, the welcome screen, or the person picking one here. */
   const [dateChosen, setDateChosen] = useState<boolean>(!!saved || !!(startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate)));
+  /** Like the date: false until a time is known, from a saved profile or the person picking one. */
+  const [timeChosen, setTimeChosen] = useState<boolean>(!!saved && saved.birthTimeKnown !== false);
   const [birthTime, setBirthTime] = useState<Date>(
     saved ? new Date(`2000-01-01T${saved.birthTime}:00`) : new Date(2000, 0, 1, 12, 0),
   );
@@ -116,7 +117,7 @@ export default function Onboarding() {
   }, [stage, stageHeading]);
 
   const onDateChange = (value: Date) => { setBirthDate(value); setDateChosen(true); };
-  const onTimeChange = (_event: unknown, value: Date) => setBirthTime(value);
+  const onTimeChange = (value: Date) => { setBirthTime(value); setTimeChosen(true); };
 
   /** A problem happened: buzz, and nudge every error line and field so the eye goes to them. */
   function flagError() {
@@ -136,6 +137,9 @@ export default function Onboarding() {
         next.birthDate = 'Please choose your birth date.';
       } else if (birthDate > cutoff) {
         next.birthDate = 'T3D is for people 13 and older. We can\u2019t create a profile for this birth date.';
+      }
+      if (timeKnown && !timeChosen) {
+        next.birthTime = 'Please choose your birth time, or switch on \u201cI don\u2019t know my birth time\u201d.';
       }
     }
     if (which === 2) {
@@ -327,7 +331,7 @@ export default function Onboarding() {
   const revealChart = useT3DStore.getState().chart;
   if (revealing && !codeStep && revealChart) {
     return (
-      <Screen>
+      <Screen quietArt>
         <RevealView
           chart={revealChart}
           birthTimeKnown={timeKnown}
@@ -341,7 +345,7 @@ export default function Onboarding() {
 
   if (calculating && !codeStep && !askEmail) {
     return (
-      <Screen>
+      <Screen quietArt>
         <CalculatingView done={calcDone} />
       </Screen>
     );
@@ -349,7 +353,7 @@ export default function Onboarding() {
 
   if (askEmail) {
     return (
-      <Screen>
+      <Screen quietArt>
         <FadeIn>
           <View style={styles.hero}>
             <Text style={styles.stepNote}>Keep your chart</Text>
@@ -383,7 +387,7 @@ export default function Onboarding() {
 
   if (codeStep) {
     return (
-      <Screen>
+      <Screen quietArt>
         <FadeIn>
           <View style={styles.hero}>
             <Text style={styles.stepNote}>One last step</Text>
@@ -415,7 +419,7 @@ export default function Onboarding() {
       ? birthTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
       : '12:00 PM (we are assuming noon)';
     return (
-      <Screen>
+      <Screen quietArt>
         <FadeIn>
           <View style={styles.hero}>
             <Text style={styles.stepNote}>Last check</Text>
@@ -469,7 +473,7 @@ export default function Onboarding() {
   }
 
   return (
-    <Screen>
+    <Screen quietArt>
       <FadeIn>
         <View style={styles.hero}>
           {step === 0 ? <TriadSeal size={64} /> : null}
@@ -507,15 +511,15 @@ export default function Onboarding() {
             {errors.birthDate ? (
               <ErrorLine text={errors.birthDate} signal={shake} />
             ) : null}
-            <View style={styles.pickerRow}>
-              <Text style={styles.pickerLabel}>Birth time</Text>
-              {timeKnown ? (
-                <DateTimePicker value={birthTime} mode="time" display="compact" themeVariant="dark"
-                  onValueChange={onTimeChange} accessibilityLabel="Birth time" />
-              ) : (
+            {timeKnown ? (
+              <BirthTimeField value={timeChosen ? birthTime : null} onChange={onTimeChange} />
+            ) : (
+              <View style={styles.pickerRow}>
+                <Text style={styles.pickerLabel}>Birth time</Text>
                 <Text style={styles.unknownTime}>Using 12:00 noon</Text>
-              )}
-            </View>
+              </View>
+            )}
+            {errors.birthTime ? <ErrorLine text={errors.birthTime} signal={shake} /> : null}
             <View style={styles.pickerRow}>
               <Text style={[styles.pickerLabel, styles.switchLabel]}>I don{'\u2019'}t know my birth time</Text>
               <Switch value={!timeKnown} onValueChange={(unknown) => setTimeKnown(!unknown)}
@@ -594,7 +598,8 @@ const styles = StyleSheet.create({
   // 32 rather than 40: at 40 the headline and lede pushed Continue below the fold on the name and place steps.
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   linkRow: { minHeight: 48, justifyContent: 'center' },
-  link: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold, textDecorationLine: 'underline' },
+  // A quiet text link, not gold: gold is kept for the actions that move the person forward.
+  link: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchmentMuted, textDecorationLine: 'underline' },
   lede: { ...guidance },
   form: { gap: space.md, marginTop: space.md },
   pickerRow: {

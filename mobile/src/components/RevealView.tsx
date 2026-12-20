@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { trackAction } from '@/lib/track';
 import { FadeIn } from '@/components/FadeIn';
@@ -8,7 +8,9 @@ import { MotionLensIcon } from '@/components/LensMotion';
 import { AccentView } from '@/components/AccentView';
 import { TriadSeal } from '@/components/TriadSeal';
 import { buildReveal, type RevealChart } from '@/lib/reveal';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { lensTap } from '@/lib/haptics';
+import { useReduceMotion } from '@/lib/motion';
+import { colors, fonts, labelStyle, radius, space } from '@/theme/tokens';
 
 const LENS_ACCENT = { vehicle: colors.vehicle, road: colors.road, stoplight: colors.stoplight } as const;
 /** Gap between one lens landing and the next. */
@@ -25,16 +27,26 @@ interface Props {
 /**
  * Right after the chart is built: the three lenses land one at a time, each with one fact from this
  * person's own chart, and then the two choices: go to Today, or share the Triad card.
- * With Reduce Motion on, everything is simply there at once.
+ * The seal above them assembles as they land: each lens starts hollow and fills in with its card, with a
+ * small tap, so the Triad is seen coming together. With Reduce Motion on, everything is simply there at once.
  */
 export function RevealView({ chart, birthTimeKnown, firstName, onContinue, onShare }: Props) {
   const stages = buildReveal(chart, birthTimeKnown);
+  const reduce = useReduceMotion();
+  const [landed, setLanded] = useState(reduce ? stages.length : 0);
   useEffect(() => { trackAction('reveal_seen'); }, []);
+  useEffect(() => {
+    if (reduce) { setLanded(stages.length); return; }
+    const timers = stages.map((s, i) => setTimeout(() => { lensTap(s.lens); setLanded(i + 1); }, 500 + i * STEP_MS));
+    return () => timers.forEach(clearTimeout);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduce]);
+  const lit = (lens: string) => stages.findIndex((s) => s.lens === lens) < landed;
   return (
     <View style={styles.wrap}>
       <FadeIn>
         <View style={styles.head}>
-          <TriadSeal size={56} />
+          <TriadSeal size={72} lenses={{ vehicle: lit('vehicle'), road: lit('road'), stoplight: lit('stoplight') }} />
           <Text accessibilityRole="header" style={styles.title}>
             {firstName ? `${firstName}, this is your Triad` : 'This is your Triad'}
           </Text>
@@ -76,7 +88,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.md, paddingHorizontal: space.lg, gap: 2,
   },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  label: { fontFamily: fonts.bodyBold, fontSize: 15 },
+  label: { ...labelStyle, fontSize: 15 },
   hero: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 34, color: colors.parchment },
   line: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.parchmentMuted },
   actions: { gap: space.sm, paddingTop: space.xs },

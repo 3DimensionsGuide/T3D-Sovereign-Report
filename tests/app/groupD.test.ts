@@ -22,3 +22,27 @@ test('the slow-transit chart draws its cut ends instead of a legend of arrows', 
   assert.doesNotMatch(timeline, /never quite exact/);
   assert.match(timeline, /a faded end means it began earlier or carries on later/);
 });
+
+test('the reveal assembles the seal: each lens fills in as its card lands, or all at once with Reduce Motion', () => {
+  const r = read('mobile/src/components/RevealView.tsx');
+  assert.match(r, /lenses=\{\{ vehicle: lit\('vehicle'\), road: lit\('road'\), stoplight: lit\('stoplight'\) \}\}/);
+  assert.match(r, /lensTap\(s\.lens\); setLanded\(i \+ 1\)/);
+  assert.match(r, /useState\(reduce \? stages\.length : 0\)/);
+});
+
+test('the birth time matches the date field and starts empty, with a way out for an unknown time', () => {
+  const o = read('mobile/src/app/onboarding.tsx');
+  assert.match(o, /<BirthTimeField value=\{timeChosen \? birthTime : null\}/);
+  assert.doesNotMatch(o, /<DateTimePicker/, 'no stock gray pills left in onboarding');
+  assert.match(o, /Please choose your birth time, or switch on/);
+  assert.match(read('mobile/src/components/BirthDateField.tsx'), /export function BirthTimeField/);
+});
+
+test('onboarding dims its stars behind text, and the privacy link is a quiet link, not gold', () => {
+  for (const f of ['mobile/src/app/welcome.tsx', 'mobile/src/app/onboarding.tsx']) {
+    const s = read(f);
+    assert.doesNotMatch(s, /<Screen>/, `${f} uses quiet art`);
+    assert.match(s, /link: \{[^}]*color: colors\.parchmentMuted/, f);
+  }
+  assert.match(read('mobile/src/components/Screen.tsx'), /quietArt \? 0\.3 : 1/);
+});

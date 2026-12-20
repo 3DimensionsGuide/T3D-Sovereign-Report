@@ -30,9 +30,11 @@ interface ScreenProps {
   overlay?: ReactNode;
   /** Which room this screen is: sets its light and line art. Defaults to the night sky. */
   room?: RoomName;
+  /** Dims the line art (the stars) for screens that are mostly text, so no dot sits on a letter. */
+  quietArt?: boolean;
 }
 
-export function Screen({ children, refreshing = false, onRefresh, scrollRef, scrollOffset, onScrollY, overlay, room = 'sky' }: ScreenProps) {
+export function Screen({ children, refreshing = false, onRefresh, scrollRef, scrollOffset, onScrollY, overlay, room = 'sky', quietArt = false }: ScreenProps) {
   const { width } = useWindowDimensions();
   const focused = useIsFocused();
   const scrollY = useSharedValue(0);
@@ -45,7 +47,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
   const glows = isSky
     ? [{ ...base.glows[0], opacity: base.glows[0].opacity * sky.purple }, ...(sky.glow.opacity > 0.005 ? [sky.glow] : [])]
     : base.glows;
-  const artOpacity = isSky ? sky.starOpacity : 1;
+  const artOpacity = (isSky ? sky.starOpacity : 1) * (quietArt ? 0.3 : 1);
   return (
     <RoomThemeContext.Provider value={themes[ROOM_THEME[room]]}>
     <View style={styles.root}>
