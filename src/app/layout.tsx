@@ -9,7 +9,7 @@ import RefBeacon from '@/components/RefBeacon';
 
 export const metadata: Metadata = {
   title: {
-    default: 'The 3 Dimensions — Align Your Vehicle. Follow Your Road. Obey The Signals.',
+    default: 'Free Human Design, Numerology & Astrology Calculator | The 3 Dimensions',
     template: '%s | The 3 Dimensions',
   },
   description:

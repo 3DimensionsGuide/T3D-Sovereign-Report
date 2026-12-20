@@ -29,6 +29,8 @@ import Footer from '@/components/navigation/Footer';
 import { getActiveProducts } from '@/lib/products/queries';
 import { PRODUCT_DISPLAY, PRODUCT_ORDER } from '@/lib/products/catalog';
 
+const SITE = process.env.NEXT_PUBLIC_APP_URL ?? 'https://3dimensions.guide';
+
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
@@ -53,9 +55,28 @@ export default async function PricingPage() {
     })
     .filter((t): t is NonNullable<typeof t> => t !== null);
 
+  // One Product per tier, priced from the live database row so the search listing can never disagree with checkout.
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': tiers.map(({ dbProduct, display }) => ({
+      '@type': 'Product',
+      name: display.name,
+      description: dbProduct.description,
+      brand: { '@type': 'Brand', name: 'The 3 Dimensions' },
+      offers: {
+        '@type': 'Offer',
+        price: (dbProduct.priceCents / 100).toFixed(2),
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        url: `${SITE}/pricing`,
+      },
+    })),
+  };
+
   return (
     <>
       <Nav />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c') }} />
       <main id="main" tabIndex={-1} style={{ position: 'relative', zIndex: 1 }}>
         <div style={{
           maxWidth: 1200,

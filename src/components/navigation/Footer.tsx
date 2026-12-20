@@ -12,6 +12,9 @@ const COLUMNS: readonly { heading: string; links: readonly { href: string; label
       { href: '/#framework', label: 'How it works' },
       { href: '/#calculator', label: 'Free calculator' },
       { href: '/pricing', label: 'Pricing' },
+      { href: '/how-we-calculate', label: 'How we calculate' },
+      { href: '/tropical-vs-sidereal', label: 'Tropical vs sidereal' },
+      { href: '/about', label: 'About' },
     ],
   },
   {

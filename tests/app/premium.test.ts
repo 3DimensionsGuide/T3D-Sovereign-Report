@@ -7,7 +7,8 @@ test('prices match the plan and format as dollars', () => {
   assert.equal(PRICES.monthly, 9.99);
   assert.equal(PRICES.yearly, 79.99);
   assert.equal(PRICES.trialDays, 7);
-  assert.equal(PRICES.reportBuyerMonths, 12);
+  // Buying a report does not include any Premium months: that offer was withdrawn.
+  assert.equal('reportBuyerMonths' in PRICES, false);
   assert.equal(money(PRICES.yearly), '$79.99');
 });
 
