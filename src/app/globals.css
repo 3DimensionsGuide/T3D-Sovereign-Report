@@ -380,6 +380,7 @@ main:focus { outline: none; }
 
 /* Homepage hero and calculator: the phone layout lives in CSS so the first paint is already right (no jump after load). */
 .hero-section {
+  overflow-x: clip;
   min-height: 100vh; min-height: 100svh;
   padding: 88px clamp(20px,4vw,64px);
   display: flex; align-items: center;
@@ -601,6 +602,16 @@ main:focus { outline: none; }
   .hero-stage { max-width: min(300px, 62vw); order: -1; animation-delay: 0.05s; }
   .hero-plane--near { transform: translate3d(calc(var(--sy) * -0.2px), 0, 0) scale(0.98); }
   .hero-plane--seal img { width: 66%; }
+}
+
+/* The orbit loop: a halo centred on the seal, faded to nothing well before the headline. */
+.hero-orbit {
+  position: absolute; left: 50%; top: 50%; z-index: -1;
+  width: 200%; aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  opacity: 0.55; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

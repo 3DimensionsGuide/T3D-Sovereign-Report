@@ -22,6 +22,7 @@
 
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
+import VideoBackground from '@/components/VideoBackground';
 
 /** Fixed, not random: the server and the browser have to draw the same field. */
 const STARS: readonly { x: number; y: number; r: number; o: number }[] = [
@@ -116,6 +117,8 @@ export default function HeroStage() {
 
   return (
     <div ref={stageRef} className="hero-stage" aria-hidden>
+      {/* The orbit loop, behind everything else in the stage. */}
+      <VideoBackground />
       {/* Plane 1. Atmosphere: separates the subject from the sphere in the page background. */}
       <div className="hero-plane hero-plane--glow" />
 

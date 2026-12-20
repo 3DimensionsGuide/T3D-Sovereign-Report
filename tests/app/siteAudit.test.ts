@@ -32,3 +32,12 @@ test('the free chart pages are offered in the hero, by the calculator and at the
   assert.match(home, /\/report\/sample-pages\.webp/);
   assert.ok(existsSync('public/report/sample-pages.webp'));
 });
+
+test('the orbit loop appears once, as a halo behind the hero seal, not fixed behind every page', () => {
+  assert.doesNotMatch(read('src/app/layout.tsx'), /VideoBackground/);
+  assert.match(read('src/components/home/HeroStage.tsx'), /<VideoBackground \/>/);
+  const vb = read('src/components/VideoBackground.tsx');
+  assert.doesNotMatch(vb, /position: 'fixed'/);
+  assert.match(vb, /className="hero-orbit"/);
+  assert.match(css, /\.hero-orbit \{[^}]*mask-image: radial-gradient/);
+});

@@ -3,8 +3,10 @@
 /**
  * VideoBackground
  * ─────────────────────────────────────────────────────────────────────────────
- * Fixed fullscreen looping video that sits behind all page content.
- * A dark overlay keeps text and UI readable above the video.
+ * The orbit loop, drawn once: behind the seal in the home page hero (HeroStage places it).
+ * It used to be fixed behind every page, where its lines crossed headlines, prices and the
+ * footer; now it is a soft-edged halo around the seal and nothing else. The rest of the site
+ * sits on the plain dark gradient set on <body>.
  *
  * Video file: /public/videos/3dimeback.mp4
  *
@@ -60,19 +62,17 @@ export default function VideoBackground() {
   }, [play]);
 
   const fill = {
-    position: 'fixed' as const,
+    position: 'absolute' as const,
     inset: 0,
     width: '100%',
     height: '100%',
     objectFit: 'cover' as const,
     objectPosition: 'center',
-    zIndex: -2,
-    opacity: 0.45,
     pointerEvents: 'none' as const,
   };
 
   return (
-    <>
+    <div className="hero-orbit" aria-hidden>
       {play ? (
         <video
           ref={videoRef}
@@ -91,18 +91,6 @@ export default function VideoBackground() {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={POSTER} alt="" aria-hidden width={1280} height={720} fetchPriority="low" decoding="async" style={fill} />
       )}
-
-      {/* Dark overlay keeps content readable over the background */}
-      <div
-        aria-hidden
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: -1,
-          background: 'linear-gradient(to bottom, rgba(13,13,14,0.55) 0%, rgba(13,13,14,0.35) 40%, rgba(13,13,14,0.55) 100%)',
-          pointerEvents: 'none',
-        }}
-      />
-    </>
+    </div>
   );
 }
