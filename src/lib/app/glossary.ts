@@ -273,7 +273,7 @@ add('hd:authority', 'Human Design', 'Authority', 'Where your best decisions come
   'Having no inner Authority is not having no way to decide. It means the process runs through your environment or through time rather than through a defined Center, which is slower and no less reliable.',
 ], ['hd:strategy', 'astro:transit']);
 add('hd:notself', 'Human Design', 'Not-self', 'The signal that you are off track.', [
-  'A specific feeling tied to your Type: frustration for a Generator, bitterness for a Projector, anger for a Manifestor, disappointment for a Reflector.',
+  'A specific feeling tied to your Type: frustration for a Generator, frustration and anger for a Manifesting Generator, bitterness for a Projector, anger for a Manifestor, disappointment for a Reflector.',
   'It tends to appear when the mind has taken over the decisions — usually through an open Center, where the pressure to prove yourself, to avoid a confrontation or to end the discomfort quickly is strongest.',
   'Read it as instrumentation. It is a light on the dashboard telling you which way you have drifted, and the response it asks for is returning to Strategy and Authority, not self-examination.',
   'It is not a character flaw and not evidence that something is wrong with you. Everybody meets their not-self theme; it is the signal working.',

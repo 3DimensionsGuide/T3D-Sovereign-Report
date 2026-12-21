@@ -14,6 +14,7 @@ import type { DayNumerology } from '@/server/engines/dayNumerology';
 import type { DailySkyResult } from '@/server/engines/dailySky';
 import { buildDailySignal, type DailySignal, type VehicleGateData } from '@/lib/app/signal';
 import { withArticle } from './article';
+import { notSelfCue } from '@/lib/report/section3/hd-content';
 
 export interface TriadToday {
   vehicle: {
@@ -108,7 +109,7 @@ export function buildTriadToday(
       strategy: typeContent ? typeContent.strategyPractice : null,
       authority: authContent ? `${authContent.doList[0]}.` : null,
       cue: typeContent
-        ? `If you notice ${lowerFirst(typeContent.notSelf)}, come back to your Strategy.`
+        ? `If you notice ${notSelfCue(typeContent.notSelf)}, come back to your Strategy.`
         : null,
     },
     road: {

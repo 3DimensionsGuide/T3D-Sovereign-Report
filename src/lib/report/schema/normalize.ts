@@ -85,6 +85,11 @@ export const HD_NOT_SELF_MAP: Record<string, string> = {
   'Anger':          'Anger',
   'disappointment': 'Disappointment',
   'Disappointment': 'Disappointment',
+  // Manifesting Generators: the chart engine writes "Anger and frustration".
+  'Anger and frustration': 'Frustration and anger',
+  'anger and frustration': 'Frustration and anger',
+  'Frustration and anger': 'Frustration and anger',
+  'frustration and anger': 'Frustration and anger',
 };
 
 export const CENTER_NAME_MAP: Record<string, string> = {
@@ -139,7 +144,7 @@ export function normalizeNotSelf(raw: unknown, type?: string): string {
   // Derive from type if not provided
   const typeDefaults: Record<string, string> = {
     'Generator':            'Frustration',
-    'Manifesting Generator':'Frustration',
+    'Manifesting Generator':'Frustration and anger',
     'Projector':            'Bitterness',
     'Manifestor':           'Anger',
     'Reflector':            'Disappointment',

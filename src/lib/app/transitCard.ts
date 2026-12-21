@@ -16,7 +16,7 @@ import {
   NATAL_TARGET_CONTENT,
   TRANSIT_ASPECT_CONTENT,
 } from '@/lib/report/advanced/stoplight/transits-content';
-import { AUTHORITY_CONTENT, TYPE_CONTENT } from '@/lib/report/section3/hd-content';
+import { AUTHORITY_CONTENT, TYPE_CONTENT, notSelfCue } from '@/lib/report/section3/hd-content';
 
 export const TRANSIT_BODIES = [
   'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto',
@@ -243,7 +243,7 @@ export function buildTransitCard(input: TransitCardInput, vehicle: TransitCardVe
         ? `Your ${authContent.authority} Authority: ${authContent.doList[0]}.`
         : null,
       cue: typeContent
-        ? `If you notice ${typeContent.notSelf.charAt(0).toLowerCase()}${typeContent.notSelf.slice(1)}, take it as a cue to come back to your Strategy.`
+        ? `If you notice ${notSelfCue(typeContent.notSelf)}, take it as a cue to come back to your Strategy.`
         : null,
     },
     reminder: REMINDER,

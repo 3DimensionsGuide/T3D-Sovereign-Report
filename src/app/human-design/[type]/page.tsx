@@ -38,6 +38,7 @@ export default async function HumanDesignTypePage({ params }: Props) {
   if (!page || !content) notFound();
 
   const name = content.type;
+  const notSelfPlural = content.notSelf.includes(' and ');
   const compareExists = Boolean(HD_TYPE_PAGES[page.compareWith.slug]);
 
   const articleJsonLd = {
@@ -64,7 +65,7 @@ export default async function HumanDesignTypePage({ params }: Props) {
           <p style={S.lead}>
             In Human Design, your Type is the first thing a chart tells you. A {name}&apos;s strategy is
             &ldquo;{content.strategy.toLowerCase()}&rdquo;. The feeling that says you are on track is{' '}
-            {content.signature.toLowerCase()}. The feeling that says you are not is{' '}
+            {content.signature.toLowerCase()}. {notSelfPlural ? 'The feelings that say you are not are' : 'The feeling that says you are not is'}{' '}
             {content.notSelf.toLowerCase()}.
           </p>
 
@@ -84,7 +85,7 @@ export default async function HumanDesignTypePage({ params }: Props) {
           <p style={S.p}>
             Human Design reads two feelings as a feedback signal. <strong>{content.signature}</strong>{' '}
             is the signal that you are living in line with your Type. <strong>{content.notSelf}</strong>{' '}
-            is the signal that you are not, and it usually means the strategy was bypassed.
+            {notSelfPlural ? 'are' : 'is'} the signal that you are not, and it usually means the strategy was bypassed.
           </p>
 
           <h2 style={S.h2}>You may recognise this when</h2>

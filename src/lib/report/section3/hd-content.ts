@@ -24,12 +24,21 @@ export interface TypeContent {
   strategyPractice: string; // one-line strategy instruction
 }
 
+/**
+ * The not-self feeling written as something to watch for, for example
+ * "frustration or anger" for a Manifesting Generator, who can feel either one or both.
+ */
+export function notSelfCue(notSelf: string): string {
+  const lower = notSelf.charAt(0).toLowerCase() + notSelf.slice(1);
+  return lower.replace(' and ', ' or ');
+}
+
 export const TYPE_CONTENT: Record<string, TypeContent> = {
   'Manifesting Generator': {
     type:      'Manifesting Generator',
     strategy:  'To Respond — then initiate',
     signature: 'Satisfaction',
-    notSelf:   'Frustration',
+    notSelf:   'Frustration and anger',
     plain:     'You carry the Manifestor\'s capacity to initiate and the Generator\'s capacity to sustain. Your energy is abundant, multidirectional, and built to move fast when your gut confirms. You are not built to wait passively — but the sequence matters. Gut first. Then move.',
     recognize: [
       'You find yourself interested in several things at once — and progressing in all of them',

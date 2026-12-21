@@ -87,7 +87,7 @@ const RECALIBRATION = [
     state:    'FRUSTRATED',
     color:    C.amber,
     check:    'Check the Vehicle first',
-    signal:   'Frustration is the signal that your Vehicle\'s strategy or authority isn\'t being honored. This is HD\'s native not-self signal for Generators and Manifesting Generators — and a near-universal indicator that the decision mechanism was bypassed.',
+    signal:   'Frustration is the signal that your Vehicle\'s strategy or authority isn\'t being honored. This is HD\'s native not-self signal for Generators, and for Manifesting Generators, often alongside anger — and a near-universal indicator that the decision mechanism was bypassed.',
     protocol: 'Return to your Authority. Ask one yes/no question of your correct mechanism. Don\'t explain — just check.',
     question: 'Am I acting from my correct decision process — or from what I thought I should do?',
   },
@@ -182,6 +182,7 @@ export function Page37Relate({ data }: P37Props) {
   const sunEl = SIGN_ELEMENT[data.sunSign] ?? 'Fire';
 
   const notSelfPatterns: Record<string, string> = {
+    'Frustration and anger': 'Your relational not-self pattern is getting busy before your gut has answered: deciding you want someone, then working to win and hold them. When it empties out, the frustration and anger follow. The question is: did your gut say yes to this person, or did you decide first and then make it happen?',
     'Frustration': 'Your relational not-self pattern is over-adapting — accommodating others\' expectations rather than staying in your correct response. The question is: are you genuinely responding to this person, or managing them?',
     'Bitterness':  'Your relational not-self pattern is guiding before being recognized. In relationships, this arrives as unsolicited advice, unacknowledged effort, or the exhaustion of steering something that didn\'t ask for your input.',
     'Anger':       'Your relational not-self pattern is moving without informing — which creates the resistance you then spend energy managing. The fix is almost always the conversation that comes before the action.',
