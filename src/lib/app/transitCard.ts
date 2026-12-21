@@ -111,23 +111,23 @@ const BODY_PACE: Record<Body, string> = {
 const ASPECT_DYNAMIC: Record<Aspect, { label: string; text: string }> = {
   conjunction: {
     label: 'Conjunction · 0°',
-    text: 'The two energies sit on the same point and blend. Both are amplified, and it can be hard to tell them apart.',
+    text: 'A conjunction puts the two energies on the same point, where they blend. Both are amplified, and it can be hard to tell them apart.',
   },
   sextile: {
     label: 'Sextile · 60°',
-    text: 'A supportive angle. It offers an opening that takes a small effort to use, and it does not insist.',
+    text: 'A sextile is a supportive angle. It offers an opening that takes a small effort to use, and it does not insist.',
   },
   square: {
     label: 'Square · 90°',
-    text: 'A tense angle. The two energies pull in different directions, which creates friction and a reason to adjust.',
+    text: 'A square is a tense angle. The two energies pull in different directions, which creates friction and a reason to adjust.',
   },
   trine: {
     label: 'Trine · 120°',
-    text: 'An easy angle. The two energies cooperate, so things tend to come with less effort. Ease still needs checking before you commit.',
+    text: 'A trine is an easy angle. The two energies cooperate, so things tend to come with less effort. Ease still needs checking before you commit.',
   },
   opposition: {
     label: 'Opposition · 180°',
-    text: 'A facing angle. Each energy sits across from the other, so you may feel pulled between two sides until you find a balance.',
+    text: 'An opposition is a facing angle. Each energy sits across from the other, so you may feel pulled between two sides until you find a balance.',
   },
 };
 
@@ -180,12 +180,12 @@ function timingState(input: TransitCardInput): string {
   const orb = `${input.orb.toFixed(1)}° from exact`;
   if (input.peak) {
     return input.applying
-      ? `${orb}. This is its peak, and it is still building toward exact.`
-      : `${orb}. This is its peak, just past exact and starting to ease.`;
+      ? `${orb} and still closing, so it is at full strength now.`
+      : `${orb} and just past exact, still at full strength.`;
   }
   return input.applying
-    ? `${orb}. It is building toward exact.`
-    : `${orb}. It is past exact and fading.`;
+    ? `${orb} and still closing.`
+    : `${orb} and past exact, so it is fading.`;
 }
 
 export function buildTransitCard(input: TransitCardInput, vehicle: TransitCardVehicle): TransitCard {
@@ -201,7 +201,8 @@ export function buildTransitCard(input: TransitCardInput, vehicle: TransitCardVe
 
   const whatItIs = reportPiece
     ? reportPiece.theme
-    : `${BODY_FORCE[transiting]} ${ASPECT_DYNAMIC[aspect].text}`;
+    // The planet, then the angle: two short paragraphs rather than one run-on block.
+    : `${BODY_FORCE[transiting]}\n\n${ASPECT_DYNAMIC[aspect].text}`;
 
   let whereItLands: string;
   if (reportTarget) {

@@ -31,10 +31,12 @@ test('every nature has its own line and frame', () => {
 test('timing text reflects peak and applying/separating', () => {
   const mk = (peak: boolean, applying: boolean) =>
     buildTransitCard({ transiting: 'saturn', natal: 'moon', aspect: 'square', nature: 'friction', orb: 0.4, peak, applying }, vehicle).timingState;
-  assert.match(mk(true, true), /peak.*building/);
-  assert.match(mk(true, false), /peak.*ease/);
-  assert.match(mk(false, true), /building toward exact/);
+  // Reworded in the sheets audit (group C): "peak" and "still building" no longer appear together.
+  assert.match(mk(true, true), /still closing, so it is at full strength now/);
+  assert.match(mk(true, false), /just past exact, still at full strength/);
+  assert.match(mk(false, true), /and still closing\.$/);
   assert.match(mk(false, false), /fading/);
+  assert.equal(new Set([mk(true, true), mk(true, false), mk(false, true), mk(false, false)]).size, 4);
 });
 
 test('unknown type or authority leaves personal lines empty, not broken', () => {

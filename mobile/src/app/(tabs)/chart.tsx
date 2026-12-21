@@ -176,7 +176,7 @@ export default function Chart() {
           <Text accessibilityRole="header" style={styles.sigilTitle}>Your Sigil</Text>
           <Sigil chart={chart} birthTimeKnown={profile.birthTimeKnown} size={240} />
           <Text style={[guidance, styles.sigilNote]}>
-            Drawn only from your chart, so no two are alike: your Vehicle in the centre, your Road around it, and your Sun, Moon and Rising on the outer ring.
+            Drawn only from your chart, so no two are alike: your Vehicle in the center, your Road around it, and your Sun, Moon and Rising on the outer ring.
           </Text>
           {/* Side by side at equal widths, rather than two buttons each sized to its own words. */}
           <View style={styles.sigilActions}>

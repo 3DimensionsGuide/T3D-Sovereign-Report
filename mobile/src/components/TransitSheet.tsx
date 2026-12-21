@@ -27,7 +27,9 @@ function Section({ label, children }: { label: string; children: string }) {
   return (
     <View style={styles.section}>
       <Text style={styles.label}>{label}</Text>
-      <Text style={styles.body}>{children}</Text>
+      {children.split(/\n\n+/).map((p) => (
+        <Text key={p} style={styles.body}>{p}</Text>
+      ))}
     </View>
   );
 }

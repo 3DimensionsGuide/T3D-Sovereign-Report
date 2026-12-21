@@ -17,8 +17,8 @@ test('chip lights the Sun and Moon gates and says when one is yours', () => {
   assert.equal(chip.gates[0].who, 'sun');
   assert.equal(chip.gates[0].yours, false);
   assert.equal(chip.gates[1].yours, true);
-  assert.match(chip.sentence, /Sun in gate 32\.2/);
-  assert.match(chip.sentence, /Moon in gate 7\.4 \(one of yours\)/);
+  assert.match(chip.sentence, /Sun in Gate 32\.2/);
+  assert.match(chip.sentence, /Moon in Gate 7\.4 \(one of yours\)/);
   assert.match(chip.spoken, /Opens the full bodygraph/);
 });
 

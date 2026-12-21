@@ -93,7 +93,7 @@ export function buildBodygraphChip(
   const definedWords = CENTER_SHAPES.filter((c) => defined.has(c.id)).map((c) => centerWord(c.id));
   const own = definedWords.length ? `Defined: ${joinWords(definedWords)}.` : 'No centers are defined: you are a Reflector.';
   const gateText = gates.length
-    ? gates.map((g) => `${g.who === 'sun' ? 'Sun' : 'Moon'} in gate ${g.gate}.${g.line}${g.yours ? ' (one of yours)' : ''}`).join(' · ')
+    ? gates.map((g) => `${g.who === 'sun' ? 'Sun' : 'Moon'} in Gate ${g.gate}.${g.line}${g.yours ? ' (one of yours)' : ''}`).join(' · ')
     : null;
   const sentence = gateText ?? own;
   const spoken = `Your bodygraph. ${gateText ? `${gateText}. ` : ''}${own} Opens the full bodygraph.`;

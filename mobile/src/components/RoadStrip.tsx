@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { useRouter, type Href } from 'expo-router';
-import { LENS_COLOR, LENS_TEXT, LensIcon, SIGNAL_COLOR } from '@/components/Lens';
+import { LENS_COLOR, LENS_TEXT, LensIcon } from '@/components/Lens';
 import { MotionLensIcon } from '@/components/LensMotion';
 import { lensTap } from '@/lib/haptics';
 import { buildRoadStrip } from '@/lib/roadStrip';
@@ -140,7 +140,8 @@ const styles = StyleSheet.create({
   challengeCell: { minWidth: 28, alignItems: 'center' },
   challenge: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.parchment },
   bump: {
-    minWidth: 26, height: 22, borderRadius: 5, borderWidth: 1.5, borderColor: SIGNAL_COLOR.friction,
+    // A Challenge is a lesson of the period, not a Pause signal, so its chip is neutral; the current one is gold.
+    minWidth: 26, height: 22, borderRadius: 5, borderWidth: 1.5, borderColor: colors.parchmentMuted,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
   },
   bumpNow: { borderColor: colors.gold, borderWidth: 2 },

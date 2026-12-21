@@ -28,7 +28,7 @@ export function SkyTodayCard({ today, onSelectTransit }: { today: TodayResult; o
       <View style={styles.moonHead}>
         <MoonIcon illuminationPercent={moon.illuminationPercent} waxing={moon.waxing} size={80} hero />
         <Text style={[styles.moonLine, styles.flex]}>
-          Moon in {moon.formatted} · <Term id="astro:phase">{moon.phase}</Term> · {moon.illuminationPercent}% lit
+          Moon at {moon.formatted} · <Term id="astro:phase">{moon.phase}</Term> · {moon.illuminationPercent}% lit
         </Text>
       </View>
 
@@ -38,16 +38,27 @@ export function SkyTodayCard({ today, onSelectTransit }: { today: TodayResult; o
         {houseTheme(moon.house)}.
       </Text>
 
-      <View style={styles.divider} />
-
-      {today.positions && today.positions.length ? (
-        <Disclosure label="Where everything is now" defaultOpen>
-          <SkyRing positions={today.positions} onPick={setPicked} />
+      {hasMore ? (
+        <Disclosure label="More about the Moon">
+          {moon.nextApplying ? (
+            <Text style={styles.body}>
+              <Text style={styles.strong}>Next: </Text>
+              {contactSentence(moon.nextApplying, 'ahead')}.
+            </Text>
+          ) : null}
+          {moon.lastSeparating ? (
+            <Text style={styles.body}>
+              <Text style={styles.strong}>Just left: </Text>
+              {contactSentence(moon.lastSeparating, 'behind')}.
+            </Text>
+          ) : null}
         </Disclosure>
       ) : null}
 
+      <View style={styles.divider} />
+
       <Text style={styles.body}>
-        <Text style={styles.strong}>Sun in {sun.formatted}, </Text>
+        <Text style={styles.strong}>Sun at {sun.formatted}, </Text>
         lighting up your <Term id={houseId(sun.house)} style={styles.strong}>{ordinal(sun.house)} house</Term>:{' '}
         {houseTheme(sun.house)}.
       </Text>
@@ -64,20 +75,9 @@ export function SkyTodayCard({ today, onSelectTransit }: { today: TodayResult; o
         </Text>
       ) : null}
 
-      {hasMore ? (
-        <Disclosure label="More about the Moon">
-          {moon.nextApplying ? (
-            <Text style={styles.body}>
-              <Text style={styles.strong}>Next: </Text>
-              {contactSentence(moon.nextApplying, 'ahead')}.
-            </Text>
-          ) : null}
-          {moon.lastSeparating ? (
-            <Text style={styles.body}>
-              <Text style={styles.strong}>Just left: </Text>
-              {contactSentence(moon.lastSeparating, 'behind')}.
-            </Text>
-          ) : null}
+      {today.positions && today.positions.length ? (
+        <Disclosure label="Where everything is now" defaultOpen>
+          <SkyRing positions={today.positions} onPick={setPicked} />
         </Disclosure>
       ) : null}
       <PlanetSheet mark={picked} today={today} onClose={() => setPicked(null)} onSelectTransit={onSelectTransit} />

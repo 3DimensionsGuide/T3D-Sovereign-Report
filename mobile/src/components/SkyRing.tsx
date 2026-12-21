@@ -3,11 +3,15 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
 import type { SkyPosition } from '@/lib/api';
 import { Pressable } from '@/components/Pressable';
-import { buildSkyRing, type RingMark } from '@/lib/skyRing';
+import { BODY_GLYPH, buildSkyRing, type RingMark } from '@/lib/skyRing';
 import { SIGN_GLYPH } from '@/lib/signGlyphs';
 import { colors, fonts, space } from '@/theme/tokens';
 
 const SIZE = 280;
+
+/** The list reads in the usual order, Sun and Moon first, out to Pluto. The ring itself stays in zodiac order. */
+const LIST_ORDER = Object.keys(BODY_GLYPH);
+const byListOrder = (a: RingMark, b: RingMark) => LIST_ORDER.indexOf(a.body) - LIST_ORDER.indexOf(b.body);
 
 /**
  * Where the Sun, Moon and planets are right now, on the zodiac. The glyphs are only the picture: every body is
@@ -53,7 +57,7 @@ export function SkyRing({ positions, onPick }: { positions: readonly SkyPosition
       </View>
       <Text style={styles.hint}>Tap a planet to read more about it.</Text>
       <View style={styles.list}>
-        {ring.marks.map((m) => (
+        {[...ring.marks].sort(byListOrder).map((m) => (
           <Pressable
             key={m.body}
             accessibilityRole="button"
@@ -79,7 +83,7 @@ const styles = StyleSheet.create({
   figure: { alignItems: 'center' },
   list: { gap: 2 },
   hint: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted, textAlign: 'center' },
-  rowBtn: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  rowBtn: { minHeight: 48, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   chev: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.gold },
   row: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   glyph: { fontFamily: fonts.bodyBold, color: colors.parchment },
