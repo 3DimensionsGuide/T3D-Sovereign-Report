@@ -26,10 +26,13 @@ import { buildAdvancedPages } from '@/lib/report/advancedSovereignReportGenerato
 import { basePageGroups } from '@/lib/report/SovereignReport';
 import BookTwoBridge from '@/lib/report/sovereign/BookTwoBridge';
 import ContentsPage from '@/lib/report/sovereign/ContentsPage';
-import { EditionContext } from '@/lib/report/shared/edition';
+import { renderInEdition } from '@/lib/report/shared/edition';
 import type { ReportData } from '@/lib/report/tokens';
 
-/** The bound Sovereign Report as one react-pdf Document. */
+/**
+ * The bound Sovereign Report as one react-pdf Document. Render it with `renderInEdition('sovereign', …)` so its
+ * pages print the bound edition's wording.
+ */
 export function sovereignDocument(baseData: ReportData, bookTwo: React.ReactElement[]): React.ReactElement {
   const { body, backMatter, closingLetter } = basePageGroups(baseData);
   return React.createElement(
@@ -42,17 +45,13 @@ export function sovereignDocument(baseData: ReportData, bookTwo: React.ReactElem
       creator: '3dimensions.guide',
       producer: '@react-pdf/renderer',
     },
-    React.createElement(
-      EditionContext.Provider,
-      { value: 'sovereign' },
-      body[0],
-      React.createElement(ContentsPage, { key: 'contents' }),
-      ...body.slice(1),
-      React.createElement(BookTwoBridge, { key: 'bridge' }),
-      ...bookTwo,
-      ...backMatter,
-      closingLetter,
-    ),
+    body[0],
+    React.createElement(ContentsPage, { key: 'contents' }),
+    ...body.slice(1),
+    React.createElement(BookTwoBridge, { key: 'bridge' }),
+    ...bookTwo,
+    ...backMatter,
+    closingLetter,
   );
 }
 
@@ -63,9 +62,11 @@ async function generate(lead: Lead): Promise<GeneratedDeliverable> {
     buildAdvancedPages(lead),
   ]);
 
-  const pdfBuffer = await renderToBuffer(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    sovereignDocument(baseData as ReportData, advanced.pages) as any,
+  const pdfBuffer = await renderInEdition('sovereign', () =>
+    renderToBuffer(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sovereignDocument(baseData as ReportData, advanced.pages) as any,
+    ),
   );
 
   const safeName = `${lead.firstName ?? ''}-${lead.lastName ?? ''}`

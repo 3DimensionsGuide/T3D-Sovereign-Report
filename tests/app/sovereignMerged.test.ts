@@ -18,11 +18,11 @@ test('the Sovereign Report is one PDF, not a zip', () => {
 });
 
 test('pages run Book One, bridge, Book Two, back matter, then the Closing Letter, all in the Sovereign edition', () => {
-  const tree = gen.slice(gen.indexOf('EditionContext.Provider'));
+  const tree = gen.slice(gen.indexOf('    body[0],'));
   const order = ['body[0]', 'ContentsPage', '...body.slice(1)', 'BookTwoBridge', '...bookTwo', '...backMatter', 'closingLetter'].map((t) => tree.indexOf(t));
   assert.ok(order.every((i) => i >= 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.match(gen, /EditionContext\.Provider,\s*\{ value: 'sovereign' \}/);
+  assert.match(gen, /renderInEdition\('sovereign', \(\) =>\s*renderToBuffer\(/);
 });
 
 test('the bridge page carries the chosen copy', () => {
@@ -56,7 +56,7 @@ test('the pricing card no longer promises two files', () => {
 });
 
 test('the bound edition opens with a linked contents page right after the cover', () => {
-  const tree = gen.slice(gen.indexOf('EditionContext.Provider'));
+  const tree = gen.slice(gen.indexOf('    body[0],'));
   assert.ok(tree.indexOf('body[0]') < tree.indexOf('ContentsPage') && tree.indexOf('ContentsPage') < tree.indexOf('...body.slice(1)'));
   const contents = read('src/lib/report/sovereign/ContentsPage.tsx');
   assert.match(contents, /<Link src=\{`#\$\{SECTION\[e\.key\]\.id\}`\}/);
