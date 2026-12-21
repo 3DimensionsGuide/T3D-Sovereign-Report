@@ -12,7 +12,7 @@
 
 import React from 'react';
 import { Document, Page, View, Text, StyleSheet, Svg, Circle, Line, Polygon } from '@react-pdf/renderer';
-import { TechnicalLines } from '../report/shared/PageComponents';
+import { ChartPlate, PLATE_FAINT, PLATE_INK, TechnicalLines } from '../report/shared/PageComponents';
 import { C, F, PAGE } from '../report/tokens';
 import { ageOn, todayIso } from '../numerology/personalYear';
 import type { ReportData } from '../report/tokens';
@@ -43,27 +43,28 @@ const S = StyleSheet.create({
   none: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentFaint },
 
   road: { flexDirection: 'row', gap: 10, marginTop: 6 },
-  phase: { flex: 1, borderWidth: 0.75, borderColor: C.rule, backgroundColor: '#FFFFFF', paddingVertical: 26, paddingHorizontal: 10, alignItems: 'center' },
-  phaseNow: { borderColor: C.emerald, borderWidth: 1.5, backgroundColor: C.emeraldLight },
-  phaseState: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 8 },
-  phaseNum: { fontFamily: F.display, fontSize: 46, color: C.base, lineHeight: 1.15, marginBottom: 4 },
-  phaseAges: { fontFamily: F.sans, fontSize: 9, color: C.base, marginTop: 10 },
+  // On the dark plate: graphite cells, ivory numbers, the current one lit in emerald.
+  phase: { flex: 1, borderWidth: 0.6, borderColor: '#3A3833', backgroundColor: '#1B1A1D', paddingVertical: 24, paddingHorizontal: 10, alignItems: 'center', borderRadius: 3 },
+  phaseNow: { borderColor: '#2FA866', borderWidth: 1.4, backgroundColor: '#12261B' },
+  phaseState: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: PLATE_FAINT, marginBottom: 8 },
+  phaseNum: { fontFamily: F.display, fontSize: 46, color: PLATE_INK, lineHeight: 1.15, marginBottom: 4 },
+  phaseAges: { fontFamily: F.sans, fontSize: 9, color: PLATE_INK, marginTop: 10 },
   badge: { marginTop: 10, backgroundColor: C.emerald, paddingVertical: 2.5, paddingHorizontal: 8, borderRadius: 2 },
   badgeText: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.5, color: '#FFFFFF' },
-  span: { marginTop: 34 },
-  spanTitle: { fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 1.4, color: C.emerald, textTransform: 'uppercase', marginBottom: 12 },
+  span: { marginTop: 30 },
+  spanTitle: { fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 1.4, color: '#5BD08F', textTransform: 'uppercase', marginBottom: 16 },
   spanBar: { flexDirection: 'row', height: 14, gap: 2 },
   spanTicks: { flexDirection: 'row', gap: 2, marginTop: 5 },
-  spanTick: { fontFamily: F.sans, fontSize: 7.5, color: C.parchmentFaint },
+  spanTick: { fontFamily: F.sans, fontSize: 7.5, color: PLATE_FAINT },
   here: { position: 'absolute', top: -9, width: 0, height: 0 },
-  hereLabel: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, color: C.base, position: 'absolute', top: -20, left: -60, width: 120, textAlign: 'center' },
-  hereLine: { position: 'absolute', top: -6, left: -0.75, width: 1.5, height: 26, backgroundColor: C.base },
+  hereLabel: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, color: PLATE_INK, position: 'absolute', top: -20, left: -60, width: 120, textAlign: 'center' },
+  hereLine: { position: 'absolute', top: -6, left: -0.75, width: 1.5, height: 26, backgroundColor: PLATE_INK },
   lifePath: { marginTop: 30, borderTopWidth: 0.5, borderTopColor: C.rule, paddingTop: 16, flexDirection: 'row', alignItems: 'center', gap: 16 },
   lifePathNum: { fontFamily: F.display, fontSize: 34, color: C.emerald, minWidth: 64 },
   lifePathLabel: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.4, color: C.emerald, textTransform: 'uppercase', marginBottom: 3 },
   note: { fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.55, maxWidth: 440 },
 
-  wheelBox: { alignItems: 'center', marginTop: -8, marginBottom: 6 },
+  wheelBox: { alignItems: 'center', marginTop: -6, marginBottom: 10 },
   tableWrap: { flexDirection: 'row', gap: 24 },
   tableCol: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4.5, borderBottomWidth: 0.5, borderBottomColor: C.ruleFaint },
@@ -125,7 +126,7 @@ function BodygraphPage({ data }: { data: ReportData }) {
       sub="The nine Centers of your design. Filled Centers run the same way every day; open ones take in and amplify what is around you. The lines between them are the channels you carry."
     >
       <View style={S.body}>
-        <BodygraphDiagram model={model} />
+        <ChartPlate padding={16}><BodygraphDiagram model={model} theme="dark" /></ChartPlate>
         <View style={S.legendCol}>
           <Fact label="Type" value={data.hdType} />
           <Fact label="Authority" value={data.hdAuthority} />
@@ -169,7 +170,8 @@ function PinnaclesPage({ data }: { data: ReportData }) {
       accent={C.emerald} firstName={data.firstName} tag="The Road · Numerology" title="Your Four Pinnacles"
       sub="Four phases of life, worked out from your birth date. The one marked NOW is the phase you are in today."
     >
-      <View style={S.road}>
+      <ChartPlate padding={20}>
+      <View style={[S.road, { alignSelf: 'stretch' }]}>
         {data.pinnacles.map((p, i) => (
           <View key={i} style={i === now ? [S.phase, S.phaseNow] : S.phase}>
             <Text style={S.phaseState}>{i < now ? 'Behind you' : i === now ? 'Current' : 'Ahead'}</Text>
@@ -180,12 +182,12 @@ function PinnaclesPage({ data }: { data: ReportData }) {
         ))}
       </View>
 
-      <View style={S.span}>
+      <View style={[S.span, { alignSelf: 'stretch' }]}>
         <Text style={S.spanTitle}>Your life from birth to 90</Text>
         <View style={{ position: 'relative' }}>
           <View style={S.spanBar}>
             {spans.map((sp, i) => (
-              <View key={i} style={{ flex: sp.weight, backgroundColor: i === now ? C.emerald : i < now ? C.rule : '#CFE8D8', borderRadius: 2 }} />
+              <View key={i} style={{ flex: sp.weight, backgroundColor: i === now ? '#2FA866' : i < now ? '#3A3A3E' : '#1E3A2B', borderRadius: 2 }} />
             ))}
           </View>
           <View style={[S.here, { left: `${here}%` }]}>
@@ -199,6 +201,7 @@ function PinnaclesPage({ data }: { data: ReportData }) {
           ))}
         </View>
       </View>
+      </ChartPlate>
 
       <View style={S.lifePath}>
         <Text style={S.lifePathNum}>{data.lifePathDisplay}</Text>
@@ -245,7 +248,7 @@ const arcPoints = (r: number, from: number, to: number, edge: number): string =>
 // Note: react-pdf only loads a font when ordinary (non-SVG) text uses it, and SVG text then reuses it. The
 // wheel page's key line, set in the same symbols font, is what makes the symbols below render; any page
 // that draws <Wheel> must also contain ordinary text in 'T3D Astro Symbols'.
-export function Wheel({ model, theme = 'light' }: { model: WheelModel; theme?: WheelTheme }) {
+export function Wheel({ model, theme = 'light', size = 370 }: { model: WheelModel; theme?: WheelTheme; size?: number }) {
   const P = WHEEL_PALETTE[theme];
   const edge = model.leftEdge;
   const exact = model.ascLongitude !== null;
@@ -260,7 +263,7 @@ export function Wheel({ model, theme = 'light' }: { model: WheelModel; theme?: W
   const lonOf = (key: string) => model.bodies.find(b => b.key === key)!.longitude;
 
   return (
-    <Svg viewBox={`0 0 ${VB} ${VB}`} width={370} height={370}>
+    <Svg viewBox={`0 0 ${VB} ${VB}`} width={size} height={size}>
       {/* Sign band, each sign tinted by its element */}
       {Array.from({ length: 12 }, (_, k) => {
         const a = edge + k * 30;
@@ -355,7 +358,7 @@ function WheelPage({ data, wheel }: { data: ReportData; wheel: WheelModel }) {
       accent={C.crimson} firstName={data.firstName} tag="The Stoplight · Astrology" title="Your Birth Chart"
       sub="Where the Sun, Moon and planets stood in the sky at your birth, in the tropical zodiac, with Whole Sign houses. Each red tick marks the exact spot."
     >
-      <View style={S.wheelBox}><Wheel model={wheel} /></View>
+      <View style={S.wheelBox}><ChartPlate padding={14}><Wheel model={wheel} theme="dark" size={330} /></ChartPlate></View>
 
       <View style={S.keyBlock}>
         <Text style={S.keyLine}>

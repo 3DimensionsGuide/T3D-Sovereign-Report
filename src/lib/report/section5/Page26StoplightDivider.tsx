@@ -1,16 +1,16 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
   crimsonLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.crimson },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, justifyContent: 'center' },
-  sectionNum: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 3, color: C.crimson, textTransform: 'uppercase', marginBottom: 20, opacity: 0.7 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, justifyContent: 'flex-end', paddingBottom: 118 },
+  sectionNum: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 3, color: LENS_ON_DARK.stoplight, textTransform: 'uppercase', marginBottom: 20, opacity: 0.7 },
   sectionTitle: { fontFamily: F.display, fontSize: 32, fontWeight: 700, color: C.parchment, lineHeight: 1.0, letterSpacing: -0.5, marginBottom: 4 },
-  sectionSubtitle: { fontFamily: F.display, fontSize: 28, fontWeight: 400, fontStyle: 'italic', color: C.crimson, lineHeight: 1.1, marginBottom: 48 },
+  sectionSubtitle: { fontFamily: F.display, fontSize: 28, fontWeight: 400, fontStyle: 'italic', color: LENS_ON_DARK.stoplight, lineHeight: 1.1, marginBottom: 48 },
   rule: { width: 280, height: 0.5, backgroundColor: C.parchment, opacity: 0.15, marginBottom: 48 },
   question: { fontFamily: F.display, fontSize: 16, fontWeight: 400, fontStyle: 'italic', color: C.parchment, lineHeight: 1.55, maxWidth: 400, opacity: 0.85 },
   pagesNote: { fontFamily: F.sans, fontSize: 7, fontWeight: 400, letterSpacing: 1.8, color: C.parchmentFaint, textTransform: 'uppercase', marginTop: 36, opacity: 0.5 },
@@ -19,12 +19,16 @@ const S = StyleSheet.create({
   pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentFaint, opacity: 0.45 },
 });
 
-interface Props { data: Pick<ReportData, 'sunSign'>; }
+interface Props { data: Pick<ReportData, 'sunSign' | 'moonSign' | 'risingSign'>; }
 
 export default function Page26StoplightDivider({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page}>
-      <TechnicalLines variant="dark" />
+      <TechnicalLines variant="dark" glow={LENS_GLOW.stoplight} />
+      {/* The lens's own shape, drawn large in fine line: the signature of the opener. */}
+      <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
+        <LensMark lens="stoplight" size={210} />
+      </View>
 
       <View style={S.crimsonLine} />
       <View style={S.content}>
@@ -33,9 +37,12 @@ export default function Page26StoplightDivider({ data }: Props) {
         <Text style={S.sectionSubtitle}>Stoplight</Text>
         <View style={S.rule} />
         <Text style={S.question}>
-          "What conditions help you{'\n'}move, pause, or recalibrate?"
+          “What conditions help you{'\n'}move, pause, or recalibrate?”
         </Text>
-        <Text style={S.pagesNote}>Astrology · {data.sunSign} Sun</Text>
+        <View style={{ marginTop: 36 }}>
+          <Text style={{ fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.stoplight, opacity: 0.85, marginBottom: 6 }}>Your Stoplight</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 16, color: C.parchment, lineHeight: 1.35 }}>{`${data.sunSign} Sun · ${data.moonSign} Moon${data.risingSign && data.risingSign !== '—' ? ` · ${data.risingSign} Rising` : ''}`}</Text>
+        </View>
       </View>
       <View style={S.bottom} fixed>
         <Text style={S.typeLabel}>T3D Base Report</Text>

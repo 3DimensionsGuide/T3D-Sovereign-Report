@@ -27,7 +27,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet, Svg, Polygon, Rect, Line, Circle, G } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { TechnicalLines, ChartPlate } from '../../shared/PageComponents';
 import { C, F, PAGE, calculateDefinition, calculateSplitBridges } from '../../tokens';
 import { CENTER_DISPLAY_NAME, ALL_CENTERS } from '../../section3/hd-content';
 import { CHANNELS, GATE_KEYNOTES } from '../../section3/gate-content';
@@ -191,8 +191,12 @@ export function bodygraphModel(data: Props['data']) {
 export type BodygraphModel = ReturnType<typeof bodygraphModel>;
 
 /** The schematic Bodygraph and its key, with no page around it. */
-export function BodygraphDiagram({ model }: { model: BodygraphModel }) {
+export function BodygraphDiagram({ model, theme = 'light' }: { model: BodygraphModel; theme?: 'light' | 'dark' }) {
   const { definedSet, activeGateKeys, hangingGates } = model;
+  // Dark: drawn on a dark plate. Open Centers are outlined in ivory, inactive channels are faint ivory, labels ivory.
+  const dark = theme === 'dark';
+  const ink = dark ? '#F4EFE4' : C.base;
+  const openFill = dark ? '#131215' : '#F5F5F3';
   return (
     <View style={S.diagramCol}>
             <Svg viewBox={`0 0 ${VB_W} ${VB_H}`} width={232} height={Math.round(232 * (VB_H / VB_W))}>
@@ -206,9 +210,9 @@ export function BodygraphDiagram({ model }: { model: BodygraphModel }) {
                   <Line
                     key={`pair-${i}`}
                     x1={a.cx} y1={a.cy} x2={b.cx} y2={b.cy}
-                    stroke={isActive ? C.amber : C.base}
+                    stroke={isActive ? C.amber : ink}
                     strokeWidth={isActive ? 2.5 : 0.75}
-                    strokeOpacity={isActive ? 1 : 0.16}
+                    strokeOpacity={isActive ? 1 : dark ? 0.22 : 0.16}
                     strokeDasharray={isActive ? undefined : '2,3'}
                   />
                 );
@@ -244,7 +248,7 @@ export function BodygraphDiagram({ model }: { model: BodygraphModel }) {
                     <Circle cx={markX} cy={markY} r={3} fill={C.amberLight} stroke={C.amberDim} strokeWidth={1} />
                     <Text
                       x={markX} y={markY - 6}
-                      {...({ fontSize: 7, fontFamily: F.sans, fill: C.amberDim, textAnchor: 'middle' } as any)}
+                      {...({ fontSize: 7, fontFamily: F.sans, fill: dark ? C.amber : C.amberDim, textAnchor: 'middle' } as any)}
                     >
                       {hg.partnerGate}
                     </Text>
@@ -256,10 +260,10 @@ export function BodygraphDiagram({ model }: { model: BodygraphModel }) {
               {Object.entries(CENTER_GEO).map(([center, geo]) => {
                 const isDefined = definedSet.has(center);
                 const shared = {
-                  fill: isDefined ? C.amber : '#F5F5F3',
-                  stroke: isDefined ? C.amberDim : C.base,
+                  fill: isDefined ? C.amber : openFill,
+                  stroke: isDefined ? C.amberDim : ink,
                   strokeWidth: 1.25,
-                  strokeOpacity: isDefined ? 1 : 0.3,
+                  strokeOpacity: isDefined ? 1 : dark ? 0.5 : 0.3,
                 };
                 return (
                   <G key={center}>
@@ -270,7 +274,7 @@ export function BodygraphDiagram({ model }: { model: BodygraphModel }) {
                     )}
                     <Text
                       x={geo.cx + geo.labelDx} y={geo.cy + geo.labelDy}
-                      {...({ fontSize: 7, fontFamily: F.sans, fill: C.base, fillOpacity: 0.7, textAnchor: geo.anchor } as any)}
+                      {...({ fontSize: 7, fontFamily: F.sans, fill: ink, fillOpacity: dark ? 0.75 : 0.7, textAnchor: geo.anchor } as any)}
                     >
                       {CENTER_DISPLAY_NAME[center] ?? center}
                     </Text>
@@ -282,16 +286,16 @@ export function BodygraphDiagram({ model }: { model: BodygraphModel }) {
             <View style={S.keyRow}>
               <View style={S.keyItem}>
                 <View style={[S.keySwatch, { backgroundColor: C.amber }]} />
-                <Text style={S.keyText}>Defined</Text>
+                <Text style={[S.keyText, dark ? { color: ink } : {}]}>Defined</Text>
               </View>
               <View style={S.keyItem}>
-                <View style={[S.keySwatch, { borderWidth: 0.75, borderColor: C.base, opacity: 0.4 }]} />
-                <Text style={S.keyText}>Open</Text>
+                <View style={[S.keySwatch, { borderWidth: 0.75, borderColor: ink, opacity: dark ? 0.6 : 0.4 }]} />
+                <Text style={[S.keyText, dark ? { color: ink } : {}]}>Open</Text>
               </View>
               {hangingGates.length > 0 && (
                 <View style={S.keyItem}>
                   <View style={[S.keySwatch, { backgroundColor: C.amberDim }]} />
-                  <Text style={S.keyText}>Hanging Gate</Text>
+                  <Text style={[S.keyText, dark ? { color: ink } : {}]}>Hanging Gate</Text>
                 </View>
               )}
             </View>
@@ -319,7 +323,7 @@ export default function Page02Bodygraph({ data }: Props) {
         <View style={S.headingRule} />
 
         <View style={S.body}>
-          <BodygraphDiagram model={model} />
+          <ChartPlate padding={16}><BodygraphDiagram model={model} theme="dark" /></ChartPlate>
 
           <View style={S.legendCol}>
             <Text style={S.legendLabel}>Defined Centers</Text>

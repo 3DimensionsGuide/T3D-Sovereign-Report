@@ -31,7 +31,7 @@
 
 import React from 'react';
 import path from 'path';
-import { View, Image, Svg, Defs, RadialGradient, Stop, Rect, Polygon } from '@react-pdf/renderer';
+import { View, Image, Text, Svg, Defs, RadialGradient, Stop, Rect, Polygon, Circle, G } from '@react-pdf/renderer';
 
 // ── The page backdrop ─────────────────────────────────────────────────────────
 //
@@ -90,6 +90,82 @@ export function TechnicalLines({ variant = 'light', glow = '#24163A' }: Technica
         ))}
       </Svg>
     </View>
+  );
+}
+
+/**
+ * Dark plates and lens marks (report phase 2).
+ *
+ * A hero chart sits on a dark plate set into the ivory page, like a print mounted in a dark mat: the charts are
+ * drawn light-on-dark, and the plate's hairline is the same gold as the page frame.
+ */
+export const PLATE = '#131215';
+export const PLATE_INK = '#F4EFE4';
+export const PLATE_FAINT = '#9A9488';
+
+export function ChartPlate({ children, caption, padding = 18 }: { children: React.ReactNode; caption?: string; padding?: number }) {
+  return (
+    <View style={{ backgroundColor: PLATE, borderRadius: 4, borderWidth: 0.6, borderColor: GOLD_INK, padding, alignItems: 'center' }}>
+      {children}
+      {caption ? (
+        <Text style={{ fontFamily: 'DM Sans', fontSize: 7.5, color: PLATE_FAINT, marginTop: 10, textAlign: 'center' }}>{caption}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export type Lens = 'vehicle' | 'road' | 'stoplight';
+/** The lens colors as they read on a dark page (the light tints the app uses for text). */
+export const LENS_ON_DARK: Record<Lens, string> = { vehicle: '#E5A93C', road: '#5BD08F', stoplight: '#F79A95' };
+/** The glow at the center of each section opener: the lens's own light, deep enough to keep the page dark. */
+export const LENS_GLOW: Record<Lens, string> = { vehicle: '#2A1E0B', road: '#0C2317', stoplight: '#2B1013' };
+
+/**
+ * The lens's own shape drawn large in fine line, three times nested: a diamond for the Vehicle, a triangle for
+ * the Road, a circle for the Stoplight. The signature element of a section opener.
+ */
+export function LensMark({ lens, size = 200 }: { lens: Lens; size?: number }) {
+  const c = LENS_ON_DARK[lens];
+  const m = size / 2;
+  const rings = [1, 0.74, 0.48];
+  return (
+    <Svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
+      {rings.map((k, i) => {
+        const r = m * k - 1;
+        const op = [0.75, 0.45, 0.28][i];
+        if (lens === 'stoplight') return <Circle key={i} cx={m} cy={m} r={r} stroke={c} strokeWidth={0.8} strokeOpacity={op} fill="none" />;
+        if (lens === 'vehicle') return <Polygon key={i} points={`${m},${m - r} ${m + r},${m} ${m},${m + r} ${m - r},${m}`} stroke={c} strokeWidth={0.8} strokeOpacity={op} fill="none" />;
+        const h = r * 1.5;
+        const top = m - h * 0.62;
+        const w = h / Math.sqrt(3);
+        return <Polygon key={i} points={`${m},${top} ${m + w},${top + h} ${m - w},${top + h}`} stroke={c} strokeWidth={0.8} strokeOpacity={op} fill="none" />;
+      })}
+      {lens === 'vehicle' ? <Polygon points={`${m},${m - 7} ${m + 7},${m} ${m},${m + 7} ${m - 7},${m}`} fill={c} /> : null}
+      {lens === 'road' ? <Polygon points={`${m},${m - 6} ${m + 6},${m + 5} ${m - 6},${m + 5}`} fill={c} /> : null}
+      {lens === 'stoplight' ? <Circle cx={m} cy={m} r={5.5} fill={c} /> : null}
+    </Svg>
+  );
+}
+
+/** The Triad seal for the cover: a gold ring holding the triangle, with the three lens marks at its corners. */
+export function TriadSeal({ size = 64 }: { size?: number }) {
+  const m = size / 2;
+  const r = m - 1;
+  const top = { x: m, y: m - r * 0.56 };
+  const left = { x: m - r * 0.52, y: m + r * 0.34 };
+  const right = { x: m + r * 0.52, y: m + r * 0.34 };
+  const d = size * 0.07;
+  return (
+    <Svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
+      <Circle cx={m} cy={m} r={r} stroke={GOLD} strokeWidth={0.9} fill="none" />
+      <Circle cx={m} cy={m} r={r - 3} stroke={GOLD} strokeWidth={0.3} strokeOpacity={0.6} fill="none" />
+      <G>
+        <Polygon points={`${top.x},${top.y} ${right.x},${right.y} ${left.x},${left.y}`} stroke={GOLD} strokeWidth={0.6} strokeOpacity={0.8} fill="none" />
+        <Polygon points={`${top.x},${top.y - d} ${top.x + d},${top.y} ${top.x},${top.y + d} ${top.x - d},${top.y}`} fill={LENS_ON_DARK.vehicle} />
+        <Polygon points={`${left.x},${left.y - d} ${left.x + d},${left.y + d * 0.8} ${left.x - d},${left.y + d * 0.8}`} fill="#2FA866" />
+        <Circle cx={right.x} cy={right.y} r={d * 0.85} fill="#D9534F" />
+      </G>
+    </Svg>
   );
 }
 

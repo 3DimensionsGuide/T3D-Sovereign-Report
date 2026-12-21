@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 
@@ -22,7 +22,7 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    justifyContent: 'center',
+    justifyContent: 'flex-end', paddingBottom: 118,
     gap: 0,
   },
 
@@ -32,7 +32,7 @@ const S = StyleSheet.create({
     fontSize: 8.5,
     fontWeight: 500,
     letterSpacing: 3,
-    color: C.amber,
+    color: LENS_ON_DARK.vehicle,
     textTransform: 'uppercase',
     marginBottom: 20,
     opacity: 0.7,
@@ -53,7 +53,7 @@ const S = StyleSheet.create({
     fontSize: 28,
     fontWeight: 400,
     fontStyle: 'italic',
-    color: C.amber,
+    color: LENS_ON_DARK.vehicle,
     lineHeight: 1.1,
     marginBottom: 48,
   },
@@ -117,13 +117,17 @@ const S = StyleSheet.create({
 });
 
 interface Props {
-  data: Pick<ReportData, 'hdType'>;
+  data: Pick<ReportData, 'hdType' | 'hdAuthority'>;
 }
 
 export default function Page10VehicleDivider({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page}>
-      <TechnicalLines variant="dark" />
+      <TechnicalLines variant="dark" glow={LENS_GLOW.vehicle} />
+      {/* The lens's own shape, drawn large in fine line: the signature of the opener. */}
+      <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
+        <LensMark lens="vehicle" size={210} />
+      </View>
 
 
       {/* Amber signal line */}
@@ -135,9 +139,12 @@ export default function Page10VehicleDivider({ data }: Props) {
         <Text style={S.sectionSubtitle}>Vehicle</Text>
         <View style={S.rule} />
         <Text style={S.question}>
-          "How is your energy{'\n'}designed to enter life?"
+          “How is your energy{'\n'}designed to enter life?”
         </Text>
-        <Text style={S.pagesNote}>Human Design · {data.hdType}</Text>
+        <View style={{ marginTop: 36 }}>
+          <Text style={{ fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.vehicle, opacity: 0.85, marginBottom: 6 }}>Your Vehicle</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 16, color: C.parchment, lineHeight: 1.35 }}>{data.hdType} · {data.hdAuthority} Authority</Text>
+        </View>
       </View>
 
       <View style={S.bottom} fixed>

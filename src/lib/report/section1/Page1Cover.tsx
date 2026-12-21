@@ -16,7 +16,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { TechnicalLines, TriadSeal } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 
@@ -59,7 +59,7 @@ const S = StyleSheet.create({
   classificationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 56,
+    marginBottom: 36,
     gap: 10,
   },
   classificationLine: {
@@ -80,7 +80,7 @@ const S = StyleSheet.create({
   // Large but not enormous. The name should feel private, not branded.
   firstName: {
     fontFamily: F.display,
-    fontSize: 38,
+    fontSize: 56,
     fontWeight: 400,
     color: C.parchment,
     lineHeight: 1.0,
@@ -204,6 +204,9 @@ export default function Page1Cover({ data }: Props) {
 
       {/* Main content — vertically centered */}
       <View style={S.contentArea}>
+
+        {/* The Triad seal: the three lenses held in one ring, the mark the whole report is built on. */}
+        <View style={{ marginBottom: 44 }}><TriadSeal size={60} /></View>
 
         {/* Classification tag */}
         <View style={S.classificationRow}>
