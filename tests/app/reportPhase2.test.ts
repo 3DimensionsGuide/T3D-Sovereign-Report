@@ -47,3 +47,20 @@ test('the cover carries the Triad seal and a larger name', () => {
   assert.match(s, /<TriadSeal size=\{60\} \/>/);
   assert.match(s, /fontSize: 56,/);
 });
+
+test('the Advanced report\'s openers follow the same grammar, and the Integration opener carries the Triad seal', () => {
+  const lensOpeners: [string, string, RegExp][] = [
+    ['src/lib/report/advanced/vehicle/Page01Divider.tsx', 'vehicle', /Your Vehicle/],
+    ['src/lib/report/advanced/road/Page01Divider.tsx', 'road', /Your Road/],
+    ['src/lib/report/advanced/stoplight/Page01Divider.tsx', 'stoplight', /Your Stoplight/],
+  ];
+  for (const [file, lens, yours] of lensOpeners) {
+    const s = read(file);
+    assert.match(s, new RegExp(`glow=\\{LENS_GLOW\\.${lens}\\}`), file);
+    assert.match(s, new RegExp(`<LensMark lens="${lens}"`), file);
+    assert.match(s, yours, file);
+    assert.doesNotMatch(s, /<Text style=\{S\.pagesNote\}>/, file);
+  }
+  const integration = read('src/lib/report/advanced/synthesis/Page01Divider.tsx');
+  assert.match(integration, /<TriadSeal size=\{190\} \/>/);
+});

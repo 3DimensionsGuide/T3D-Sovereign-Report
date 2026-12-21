@@ -16,7 +16,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines, TriadSeal } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 
 const S = StyleSheet.create({
@@ -32,7 +32,7 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    justifyContent: 'center',
+    justifyContent: 'flex-end', paddingBottom: 118,
     gap: 0,
   },
 
@@ -141,6 +141,10 @@ export default function Page01IntegrationDivider() {
   return (
     <Page size="LETTER" style={S.page}>
       <TechnicalLines variant="dark" />
+      {/* The section's mark drawn large in fine line, as on the Base report's openers. */}
+      <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
+        <TriadSeal size={190} />
+      </View>
 
       <View style={S.triLine}>
         <View style={[S.triLineSeg, { backgroundColor: C.amber }]} />
@@ -172,7 +176,6 @@ export default function Page01IntegrationDivider() {
           </View>
         </View>
 
-        <Text style={S.pagesNote}>Vehicle + Road + Stoplight · Integration</Text>
       </View>
 
       <View style={S.bottom} fixed>

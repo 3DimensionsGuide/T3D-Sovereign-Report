@@ -10,7 +10,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines, TriadSeal } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import type { ReportData } from '../../tokens';
 
@@ -26,7 +26,7 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    justifyContent: 'center',
+    justifyContent: 'flex-end', paddingBottom: 118,
     gap: 0,
   },
 
@@ -35,7 +35,7 @@ const S = StyleSheet.create({
     fontSize: 8.5,
     fontWeight: 500,
     letterSpacing: 3,
-    color: C.amber,
+    color: LENS_ON_DARK.vehicle,
     textTransform: 'uppercase',
     marginBottom: 20,
     opacity: 0.7,
@@ -55,7 +55,7 @@ const S = StyleSheet.create({
     fontSize: 28,
     fontWeight: 400,
     fontStyle: 'italic',
-    color: C.amber,
+    color: LENS_ON_DARK.vehicle,
     lineHeight: 1.1,
     marginBottom: 48,
   },
@@ -116,13 +116,17 @@ const S = StyleSheet.create({
 });
 
 interface Props {
-  data: Pick<ReportData, 'hdType'>;
+  data: Pick<ReportData, 'hdType' | 'hdProfile'>;
 }
 
 export default function Page01VehicleDivider({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page}>
-      <TechnicalLines variant="dark" />
+      <TechnicalLines variant="dark" glow={LENS_GLOW.vehicle} />
+      {/* The section's mark drawn large in fine line, as on the Base report's openers. */}
+      <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
+        <LensMark lens="vehicle" size={210} />
+      </View>
 
       <View style={S.amberLine} />
 
@@ -134,7 +138,10 @@ export default function Page01VehicleDivider({ data }: Props) {
         <Text style={S.question}>
           &ldquo;You already know what you are.{'\n'}Now: why are you wired this way — and{'\n'}how do you actually run the machine?&rdquo;
         </Text>
-        <Text style={S.pagesNote}>Human Design · {data.hdType} · Advanced Depth</Text>
+        <View style={{ marginTop: 36 }}>
+          <Text style={{ fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.vehicle, opacity: 0.85, marginBottom: 6 }}>Your Vehicle</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 16, color: C.parchment, lineHeight: 1.35 }}>{data.hdProfile ? `${data.hdType} · ${data.hdProfile} Profile` : data.hdType}</Text>
+        </View>
       </View>
 
       <View style={S.bottom} fixed>
