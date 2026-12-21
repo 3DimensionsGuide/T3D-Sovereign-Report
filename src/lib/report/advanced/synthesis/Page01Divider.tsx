@@ -19,6 +19,7 @@ import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines, TriadSeal } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
+import { SECTION } from '../../shared/sections';
 
 const S = StyleSheet.create({
   page: {
@@ -140,7 +141,7 @@ const S = StyleSheet.create({
 
 export default function Page01IntegrationDivider() {
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.integration.id} bookmark={SECTION.integration.bookmark}>
       <TechnicalLines variant="dark" />
       {/* The section's mark drawn large in fine line, as on the Base report's openers. */}
       <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>

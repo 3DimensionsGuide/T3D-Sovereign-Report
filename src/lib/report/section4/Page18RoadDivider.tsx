@@ -9,6 +9,7 @@ import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines } from '../shared/Pag
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { SECTION } from '../shared/sections';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
@@ -65,7 +66,7 @@ interface Props {
 
 export default function Page18RoadDivider({ data }: Props) {
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.road.id} bookmark={SECTION.road.bookmark}>
       <TechnicalLines variant="dark" glow={LENS_GLOW.road} />
       {/* The lens's own shape, drawn large in fine line: the signature of the opener. */}
       <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
@@ -75,7 +76,7 @@ export default function Page18RoadDivider({ data }: Props) {
       <View style={S.emeraldLine} />
 
       <View style={S.content}>
-        <Text style={S.sectionNum}>Section IV · Pages 18–25</Text>
+        <Text style={S.sectionNum}>Section IV · Numerology</Text>
         <Text style={S.sectionTitle}>The</Text>
         <Text style={S.sectionSubtitle}>Road</Text>
         <View style={S.rule} />

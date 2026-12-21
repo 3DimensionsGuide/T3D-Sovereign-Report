@@ -156,7 +156,7 @@ export default function Page11TypeStrategy({ data }: Props) {
         {/* Visual Chart Reference — Field Library */}
         <FieldLibraryCallout
           chartType="Human Design BodyGraph"
-          caption="This is your energy map. Pages 11–17 translate the parts most relevant to daily use."
+          caption="This is your energy map. The pages that follow translate the parts most relevant to daily use."
           accentColor={C.amber}
         />
 

@@ -329,7 +329,7 @@ export function Page25RoadPractice({ data }: Page25Props) {
 
       <View style={S25.emeraldFooter}>
         <Text style={S25.emeraldFooterLeft}>The Road · Section 4 Complete</Text>
-        <Text style={S25.emeraldFooterRight}>Continue to The Stoplight — page 26</Text>
+        <Text style={S25.emeraldFooterRight}>Continue to The Stoplight, Section V</Text>
       </View>
     </Page>
   );

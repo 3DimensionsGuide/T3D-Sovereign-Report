@@ -17,6 +17,7 @@ import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 import { TYPE_CONTENT } from '../section3/hd-content';
 import { LIFE_PATH_CONTENT } from '../section4/road-content';
 import type { ReportData } from '../tokens';
+import { SECTION } from '../shared/sections';
 
 const STAR_SLATE = '#6D7797';
 
@@ -176,7 +177,7 @@ export default function Page40NavigationCard({ data }: Props) {
   ];
 
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.navigationCard.id} bookmark={SECTION.navigationCard.bookmark}>
       <TechnicalLines />
 
       <View style={S.triBar}>

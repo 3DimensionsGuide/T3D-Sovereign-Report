@@ -262,7 +262,7 @@ export function NumerologyRoadCaption() {
 export const CHART_CAPTIONS = {
   /** Visual #1 — Human Design BodyGraph */
   bodyGraph:
-    'This is your energy map. Pages 11–17 translate the parts most relevant to daily use.',
+    'This is your energy map. The pages that follow translate the parts most relevant to daily use.',
 
   /** Visual #3 — Astrology Natal Chart */
   natalChart:

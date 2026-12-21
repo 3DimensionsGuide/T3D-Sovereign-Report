@@ -14,6 +14,7 @@ import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines, TriadSeal } from '..
 import { C, F, PAGE } from '../../tokens';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
+import { SECTION } from '../../shared/sections';
 
 const S = StyleSheet.create({
   page: {
@@ -122,7 +123,7 @@ interface Props {
 
 export default function Page01VehicleDivider({ data }: Props) {
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.vehicleDeep.id} bookmark={SECTION.vehicleDeep.bookmark}>
       <TechnicalLines variant="dark" glow={LENS_GLOW.vehicle} />
       {/* The section's mark drawn large in fine line, as on the Base report's openers. */}
       <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>

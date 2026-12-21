@@ -15,6 +15,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { SECTION } from '../shared/sections';
 
 const S = StyleSheet.create({
   // Top and bottom padding on the page itself (not the content), so the sheet this page runs onto
@@ -102,7 +103,7 @@ export default function Page43DataNotes({ data }: Props) {
   ];
 
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.dataNotes.id} bookmark={SECTION.dataNotes.bookmark}>
       <TechnicalLines />
 
       <View style={S.triBar}><View style={S.barA} /><View style={S.barE} /><View style={S.barC} /></View>

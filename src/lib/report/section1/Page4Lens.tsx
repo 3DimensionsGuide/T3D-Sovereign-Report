@@ -87,15 +87,15 @@ export default function Page4Lens() {
   const howToRead = [
     {
       num: 'Section III',
-      text: 'The Vehicle (Pages 10–17) — your energy type, authority, profile, defined centers. The decision mechanism is here.',
+      text: 'The Vehicle — your energy type, authority, profile, defined centers. The decision mechanism is here.',
     },
     {
       num: 'Section IV',
-      text: 'The Road (Pages 18–25) — your life path, developmental phases, inner drivers. The developmental arc is here.',
+      text: 'The Road — your life path, developmental phases, inner drivers. The developmental arc is here.',
     },
     {
       num: 'Section V',
-      text: 'The Stoplight (Pages 26–35) — your Sun, Moon, Rising, element pattern. The environmental reading is here.',
+      text: 'The Stoplight — your Sun, Moon, Rising, element pattern. The environmental reading is here.',
     },
   ];
 

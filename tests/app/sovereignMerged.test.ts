@@ -19,7 +19,7 @@ test('the Sovereign Report is one PDF, not a zip', () => {
 
 test('pages run Book One, bridge, Book Two, back matter, then the Closing Letter, all in the Sovereign edition', () => {
   const tree = gen.slice(gen.indexOf('EditionContext.Provider'));
-  const order = ['...body', 'BookTwoBridge', '...bookTwo', '...backMatter', 'closingLetter'].map((t) => tree.indexOf(t));
+  const order = ['body[0]', 'ContentsPage', '...body.slice(1)', 'BookTwoBridge', '...bookTwo', '...backMatter', 'closingLetter'].map((t) => tree.indexOf(t));
   assert.ok(order.every((i) => i >= 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.match(gen, /EditionContext\.Provider,\s*\{ value: 'sovereign' \}/);
@@ -53,4 +53,34 @@ test('no page hard-codes a standalone report name where the bound edition would 
 
 test('the pricing card no longer promises two files', () => {
   assert.match(read('src/lib/products/catalog.ts'), /One continuous guide: both books bound in a single PDF/);
+});
+
+test('the bound edition opens with a linked contents page right after the cover', () => {
+  const tree = gen.slice(gen.indexOf('EditionContext.Provider'));
+  assert.ok(tree.indexOf('body[0]') < tree.indexOf('ContentsPage') && tree.indexOf('ContentsPage') < tree.indexOf('...body.slice(1)'));
+  const contents = read('src/lib/report/sovereign/ContentsPage.tsx');
+  assert.match(contents, /<Link src=\{`#\$\{SECTION\[e\.key\]\.id\}`\}/);
+  assert.match(contents, /What&rsquo;s Inside/);
+});
+
+test('every section start is a link target and a PDF bookmark', () => {
+  const pages = [
+    'section1/Page2Note.tsx', 'section2/Page5Dashboard.tsx', 'section3/Page10VehicleDivider.tsx', 'section4/Page18RoadDivider.tsx',
+    'section5/Page26StoplightDivider.tsx', 'section6/Page34SOSDivider.tsx', 'section7/Page40NavigationCard.tsx', 'section7/Pages41to42.tsx',
+    'section7/Page43DataNotes.tsx', 'section7/Page44ClosingLetter.tsx', 'advanced/vehicle/Page01Divider.tsx', 'advanced/road/Page01Divider.tsx',
+    'advanced/stoplight/Page01Divider.tsx', 'advanced/synthesis/Page01Divider.tsx', 'sovereign/BookTwoBridge.tsx',
+  ];
+  for (const p of pages) assert.match(read(`src/lib/report/${p}`), /id=\{SECTION\.\w+\.id\} bookmark=\{SECTION\.\w+\.bookmark\}/, p);
+});
+
+test('reading pages refer to sections by name, never by a fixed page number', () => {
+  const walk = (d: string): string[] => readdirSync(d).flatMap((n) => {
+    const p = join(d, n);
+    return statSync(p).isDirectory() ? walk(p) : p.endsWith('.tsx') ? [p] : [];
+  });
+  for (const f of walk('src/lib/report')) {
+    // Only printed text: drop comment lines before checking.
+    const printed = read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join('\n');
+    assert.doesNotMatch(printed, /\b[Pp]ages? \d+/, f);
+  }
 });

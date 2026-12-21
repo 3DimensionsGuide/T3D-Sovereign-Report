@@ -15,6 +15,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { GRID } from '../shared/grid';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { SECTION } from '../shared/sections';
 
 const S = StyleSheet.create({
   page:     { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
@@ -135,7 +136,7 @@ export function Page41Leave({ data }: Props) {
   ];
 
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.leaveKeep.id} bookmark={SECTION.leaveKeep.bookmark}>
       <TechnicalLines />
       <View style={S.triBar}><View style={S.barA} /><View style={S.barE} /><View style={S.barC} /></View>
 

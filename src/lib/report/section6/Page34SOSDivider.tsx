@@ -9,6 +9,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { SECTION } from '../shared/sections';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
@@ -44,7 +45,7 @@ interface Props {
 
 export default function Page34SOSDivider({ data }: Props) {
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.sos.id} bookmark={SECTION.sos.bookmark}>
       <TechnicalLines variant="dark" />
 
       <View style={S.triBar}>
@@ -54,7 +55,7 @@ export default function Page34SOSDivider({ data }: Props) {
       </View>
 
       <View style={S.content}>
-        <Text style={S.sectionNum}>Section VI · Pages 36–41</Text>
+        <Text style={S.sectionNum}>Section VI · In Practice</Text>
         <Text style={S.title}>The</Text>
         <Text style={S.mainTitle}>Sovereign{'\n'}Operating{'\n'}System</Text>
         <View style={S.rule} />

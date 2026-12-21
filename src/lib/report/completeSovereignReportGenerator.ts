@@ -4,7 +4,8 @@
  * T3D's hero product: the complete framework, bound as one continuous PDF (it used to ship as a zip of the Base and
  * Advanced Reports). The same page components as the two standalone reports, in this order:
  *
- *   Book One   — the Base Report's pages 1–39 (cover, coordinates, Vehicle, Road, Stoplight, Sovereign OS)
+ *   Book One   — the Base Report's cover, then What's Inside (a linked contents page), then the rest of Book One
+ *                (arrival, coordinates, Vehicle, Road, Stoplight, Sovereign OS)
  *   Bridge     — "Book Two · Beneath"
  *   Book Two   — every Advanced Report page (the Vehicle, Road and Stoplight deepened, and the Integration)
  *   Back matter — the Navigation Card, Leave, Keep and Data Notes
@@ -24,6 +25,7 @@ import { buildBaseReportData } from '@/lib/report/sovereignReportGenerator';
 import { buildAdvancedPages } from '@/lib/report/advancedSovereignReportGenerator';
 import { basePageGroups } from '@/lib/report/SovereignReport';
 import BookTwoBridge from '@/lib/report/sovereign/BookTwoBridge';
+import ContentsPage from '@/lib/report/sovereign/ContentsPage';
 import { EditionContext } from '@/lib/report/shared/edition';
 import type { ReportData } from '@/lib/report/tokens';
 
@@ -43,7 +45,9 @@ export function sovereignDocument(baseData: ReportData, bookTwo: React.ReactElem
     React.createElement(
       EditionContext.Provider,
       { value: 'sovereign' },
-      ...body,
+      body[0],
+      React.createElement(ContentsPage, { key: 'contents' }),
+      ...body.slice(1),
       React.createElement(BookTwoBridge, { key: 'bridge' }),
       ...bookTwo,
       ...backMatter,

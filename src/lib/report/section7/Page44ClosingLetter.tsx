@@ -17,6 +17,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { useEdition } from '../shared/edition';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
+import { SECTION } from '../shared/sections';
 
 // Pre-processed background — darkened, desaturated, sized to page ratio.
 // No runtime image manipulation; all styling is baked into the asset.
@@ -124,7 +125,7 @@ interface Props { data: Pick<ReportData, 'firstName'>; }
 export default function Page44ClosingLetter({ data }: Props) {
   const sovereign = useEdition() === 'sovereign';
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.closingLetter.id} bookmark={SECTION.closingLetter.bookmark}>
       <Image src={BG_IMAGE_PATH} style={S.bgImage} />
       <TechnicalLines variant="dark" />
 

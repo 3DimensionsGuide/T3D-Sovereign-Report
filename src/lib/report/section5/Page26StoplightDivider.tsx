@@ -4,6 +4,7 @@ import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines } from '../shared/Pag
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { SECTION } from '../shared/sections';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
@@ -24,7 +25,7 @@ interface Props { data: Pick<ReportData, 'sunSign' | 'moonSign' | 'risingSign'>;
 
 export default function Page26StoplightDivider({ data }: Props) {
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.stoplight.id} bookmark={SECTION.stoplight.bookmark}>
       <TechnicalLines variant="dark" glow={LENS_GLOW.stoplight} />
       {/* The lens's own shape, drawn large in fine line: the signature of the opener. */}
       <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
@@ -33,7 +34,7 @@ export default function Page26StoplightDivider({ data }: Props) {
 
       <View style={S.crimsonLine} />
       <View style={S.content}>
-        <Text style={S.sectionNum}>Section V · Pages 26–35</Text>
+        <Text style={S.sectionNum}>Section V · Astrology</Text>
         <Text style={S.sectionTitle}>The</Text>
         <Text style={S.sectionSubtitle}>Stoplight</Text>
         <View style={S.rule} />

@@ -16,6 +16,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { GRID } from '../shared/grid';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { SECTION } from '../shared/sections';
 
 const STAR_SLATE = '#6D7797';
 const MODULE_GAP = GRID.gap;
@@ -192,7 +193,7 @@ export default function Page5Dashboard({ data }: Props) {
   ];
 
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.coordinates.id} bookmark={SECTION.coordinates.bookmark}>
       <TechnicalLines />
 
       <View style={S.triBar}>

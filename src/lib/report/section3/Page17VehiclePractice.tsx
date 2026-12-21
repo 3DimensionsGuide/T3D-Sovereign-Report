@@ -163,7 +163,7 @@ export default function Page17VehiclePractice({ data }: Props) {
       <View style={S.amberFooterBand}>
         <Text style={S.amberFooterLeft}>The Vehicle · Section 3 Complete</Text>
         <Text style={S.amberFooterRight}>
-          Continue to The Road — page 18
+          Continue to The Road, Section IV
         </Text>
       </View>
     </Page>

@@ -267,21 +267,21 @@ const MODES = [
     num:   '01',
     title: 'Read in one sitting',
     when:  'For · First encounter',
-    pages: 'Pages 1–46',
+    pages: 'The whole guide',
     desc:  'Set aside 90 minutes and read linearly from the beginning. Don\'t stop to research unfamiliar terms — let the complete picture land before you interrogate any part of it. Comprehension compounds as you go.',
   },
   {
     num:   '02',
     title: 'Use before a decision',
     when:  'For · A specific choice',
-    pages: 'Pages 5–9, then 10–46',
-    desc:  'Start with The T3D Lens (pages 5–9), then navigate to the dimension most relevant to your question. Human Design when the question is about how to act. Numerology when it\'s about timing. Astrology when it\'s about external conditions.',
+    pages: 'Section 2, then III–V',
+    desc:  'Start with Your Coordinates (Section 2), then navigate to the dimension most relevant to your question. Human Design when the question is about how to act. Numerology when it\'s about timing. Astrology when it\'s about external conditions.',
   },
   {
     num:   '03',
     title: 'Return during friction',
     when:  'For · When something isn\'t working',
-    pages: 'Pages 10–46',
+    pages: 'Sections III–VI',
     desc:  'Open to the section that speaks to the friction and read slowly. The insights in this report tend to reorganize themselves when you\'re in the middle of something — they mean more when there\'s something specific at stake.',
   },
 ];
@@ -334,7 +334,7 @@ export default function Page3HowTo() {
           <View style={S.pathStep}>
             <Text style={S.stepNumber}>Step 1</Text>
             <Text style={S.stepTitle}>Orient</Text>
-            <Text style={S.stepPages}>Pages 1–9</Text>
+            <Text style={S.stepPages}>Sections 1–2</Text>
             <Text style={S.stepDesc}>Understand the lens before the data.</Text>
           </View>
 
@@ -349,7 +349,7 @@ export default function Page3HowTo() {
           <View style={S.pathStep}>
             <Text style={S.stepNumber}>Step 2</Text>
             <Text style={S.stepTitle}>Locate</Text>
-            <Text style={S.stepPages}>Pages 10–46</Text>
+            <Text style={S.stepPages}>Sections III–VI</Text>
             <Text style={S.stepDesc}>Find the dimension most relevant to your question.</Text>
           </View>
 

@@ -19,6 +19,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { SECTION } from '../shared/sections';
 
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV,
@@ -190,7 +191,7 @@ interface Props {
 
 export default function Page2Note({ data }: Props) {
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.arrival.id} bookmark={SECTION.arrival.bookmark}>
       <TechnicalLines />
 
 
@@ -238,7 +239,7 @@ export default function Page2Note({ data }: Props) {
         <View style={S.instructionBlock}>
           <Text style={S.instructionLabel}>Your First Instruction</Text>
           <Text style={S.instructionText}>
-            Before going any further into the data, read pages 5 through 9. Those pages establish how the three systems work together. Everything else in this report will mean more once you have that foundation.
+            Before going any further into the data, read Section 2, Your Coordinates. Those pages establish how the three systems work together. Everything else in this report will mean more once you have that foundation.
           </Text>
         </View>
 

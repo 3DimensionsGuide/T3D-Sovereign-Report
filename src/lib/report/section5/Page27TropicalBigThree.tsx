@@ -550,7 +550,7 @@ export default function Page27TropicalBigThree({ data }: Props) {
         {/* Visual Chart Reference — Field Library (Visual #3, Natal Chart) */}
         <FieldLibraryCallout
           chartType="Natal Chart"
-          caption="This is your full natal chart. Pages 27–33 translate the placements most relevant to how you move through time."
+          caption="This is your full natal chart. The pages that follow translate the placements most relevant to how you move through time."
           accentColor={C.crimson}
         />
 

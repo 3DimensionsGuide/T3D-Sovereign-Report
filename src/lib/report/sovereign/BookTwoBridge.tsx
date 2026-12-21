@@ -11,6 +11,7 @@ import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { TechnicalLines, TriadSeal } from '../shared/PageComponents';
 import { SOVEREIGN_FOOTER } from '../shared/edition';
 import { C, F, PAGE } from '../tokens';
+import { SECTION } from '../shared/sections';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
@@ -31,7 +32,7 @@ const S = StyleSheet.create({
 
 export default function BookTwoBridge() {
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.bookTwo.id} bookmark={SECTION.bookTwo.bookmark}>
       <TechnicalLines variant="dark" />
       <View style={S.triLine}>
         <View style={[S.triSeg, { backgroundColor: C.amber }]} />

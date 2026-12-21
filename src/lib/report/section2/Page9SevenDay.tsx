@@ -311,7 +311,7 @@ export default function Page9SevenDay({ data }: Props) {
             past it into the fixed footer's zone. */}
         <View style={S.footerNote}>
           <Text style={S.footerNoteText}>
-            After seven days, return to page 5. Notice what shifted. That is more useful data than any insight written in this report.
+            After seven days, return to your Dashboard at the start of Section 2. Notice what shifted. That is more useful data than any insight written in this report.
           </Text>
         </View>
       </View>
