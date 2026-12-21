@@ -30,7 +30,7 @@ test('a gate sheet does not repeat its keynote in the body', () => {
 
 test('channel rows put the name over its gates; lists end without a divider', () => {
   assert.match(panels, /<PlacementText name=\{ch\.name\} placement=\{`\$\{channelSpan\(ch\.gates\)\} · \$\{EPOCH_LABEL/);
-  assert.match(panels, /style=\{\[styles\.gateRow, i === gates\.length - 1 && styles\.rowLast\]\}/);
+  assert.match(panels, /style=\{\[styles\.gateTableRow, i === planets\.length - 1 && styles\.rowLast\]\}/);
 });
 
 test('the gate "In your chart" line is a sentence in Personality and Design', () => {

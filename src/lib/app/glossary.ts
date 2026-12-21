@@ -741,7 +741,19 @@ export function buildEntry(id: string, ctx: ChartContext): (GlossaryEntry & { yo
     const e = lookupStatic(r);
     return e ? [{ id: r, title: e.title }] : [];
   });
-  return { id, ...base, yours: personalise(id, ctx), relatedEntries };
+  return { id, ...base, body: bodyForReader(id, base.body, ctx), yours: personalise(id, ctx), relatedEntries };
+}
+
+/**
+ * A center sheet leads with the paragraph for the reader's own state: "When open" first if their center is open.
+ * Every other entry keeps its order.
+ */
+export function bodyForReader(id: string, body: string[], ctx: ChartContext): string[] {
+  const m = /^hd:center:(.+)$/.exec(id);
+  const defined = ctx.hd?.definedCenters;
+  if (!m || !defined || defined.includes(m[1]!)) return body;
+  const open = body.filter((p) => p.startsWith('When open:'));
+  return [...open, ...body.filter((p) => !p.startsWith('When open:'))];
 }
 
 /** Every entry, summary only, for the Glossary list. */

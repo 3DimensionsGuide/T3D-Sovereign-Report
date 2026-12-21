@@ -362,9 +362,6 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
     `Human Design bodygraph. ${hd.type}, ${hd.authority} authority, profile ${hd.profile}. ` +
     `Defined centers: ${hd.definedCenters.map((c) => CENTER_NAMES[c] ?? c).join(', ') || 'none'}.`;
 
-  const byEpoch = (epoch: 'personality' | 'design') =>
-    hd.gates.filter((g) => g.epoch === epoch);
-
   return (
     <View style={styles.panel}>
       <View style={styles.headline}>
@@ -424,25 +421,22 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
             </Pressable>
           </>
         ) : (
-          <Text style={styles.note}>Tap a center on the bodygraph, or one of the names above, to light it with its channels.</Text>
+          <Text style={styles.note}>{centerCountLine(hd.definedCenters.length, hd.undefinedCenters.length)} Tap a center on the bodygraph, or one of the names above, to light it with its channels.</Text>
         )}
       </View>
 
-      <View style={styles.keyRow}>
-        <KeyItem swatch={<Dot fill={chartColors.personality} />} label="Personality (conscious)" />
-        <KeyItem swatch={<Dot fill={chartColors.design} />} label="Design (unconscious)" />
-        <KeyItem swatch={<Dot fill={chartColors.personality} ring={chartColors.design} />} label="Both" />
-        <KeyItem swatch={<Dash color={chartColors.personality} dashed />} label="Hanging gate" />
-        <KeyItem swatch={<Dot fill={chartColors.vehicle} ring={chartColors.vehicle} />} label="Defined center" />
-        <KeyItem swatch={<Dot fill={colors.charcoal} ring={colors.parchment} />} label="Open center" />
+      <View style={styles.legend} accessibilityRole="summary">
+        <KeyGroup word="Gates" items={[
+          { label: 'Personality', swatch: <Dot fill={chartColors.personality} /> },
+          { label: 'Design', swatch: <Dot fill={chartColors.design} /> },
+          { label: 'Both', swatch: <Dot fill={chartColors.personality} ring={chartColors.design} /> },
+          { label: 'Hanging', swatch: <Dash color={chartColors.personality} dashed /> },
+        ]} />
+        <KeyGroup word="Centers" items={[
+          { label: 'Defined', swatch: <View style={[styles.centerMark, styles.centerMarkOn]} /> },
+          { label: 'Open', swatch: <View style={[styles.centerMark, styles.centerMarkOff]} /> },
+        ]} />
       </View>
-
-      <Section title={`Defined centers (${hd.definedCenters.length})`} lens="vehicle">
-        <CenterChips ids={hd.definedCenters} defined />
-      </Section>
-      <Section title={`Open centers (${hd.undefinedCenters.length})`} lens="vehicle">
-        <CenterChips ids={hd.undefinedCenters} defined={false} />
-      </Section>
 
       <Section title={`Channels (${hd.channels.length})`} lens="vehicle">
         {hd.channels.length === 0 ? (
@@ -458,10 +452,8 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
       </Section>
 
       <Section title="Gates" lens="vehicle">
-        <View style={styles.twoCol}>
-          <GateColumn title="Personality" sub="conscious" swatch={<Dot fill={chartColors.personality} />} gates={byEpoch('personality')} />
-          <GateColumn title="Design" sub="unconscious" swatch={<Dot fill={chartColors.design} />} gates={byEpoch('design')} />
-        </View>
+        <GateTable gates={hd.gates} />
+        <Text style={styles.note}>18.4 means Gate 18, line 4.</Text>
       </Section>
     </View>
   );
@@ -473,40 +465,60 @@ const PLANET_LABEL: Record<string, string> = {
   northNode: 'North Node', southNode: 'South Node',
 };
 
-function GateColumn({ title, sub, swatch, gates }: { title: string; sub: string; swatch: React.ReactNode; gates: BodygraphData['gates'] }) {
+/** Human Design's own order: the Sun and Earth, then the Nodes, then the Moon and the planets outward. */
+const GATE_ORDER = ['sun', 'earth', 'northNode', 'southNode', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
+
+/** One row per planet, its Personality and Design gates side by side, so each planet is named once. */
+function GateTable({ gates }: { gates: BodygraphData['gates'] }) {
+  const planets = [...GATE_ORDER, ...gates.map((g) => g.planet).filter((p) => !GATE_ORDER.includes(p))]
+    .filter((p, i, all) => all.indexOf(p) === i && gates.some((g) => g.planet === p));
+  const cell = (planet: string, epoch: 'personality' | 'design') => {
+    const g = gates.find((x) => x.planet === planet && x.epoch === epoch);
+    if (!g) return <View style={styles.gateCell} />;
+    return (
+      <TermPressable id={gateId(g.gate)} style={styles.gateCell}
+        label={`${epoch === 'personality' ? 'Personality' : 'Design'} ${PLANET_LABEL[planet] ?? planet}, gate ${g.gate} line ${g.line}`}>
+        <Text style={styles.gateNum}>{g.gate}.{g.line}</Text>
+      </TermPressable>
+    );
+  };
   return (
-    <View style={styles.gateCol}>
-      <View style={styles.gateColHead}>
-        {swatch}
-        <View>
-          <Text style={styles.gateColTitle}>{title}</Text>
-          <Text style={styles.gateColSub}>{sub}</Text>
-        </View>
+    <View>
+      <View style={styles.gateHead}>
+        <View style={styles.gatePlanetCol} />
+        <View style={styles.gateHeadCell}><Dot fill={chartColors.personality} /><Text numberOfLines={1} adjustsFontSizeToFit style={styles.gateColTitle}>Personality</Text></View>
+        <View style={styles.gateHeadCell}><Dot fill={chartColors.design} /><Text numberOfLines={1} adjustsFontSizeToFit style={styles.gateColTitle}>Design</Text></View>
       </View>
-      {gates.map((g, i) => (
-        <TermPressable key={`${g.planet}-${i}`} id={gateId(g.gate)} style={[styles.gateRow, i === gates.length - 1 && styles.rowLast]}
-          label={`${PLANET_LABEL[g.planet] ?? g.planet}, gate ${g.gate} line ${g.line}`}>
-          <Text style={styles.gatePlanet}>{PLANET_LABEL[g.planet] ?? g.planet}</Text>
-          <Text style={styles.gateNum}>{g.gate}.{g.line}</Text>
-        </TermPressable>
+      {planets.map((p, i) => (
+        <View key={p} style={[styles.gateTableRow, i === planets.length - 1 && styles.rowLast]}>
+          <Text style={[styles.gatePlanet, styles.gatePlanetCol]}>{PLANET_LABEL[p] ?? p}</Text>
+          {cell(p, 'personality')}
+          {cell(p, 'design')}
+        </View>
       ))}
     </View>
   );
 }
 
-function CenterChips({ ids, defined }: { ids: string[]; defined: boolean }) {
-  if (!ids.length) return <Text style={styles.note}>None</Text>;
+/** A line of the bodygraph key: what the marks are, then each mark. */
+function KeyGroup({ word, items }: { word: string; items: { label: string; swatch: React.ReactNode }[] }) {
   return (
-    <View style={styles.chipWrap}>
-      {ids.map((c) => (
-        <TermPressable key={c} id={centerId(c)} style={[styles.centerChip, defined ? styles.centerChipOn : styles.centerChipOff]}
-          label={`${CENTER_NAMES[c] ?? c} center, ${defined ? 'defined' : 'open'}`}>
-          <View style={[styles.centerMark, defined ? styles.centerMarkOn : styles.centerMarkOff]} />
-          <Text style={styles.centerChipText}>{CENTER_NAMES[c] ?? c}</Text>
-        </TermPressable>
-      ))}
+    <View style={styles.legendRow}>
+      <View style={styles.legendWord}><Text style={styles.legendWordText}>{word}</Text></View>
+      <View style={styles.legendItems}>
+        {items.map((it) => (
+          <View key={it.label} style={styles.keyItem}>
+            {it.swatch}
+            <Text style={styles.keyText}>{it.label}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
+}
+
+function centerCountLine(defined: number, open: number): string {
+  return `${defined} of your Centers ${defined === 1 ? 'is' : 'are'} defined, shown filled, and ${open} ${open === 1 ? 'is' : 'are'} open, shown dashed.`;
 }
 
 const styles = StyleSheet.create({
@@ -573,6 +585,11 @@ const styles = StyleSheet.create({
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },
   twoCol: { flexDirection: 'row', gap: space.md },
   gateCol: { flex: 1, gap: 2 },
+  gateHead: { flexDirection: 'row', alignItems: 'center', paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: T.edge },
+  gateHeadCell: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
+  gatePlanetCol: { flex: 1.2 },
+  gateTableRow: { flexDirection: 'row', alignItems: 'center', minHeight: TOUCH, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: T.rule },
+  gateCell: { flex: 1, minHeight: TOUCH, alignItems: 'flex-end', justifyContent: 'center' },
   gateColHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: T.edge },
   gateColTitle: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   gateColSub: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
