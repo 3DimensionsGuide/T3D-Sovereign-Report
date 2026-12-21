@@ -185,13 +185,13 @@ export function PinnedSections({ visual }: { visual: ReactNode }) {
  * A labelled passage. A long one opens with its key sentence in the guidance italic, then short
  * paragraphs of two sentences, so it reads in steps instead of as one wall.
  */
-export function Block({ label, text }: { label: string; text: string | null | undefined }) {
+export function Block({ label, text }: { label?: string; text: string | null | undefined }) {
   const lens = useReadingLens();
   if (!text) return null;
   const { lead, paragraphs } = readableParagraphs(curlyQuotes(text));
   return (
     <View style={styles.block}>
-      <Text style={[styles.blockLabel, { color: LENS_TEXT[lens] }]}>{sentence(label)}</Text>
+      {label ? <Text style={[styles.blockLabel, { color: LENS_TEXT[lens] }]}>{sentence(label)}</Text> : null}
       {lead ? <Text style={styles.lead}>{lead}</Text> : null}
       {paragraphs.map((p, i) => (
         <Text key={i} style={styles.body}>{p}</Text>
@@ -233,15 +233,16 @@ export function Chips({ label, items }: { label: string; items: readonly string[
   );
 }
 
-export function SectionTitle({ eyebrow, title, note }: { eyebrow: string; title: string; note?: string }) {
+/** `chip` is the short name in the pinned bar, for a title too long to sit in a chip. */
+export function SectionTitle({ eyebrow, title, note, chip }: { eyebrow: string; title: string; note?: string; chip?: string }) {
   const lens = useReadingLens();
   const jump = useContext(JumpContext);
   const ref = useRef<View>(null);
   const { register, unregister } = jump;
   useEffect(() => {
-    register({ id: title, title, ref });
+    register({ id: title, title: chip ?? title, ref });
     return () => unregister(title);
-  }, [title, register, unregister]);
+  }, [title, chip, register, unregister]);
   return (
     <View ref={ref} collapsable={false} style={styles.sectionHead}>
       <View style={styles.eyebrowRow}>

@@ -11,6 +11,7 @@ import { TimeNote } from '@/components/TimeNote';
 import { useVehicle } from '@/lib/useVehicle';
 import { useT3DStore } from '@/store/useT3DStore';
 import { colors, space } from '@/theme/tokens';
+import { firstSentence } from '@/lib/copyText';
 
 /** Accordion in the Vehicle's amber. */
 /**
@@ -106,8 +107,9 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
       {data.authority ? (
         <>
           <SectionTitle eyebrow="HOW YOU DECIDE" title="Authority" note="The one place your real decisions come from. Everything else, including the sky, is information." />
-          <Accordion badge="◆" title={data.authority.name} subtitle={data.authority.mechanism}>
-            <Block label="HOW IT WORKS" text={data.authority.mechanism} />
+          {/* The header gives the first sentence; "How it works" goes on from there, so nothing is said twice. */}
+          <Accordion badge="◆" title={data.authority.name} subtitle={firstSentence(data.authority.mechanism)[0]}>
+            <Block label="HOW IT WORKS" text={firstSentence(data.authority.mechanism)[1] || null} />
             <Block label="THE FALSE URGENCY" text={data.authority.falseUrgency} />
             <Block label="HOW IT GETS OVERRIDDEN" text={data.authority.distortion} />
             <Bullets label="DO" items={data.authority.doList} />
@@ -143,7 +145,6 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
               />
             ) : null}
             <Block label="IN PLAIN LANGUAGE" text={data.profile.plain} />
-            <Block label="YOUR NATURAL ROLE" text={data.profile.role} />
             <Block label="HOW YOU LEARN FROM OTHERS" text={data.profile.socialPattern} />
             <Block label="YOU AND VISIBILITY" text={data.profile.visibility} />
           </Accordion>
@@ -154,7 +155,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
       <Accordion
         badge={String(data.definition.circuitCount)}
         title={`${data.definition.type}${data.definition.type === 'No Definition' ? '' : ' Definition'}`}
-        subtitle={data.definition.groups.map((g) => g.join(' + ')).join('   |   ') || 'Every Center is open'}
+        subtitle={data.definition.groups.map((g) => g.join(' + ')).join('\n') || 'Every Center is open'}
       >
         <Block label="WHAT IT MEANS" text={data.definition.meaning} />
         {data.definition.bridges.map((b) => (
@@ -162,18 +163,18 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         ))}
       </Accordion>
 
-      <SectionTitle eyebrow="YOUR CENTERS" title="Defined: your steady strengths" note="These are consistent in you. People often lean on you for them." />
+      <SectionTitle eyebrow="YOUR CENTERS" title="Defined: your steady strengths" chip="Defined" note="These are consistent in you. People often lean on you for them." />
       {data.centers.defined.length === 0 ? (
         <NoteCard text="No Center is defined in your design. Everything in you is open and responsive, which is the Reflector configuration." />
       ) : (
         data.centers.defined.map((c) => (
           <Accordion key={c.id} badge={<CenterIcon id={c.id} defined />} title={c.name} srNote="Defined." subtitle={c.title} onOpenChange={(o) => onFocusCenter?.(c.id, o)}>
-            <Block label={c.title.toUpperCase()} text={c.description} />
+            <Block text={c.description} />
           </Accordion>
         ))
       )}
 
-      <SectionTitle eyebrow="YOUR CENTERS" title="Open: where you take in the world" note="These are not weaknesses. They amplify what is around you, and over time they become your wisdom." />
+      <SectionTitle eyebrow="YOUR CENTERS" title="Open: where you take in the world" chip="Open" note="These are not weaknesses. They amplify what is around you, and over time they become your wisdom." />
       {data.centers.open.length === 0 ? (
         <NoteCard text="All nine Centers are defined in your design, so none of them is open." />
       ) : (

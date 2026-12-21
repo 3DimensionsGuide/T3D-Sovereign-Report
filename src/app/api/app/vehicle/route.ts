@@ -18,6 +18,7 @@
  * purchase later.
  */
 
+import { definitionMeaningForReader } from '@/lib/app/definitionMeaning';
 import { NextResponse } from 'next/server';
 import { normalizeAuthority, normalizeCenters, normalizeProfile, normalizeType } from '@/lib/report/schema/normalize';
 import {
@@ -224,7 +225,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const definition = {
       type: def.type,
       circuitCount: def.circuitCount,
-      meaning: DEFINITION_MEANING[def.type],
+      meaning: definitionMeaningForReader(DEFINITION_MEANING[def.type], bridges.length > 0),
       groups: def.groups.map((g) => g.map(centerName)),
       bridges,
     };
