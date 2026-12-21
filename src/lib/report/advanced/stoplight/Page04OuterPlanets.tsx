@@ -18,6 +18,7 @@ import { TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { URANUS_HOUSE_CONTENT, NEPTUNE_HOUSE_CONTENT, PLUTO_HOUSE_CONTENT, OUTER_PLANETS_MECHANISM, getPlanetHouse } from './stoplight-content';
 import type { ReportData } from '../../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
   page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
@@ -128,7 +129,7 @@ export default function Page04OuterPlanets({ data }: Props) {
 
       <View style={S.crimsonLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}>Advanced Sovereign Report · The Stoplight</Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
         <Text style={S.heading}>Your Outer Planets</Text>
         <Text style={S.subheading}>
           Uranus, Neptune, and Pluto — generational by sign, but personal by house:
@@ -179,7 +180,7 @@ export default function Page04OuterPlanets({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>T3D Advanced Sovereign Report</Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

@@ -85,7 +85,11 @@ import { generateIntegrationSynthesis } from '@/lib/report/schema/integrationSyn
 
 registerFonts();
 
-async function generate(lead: Lead): Promise<GeneratedDeliverable> {
+/**
+ * Every Advanced page for a lead, in section order, with its synthesis paragraphs written. Used by this report on
+ * its own and by the bound Sovereign Report, which places these pages as Book Two.
+ */
+export async function buildAdvancedPages(lead: Lead): Promise<{ pages: React.ReactElement[]; reportData: ReturnType<typeof buildReportData> }> {
   const reportData = buildReportData(
     lead as Parameters<typeof buildReportData>[0]
   );
@@ -259,6 +263,11 @@ async function generate(lead: Lead): Promise<GeneratedDeliverable> {
     }),
   );
 
+  return { pages, reportData };
+}
+
+async function generate(lead: Lead): Promise<GeneratedDeliverable> {
+  const { pages, reportData } = await buildAdvancedPages(lead);
   const doc = React.createElement(Document, {}, ...pages);
   const pdfBuffer = await renderToBuffer(doc as any);
 

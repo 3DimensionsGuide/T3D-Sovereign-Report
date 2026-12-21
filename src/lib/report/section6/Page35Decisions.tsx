@@ -17,6 +17,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { AUTHORITY_PROTOCOL } from '../tokens';
 import type { ReportData } from '../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
@@ -186,7 +187,7 @@ export default function Page35Decisions({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>The Base Report</Text>
+        <Text style={S.footerText}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

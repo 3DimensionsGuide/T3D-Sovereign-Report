@@ -1,55 +1,77 @@
 /**
  * The Sovereign Report — ProductGenerator implementation.
  *
- * T3D's hero product: the complete framework. Bundles the Base Report
- * (sovereignReportGenerator — the original 44-page report, now also sold
- * standalone under the 'base-report' slug) and the Advanced Report
- * (advancedSovereignReportGenerator — the deepened 38-page report, sold
- * standalone under 'advanced-sovereign-report') into a single zip, so
- * someone buying "the complete Sovereign Report" for $44 gets both
- * documents from one purchase instead of two.
+ * T3D's hero product: the complete framework, bound as one continuous PDF (it used to ship as a zip of the Base and
+ * Advanced Reports). The same page components as the two standalone reports, in this order:
  *
- * Deliberately a zip of the two existing, independently-verified PDFs
- * rather than a single re-flowed document — merging them into one
- * continuous report (shared cover, no duplicate section dividers, a
- * cross-report synthesis) is a real content-design project of its own,
- * not a wiring change. This ships the pricing/positioning now without
- * that risk; nothing here blocks building a unified version later.
+ *   Book One   — the Base Report's pages 1–39 (cover, coordinates, Vehicle, Road, Stoplight, Sovereign OS)
+ *   Bridge     — "Book Two · Beneath"
+ *   Book Two   — every Advanced Report page (the Vehicle, Road and Stoplight deepened, and the Integration)
+ *   Back matter — the Navigation Card, Leave, Keep and Data Notes
+ *   Close      — the Closing Letter, opening with a paragraph that acknowledges both books
  *
- * Fits the existing GeneratedDeliverable contract exactly (one buffer,
- * one filename, one contentType) — generate-report/route.ts, the Stripe
- * webhook's delivery pipeline, and sendReportEmail.ts all needed zero
- * changes beyond sendReportEmail no longer assuming every attachment is
- * a PDF.
+ * Inside the bound edition the running footer reads "T3D Sovereign Report", the cover reads "The T3D Sovereign
+ * Report" and the Advanced pages' top labels read "Book Two". Page numbers run continuously because it is one
+ * Document. Decisions are recorded in the project doc claude/sovereign-report-merge-scope.md.
  */
 
-import JSZip from 'jszip';
+import React from 'react';
+import { Document, renderToBuffer } from '@react-pdf/renderer';
 import type { Lead } from '@/server/db/schema';
 import type { ProductGenerator, GeneratedDeliverable } from '@/lib/products/types';
 
-import { sovereignReportGenerator } from '@/lib/report/sovereignReportGenerator';
-import { advancedSovereignReportGenerator } from '@/lib/report/advancedSovereignReportGenerator';
+import { buildBaseReportData } from '@/lib/report/sovereignReportGenerator';
+import { buildAdvancedPages } from '@/lib/report/advancedSovereignReportGenerator';
+import { basePageGroups } from '@/lib/report/SovereignReport';
+import BookTwoBridge from '@/lib/report/sovereign/BookTwoBridge';
+import { EditionContext } from '@/lib/report/shared/edition';
+import type { ReportData } from '@/lib/report/tokens';
+
+/** The bound Sovereign Report as one react-pdf Document. */
+export function sovereignDocument(baseData: ReportData, bookTwo: React.ReactElement[]): React.ReactElement {
+  const { body, backMatter, closingLetter } = basePageGroups(baseData);
+  return React.createElement(
+    Document,
+    {
+      title: `T3D Sovereign Report — ${baseData.firstName} ${baseData.lastName}`,
+      author: 'T3D Studio',
+      subject: 'The Sovereign Report — Human Design, Numerology & Astrology',
+      keywords: 'Human Design, Numerology, Astrology, T3D, Sovereign Report',
+      creator: '3dimensions.guide',
+      producer: '@react-pdf/renderer',
+    },
+    React.createElement(
+      EditionContext.Provider,
+      { value: 'sovereign' },
+      ...body,
+      React.createElement(BookTwoBridge, { key: 'bridge' }),
+      ...bookTwo,
+      ...backMatter,
+      closingLetter,
+    ),
+  );
+}
 
 async function generate(lead: Lead): Promise<GeneratedDeliverable> {
-  // Independent of each other — run concurrently.
-  const [base, advanced] = await Promise.all([
-    sovereignReportGenerator.generate(lead),
-    advancedSovereignReportGenerator.generate(lead),
+  // Independent of each other (each writes its own synthesis paragraphs) — run concurrently.
+  const [baseData, advanced] = await Promise.all([
+    buildBaseReportData(lead),
+    buildAdvancedPages(lead),
   ]);
 
-  const zip = new JSZip();
-  zip.file(base.filename, base.buffer);
-  zip.file(advanced.filename, advanced.buffer);
-  const zipBuffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+  const pdfBuffer = await renderToBuffer(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    sovereignDocument(baseData as ReportData, advanced.pages) as any,
+  );
 
   const safeName = `${lead.firstName ?? ''}-${lead.lastName ?? ''}`
     .replace(/[^a-zA-Z0-9-]/g, '-')
     .replace(/-+/g, '-');
 
   return {
-    buffer:      zipBuffer,
-    filename:    `T3D-Sovereign-Report-Complete-${safeName}.zip`,
-    contentType: 'application/zip',
+    buffer:      Buffer.from(pdfBuffer),
+    filename:    `T3D-Sovereign-Report-${safeName}.pdf`,
+    contentType: 'application/pdf',
   };
 }
 

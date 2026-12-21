@@ -11,6 +11,7 @@ import { C, F, PAGE } from '../tokens';
 import { PINNACLE_THEMES } from './road-content';
 import type { ReportData } from '../tokens';
 import { T3DSystemDiagram, ChartCaption, FieldLibraryCallout, CHART_CAPTIONS, NumerologyRoadCaption } from '../shared/ChartComponents';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
@@ -185,7 +186,7 @@ export default function Page22Pinnacles({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>The Base Report</Text>
+        <Text style={S.footerText}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

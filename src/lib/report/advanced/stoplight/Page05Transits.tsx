@@ -112,6 +112,7 @@ import {
 } from './transits-content';
 import type { TransitHit, TransitAspectType, UpcomingTransit } from '../../../../server/engines/transits';
 import type { ReportData } from '../../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 // Extra headroom reserved above the fixed footer, over and above the
 // report's usual PAGE.marginV — this page's content length varies day to
@@ -303,7 +304,7 @@ function TransitsPageShell({ children, flushTop = false }: { children: React.Rea
       <View style={S.crimsonLine} />
       <View style={flushTop ? S.contentFlushTop : S.content}>{children}</View>
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>T3D Advanced Sovereign Report</Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>
@@ -329,7 +330,7 @@ export default function Page05Transits({ data }: Props) {
 
   const header = (
     <>
-      <Text style={S.sectionTag}>Advanced Sovereign Report · The Stoplight</Text>
+      <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
       <Text style={S.heading}>Your Current Transits</Text>
       <Text style={S.subheading}>
         Not your birth chart — the sky as it stands right now, relative to it. This is the
@@ -485,7 +486,7 @@ export default function Page05Transits({ data }: Props) {
   // gets when split onto its own page.
   const upcomingRunningHeader = (
     <View style={S.runningHeader} fixed>
-      <Text style={S.sectionTag}>Advanced Sovereign Report · The Stoplight</Text>
+      <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
       <Text style={S.heading}>What&rsquo;s Coming Next</Text>
       <View style={S.headingRule} />
     </View>

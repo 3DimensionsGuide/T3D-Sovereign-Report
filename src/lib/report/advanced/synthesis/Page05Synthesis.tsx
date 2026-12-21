@@ -19,6 +19,7 @@ import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
   page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
@@ -108,7 +109,7 @@ export default function Page05Synthesis({ data }: Props) {
         <View style={[S.triLineSeg, { backgroundColor: C.crimson }]} />
       </View>
       <View style={S.content}>
-        <Text style={S.sectionTag}>Advanced Sovereign Report · The Integration</Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Integration" sovereign="Book Two · The Integration" /></Text>
         <Text style={S.heading}>Now, Drive</Text>
         <Text style={S.subheading}>
           Your Vehicle, your Road, and your Stoplight — read as one instrument, written
@@ -151,7 +152,7 @@ export default function Page05Synthesis({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>T3D Advanced Sovereign Report</Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

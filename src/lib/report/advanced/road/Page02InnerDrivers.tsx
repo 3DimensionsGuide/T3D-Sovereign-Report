@@ -26,6 +26,7 @@ import { TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { INNER_DRIVERS_MECHANISM, DESTINY_CONTENT } from './road-content';
 import type { ReportData } from '../../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
   page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
@@ -121,7 +122,7 @@ export default function Page02InnerDrivers({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}>Advanced Sovereign Report · The Road</Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Road" sovereign="Book Two · The Road" /></Text>
         <Text style={S.heading}>Your Expression, Deepened</Text>
         <Text style={S.subheading}>
           Your full birth name encodes three more layers underneath your Life Path — starting
@@ -177,7 +178,7 @@ export default function Page02InnerDrivers({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>T3D Advanced Sovereign Report</Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

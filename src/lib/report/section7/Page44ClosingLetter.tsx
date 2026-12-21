@@ -14,6 +14,7 @@ import React from 'react';
 import path from 'path';
 import { Page, View, Text, Image, StyleSheet } from '@react-pdf/renderer';
 import { TechnicalLines } from '../shared/PageComponents';
+import { useEdition } from '../shared/edition';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 
@@ -21,6 +22,8 @@ import type { ReportData } from '../tokens';
 // No runtime image manipulation; all styling is baked into the asset.
 const BG_IMAGE_PATH = path.join(process.cwd(), 'src/lib/report/assets/page44-bg.jpg');
 
+// Spacing between blocks tightened (Dec 20, 2026) so the bound Sovereign edition's extra opening paragraph still
+// leaves the signature clear of the bottom stamp. Type sizes unchanged.
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: C.base, padding: 0, fontFamily: F.sans },
 
@@ -41,14 +44,14 @@ const S = StyleSheet.create({
 
   content: {
     flex: 1, paddingHorizontal: PAGE.marginH,
-    paddingTop: 48,
+    paddingTop: 36,
     justifyContent: 'center',
   },
 
   // Greeting
   greeting: {
     fontFamily: F.display, fontSize: 14, fontWeight: 400, fontStyle: 'italic',
-    color: C.parchmentDim, marginBottom: 28, letterSpacing: 0.2,
+    color: C.parchmentDim, marginBottom: 20, letterSpacing: 0.2,
   },
 
   // Letter body
@@ -68,7 +71,7 @@ const S = StyleSheet.create({
 
   // Field library note
   libraryNote: {
-    marginTop: 8, marginBottom: 28,
+    marginTop: 8, marginBottom: 18,
     flexDirection: 'row', gap: 6, alignItems: 'center',
   },
   libraryLabel: {
@@ -82,8 +85,8 @@ const S = StyleSheet.create({
 
   // Closing verse
   verseBlock: {
-    marginTop: 8, marginBottom: 28,
-    paddingTop: 22,
+    marginTop: 8, marginBottom: 18,
+    paddingTop: 16,
     borderTopWidth: 0.5, borderTopColor: 'rgba(107,107,105,0.15)',
     alignItems: 'center',
   },
@@ -119,6 +122,7 @@ const S = StyleSheet.create({
 interface Props { data: Pick<ReportData, 'firstName'>; }
 
 export default function Page44ClosingLetter({ data }: Props) {
+  const sovereign = useEdition() === 'sovereign';
   return (
     <Page size="LETTER" style={S.page}>
       <Image src={BG_IMAGE_PATH} style={S.bgImage} />
@@ -130,6 +134,13 @@ export default function Page44ClosingLetter({ data }: Props) {
 
       <View style={S.content}>
         <Text style={S.greeting}>Dear {data.firstName},</Text>
+
+        {/* The bound Sovereign Report ends here, after both books, so the letter first acknowledges both. */}
+        {sovereign && (
+          <Text style={S.para}>
+            You have now read both books: the map of your design, and the terrain beneath it. That is a lot to hold, and you are not meant to hold it all at once.
+          </Text>
+        )}
 
         <Text style={S.para}>
           What you've just read was not written to tell you who you are. It was written to offer three lenses that might help you see yourself more clearly — and more charitably than you sometimes manage on your own.
@@ -185,7 +196,7 @@ export default function Page44ClosingLetter({ data }: Props) {
       </View>
 
       <View style={S.bottomStamp} fixed>
-        <Text style={S.stampText}>{`T3D Base Report · 3dimensions.guide · ${SUPPORT_EMAIL}`}</Text>
+        <Text style={S.stampText}>{`${sovereign ? 'T3D Sovereign Report' : 'T3D Base Report'} · 3dimensions.guide · ${SUPPORT_EMAIL}`}</Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

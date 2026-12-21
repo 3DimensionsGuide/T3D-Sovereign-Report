@@ -3,6 +3,7 @@ import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
@@ -45,7 +46,7 @@ export default function Page26StoplightDivider({ data }: Props) {
         </View>
       </View>
       <View style={S.bottom} fixed>
-        <Text style={S.typeLabel}>T3D Base Report</Text>
+        <Text style={S.typeLabel}><EditionText standalone="T3D Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

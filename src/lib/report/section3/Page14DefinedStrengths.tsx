@@ -10,6 +10,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { CENTER_CAPACITIES } from './hd-content';
 import type { ReportData } from '../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const S14 = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
@@ -138,7 +139,7 @@ export function Page14DefinedStrengths({ data }: Page14Props) {
       </View>
 
       <View style={S14.footer} fixed>
-        <Text style={S14.footerText}>The Base Report</Text>
+        <Text style={S14.footerText}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S14.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

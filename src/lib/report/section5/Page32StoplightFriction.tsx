@@ -19,6 +19,7 @@ import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
 import { TechnicalLines } from '../shared/PageComponents';
 import type { ReportData } from '../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 // ─── Content maps — Moon sign driven ─────────────────────────────────────────
 
@@ -361,7 +362,7 @@ export default function Page32StoplightFriction({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>The Base Report</Text>
+        <Text style={S.footerText}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

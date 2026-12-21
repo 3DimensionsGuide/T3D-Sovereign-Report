@@ -22,6 +22,7 @@ import { C, F, PAGE } from '../tokens';
 import { TechnicalLines } from '../shared/PageComponents';
 import { GRID } from '../shared/grid';
 import type { ReportData } from '../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const STAR_SLATE = '#6D7797';
 
@@ -515,7 +516,7 @@ export default function Page31RulerElementsArenas({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>The Base Report</Text>
+        <Text style={S.footerText}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

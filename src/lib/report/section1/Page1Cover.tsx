@@ -19,6 +19,7 @@ import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { TechnicalLines, TriadSeal } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const S = StyleSheet.create({
   page: {
@@ -221,7 +222,7 @@ export default function Page1Cover({ data }: Props) {
         <View style={S.nameRule} />
 
         {/* Report title */}
-        <Text style={S.reportTitle}>The T3D Base Report</Text>
+        <Text style={S.reportTitle}><EditionText standalone="The T3D Base Report" sovereign="The T3D Sovereign Report" /></Text>
 
         {/* Three dimension labels */}
         <View style={S.triadRow}>

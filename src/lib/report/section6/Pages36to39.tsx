@@ -13,6 +13,7 @@ import { C, F, PAGE } from '../tokens';
 import { AUTHORITY_PROTOCOL, TYPE_EXPERIMENT, PERSONAL_YEAR_THEMES } from '../tokens';
 import { SIGN_ELEMENT, MOON_SIGN_CONTENT } from '../section5/astro-content';
 import type { ReportData } from '../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 // ── Shared styles ────────────────────────────────────────────────────────────
 const BASE = StyleSheet.create({
@@ -164,7 +165,7 @@ export function Page36CreativeWork({ data }: P36Props) {
           </Text>
         </View>
       </View>
-      <View style={BASE.footer} fixed><Text style={BASE.footerT}>The Base Report</Text><Text style={BASE.pageNum} render={({ pageNumber }) => pageNumber} /></View>
+      <View style={BASE.footer} fixed><Text style={BASE.footerT}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text><Text style={BASE.pageNum} render={({ pageNumber }) => pageNumber} /></View>
     </Page>
   );
 }
@@ -233,7 +234,7 @@ export function Page37Relate({ data }: P37Props) {
           </Text>
         </View>
       </View>
-      <View style={BASE.footer} fixed><Text style={BASE.footerT}>The Base Report</Text><Text style={BASE.pageNum} render={({ pageNumber }) => pageNumber} /></View>
+      <View style={BASE.footer} fixed><Text style={BASE.footerT}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text><Text style={BASE.pageNum} render={({ pageNumber }) => pageNumber} /></View>
     </Page>
   );
 }
@@ -287,7 +288,7 @@ export function Page38Recalibration({ data }: P38Props) {
           </View>
         ))}
       </View>
-      <View style={BASE.footer} fixed><Text style={BASE.footerT}>The Base Report</Text><Text style={BASE.pageNum} render={({ pageNumber }) => pageNumber} /></View>
+      <View style={BASE.footer} fixed><Text style={BASE.footerT}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text><Text style={BASE.pageNum} render={({ pageNumber }) => pageNumber} /></View>
     </Page>
   );
 }

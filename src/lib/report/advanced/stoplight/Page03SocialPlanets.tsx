@@ -17,6 +17,7 @@ import { TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { JUPITER_CONTENT, SATURN_CONTENT, SOCIAL_PLANETS_MECHANISM, getPlanetHouse } from './stoplight-content';
 import type { ReportData } from '../../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 
@@ -137,7 +138,7 @@ export default function Page03SocialPlanets({ data }: Props) {
 
       <View style={S.crimsonLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}>Advanced Sovereign Report · The Stoplight</Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
         <Text style={S.heading}>Your Social Planets</Text>
         <Text style={S.subheading}>
           The last two of the five that are still personal to you: where you naturally
@@ -195,7 +196,7 @@ export default function Page03SocialPlanets({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>T3D Advanced Sovereign Report</Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

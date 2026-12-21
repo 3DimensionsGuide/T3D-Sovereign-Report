@@ -24,7 +24,11 @@ import { generateSynthesis } from '@/lib/report/schema/synthesisEngine';
 
 registerFonts();
 
-async function generate(lead: Lead): Promise<GeneratedDeliverable> {
+/**
+ * The Base Report's data for a lead, with its synthesis paragraphs written and the QA checklist run. Used by this
+ * report on its own and by the bound Sovereign Report.
+ */
+export async function buildBaseReportData(lead: Lead) {
   const reportData = buildReportData(
     lead as Parameters<typeof buildReportData>[0]
   );
@@ -55,6 +59,12 @@ async function generate(lead: Lead): Promise<GeneratedDeliverable> {
     // Non-blocking in production: report generates with warnings logged.
   }
 
+  return reportDataWithSynthesis;
+}
+
+async function generate(lead: Lead): Promise<GeneratedDeliverable> {
+  const reportDataWithSynthesis = await buildBaseReportData(lead);
+  const reportData = reportDataWithSynthesis;
   const pdfBuffer = await renderToBuffer(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     React.createElement(SovereignReport, { data: reportDataWithSynthesis }) as any

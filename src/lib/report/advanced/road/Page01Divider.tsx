@@ -14,6 +14,7 @@ import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines, TriadSeal } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import type { ReportData } from '../../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
   page: {
@@ -146,7 +147,7 @@ export default function Page01RoadDivider({ data }: Props) {
       </View>
 
       <View style={S.bottom} fixed>
-        <Text style={S.typeLabel}>T3D Advanced Sovereign Report</Text>
+        <Text style={S.typeLabel}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

@@ -68,6 +68,7 @@ import { C, F, PAGE, calculateDefinition, calculateSplitBridges } from '../../to
 import { CENTER_DISPLAY_NAME } from '../../section3/hd-content';
 import { GATE_KEYNOTES, HANGING_GATE_AURIC_DETAIL } from '../../section3/gate-content';
 import type { ReportData } from '../../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
   page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
@@ -204,7 +205,7 @@ function BridgesPageShell({ children, flushTop = false }: { children: React.Reac
       <View style={S.amberLine} />
       <View style={flushTop ? S.contentFlushTop : S.content}>{children}</View>
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>T3D Advanced Sovereign Report</Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>
@@ -222,7 +223,7 @@ export default function Page03Bridges({ data }: Props) {
 
   const header = (
     <>
-      <Text style={S.sectionTag}>Advanced Sovereign Report · The Vehicle</Text>
+      <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
       <Text style={S.heading}>Where You Need a Bridge</Text>
       <Text style={S.subheading}>
         Not every gap is the same. A narrow split means you already hold half of what would
@@ -258,7 +259,7 @@ export default function Page03Bridges({ data }: Props) {
   // to every other page's, not a visibly thinner "continuation" treatment.
   const gateCardsRunningHeader = (
     <View style={S.runningHeader} fixed>
-      <Text style={S.sectionTag}>Advanced Sovereign Report · The Vehicle</Text>
+      <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
       <Text style={S.heading}>Your Bridge Gates</Text>
       <View style={S.headingRule} />
     </View>

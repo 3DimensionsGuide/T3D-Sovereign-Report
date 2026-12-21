@@ -123,7 +123,7 @@ export function Page23Challenges({ data }: Page23Props) {
         </View>
       </View>
       <View style={S23.footer} fixed>
-        <Text style={S23.footerText}>The Base Report</Text>
+        <Text style={S23.footerText}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S23.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>
@@ -167,6 +167,7 @@ const S24 = StyleSheet.create({
 });
 
 import { LIFE_PATH_CONTENT } from './road-content';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 interface Page24Props {
   data: Pick<ReportData, 'lifePath' | 'lifePathDisplay'>;
@@ -211,7 +212,7 @@ export function Page24RoadFriction({ data }: Page24Props) {
         </View>
       </View>
       <View style={S24.footer} fixed>
-        <Text style={S24.footerText}>The Base Report</Text>
+        <Text style={S24.footerText}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S24.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

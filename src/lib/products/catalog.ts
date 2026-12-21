@@ -70,7 +70,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
     includes: [
       { label: 'Base',      text: 'The full Base Report — all three systems, woven into one guide' },
       { label: 'Advanced',  text: 'The full Advanced Report — every gate, every Pinnacle, every transit' },
-      { label: 'Format',    text: 'Both reports delivered together as one download' },
+      { label: 'Format',    text: 'One continuous guide: both books bound in a single PDF' },
       { label: 'Value',     text: 'The same $44 as buying both separately ($11 + $33)' },
     ],
     featured: true,

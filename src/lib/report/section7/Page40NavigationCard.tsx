@@ -13,6 +13,7 @@ import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
 import { TechnicalLines } from '../shared/PageComponents';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 import { TYPE_CONTENT } from '../section3/hd-content';
 import { LIFE_PATH_CONTENT } from '../section4/road-content';
 import type { ReportData } from '../tokens';
@@ -318,7 +319,7 @@ export default function Page40NavigationCard({ data }: Props) {
       </View>
 
       <View style={S.footerStamp} fixed>
-        <Text style={S.stampText}>T3D Base Report · {data.firstName} {data.lastName} · {genDate}</Text>
+        <Text style={S.stampText}><EditionText standalone="T3D Base Report" sovereign={SOVEREIGN_FOOTER} /> · {data.firstName} {data.lastName} · {genDate}</Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

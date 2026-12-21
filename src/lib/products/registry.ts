@@ -16,7 +16,7 @@
  * generator variable names:
  *   - 'base-report'               → sovereignReportGenerator        (the original, still-unchanged 44-page report)
  *   - 'advanced-sovereign-report' → advancedSovereignReportGenerator (the deepened 38-page report)
- *   - 'sovereign-report'          → completeSovereignReportGenerator (the hero bundle: both of the above, zipped)
+ *   - 'sovereign-report'          → completeSovereignReportGenerator (the hero edition: both of the above, bound as one PDF)
  * 'sovereign-report' is now T3D's brand/flagship name for the complete
  * framework, not the original (now "Base Report") product — it was
  * repointed here deliberately, not a bug.

@@ -73,7 +73,76 @@ import type { ReportData } from './tokens';
 
 interface Props { data: ReportData; }
 
+/**
+ * The Base Report's pages in three groups, so the bound Sovereign Report can put the back matter (Navigation Card,
+ * Leave, Keep, Data Notes) and the Closing Letter after Book Two, while the Base Report on its own keeps its order.
+ */
+export function basePageGroups(data: ReportData) {
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const body = [
+    // ── SECTION 1: ARRIVAL ───────────────────────────────────── Pages 1–4
+    <Page1Cover key="b1" data={data} />,
+    <Page2Note key="b2" data={data} />,
+    <Page3HowTo key="b3" />,
+    <Page4Lens key="b4" />,
+    // ── SECTION 2: YOUR COORDINATES ──────────────────────────── Pages 5–9
+    <Page5Dashboard key="b5" data={data} />,
+    <Page6PersonalMap key="b6" data={data} />,
+    <PageSynthesis key="b6s" data={data as any} />,
+    <Page7DecisionProtocol key="b7" data={data} />,
+    <Page8CurrentSeason key="b8" data={data} />,
+    <Page9SevenDay key="b9" data={data} />,
+    // ── SECTION 3: THE VEHICLE ──────────────────────────────── Pages 10–17
+    <Page10VehicleDivider key="b10" data={data} />,
+    <Page11TypeStrategy key="b11" data={data} />,
+    <Page12Authority key="b12" data={data} />,
+    <Page13Profile key="b13" data={data} />,
+    <Page14DefinedStrengths key="b14" data={data} />,
+    <Page15OpenTerrain key="b15" data={data} />,
+    <Page16Friction key="b16" data={data} />,
+    <Page17VehiclePractice key="b17" data={data} />,
+    // ── SECTION 4: THE ROAD ─────────────────────────────────── Pages 18–25
+    <Page18RoadDivider key="b18" data={data} />,
+    <Page19LifePath key="b19" data={data} />,
+    <Page20BirthdayAttitude key="b20" data={data} />,
+    <Page21InnerDrivers key="b21" data={data} />,
+    <Page22Pinnacles key="b22" data={data} />,
+    <Page23Challenges key="b23" data={data} />,
+    <Page24RoadFriction key="b24" data={data} />,
+    <Page25RoadPractice key="b25" data={data} />,
+    // ── SECTION 5: THE STOPLIGHT ────────────────────────────── Pages 26–35
+    <Page26StoplightDivider key="b26" data={data} />,
+    <Page27TropicalBigThree key="b27" data={data} />,
+    <Page28SiderealBigThree key="b28" data={data as any} />,
+    <Page29DualLensProtocol key="b29" />,
+    <Page30StoplightSynthesis key="b30" data={data as any} />,
+    <Page31RulerElementsArenas key="b31" data={data as any} />,
+    <Page31bTimeLord key="b31b" data={data} />,
+    <Page31cActivatedYear key="b31c" data={data} />,
+    <Page32StoplightFriction key="b32" data={data} />,
+    <Page33TwoSkyFieldPractice key="b33" />,
+    // ── SECTION 6: SOVEREIGN OS ─────────────────────────────── Pages 36–41
+    <Page34SOSDivider key="b34" data={data} />,
+    <Page35Decisions key="b35" data={data} />,
+    <Page36CreativeWork key="b36" data={data} />,
+    <Page37Relate key="b37" data={data} />,
+    <Page38Recalibration key="b38" data={data} />,
+    <Page39SevenDay key="b39" data={data} />,
+  ];
+  // ── SECTION 7: INTEGRATION & CLOSE ─────────────────────── Pages 42–46
+  const backMatter = [
+    <Page40NavigationCard key="b40" data={data} />,
+    <Page41Leave key="b41" data={data} />,
+    <Page42Keep key="b42" data={data} />,
+    <Page43DataNotes key="b43" data={data} />,
+  ];
+  const closingLetter = <Page44ClosingLetter key="b44" data={data} />;
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+  return { body, backMatter, closingLetter };
+}
+
 export function SovereignReport({ data }: Props) {
+  const { body, backMatter, closingLetter } = basePageGroups(data);
   return (
     <Document
       title={`T3D Base Report — ${data.firstName} ${data.lastName}`}
@@ -83,66 +152,9 @@ export function SovereignReport({ data }: Props) {
       creator="3dimensions.guide"
       producer="@react-pdf/renderer"
     >
-      {/* ── SECTION 1: ARRIVAL ─────────────────────────────────── Pages 1–4 */}
-      <Page1Cover data={data} />
-      <Page2Note  data={data} />
-      <Page3HowTo />
-      <Page4Lens  />
-
-      {/* ── SECTION 2: YOUR COORDINATES ────────────────────────── Pages 5–9 */}
-      <Page5Dashboard        data={data} />
-      <Page6PersonalMap      data={data} />
-      <PageSynthesis         data={data as any} />
-      <Page7DecisionProtocol data={data} />
-      <Page8CurrentSeason    data={data} />
-      <Page9SevenDay         data={data} />
-
-      {/* ── SECTION 3: THE VEHICLE ──────────────────────────── Pages 10–17 */}
-      <Page10VehicleDivider  data={data} />
-      <Page11TypeStrategy    data={data} />
-      <Page12Authority       data={data} />
-      <Page13Profile         data={data} />
-      <Page14DefinedStrengths data={data} />
-      <Page15OpenTerrain     data={data} />
-      <Page16Friction        data={data} />
-      <Page17VehiclePractice data={data} />
-
-      {/* ── SECTION 4: THE ROAD ─────────────────────────────── Pages 18–25 */}
-      <Page18RoadDivider      data={data} />
-      <Page19LifePath         data={data} />
-      <Page20BirthdayAttitude data={data} />
-      <Page21InnerDrivers     data={data} />
-      <Page22Pinnacles        data={data} />
-      <Page23Challenges       data={data} />
-      <Page24RoadFriction     data={data} />
-      <Page25RoadPractice     data={data} />
-
-      {/* ── SECTION 5: THE STOPLIGHT ────────────────────────── Pages 26–35 */}
-      <Page26StoplightDivider data={data} />
-      <Page27TropicalBigThree data={data} />
-      <Page28SiderealBigThree  data={data as any} />
-      <Page29DualLensProtocol />
-      <Page30StoplightSynthesis data={data as any} />
-      <Page31RulerElementsArenas  data={data as any} />
-      <Page31bTimeLord            data={data} />
-      <Page31cActivatedYear       data={data} />
-      <Page32StoplightFriction    data={data} />
-      <Page33TwoSkyFieldPractice />
-
-      {/* ── SECTION 6: SOVEREIGN OS ─────────────────────────── Pages 36–41 */}
-      <Page34SOSDivider    data={data} />
-      <Page35Decisions     data={data} />
-      <Page36CreativeWork  data={data} />
-      <Page37Relate        data={data} />
-      <Page38Recalibration data={data} />
-      <Page39SevenDay      data={data} />
-
-      {/* ── SECTION 7: INTEGRATION & CLOSE ─────────────────── Pages 42–46 */}
-      <Page40NavigationCard data={data} />
-      <Page41Leave         data={data} />
-      <Page42Keep          data={data} />
-      <Page43DataNotes     data={data} />
-      <Page44ClosingLetter data={data} />
+      {body}
+      {backMatter}
+      {closingLetter}
     </Document>
   );
 }

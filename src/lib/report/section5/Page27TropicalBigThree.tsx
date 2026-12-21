@@ -24,6 +24,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { BirthTimeSensitivityBanner } from '../shared/BirthTimeSensitivity';
 import { FieldLibraryCallout } from '../shared/ChartComponents';
 import type { ReportData } from '../tokens';
+import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 // ─── Content maps ─────────────────────────────────────────────────────────────
 
@@ -569,7 +570,7 @@ export default function Page27TropicalBigThree({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}>The Base Report</Text>
+        <Text style={S.footerText}><EditionText standalone="The Base Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>
