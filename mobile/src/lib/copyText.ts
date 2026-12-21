@@ -168,3 +168,8 @@ export const ASPECT_VERB: Record<'conjunction' | 'sextile' | 'square' | 'trine' 
 export function chipTitle(id: string, title: string): string {
   return /^astro:house:\d+$/.test(id) ? title.split(':')[0]!.trim() : title;
 }
+
+/** A channel's gates written low to high, "20–34", the same way on the server's sheets. */
+export function channelSpan(gates: readonly number[]): string {
+  return `${Math.min(...gates)}–${Math.max(...gates)}`;
+}

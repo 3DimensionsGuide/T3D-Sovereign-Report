@@ -359,7 +359,9 @@ for (const [key, c] of Object.entries(PROFILE_CONTENT)) {
 for (const [id, name] of Object.entries(CENTER_DISPLAY_NAME)) {
   const cap = CENTER_CAPACITIES[id];
   const open = OPEN_CENTER_THEMES[id];
-  add(`hd:center:${id}`, 'Human Design', /center/i.test(name) ? name : `${name} Center`, cap?.title ?? name, [
+  // The one-line meaning names both states, so it never contradicts the reader's own chart.
+  const centerSummary = cap && open ? `Defined: ${cap.title}. Open: ${open.title}.` : cap?.title ?? name;
+  add(`hd:center:${id}`, 'Human Design', /center/i.test(name) ? name : `${name} Center`, centerSummary, [
     cap ? `When defined: ${cap.title}. ${cap.description}` : '',
     open ? `When open: ${open.title}. ${open.sensitivity} ${open.wisdom}` : '',
   ].filter(Boolean), ['hd:defined', 'hd:open']);
@@ -504,8 +506,10 @@ function buildGate(n: number): Static | null {
   if (!k) return null;
   const gh = findGodheadByGate(n);
   const channels = CHANNELS.filter((c) => c.gates.includes(n));
-  const body = [`Gate ${n}, ${k.ichingName}, sits in the ${centerName(k.center)}. ${k.coreMeaning}`];
-  if (channels.length) body.push(`It is part of ${channels.map((c) => `${c.name} (${c.gates[0]}–${c.gates[1]})`).join(', ')}.`);
+  // The title names the gate and the one-line meaning is its keynote, so the body starts with where it sits.
+  const body = [
+    `It sits in the ${centerName(k.center)}${channels.length ? ` and is part of ${channels.map((c) => `${c.name} (${channelSpan(c.gates)})`).join(', ')}` : ''}.`,
+  ];
   if (gh) body.push(`It belongs to the Godhead ${gh.name}, ${gh.archetype}.`);
   return {
     group: 'Human Design',
@@ -516,6 +520,11 @@ function buildGate(n: number): Static | null {
   };
 }
 
+/** A channel's gates written low to high, "20–34", the same way everywhere in the app. */
+function channelSpan(gates: readonly number[]): string {
+  return `${Math.min(...gates)}–${Math.max(...gates)}`;
+}
+
 function buildChannel(a: number, b: number): Static | null {
   const ch = CHANNELS.find((c) => (c.gates[0] === a && c.gates[1] === b) || (c.gates[0] === b && c.gates[1] === a));
   if (!ch) return null;
@@ -524,7 +533,7 @@ function buildChannel(a: number, b: number): Static | null {
   const circ = CIRCUIT_GROUP_MEANING[ch.group];
   return {
     group: 'Human Design',
-    title: `${ch.name} (${ch.gates[0]}–${ch.gates[1]})`,
+    title: `${ch.name} (${channelSpan(ch.gates)})`,
     summary: `${ch.group} circuitry · ${ch.subCircuit}`,
     body: [
       `The channel of ${ch.name} joins Gate ${ch.gates[0]} (${ka?.ichingName ?? ''}) in the ${centerName(ka?.center ?? '')} with Gate ${ch.gates[1]} (${kb?.ichingName ?? ''}) in the ${centerName(kb?.center ?? '')}.`,
@@ -564,6 +573,18 @@ const PLANET_NAME: Record<string, string> = {
   uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto', northNode: 'North Node', southNode: 'South Node',
 };
 
+/**
+ * "You have Gate 18 twice: your Personality Sun in line 4 and your Design Jupiter in line 3."
+ * Uses Personality and Design, the words of the Gates table the sheet opens from.
+ */
+export function gateYoursLine(n: number, hits: { planet: string; epoch: string; line: number }[]): string {
+  const each = hits.map((h) => `your ${h.epoch === 'personality' ? 'Personality' : 'Design'} ${h.planet} in line ${h.line}`);
+  if (each.length === 1) return `You have Gate ${n} through ${each[0]}.`;
+  const times = each.length === 2 ? 'twice' : each.length === 3 ? 'three times' : `${each.length} times`;
+  const list = `${each.slice(0, -1).join(', ')} and ${each[each.length - 1]}`;
+  return `You have Gate ${n} ${times}: ${list}.`;
+}
+
 /** The "In your chart" line for an entry, or null when nothing personal applies. */
 function personalise(id: string, ctx: ChartContext): string | null {
   const hd = ctx.hd ?? null;
@@ -590,10 +611,7 @@ function personalise(id: string, ctx: ChartContext): string | null {
     const n = Number(m[1]);
     const hits = hd.activeGates.filter((g) => g.gate === n);
     if (!hits.length) return `Gate ${n} is not activated in your chart.`;
-    return hits
-      .map((g) => `${PLANET_NAME[g.planet] ?? g.planet} ${g.epoch === 'personality' ? '(conscious)' : '(unconscious)'}, line ${g.line}`)
-      .join('; ')
-      .replace(/^/, `You have Gate ${n}: `);
+    return gateYoursLine(n, hits.map((g) => ({ planet: PLANET_NAME[g.planet] ?? g.planet, epoch: g.epoch, line: g.line })));
   }
   if ((m = /^hd:channel:(\d+)-(\d+)$/.exec(id)) && hd?.activeChannels) {
     const a = Number(m[1]);

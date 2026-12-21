@@ -14,7 +14,7 @@ import { select } from '@/lib/haptics';
 import type { SkyPosition } from '@/lib/api';
 import { nowContacts, nowPlanets, nowRows, zodiacShift } from '@/lib/wheelNow';
 import { SceneView } from '@/components/SceneView';
-import { ASPECT_VERB, placementLine, showRetro, wholeSignHouse } from '@/lib/copyText';
+import { ASPECT_VERB, channelSpan, placementLine, showRetro, wholeSignHouse } from '@/lib/copyText';
 import { formatLongitude } from '@/lib/api';
 import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 
@@ -409,10 +409,9 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
           <>
             <Text style={styles.focusLine}>{info.name} · {info.defined ? 'Defined' : 'Open'}</Text>
             <Text style={styles.note}>{focusSentence(info)}</Text>
-            {info.channels.map((ch) => (
-              <TermPressable key={ch.gates.join('-')} id={channelId(Math.min(...ch.gates), Math.max(...ch.gates))} style={styles.row}>
-                <Text style={styles.rowName}>{ch.gates[0]}–{ch.gates[1]}  {ch.name}</Text>
-                <Text style={styles.rowValue}>to {centerLabel(ch.other)}</Text>
+            {info.channels.map((ch, i) => (
+              <TermPressable key={ch.gates.join('-')} id={channelId(Math.min(...ch.gates), Math.max(...ch.gates))} style={[styles.row, i === info.channels.length - 1 && styles.rowLast]}>
+                <PlacementText name={ch.name} placement={`${channelSpan(ch.gates)} · to ${centerLabel(ch.other)}`} />
               </TermPressable>
             ))}
             <Pressable
@@ -449,10 +448,10 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
         {hd.channels.length === 0 ? (
           <Text style={styles.note}>No complete channels. All gates are hanging.</Text>
         ) : (
-          hd.channels.map((ch) => (
-            <TermPressable key={ch.gates.join('-')} id={channelId(Math.min(...ch.gates), Math.max(...ch.gates))} style={styles.row}>
-              <Text style={styles.rowName}>{ch.gates[0]}–{ch.gates[1]}  {ch.name}</Text>
-              <Text style={styles.rowValue}>{EPOCH_LABEL[ch.activatedBy]}</Text>
+          hd.channels.map((ch, i) => (
+            <TermPressable key={ch.gates.join('-')} id={channelId(Math.min(...ch.gates), Math.max(...ch.gates))} style={[styles.row, i === hd.channels.length - 1 && styles.rowLast]}
+              label={`${ch.name}, gates ${channelSpan(ch.gates)}, ${EPOCH_LABEL[ch.activatedBy]}`}>
+              <PlacementText name={ch.name} placement={`${channelSpan(ch.gates)} · ${EPOCH_LABEL[ch.activatedBy]}`} />
             </TermPressable>
           ))
         )}
@@ -485,7 +484,7 @@ function GateColumn({ title, sub, swatch, gates }: { title: string; sub: string;
         </View>
       </View>
       {gates.map((g, i) => (
-        <TermPressable key={`${g.planet}-${i}`} id={gateId(g.gate)} style={styles.gateRow}
+        <TermPressable key={`${g.planet}-${i}`} id={gateId(g.gate)} style={[styles.gateRow, i === gates.length - 1 && styles.rowLast]}
           label={`${PLANET_LABEL[g.planet] ?? g.planet}, gate ${g.gate} line ${g.line}`}>
           <Text style={styles.gatePlanet}>{PLANET_LABEL[g.planet] ?? g.planet}</Text>
           <Text style={styles.gateNum}>{g.gate}.{g.line}</Text>
