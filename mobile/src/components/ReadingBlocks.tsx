@@ -35,7 +35,7 @@ export const ReadingCardOpenProvider = CardOpenContext.Provider;
  * "YOUR MACHINERY" becomes "Your machinery". A label already in mixed case is left as written, so names in it
  * ("Gate 20, Contemplation") keep their capitals.
  */
-const sentence = (text: string): string => (text === text.toUpperCase() ? capFirst(text.toLowerCase()) : text);
+const sentence = (text: string): string => curlyQuotes(text === text.toUpperCase() ? capFirst(text.toLowerCase()) : text);
 
 interface JumpEntry { id: string; title: string; ref: RefObject<View | null> }
 interface JumpContextValue {
@@ -258,11 +258,11 @@ export function SectionTitle({ eyebrow, title, note, chip }: { eyebrow: string; 
 /** A section intro: the opening sentences, with "Read more" for the rest of a long one. */
 function ReadMoreNote({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
-  const { short, rest } = readMoreSplit(text);
-  if (!rest) return <Text style={styles.sub}>{text}</Text>;
+  const { short, rest } = readMoreSplit(curlyQuotes(text));
+  if (!rest) return <Text style={styles.sub}>{curlyQuotes(text)}</Text>;
   return (
     <View>
-      <Text style={styles.sub}>{open ? text : short}</Text>
+      <Text style={styles.sub}>{open ? curlyQuotes(text) : short}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -332,7 +332,7 @@ export function Accordion({
         </View>
         <View style={styles.headText}>
           {now ? <Text style={styles.nowTag}>Active now</Text> : null}
-          <Text style={styles.cardTitle}>{title}</Text>
+          <Text style={styles.cardTitle}>{curlyQuotes(title)}</Text>
           {/* Closed, the summary is whole sentences that fit; never cut mid-word by a line limit. */}
           {subtitle ? <Text style={styles.cardSub}>{curlyQuotes(open ? subtitle : summaryLine(subtitle))}</Text> : null}
         </View>

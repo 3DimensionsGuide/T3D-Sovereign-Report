@@ -16,6 +16,7 @@ const ages = (c: { startAge: number; endAge: number | null }) => (c.endAge == nu
 /**
  * The life road: four Pinnacles as circles along the road, the four Challenges as squares below them,
  * and a marker over the chapter you are in now. Numbers and ages are written on the drawing.
+ * Challenges are lessons of a period, not warnings: their squares are neutral grey, the current one gold.
  */
 export function RoadPath({ pinnacles, challenges }: { pinnacles: PinnacleCard[]; challenges: ChallengeCard[] }) {
   if (pinnacles.length === 0) return null;
@@ -28,6 +29,7 @@ export function RoadPath({ pinnacles, challenges }: { pinnacles: PinnacleCard[];
 
   return (
     <View style={styles.wrap}>
+      <Text style={[styles.caption, { color: LENS_TEXT.road }]}>Your life road</Text>
       <Svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ aspectRatio: W / H }} accessible accessibilityRole="image" accessibilityLabel={label}>
         <Line x1={16} y1={ROAD_Y} x2={W - 16} y2={ROAD_Y} stroke={LENS_COLOR.road} strokeWidth={3} strokeLinecap="round" opacity={0.55} />
         <Line x1={16} y1={ROAD_Y} x2={W - 16} y2={ROAD_Y} stroke={colors.parchment} strokeWidth={1} strokeDasharray="6 8" opacity={0.5} />
@@ -50,14 +52,13 @@ export function RoadPath({ pinnacles, challenges }: { pinnacles: PinnacleCard[];
           </>
         ) : null}
         {challenges.map((c, i) => (
-          <Rect key={`q${i}`} x={x(i) - 13} y={CHALLENGE_Y - 13} width={26} height={26} rx={5} fill={colors.charcoal} stroke={c.current ? colors.gold : '#F0836B'} strokeWidth={c.current ? 2.6 : 1.8} />
+          <Rect key={`q${i}`} x={x(i) - 13} y={CHALLENGE_Y - 13} width={26} height={26} rx={5} fill={colors.charcoal} stroke={c.current ? colors.gold : colors.parchmentMuted} strokeWidth={c.current ? 2.6 : 1.8} />
         ))}
         {challenges.map((c, i) => (
           <SvgText key={`qt${i}`} x={x(i)} y={CHALLENGE_Y + 5} fontSize={14} fontFamily={fonts.bodyBold} fill={colors.parchment} textAnchor="middle">{String(c.number)}</SvgText>
         ))}
         <SvgText x={16} y={H - 6} fontSize={11.5} fontFamily={fonts.body} fill={colors.parchment} opacity={0.8}>Circles are Pinnacles. Squares are Challenges.</SvgText>
       </Svg>
-      <Text style={[styles.caption, { color: LENS_TEXT.road }]}>Your life road</Text>
     </View>
   );
 }
