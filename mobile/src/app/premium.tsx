@@ -130,12 +130,12 @@ export default function PremiumScreen() {
             T3D is for reflection and entertainment. It does not predict events and is not medical, legal or financial advice.
           </Text>
           <GoldButton
-            label="READ THE PRIVACY POLICY"
+            label="Read the privacy policy"
             variant="ghost"
             onPress={() => { void WebBrowser.openBrowserAsync('https://www.3dimensions.guide/privacy'); }}
           />
           <GoldButton
-            label="TERMS OF USE"
+            label="Terms of use"
             variant="ghost"
             onPress={() => { void WebBrowser.openBrowserAsync(TERMS_URL); }}
           />

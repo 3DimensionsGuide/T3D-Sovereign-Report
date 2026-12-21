@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { TriadLoader } from '@/components/TriadLoader';
+import { BarFade } from '@/components/BarFade';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LENS_TEXT, SignalMarker, TIMING_LABEL } from '@/components/Lens';
 import { ChartRequestError, requestExplain, type DailyTransitHit, type TodayResult } from '@/lib/api';
@@ -61,6 +62,7 @@ export function PlanetSheet({
 }) {
   const insets = useSafeAreaInsets();
   const { open } = useExplain();
+  const [scrolled, setScrolled] = useState(false);
   const chart = useT3DStore((s) => s.chart);
   const profile = useT3DStore((s) => s.profile);
   const planet = useEntry(mark ? planetId(mark.body) : null);
@@ -84,16 +86,22 @@ export function PlanetSheet({
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.barButton}>
               <Text style={styles.barButtonText}>Close ✕</Text>
             </Pressable>
+            {scrolled && mark ? <BarFade color={colors.charcoal} height={20} /> : null}
           </View>
           {mark ? (
-            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <ScrollView
+              contentContainerStyle={styles.content}
+              showsVerticalScrollIndicator={false}
+              scrollEventThrottle={32}
+              onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 4)}
+            >
               <Text style={styles.eyebrow}>● The sky now</Text>
               <Text accessibilityRole="header" style={styles.title}>{mark.glyph}  {mark.name} in {mark.sign}</Text>
               <Text style={styles.muted}>
                 {mark.degree}° into {mark.sign}, {signStage(mark.degree)}.{mark.retrograde ? ' Retrograde ℞.' : ''}
               </Text>
 
-              <Section label="WHAT IT IS">
+              <Section label="What it is">
                 {planet ? (
                   <>
                     <Text style={styles.strong}>{planet.summary}</Text>
@@ -103,7 +111,7 @@ export function PlanetSheet({
                 <Pressable accessibilityRole="button" accessibilityLabel={`More about ${mark.name}`} onPress={() => learn(planetId(mark.body))} style={styles.linkRow}><Text style={styles.link}>{`More about ${mark.name}`}</Text></Pressable>
               </Section>
 
-              <Section label={`THE STYLE OF ${mark.sign.toUpperCase()}`}>
+              <Section label={`The style of ${mark.sign}`}>
                 {sign ? (
                   <>
                     <Text style={styles.strong}>{sign.summary}</Text>
@@ -116,13 +124,13 @@ export function PlanetSheet({
               </Section>
 
               {mark.retrograde && retrogradeNote(mark.body) ? (
-                <Section label="RETROGRADE">
+                <Section label="Retrograde">
                   <Text style={styles.body}>{retrogradeNote(mark.body)}</Text>
                   <Pressable accessibilityRole="button" accessibilityLabel={'What retrograde means'} onPress={() => learn('astro:retrograde')} style={styles.linkRow}><Text style={styles.link}>{'What retrograde means'}</Text></Pressable>
                 </Section>
               ) : null}
 
-              <Section label="IN YOUR CHART">
+              <Section label="In your chart">
                 {house ? (
                   <>
                     <Text style={styles.body}>
@@ -141,11 +149,11 @@ export function PlanetSheet({
                 {planet?.yours ? <Text style={styles.body}>{`Your birth chart: ${planet.yours}`}</Text> : null}
               </Section>
 
-              <Section label="HOW LONG IT STAYS">
+              <Section label="How long it stays">
                 <Text style={styles.body}>{TEMPO[mark.body]}</Text>
               </Section>
 
-              <Section label={`CONTACTS TO YOUR CHART TODAY`}>
+              <Section label="Contacts to your chart today">
                 {contacts.length ? (
                   contacts.map((hit) => (
                     <Pressable
@@ -190,7 +198,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderBottomWidth: 0, borderColor: colors.hairline, paddingTop: space.sm,
   },
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
-  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.md },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.md, zIndex: 1 },
   barButton: { minHeight: TOUCH - 4, minWidth: 96, justifyContent: 'center', alignItems: 'flex-end' },
   barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md },

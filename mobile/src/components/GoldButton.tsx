@@ -10,9 +10,14 @@ interface Props {
   disabled?: boolean;
   /** "ghost" is the quiet outlined version for secondary actions. */
   variant?: 'gold' | 'ghost';
+  /**
+   * For a button in a narrow column (two side by side). Keeps the word on one line, shrinking it a little
+   * with large text sizes instead of breaking it mid-word.
+   */
+  fit?: boolean;
 }
 
-export function GoldButton({ label, onPress, loading = false, disabled = false, variant = 'gold' }: Props) {
+export function GoldButton({ label, onPress, loading = false, disabled = false, variant = 'gold', fit = false }: Props) {
   const scale = useRef(new Animated.Value(1)).current;
   const inactive = disabled || loading;
   const ghost = variant === 'ghost';
@@ -38,12 +43,20 @@ export function GoldButton({ label, onPress, loading = false, disabled = false, 
           styles.base,
           ghost ? styles.ghost : styles.gold,
           resting ? styles.resting : inactive && styles.inactive,
+          fit && styles.fit,
         ]}
       >
         {loading ? (
           <ActivityIndicator color={ghost ? colors.parchment : colors.obsidian} />
         ) : (
-          <Text style={[styles.label, ghost && styles.ghostLabel, resting && styles.restingLabel]}>{label}</Text>
+          <Text
+            numberOfLines={fit ? 1 : undefined}
+            adjustsFontSizeToFit={fit}
+            minimumFontScale={0.7}
+            style={[styles.label, ghost && styles.ghostLabel, resting && styles.restingLabel]}
+          >
+            {label}
+          </Text>
         )}
       </Pressable>
     </Animated.View>
@@ -58,6 +71,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 24,
   },
+  fit: { paddingHorizontal: 12 },
   gold: { backgroundColor: colors.gold },
   ghost: { borderWidth: 1, borderColor: colors.hairline, backgroundColor: 'transparent' },
   resting: { backgroundColor: colors.amethyst, borderWidth: 1, borderColor: colors.hairline },

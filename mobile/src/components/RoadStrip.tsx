@@ -101,10 +101,10 @@ export function RoadStrip({ date, personalYear }: Props) {
         </View>
         <View style={styles.challengeRow}>
           {model.segments.map((s) => (
-            <View key={s.index} style={{ flex: s.widthPct, alignItems: 'center' }}>
+            <View key={s.index} style={[styles.challengeCell, { flex: s.widthPct }]}>
               {s.challenge === null ? null : (
                 <View style={[styles.bump, s.past && styles.dim, s.current && styles.bumpNow]}>
-                  <Text maxFontSizeMultiplier={1.3} style={styles.challenge}>{`C${s.challenge}`}</Text>
+                  <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={styles.challenge}>{`C${s.challenge}`}</Text>
                 </View>
               )}
             </View>
@@ -136,6 +136,8 @@ const styles = StyleSheet.create({
   segNumber: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   dim: { opacity: 0.7 },
   challengeRow: { flexDirection: 'row', gap: 3 },
+  // Same minimum width as the segment above it, so a short Pinnacle's challenge chip is never squeezed and cut off.
+  challengeCell: { minWidth: 28, alignItems: 'center' },
   challenge: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.parchment },
   bump: {
     minWidth: 26, height: 22, borderRadius: 5, borderWidth: 1.5, borderColor: SIGNAL_COLOR.friction,

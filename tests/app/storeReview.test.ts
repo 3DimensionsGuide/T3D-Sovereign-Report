@@ -9,8 +9,8 @@ const about = readFileSync('mobile/src/app/your-data.tsx', 'utf8');
 test('the Premium screen shows what a subscription screen must: price, renewal, cancel, privacy and terms', () => {
   assert.match(premium, /renew automatically until you cancel/);
   assert.match(premium, /cancel any time in your Apple ID settings/);
-  assert.match(premium, /READ THE PRIVACY POLICY/);
-  assert.match(premium, /TERMS OF USE/);
+  assert.match(premium, /Read the privacy policy/i);
+  assert.match(premium, /Terms of use/i);
   assert.match(premium, /apple\.com\/legal\/internet-services\/itunes\/dev\/stdeula/);
   assert.match(premium, /Restore purchases/);
 });

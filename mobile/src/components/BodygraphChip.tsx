@@ -59,6 +59,12 @@ export function BodygraphChip({ today }: { today?: TodayResult | null }) {
       style={({ pressed }) => pressed && { opacity: 0.85 }}
     >
       <AccentView style={styles.card} accent={colors.vehicle}>
+        {/* Title and link run the full width; only the drawing and its key sit side by side. */}
+        <View style={styles.head}>
+          <LensIcon lens="vehicle" size={14} />
+          <Text accessibilityRole="header" style={styles.title}>Your Vehicle today</Text>
+        </View>
+        <View style={styles.row}>
         <View style={styles.figure}>
           <Svg width={chip.width} height={chip.height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {chip.centers.map((c) => (
@@ -88,10 +94,6 @@ export function BodygraphChip({ today }: { today?: TodayResult | null }) {
         </View>
 
         <View style={styles.text}>
-          <View style={styles.head}>
-            <LensIcon lens="vehicle" size={14} />
-            <Text accessibilityRole="header" style={styles.title}>Your Vehicle today</Text>
-          </View>
           <Text style={styles.sentence}>{chip.sentence}</Text>
           {chip.gates.length ? (
             <View style={styles.legend}>
@@ -109,8 +111,9 @@ export function BodygraphChip({ today }: { today?: TodayResult | null }) {
               </View>
             </View>
           ) : null}
-          <Text style={styles.open}>Open your bodygraph</Text>
         </View>
+        </View>
+        <Text style={styles.open}>Open your bodygraph ›</Text>
       </AccentView>
     </Pressable>
   );
@@ -119,8 +122,9 @@ export function BodygraphChip({ today }: { today?: TodayResult | null }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.charcoal, borderRadius: 22, borderWidth: 1, borderColor: colors.hairline,
-    padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 48,
+    padding: space.lg, gap: space.md, minHeight: 48,
   },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   figure: { position: 'relative' },
   text: { flex: 1, gap: 6 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },

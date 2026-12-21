@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
-import { LENS_TEXT } from '@/components/Lens';
+import { BarFade } from '@/components/BarFade';
+import { LENS_TEXT, SignalMarker, TIMING_LABEL } from '@/components/Lens';
 import { TriadLoader } from '@/components/TriadLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useExplain } from '@/components/Explain';
@@ -11,7 +12,16 @@ import { useT3DStore } from '@/store/useT3DStore';
 import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
-const NATURE_GLYPH: Record<TransitNature, string> = { flow: '◯', friction: '◼', neutral: '◇' };
+
+/**
+ * The same word and icon the list uses (Go, Pause), followed by the server's short description. Older
+ * servers send "Flow · an easy current", so only the part after the dot is kept.
+ */
+export function sheetNatureLine(nature: TransitNature, natureLine: string): string {
+  const parts = natureLine.split(' · ');
+  const descriptor = parts.length > 1 ? parts.slice(1).join(' · ') : natureLine;
+  return `${TIMING_LABEL[nature]} · ${descriptor}`;
+}
 
 function Section({ label, children }: { label: string; children: string }) {
   return (
@@ -30,6 +40,7 @@ export function TransitSheet({ hit, onClose }: { hit: DailyTransitHit | null; on
   const chart = useT3DStore((s) => s.chart);
   const [card, setCard] = useState<TransitCardData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     if (!hit || !profile || !chart) {
@@ -72,22 +83,31 @@ export function TransitSheet({ hit, onClose }: { hit: DailyTransitHit | null; on
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.barButton}>
               <Text style={styles.barButtonText}>Close ✕</Text>
             </Pressable>
+            {scrolled ? <BarFade color={colors.charcoal} height={20} /> : null}
           </View>
-          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={32}
+            onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 4)}
+          >
             {card ? (
               <>
                 <Text style={styles.eyebrow}>● Transit</Text>
                 <Text accessibilityRole="header" style={styles.title}>{card.title}</Text>
-                <Text style={styles.nature}>{NATURE_GLYPH[card.nature]}  {card.natureLine}</Text>
+                <View style={styles.natureRow}>
+                  <SignalMarker kind={card.nature} size={18} />
+                  <Text style={styles.nature}>{sheetNatureLine(card.nature, card.natureLine)}</Text>
+                </View>
                 <Text style={styles.muted}>{card.timingState}</Text>
 
-                <Section label="WHAT IT IS">{card.whatItIs}</Section>
-                <Section label="WHERE IT LANDS">{card.whereItLands}</Section>
-                <Section label="HOW LONG IT LASTS">{card.howLong}</Section>
-                <Section label="WORTH NOTICING">{card.invitation}</Section>
+                <Section label="What it is">{card.whatItIs}</Section>
+                <Section label="Where it lands">{card.whereItLands}</Section>
+                <Section label="How long it lasts">{card.howLong}</Section>
+                <Section label="Worth noticing">{card.invitation}</Section>
 
                 <AccentView style={styles.meet}>
-                  <Text style={styles.meetLabel}>MEET IT THROUGH STRATEGY & AUTHORITY</Text>
+                  <Text style={styles.meetLabel}>Meet it through your Strategy and Authority</Text>
                   <Text style={styles.body}>{card.meetIt.frame}</Text>
                   {card.meetIt.strategy ? <Text style={styles.body}>{card.meetIt.strategy}</Text> : null}
                   {card.meetIt.authority ? <Text style={styles.body}>{card.meetIt.authority}</Text> : null}
@@ -142,14 +162,15 @@ const styles = StyleSheet.create({
     paddingTop: space.sm,
   },
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
-  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.md },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.md, zIndex: 1 },
   barButton: { minHeight: TOUCH - 4, minWidth: 96, justifyContent: 'center', alignItems: 'flex-end' },
   barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md },
   center: { alignItems: 'center', gap: space.md, paddingVertical: space.xl },
   eyebrow: { ...labelStyle, color: LENS_TEXT.stoplight },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment },
-  nature: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
+  natureRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  nature: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment, flexShrink: 1 },
   muted: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger, textAlign: 'center' },
   section: { gap: 6 },

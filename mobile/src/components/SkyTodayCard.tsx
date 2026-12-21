@@ -23,14 +23,13 @@ export function SkyTodayCard({ today, onSelectTransit }: { today: TodayResult; o
   const hasMore = !!(moon.nextApplying || moon.lastSeparating);
   return (
     <AccentView style={styles.card} accent={colors.stoplight}>
+      {/* Title on its own line, so it never wraps beside the Moon. */}
+      <Text accessibilityRole="header" style={styles.cardTitle}>The sky today</Text>
       <View style={styles.moonHead}>
-        <MoonIcon illuminationPercent={moon.illuminationPercent} waxing={moon.waxing} size={96} hero />
-        <View style={styles.flex}>
-          <Text accessibilityRole="header" style={styles.cardTitle}>The sky today</Text>
-          <Text style={styles.moonLine}>
-            Moon in {moon.formatted} · <Term id="astro:phase">{moon.phase}</Term> · {moon.illuminationPercent}% lit
-          </Text>
-        </View>
+        <MoonIcon illuminationPercent={moon.illuminationPercent} waxing={moon.waxing} size={80} hero />
+        <Text style={[styles.moonLine, styles.flex]}>
+          Moon in {moon.formatted} · <Term id="astro:phase">{moon.phase}</Term> · {moon.illuminationPercent}% lit
+        </Text>
       </View>
 
       <Text style={styles.body}>{phaseMeaning(moon.waxing, moon.phase)}</Text>

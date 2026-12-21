@@ -96,11 +96,6 @@ export function TransitMiniWheel({ hits, onPickNumber }: { hits: DailyTransitHit
               strokeWidth={1.8}
             />
           ))}
-          {wheel.dots.filter((d) => d.label).map((d) => (
-            <SvgText key={`${d.key}-l`} x={d.lx} y={d.ly + 4} fontSize={11} fontWeight="bold" fill={colors.parchment} textAnchor="middle">
-              {d.label}
-            </SvgText>
-          ))}
         </Svg>
         </View>
         {wheel.chords.map((c, i) => (
@@ -126,6 +121,32 @@ export function TransitMiniWheel({ hits, onPickNumber }: { hits: DailyTransitHit
             </Svg>
           </Animated.View>
         ))}
+        {/* Your points' names sit above the lines, each on a dark halo, so a line crossing a name never hides it. */}
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Svg width={SIZE} height={SIZE} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {wheel.dots.filter((d) => d.label).map((d) => (
+              <SvgText
+                key={`${d.key}-h`}
+                x={d.lx}
+                y={d.ly + 4}
+                fontSize={11}
+                fontWeight="bold"
+                fill={colors.charcoal}
+                stroke={colors.charcoal}
+                strokeWidth={4}
+                strokeLinejoin="round"
+                textAnchor="middle"
+              >
+                {d.label}
+              </SvgText>
+            ))}
+            {wheel.dots.filter((d) => d.label).map((d) => (
+              <SvgText key={`${d.key}-l`} x={d.lx} y={d.ly + 4} fontSize={11} fontWeight="bold" fill={colors.parchment} textAnchor="middle">
+                {d.label}
+              </SvgText>
+            ))}
+          </Svg>
+        </View>
         {wheel.chords.map((c) => (
           <Pressable
             key={`hit-${c.key}`}

@@ -112,7 +112,7 @@ export default function YourData() {
           ))}
 
           <GoldButton
-            label="READ THE PRIVACY POLICY"
+            label="Read the privacy policy"
             variant="ghost"
             onPress={() => { void WebBrowser.openBrowserAsync('https://www.3dimensions.guide/privacy'); }}
           />

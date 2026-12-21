@@ -181,10 +181,10 @@ export default function Chart() {
           {/* Side by side at equal widths, rather than two buttons each sized to its own words. */}
           <View style={styles.sigilActions}>
             <View style={styles.half}>
-              <GoldButton label="Share" variant="ghost" onPress={() => router.push({ pathname: '/share-card', params: { kind: 'sigil' } } as unknown as Href)} />
+              <GoldButton label="Share" variant="ghost" fit onPress={() => router.push({ pathname: '/share-card', params: { kind: 'sigil' } } as unknown as Href)} />
             </View>
             <View style={styles.half}>
-              <GoldButton label="Wallpaper" variant="ghost" onPress={() => router.push({ pathname: '/share-card', params: { kind: 'wallpaper' } } as unknown as Href)} />
+              <GoldButton label="Wallpaper" variant="ghost" fit onPress={() => router.push({ pathname: '/share-card', params: { kind: 'wallpaper' } } as unknown as Href)} />
             </View>
           </View>
         </View>

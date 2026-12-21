@@ -69,7 +69,10 @@ export function PersonalDial({ kind, number, text, word }: Props) {
       <Text maxFontSizeMultiplier={1.3} style={styles.label}>
         <Term id={kind === 'Year' ? 'num:personalyear' : kind === 'Month' ? 'num:personalmonth' : 'num:personalday'}>{kind}</Term>
       </Text>
-      {word ? <Text maxFontSizeMultiplier={1.3} style={styles.word}>{word}</Text> : null}
+      {word ? (
+        // One line: a long word such as Foundations shrinks to fit its column instead of breaking mid-word.
+        <Text maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={styles.word}>{word}</Text>
+      ) : null}
     </View>
   );
 }
@@ -81,5 +84,5 @@ const styles = StyleSheet.create({
   center: { position: 'absolute', top: 0, left: 0, width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
   number: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, color: colors.parchment },
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
-  word: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17, color: colors.parchment, textAlign: 'center' },
+  word: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17, color: colors.parchment, textAlign: 'center', alignSelf: 'stretch' },
 });
