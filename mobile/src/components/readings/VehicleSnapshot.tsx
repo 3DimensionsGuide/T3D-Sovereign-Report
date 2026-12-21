@@ -43,8 +43,15 @@ export function VehicleSnapshot() {
         <SceneView scene={scene} label={label} />
       </Pressable>
       <Text style={styles.hint}>Tap to enlarge</Text>
+      {/* Type gets the full width: "Manifesting Generator" broke mid-word in a third of the card. */}
       <View style={styles.facts}>
-        {rows.map(([k, v]) => (
+        <View style={styles.fact}>
+          <Text style={styles.k}>{rows[0]![0]}</Text>
+          <Text style={styles.v}>{rows[0]![1]}</Text>
+        </View>
+      </View>
+      <View style={styles.factPair}>
+        {rows.slice(1).map(([k, v]) => (
           <View key={k} style={styles.fact}>
             <Text style={styles.k}>{k}</Text>
             <Text style={styles.v}>{v}</Text>
@@ -106,6 +113,7 @@ const styles = StyleSheet.create({
   figure: { width: '100%', maxWidth: FIGURE_MAX },
   hint: { ...labelStyle, color: colors.parchmentMuted },
   facts: { flexDirection: 'row', alignSelf: 'stretch', gap: space.sm, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
+  factPair: { flexDirection: 'row', alignSelf: 'stretch', gap: space.sm },
   fact: { flex: 1, gap: 2, alignItems: 'center' },
   k: { ...labelStyle, color: LENS_TEXT.vehicle },
   v: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 23, color: colors.parchment, textAlign: 'center' },

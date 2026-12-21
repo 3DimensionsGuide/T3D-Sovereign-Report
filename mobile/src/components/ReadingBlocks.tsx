@@ -31,8 +31,11 @@ export const useReadingLens = (): LensName => useContext(LensContext);
 const CardOpenContext = createContext<(title: string, open: boolean, initial?: boolean) => void>(() => undefined);
 export const ReadingCardOpenProvider = CardOpenContext.Provider;
 
-/** "YOUR MACHINERY" becomes "Your machinery". */
-const sentence = (text: string): string => capFirst(text.toLowerCase());
+/**
+ * "YOUR MACHINERY" becomes "Your machinery". A label already in mixed case is left as written, so names in it
+ * ("Gate 20, Contemplation") keep their capitals.
+ */
+const sentence = (text: string): string => (text === text.toUpperCase() ? capFirst(text.toLowerCase()) : text);
 
 interface JumpEntry { id: string; title: string; ref: RefObject<View | null> }
 interface JumpContextValue {
@@ -206,7 +209,7 @@ export function Bullets({ label, items }: { label: string; items: readonly strin
       {items.map((t) => (
         <View key={t} style={styles.bulletRow}>
           <Text style={[styles.bulletDot, { color: LENS_TEXT[lens] }]}>•</Text>
-          <Text style={[styles.body, styles.bulletText]}>{t}</Text>
+          <Text style={[styles.body, styles.bulletText]}>{curlyQuotes(t)}</Text>
         </View>
       ))}
     </View>
@@ -222,7 +225,7 @@ export function Chips({ label, items }: { label: string; items: readonly string[
       <View style={styles.chipWrap}>
         {items.map((t) => (
           <View key={t} style={styles.chip}>
-            <Text style={styles.chipText}>{t}</Text>
+            <Text style={styles.chipText}>{curlyQuotes(t)}</Text>
           </View>
         ))}
       </View>
@@ -330,7 +333,7 @@ export function Accordion({
           {now ? <Text style={styles.nowTag}>Active now</Text> : null}
           <Text style={styles.cardTitle}>{title}</Text>
           {/* Closed, the summary is whole sentences that fit; never cut mid-word by a line limit. */}
-          {subtitle ? <Text style={styles.cardSub}>{open ? subtitle : summaryLine(subtitle)}</Text> : null}
+          {subtitle ? <Text style={styles.cardSub}>{curlyQuotes(open ? subtitle : summaryLine(subtitle))}</Text> : null}
         </View>
         <Chevron open={open} style={styles.chevron} />
       </Pressable>
@@ -391,7 +394,7 @@ const styles = StyleSheet.create({
   pinnedChipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   pinnedChipTextOn: { color: colors.obsidian },
   /** The key sentence of a long passage, set apart in the guidance voice. */
-  lead: { fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 26, color: colors.parchment },
+  lead: { fontFamily: fonts.displayItalic, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 26, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   readMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   readMoreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },

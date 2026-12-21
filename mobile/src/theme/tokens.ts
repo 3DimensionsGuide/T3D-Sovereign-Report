@@ -72,6 +72,8 @@ export const fonts = {
  */
 export const guidance = {
   fontFamily: 'PlayfairDisplay_400Regular_Italic',
+  // Playfair's default figures are old-style ("20" reads as "zo" in italic); lining figures sit on the line.
+  fontVariant: ['lining-nums'] as ('lining-nums')[],
   fontSize: 17,
   lineHeight: 25,
   color: colors.parchmentMuted,

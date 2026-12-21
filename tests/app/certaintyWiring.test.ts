@@ -42,7 +42,7 @@ test('the app sends the flag and keys its cache on it', () => {
   assert.match(api, /'\/api\/app\/vehicle',\s*\{ birthTimeKnown \}/);
   // In the key as well as the request: a copy saved before a birth time was added must not be
   // served afterwards as though it had one.
-  assert.match(hook, /vehicle\|\$\{leadId\}\|\$\{birthTimeKnown \? 'time' : 'notime'\}/);
+  assert.match(hook, /vehicle\|v\$\{READING_CONTENT_VERSION\}\|\$\{leadId\}\|\$\{birthTimeKnown \? 'time' : 'notime'\}/);
   assert.match(hook, /requestVehicle\(birthTimeKnown\)/);
 });
 

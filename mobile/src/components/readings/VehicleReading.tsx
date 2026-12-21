@@ -44,6 +44,11 @@ const GROUP_LABEL: Record<string, string> = {
   Integration: 'Integration',
 };
 
+/** "personality sun" → "Personality sun"; names already capitalized stay as they are. */
+function capFirstWord(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function bridgeLine(b: Bridge): string {
   return `${b.groupA.join(' + ')}  ↔  ${b.groupB.join(' + ')}`;
 }
@@ -62,7 +67,7 @@ function BridgeBlock({ b }: { b: Bridge }) {
       {b.hangingGates.map((h) => (
         <View key={`${h.gate}-${h.partnerGate}`} style={{ gap: space.sm }}>
           <Block
-            label={`YOUR BRIDGE GATE ${h.gate}: ${h.ichingName.toUpperCase()}`}
+            label={`Your bridge gate: Gate ${h.gate}, ${h.ichingName}`}
             text={`${h.coreMeaning} It sits in your ${h.center} and pairs with Gate ${h.partnerGate} in the ${h.partnerCenter} to form ${h.channelName}.`}
           />
           <Block label="WHAT OTHERS FEEL AROUND THIS GATE" text={h.experience} />
@@ -219,7 +224,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         {data.cross.gates.map((g) => (
           <Block
             key={g.role}
-            label={`${g.role.toUpperCase()}: GATE ${g.gate}`}
+            label={`${capFirstWord(g.role)}: Gate ${g.gate}`}
             text={`${g.ichingName ? `${g.ichingName}. ` : ''}${g.coreMeaning} ${g.blurb}`}
           />
         ))}
@@ -229,7 +234,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         <>
           <SectionTitle eyebrow="YOUR ARCHETYPE" title="Godhead" note={data.godhead.mechanism} />
           <Accordion badge={data.godhead.name.slice(0, 2).toUpperCase()} title={data.godhead.name} subtitle={data.godhead.archetype}>
-            <Block label={`QUARTER OF ${data.godhead.quarter.toUpperCase()}`} text={data.godhead.quarterTheme} />
+            <Block label={`Quarter of ${data.godhead.quarter}`} text={data.godhead.quarterTheme} />
             <Block label="THE KEYNOTE" text={data.godhead.keynote} />
             <Block label="THE LIGHT" text={data.godhead.light} />
             <Block label="THE SHADOW" text={data.godhead.shadow} />
