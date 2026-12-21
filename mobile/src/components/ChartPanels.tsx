@@ -10,11 +10,12 @@ import { centerFocusInfo, centerLabel, focusSentence } from '@/lib/bodygraphFocu
 import { chartColors } from '@/charts/palette';
 import type { BodygraphData, WheelAspect, WheelBody, WheelChart, WheelPoint } from '@/charts/chartTypes';
 import { ASPECT_NAMES, ASPECT_SYMBOLS, BODY_GLYPHS, BODY_NAMES, buildWheelScene, sameContact, sameFocus, type WheelFocus } from '@/charts/wheel';
-import { Segmented } from '@/components/Segmented';
+import { select } from '@/lib/haptics';
 import type { SkyPosition } from '@/lib/api';
 import { nowContacts, nowPlanets, nowRows, zodiacShift } from '@/lib/wheelNow';
 import { SceneView } from '@/components/SceneView';
-import { placementLine, showRetro } from '@/lib/copyText';
+import { placementLine, showRetro, wholeSignHouse } from '@/lib/copyText';
+import { formatLongitude } from '@/lib/api';
 import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 
 const T = themes.chart;
@@ -54,6 +55,63 @@ function Dash({ color, dashed }: { color: string; dashed?: boolean }) {
   return <View style={[styles.dash, { borderColor: color, borderStyle: dashed ? 'dotted' : 'solid' }]} />;
 }
 
+/** One line of the wheel's key: what the aspects in it mean, then how each one is drawn. */
+function LegendRow({ kind, word, items }: { kind: SignalKind; word: string; items: { label: string; color: string; dashed?: boolean }[] }) {
+  return (
+    <View style={styles.legendRow}>
+      <View style={styles.legendWord}>
+        <SignalMarker kind={kind} size={14} />
+        <Text style={styles.legendWordText}>{word}</Text>
+      </View>
+      <View style={styles.legendItems}>
+        {items.map((it) => (
+          <View key={it.label} style={styles.keyItem}>
+            <Dash color={it.color} dashed={it.dashed} />
+            <Text style={styles.keyText}>{it.label}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * A quiet pair of choices for how the wheel is drawn. The view switch above it is the gold one;
+ * these settle for a gold outline so three gold bars do not stack over the wheel.
+ */
+function OptionChips<V extends string>({ label, options, value, onChange }: {
+  label: string;
+  options: ReadonlyArray<{ value: V; label: string }>;
+  value: V;
+  onChange: (next: V) => void;
+}) {
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.optionGroup}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={o.label}
+            onPress={() => { if (!on) { select(); onChange(o.value); } }}
+            style={[styles.optionChip, on && styles.optionChipOn]}
+          >
+            <Text numberOfLines={1} style={[styles.optionText, on && styles.optionTextOn]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A point in an aspect chip: a planet glyph, or AC / MC set small so the letters sit at the glyphs' size. */
+function PointMark({ p }: { p: string }) {
+  if (p === 'ascendant' || p === 'midheaven') return <Text style={styles.angleMark}>{pointGlyph(p)}</Text>;
+  return <>{pointGlyph(p)}</>;
+}
+
 // ───────────────────────── natal wheel ─────────────────────────
 
 const ZODIAC_OPTIONS = [
@@ -63,10 +121,10 @@ const ZODIAC_OPTIONS = [
 
 const SKY_OPTIONS = [
   { value: 'birth', label: 'Birth sky' },
-  { value: 'now', label: 'Birth + Today' },
+  { value: 'now', label: 'Birth + today' },
 ] as const;
 
-export function WheelPanel({ tropical, sidereal, sky = null }: { tropical: WheelChart; sidereal: WheelChart; sky?: SkyPosition[] | null }) {
+export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = true }: { tropical: WheelChart; sidereal: WheelChart; sky?: SkyPosition[] | null; birthTimeKnown?: boolean }) {
   const [zodiac, setZodiac] = useState<'tropical' | 'sidereal'>('tropical');
   const chart = zodiac === 'tropical' ? tropical : sidereal;
   const [focus, setFocus] = useState<WheelFocus | null>(null);
@@ -95,8 +153,10 @@ export function WheelPanel({ tropical, sidereal, sky = null }: { tropical: Wheel
 
   return (
     <View style={styles.panel}>
-      <Segmented options={ZODIAC_OPTIONS} value={zodiac} onChange={(z) => { setZodiac(z); setFocus(null); setNowFocus(null); }} compact />
-      {sky ? <Segmented options={SKY_OPTIONS} value={skyMode} onChange={(m) => { setSkyMode(m); setNowFocus(null); }} compact /> : null}
+      <View style={styles.optionRow}>
+        <OptionChips label="Zodiac" options={ZODIAC_OPTIONS} value={zodiac} onChange={(z) => { setZodiac(z); setFocus(null); setNowFocus(null); }} />
+        {sky ? <OptionChips label="Sky" options={SKY_OPTIONS} value={skyMode} onChange={(m) => { setSkyMode(m); setNowFocus(null); }} /> : null}
+      </View>
       <View style={styles.figure} onLayout={(e) => setFigureWidth(e.nativeEvent.layout.width)}>
         <SceneView scene={scene} label={label} />
         {scale > 0 ? scene.hotspots?.map((h) => (
@@ -128,7 +188,7 @@ export function WheelPanel({ tropical, sidereal, sky = null }: { tropical: Wheel
                 >
                   <SignalMarker kind={ASPECT_SIGNAL[ct.aspect]} size={14} />
                   <Text style={styles.aspectChipText}>
-                    {BODY_GLYPHS[ct.transit]} {ASPECT_SYMBOLS[ct.aspect]} {pointGlyph(ct.natal)}
+                    {BODY_GLYPHS[ct.transit]} {ASPECT_SYMBOLS[ct.aspect]} <PointMark p={ct.natal} />
                   </Text>
                 </Pressable>
               );
@@ -164,7 +224,7 @@ export function WheelPanel({ tropical, sidereal, sky = null }: { tropical: Wheel
                 >
                   <SignalMarker kind={ASPECT_SIGNAL[a.aspect]} size={14} />
                   <Text style={styles.aspectChipText}>
-                    {pointGlyph(a.a)} {ASPECT_SYMBOLS[a.aspect]} {pointGlyph(a.b)}
+                    <PointMark p={a.a} /> {ASPECT_SYMBOLS[a.aspect]} <PointMark p={a.b} />
                   </Text>
                 </Pressable>
               );
@@ -184,12 +244,10 @@ export function WheelPanel({ tropical, sidereal, sky = null }: { tropical: Wheel
         <Text style={styles.note}>Tap any planet on the wheel to learn what it means in your chart.</Text>
       )}
 
-      <View style={styles.keyRow}>
-        <KeyItem swatch={<><Dash color={chartColors.flow} /><SignalMarker kind="flow" size={14} /></>} label="Trine · flow" />
-        <KeyItem swatch={<><Dash color={chartColors.flow} dashed /><SignalMarker kind="flow" size={14} /></>} label="Sextile · flow" />
-        <KeyItem swatch={<><Dash color={chartColors.friction} /><SignalMarker kind="friction" size={14} /></>} label="Square · friction" />
-        <KeyItem swatch={<><Dash color={chartColors.friction} dashed /><SignalMarker kind="friction" size={14} /></>} label="Opposition · friction" />
-        <KeyItem swatch={<><Dash color={chartColors.conjunction} /><SignalMarker kind="neutral" size={14} /></>} label="Conjunction · neutral" />
+      <View style={styles.legend} accessibilityRole="summary">
+        <LegendRow kind="flow" word="Flow" items={[{ label: 'Trine', color: chartColors.flow }, { label: 'Sextile', color: chartColors.flow, dashed: true }]} />
+        <LegendRow kind="friction" word="Friction" items={[{ label: 'Square', color: chartColors.friction }, { label: 'Opposition', color: chartColors.friction, dashed: true }]} />
+        <LegendRow kind="neutral" word="Neutral" items={[{ label: 'Conjunction', color: chartColors.conjunction }]} />
         {today ? <KeyItem swatch={<Dot fill={chartColors.stoplight} />} label="Crimson dot · today's line meets your chart" /> : null}
       </View>
       <Text style={styles.note}>
@@ -212,12 +270,25 @@ export function WheelPanel({ tropical, sidereal, sky = null }: { tropical: Wheel
 
       <Section title="Planets and points" lens="stoplight">
         {chart.planets.map((p, i) => (
-          <TermPressable key={p.body} id={natalId(p.body)} style={[styles.row, i === chart.planets.length - 1 && styles.rowLast]} label={
+          <TermPressable key={p.body} id={natalId(p.body)} style={[styles.row, !birthTimeKnown && i === chart.planets.length - 1 && styles.rowLast]} label={
             `${BODY_NAMES[p.body]} in ${p.formatted}, house ${p.house}${showRetro(p.body, p.retrograde) ? ', retrograde' : ''}`}>
             <Text style={styles.glyph}>{BODY_GLYPHS[p.body]}</Text>
             <PlacementText name={BODY_NAMES[p.body]} placement={placementLine(p.body, p.formatted, p.house, p.retrograde)} />
           </TermPressable>
         ))}
+        {/* The angles depend on the birth time, so they are listed only when it is known. */}
+        {birthTimeKnown ? (['ascendant', 'midheaven'] as const).map((point, i) => {
+          const lon = point === 'ascendant' ? chart.ascendant : chart.midheaven;
+          const name = point === 'ascendant' ? 'Ascendant' : 'Midheaven';
+          const house = wholeSignHouse(lon, chart.ascendant);
+          const placement = `${formatLongitude(lon)} · House ${house}`;
+          return (
+            <TermPressable key={point} id={natalId(point)} style={[styles.row, i === 1 && styles.rowLast]} label={`${name} in ${formatLongitude(lon)}, house ${house}`}>
+              <Text style={[styles.glyph, styles.angleGlyph]}>{pointGlyph(point)}</Text>
+              <PlacementText name={name} placement={placement} />
+            </TermPressable>
+          );
+        }) : null}
       </Section>
 
       <Section title="Aspects" lens="stoplight">
@@ -456,6 +527,19 @@ const styles = StyleSheet.create({
   learnText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
   focusLine: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: colors.parchment },
   keyRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.sm },
+  legend: { gap: space.sm },
+  legendRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space.md, rowGap: 6 },
+  legendWord: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 96 },
+  legendWordText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
+  legendItems: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: 6 },
+  optionRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.sm },
+  optionGroup: { flexDirection: 'row', gap: 6 },
+  optionChip: { minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: T.line, backgroundColor: T.raised },
+  optionChipOn: { borderColor: colors.gold, backgroundColor: 'rgba(212,175,55,0.15)' },
+  optionText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchmentMuted },
+  optionTextOn: { color: colors.gold },
+  angleMark: { fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3 },
+  angleGlyph: { fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   keyText: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },

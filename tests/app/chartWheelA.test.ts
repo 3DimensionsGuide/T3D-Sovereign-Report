@@ -20,7 +20,7 @@ test('the term sheet fades under its Close bar once scrolled, and its group labe
 });
 
 test('planet rows put the position under the name, and the orb never splits', () => {
-  assert.equal((panels.match(/<PlacementText /g) ?? []).length, 2);
+  assert.equal((panels.match(/<PlacementText /g) ?? []).length, 3); // today, planets, angles (group B)
   assert.doesNotMatch(panels, /' ℞'/);
   assert.match(panels, /<Text style=\{styles\.orbValue\} numberOfLines=\{1\}>/);
   assert.match(panels, /orbValue: \{[^}]*flexShrink: 0/);
@@ -28,7 +28,7 @@ test('planet rows put the position under the name, and the orb never splits', ()
 
 test('no divider under the last row of a card', () => {
   assert.match(panels, /rowLast: \{ borderBottomWidth: 0 \}/);
-  assert.equal((panels.match(/&& styles\.rowLast\]/g) ?? []).length, 3);
+  assert.equal((panels.match(/&& styles\.rowLast\]/g) ?? []).length, 4); // today, planets, angles, aspects
 });
 
 test('retrograde is written as a word, and never on the North Node', () => {

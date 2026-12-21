@@ -209,7 +209,7 @@ export default function Chart() {
           {drawing.offline && drawing.data ? <OfflineNote savedAt={drawing.savedAt} /> : null}
           {drawing.data ? (
             view === 'wheel' ? (
-              <WheelPanel tropical={drawing.data.tropical} sidereal={drawing.data.sidereal} sky={skyNow.positions} />
+              <WheelPanel tropical={drawing.data.tropical} sidereal={drawing.data.sidereal} sky={skyNow.positions} birthTimeKnown={profile.birthTimeKnown} />
             ) : (
               <BodygraphPanel hd={drawing.data.humanDesign} />
             )

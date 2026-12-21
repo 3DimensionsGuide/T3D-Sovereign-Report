@@ -163,6 +163,13 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
                   </Text>
                   <Text accessibilityRole="header" style={styles.title}>{entry.title}</Text>
                   <Text style={styles.summary}>{entry.summary}</Text>
+                  {/* Your own placement comes before the general explanation. */}
+                  {entry.yours ? (
+                    <AccentView style={[styles.yours, { borderLeftColor: accent }]}>
+                      <Text style={styles.yoursLabel}>In your chart</Text>
+                      <Text style={styles.body}>{entry.yours}</Text>
+                    </AccentView>
+                  ) : null}
                   <TermPicture id={entry.id} />
                   {entry.body.map((p) => (
                     <Text key={p} style={styles.body}>{p}</Text>
@@ -185,12 +192,6 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
                     >
                       <Text style={styles.browseText}>See what Premium includes</Text>
                     </Pressable>
-                  ) : null}
-                  {entry.yours ? (
-                    <AccentView style={[styles.yours, { borderLeftColor: accent }]}>
-                      <Text style={styles.yoursLabel}>In your chart</Text>
-                      <Text style={styles.body}>{entry.yours}</Text>
-                    </AccentView>
                   ) : null}
                   {entry.relatedEntries.length ? (
                     <View style={styles.related}>
@@ -323,8 +324,6 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.md,
     borderLeftWidth: 4,
-    borderWidth: 1,
-    borderColor: colors.goldEdge,
     backgroundColor: colors.surfaceRaised,
   },
   locked: {

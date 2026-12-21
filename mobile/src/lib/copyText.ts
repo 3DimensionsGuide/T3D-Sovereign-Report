@@ -152,3 +152,9 @@ export function showRetro(body: string, retrograde: boolean | undefined): boolea
 export function placementLine(body: string, formatted: string, house: number, retrograde: boolean | undefined): string {
   return `${formatted} · House ${house}${showRetro(body, retrograde) ? ' · retrograde' : ''}`;
 }
+
+/** Whole-sign house of a longitude: the rising sign is house 1, the next sign house 2, and so on. */
+export function wholeSignHouse(longitude: number, ascendant: number): number {
+  const sign = (l: number) => Math.floor((((l % 360) + 360) % 360) / 30);
+  return ((sign(longitude) - sign(ascendant) + 12) % 12) + 1;
+}
