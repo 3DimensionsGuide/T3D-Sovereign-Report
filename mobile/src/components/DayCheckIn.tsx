@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Pressable } from '@/components/Pressable';
 import { select } from '@/lib/haptics';
-import { FEELINGS, FEELING_GLYPH, FEELING_WORD, type DayContext, type Feeling } from '@/lib/dayLog';
+import { FEELINGS, FEELING_WORD, type DayContext, type Feeling } from '@/lib/dayLog';
+import { FeelingMark } from '@/components/FeelingMark';
 import { useDayLogStore } from '@/store/useDayLogStore';
 import { Glass } from '@/components/Glass';
 import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
@@ -39,7 +40,7 @@ export function DayCheckIn({ date, ctx }: { date: string; ctx: DayContext }) {
               onPress={() => choose(f)}
               style={({ pressed }) => [styles.choice, on && styles.choiceOn, pressed && { opacity: 0.8 }]}
             >
-              <Text style={[styles.glyph, on && styles.onText]}>{FEELING_GLYPH[f]}</Text>
+              <FeelingMark feeling={f} color={on ? colors.obsidian : colors.gold} />
               <Text style={[styles.word, on && styles.onText]}>{FEELING_WORD[f]}</Text>
             </Pressable>
           );
@@ -69,10 +70,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, marginTop: 4 },
   choice: {
     flex: 1, minHeight: 64, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.hairline,
-    alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: colors.obsidian,
+    alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.obsidian,
   },
   choiceOn: { backgroundColor: colors.gold, borderColor: colors.gold },
-  glyph: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.gold },
   word: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   onText: { color: colors.obsidian },
   link: { minHeight: TOUCH, justifyContent: 'center' },

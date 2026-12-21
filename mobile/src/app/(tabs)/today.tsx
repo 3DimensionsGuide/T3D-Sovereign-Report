@@ -8,6 +8,7 @@ import { Screen } from '@/components/Screen';
 import { Fold } from '@/components/Fold';
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
+import { animateLayout } from '@/lib/motion';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { DayNumerologyCard } from '@/components/DayNumerologyCard';
 import {
@@ -24,7 +25,6 @@ import { JourneyCard } from '@/components/JourneyCard';
 import { DayCheckIn } from '@/components/DayCheckIn';
 import { useCoachStore } from '@/store/useCoachStore';
 import { aspectWord, bodyName, natalName } from '@/lib/skyText';
-import { Term } from '@/components/Explain';
 import { TimeNote } from '@/components/TimeNote';
 import { HowToUseToday, TriadTodayCard } from '@/components/TriadTodayCard';
 import { firstSentence } from '@/lib/copyText';
@@ -42,7 +42,6 @@ import { select } from '@/lib/haptics';
 import { SIGNAL_COLOR, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
 import type { TriadToday } from '@/lib/triadTypes';
 import { TransitSheet } from '@/components/TransitSheet';
-import { aspectId, natalId, planetId } from '@/lib/termIds';
 import { PremiumGate } from '@/components/PremiumGate';
 import { isTimingLocked } from '@/lib/premiumGates';
 import { usePremium } from '@/lib/usePremium';
@@ -95,18 +94,15 @@ function TransitRow({
     >
       <View style={styles.transitHead}>
         {number ? <NumberBadge n={number} nature={hit.nature} /> : null}
-        <Text style={[styles.transitPhrase, styles.flexText]}>
-        <Term id={planetId(hit.transiting)}>{bodyName(hit.transiting)}</Term>{' '}
-        <Term id={aspectId(hit.aspect)}>{aspectWord(hit.aspect)}</Term> your{' '}
-        <Term id={natalId(hit.natal)}>{natalName(hit.natal)}</Term>
-        </Text>
+        {/* Plain words: the whole card opens the sheet, and the sheet has "Learn the terms" for each word. */}
+        <Text style={[styles.transitPhrase, styles.flexText]}>{phrase}</Text>
+        <Text style={styles.transitChevron} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">›</Text>
       </View>
       <Text style={styles.transitDetail}>{detail}</Text>
       <View style={styles.transitNatureRow}>
         <SignalMarker kind={NATURE_KIND[hit.nature]} size={14} />
         <Text style={styles.transitNature}>{TIMING_LABEL[NATURE_KIND[hit.nature]]}</Text>
       </View>
-      <Text style={styles.transitMore}>Tap for the full meaning ›</Text>
     </Pressable>
   );
 }
@@ -209,12 +205,17 @@ export default function Today() {
   // A different day starts with the short list again.
   useEffect(() => setAllTransits(false), [viewDate, liveDate]);
 
+  // The day picker: wheels open under the date bar and the day changes on Done, not on every turn of the wheel.
+  const [picking, setPicking] = useState(false);
+  const [pending, setPending] = useState<Date | null>(null);
+
   const goTo = useCallback((date: Date) => {
     if (date < MIN_DATE || date > MAX_DATE) return;
     setViewDate(sameDay(date, new Date()) ? null : noonOf(date));
   }, []);
 
   const step = useCallback((days: number) => {
+    setPicking(false);
     const base = viewDate ?? new Date();
     const next = new Date(base.getFullYear(), base.getMonth(), base.getDate() + days, 12, 0, 0);
     goTo(next);
@@ -312,18 +313,21 @@ export default function Today() {
           >
             <Text style={styles.stepText}>‹</Text>
           </Pressable>
-          <View style={styles.pickerWrap}>
-            <DateTimePicker
-              value={shown}
-              mode="date"
-              display="compact"
-              themeVariant="dark"
-              minimumDate={MIN_DATE}
-              maximumDate={MAX_DATE}
-              onValueChange={(_event: unknown, value: Date) => goTo(value)}
-              accessibilityLabel="Jump to a date"
-            />
-          </View>
+          {/* The date is already the page title, so this button says what it does instead of repeating it. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={picking ? 'Done, show this day' : 'Choose a day'}
+            accessibilityState={{ expanded: picking }}
+            onPress={() => {
+              animateLayout();
+              if (picking && pending) goTo(pending);
+              setPending(picking ? null : shown);
+              setPicking(!picking);
+            }}
+            style={({ pressed }) => [styles.pickBtn, picking && styles.pickBtnOpen, pressed && { opacity: 0.8 }]}
+          >
+            <Text style={styles.pickText}>{picking ? 'Done' : 'Choose a day'}</Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Next day"
@@ -333,6 +337,18 @@ export default function Today() {
             <Text style={styles.stepText}>›</Text>
           </Pressable>
         </View>
+        {picking ? (
+          <DateTimePicker
+            value={pending ?? shown}
+            mode="date"
+            display="spinner"
+            themeVariant="dark"
+            minimumDate={MIN_DATE}
+            maximumDate={MAX_DATE}
+            onValueChange={(_event: unknown, value: Date) => setPending(value)}
+            accessibilityLabel="Choose a day"
+          />
+        ) : null}
         {!isToday ? (
           <GoldButton label="Back to today" variant="ghost" onPress={() => setViewDate(null)} />
         ) : null}
@@ -550,7 +566,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center',
   },
   stepText: { fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 32, color: colors.gold },
-  pickerWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 52 },
+  pickBtn: {
+    flex: 1, minHeight: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md,
+  },
+  pickBtnOpen: { borderColor: colors.gold },
+  pickText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.gold },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
@@ -582,6 +603,6 @@ const styles = StyleSheet.create({
   transitHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   transitPhrase: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   transitDetail: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
-  transitMore: { ...labelStyle, color: colors.parchmentMuted, marginTop: 2 },
+  transitChevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.gold },
   transitNature: { ...labelStyle, color: colors.parchment },
 });

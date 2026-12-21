@@ -28,16 +28,17 @@ interface Key {
   purple: number;
 }
 
+// The sun rides high, above the page title, so it never sits behind the words.
 // The sun's pool moves from the east edge (cx near 90) at dawn to the west edge (cx near 10) at dusk.
 const KEYS: Key[] = [
   { hour: 0, color: colors.purple, opacity: 0, cx: 50, stars: 1, sun: 0, sunY: 150, purple: 1 },
-  { hour: 5, color: colors.vehicle, opacity: 0.1, cx: 95, stars: 0.7, sun: 0, sunY: 150, purple: 1 },
-  { hour: 6.5, color: colors.vehicle, opacity: 0.32, cx: 88, stars: 0.2, sun: 0.7, sunY: 130, purple: 0.75 },
-  { hour: 9, color: colors.sun, opacity: 0.3, cx: 70, stars: 0, sun: 1, sunY: 96, purple: 0.45 },
-  { hour: 12, color: colors.sun, opacity: 0.28, cx: 50, stars: 0, sun: 1, sunY: 78, purple: 0.4 },
-  { hour: 15.5, color: colors.vehicle, opacity: 0.28, cx: 30, stars: 0, sun: 1, sunY: 100, purple: 0.45 },
-  { hour: 18, color: colors.stoplight, opacity: 0.3, cx: 12, stars: 0.2, sun: 0.7, sunY: 132, purple: 0.75 },
-  { hour: 20, color: colors.stoplight, opacity: 0.12, cx: 25, stars: 0.65, sun: 0, sunY: 150, purple: 1 },
+  { hour: 5, color: colors.vehicle, opacity: 0.1, cx: 95, stars: 0.7, sun: 0, sunY: 110, purple: 1 },
+  { hour: 6.5, color: colors.vehicle, opacity: 0.32, cx: 88, stars: 0.2, sun: 0.7, sunY: 76, purple: 0.75 },
+  { hour: 9, color: colors.sun, opacity: 0.3, cx: 70, stars: 0, sun: 1, sunY: 54, purple: 0.45 },
+  { hour: 12, color: colors.sun, opacity: 0.28, cx: 50, stars: 0, sun: 1, sunY: 44, purple: 0.4 },
+  { hour: 15.5, color: colors.vehicle, opacity: 0.28, cx: 30, stars: 0, sun: 1, sunY: 56, purple: 0.45 },
+  { hour: 18, color: colors.stoplight, opacity: 0.3, cx: 12, stars: 0.2, sun: 0.7, sunY: 78, purple: 0.75 },
+  { hour: 20, color: colors.stoplight, opacity: 0.12, cx: 25, stars: 0.65, sun: 0, sunY: 110, purple: 1 },
   { hour: 22, color: colors.purple, opacity: 0, cx: 50, stars: 1, sun: 0, sunY: 150, purple: 1 },
   { hour: 24, color: colors.purple, opacity: 0, cx: 50, stars: 1, sun: 0, sunY: 150, purple: 1 },
 ];

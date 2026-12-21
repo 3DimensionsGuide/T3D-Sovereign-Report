@@ -153,8 +153,8 @@ export function SkySun({ color, width, sun }: { color: string; width: number; su
             opacity={0.55}
           />
         ))}
-        <Circle cx={x} cy={sun.y} r={26} fill={color} opacity={0.5} />
-        <Circle cx={x} cy={sun.y} r={18} fill={color} opacity={0.75} />
+        <Circle cx={x} cy={sun.y} r={26} fill={color} opacity={0.4} />
+        <Circle cx={x} cy={sun.y} r={18} fill={color} opacity={0.6} />
       </Svg>
     </Animated.View>
   );

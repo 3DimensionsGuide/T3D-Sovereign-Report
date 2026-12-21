@@ -46,7 +46,8 @@ export function SkyTally({ today, bare = false }: { today: TodayResult; bare?: b
     <View style={[styles.tally, bare && styles.tallyBare]} accessible accessibilityLabel={`In the sky: ${flow} Go, ${friction} Pause, ${retro} retrograde.`}>
         <View style={styles.tallyItem}><SignalMarker kind="flow" size={14} /><Text style={styles.tallyText}>{flow} Go</Text></View>
         <View style={styles.tallyItem}><SignalMarker kind="friction" size={14} /><Text style={styles.tallyText}>{friction} Pause</Text></View>
-        <View style={styles.tallyItem}><SignalMarker kind="caution" size={14} /><Text style={styles.tallyText}>{retro} retrograde</Text></View>
+        {/* Retrograde is not a timing signal, so it gets its own mark, not the Slow hexagon. */}
+        <View style={styles.tallyItem}><Text style={styles.retroGlyph}>℞</Text><Text style={styles.tallyText}>{retro} retrograde</Text></View>
       </View>
   );
 }
@@ -99,4 +100,5 @@ const styles = StyleSheet.create({
   tallyBare: { borderTopWidth: 0, paddingTop: 0 },
   tallyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tallyText: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
+  retroGlyph: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
 });

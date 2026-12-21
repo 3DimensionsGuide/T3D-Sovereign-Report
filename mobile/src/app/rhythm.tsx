@@ -3,10 +3,11 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable } from '@/components/Pressable';
 import {
-  FEELINGS, FEELING_GLYPH, FEELING_WORD, MIN_FOR_PATTERNS, daysToPatterns, findPatterns, monthlyCounts,
+  FEELINGS, FEELING_WORD, MIN_FOR_PATTERNS, daysToPatterns, findPatterns, monthlyCounts,
   recentEntries, weeklyRecap,
 } from '@/lib/dayLog';
 import { useLocalDate } from '@/lib/useLocalDate';
+import { FeelingMark } from '@/components/FeelingMark';
 import { useDayLogStore } from '@/store/useDayLogStore';
 import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
@@ -54,16 +55,21 @@ export default function Rhythm() {
                   style={styles.day}
                 >
                   <Text style={styles.dayLetter}>{weekdayLetter(date)}</Text>
-                  <Text style={[styles.dayGlyph, !entry && { color: colors.parchmentMuted }]}>{entry ? FEELING_GLYPH[entry.feeling] : '·'}</Text>
+                  {entry ? <FeelingMark feeling={entry.feeling} /> : <Text style={[styles.dayGlyph, { color: colors.parchmentMuted }]}>·</Text>}
                 </View>
               ))}
             </View>
             <Text style={styles.body}>
               {week.kind === 'week' ? week.line : `Log at least 3 days in a week to see its summary. You have ${loggedRecent} so far.`}
             </Text>
-            <Text style={styles.legend}>
-              {FEELINGS.map((f) => `${FEELING_GLYPH[f]} ${FEELING_WORD[f]}`).join('   ')}
-            </Text>
+            <View style={styles.legendRow}>
+              {FEELINGS.map((f) => (
+                <View key={f} style={styles.legendItem}>
+                  <FeelingMark feeling={f} size={14} />
+                  <Text style={styles.legend}>{FEELING_WORD[f]}</Text>
+                </View>
+              ))}
+            </View>
           </View>
 
           <View style={styles.card}>
@@ -125,6 +131,8 @@ const styles = StyleSheet.create({
   dayLetter: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   dayGlyph: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.gold },
   legend: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
+  legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pattern: { gap: 2, paddingTop: 4 },
   patternLead: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
 });
