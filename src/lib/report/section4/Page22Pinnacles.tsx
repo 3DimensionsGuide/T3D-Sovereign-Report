@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { ChartPlate, PLATE_FAINT, PLATE_INK, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { PINNACLE_THEMES } from './road-content';
 import type { ReportData } from '../tokens';
@@ -22,24 +22,26 @@ const S = StyleSheet.create({
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // ── Horizontal road map ────────────────────────────────────────────────────
-  roadMapContainer: { flexDirection: 'row', gap: 0, marginBottom: 24 },
+  roadMapContainer: { flexDirection: 'row', gap: 0, alignSelf: 'stretch' },
+  plateWrap: { marginBottom: 24 },
 
   // Each phase block
+  // On the dark plate, as in the free sample: graphite cells, ivory numbers, the current one lit in emerald.
   phaseBlock: {
     flex: 1,
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)',
+    borderWidth: 0.6, borderColor: '#3A3833', backgroundColor: '#1B1A1D', borderRadius: 3,
     padding: 12, gap: 5,
   },
   phaseBlockCurrent: {
     flex: 1,
-    borderWidth: 1.5, borderColor: C.emerald, borderStyle: 'solid',
+    borderWidth: 1.4, borderColor: '#2FA866', borderStyle: 'solid', borderRadius: 3,
     padding: 12, gap: 5,
-    backgroundColor: '#EFF5EF',
+    backgroundColor: '#12261B',
   },
   phaseBlockDim: {
     flex: 1,
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.08)',
-    padding: 12, gap: 5, opacity: 0.55,
+    borderWidth: 0.6, borderColor: '#2E2D2A', backgroundColor: '#18171A', borderRadius: 3,
+    padding: 12, gap: 5, opacity: 0.6,
   },
 
   // Phase connector (arrow between blocks)
@@ -47,21 +49,21 @@ const S = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
     paddingHorizontal: 2, flexShrink: 0,
   },
-  phaseArrow: { fontFamily: F.sans, fontSize: 8, color: C.parchmentFaint },
+  phaseArrow: { fontFamily: F.sans, fontSize: 8, color: PLATE_FAINT },
 
   phaseLabel: { fontFamily: F.sans, fontSize: 6, fontWeight: 500, letterSpacing: 1.8, textTransform: 'uppercase' },
-  phaseLabelCurrent: { fontFamily: F.sans, fontSize: 6, fontWeight: 500, letterSpacing: 1.8, textTransform: 'uppercase', color: C.emerald },
-  phaseNumber: { fontFamily: F.display, fontSize: 26, fontWeight: 700, color: C.base, lineHeight: 1.0 },
-  phaseNumberCurrent: { fontFamily: F.display, fontSize: 26, fontWeight: 700, color: C.emerald, lineHeight: 1.0 },
-  phaseAges: { fontFamily: F.sans, fontSize: 7, fontWeight: 400, color: C.parchmentFaint, letterSpacing: 0.5 },
-  phaseName: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 400, color: C.base, lineHeight: 1.3 },
+  phaseLabelCurrent: { fontFamily: F.sans, fontSize: 6, fontWeight: 500, letterSpacing: 1.8, textTransform: 'uppercase', color: '#5BD08F' },
+  phaseNumber: { fontFamily: F.display, fontSize: 26, fontWeight: 700, color: PLATE_INK, lineHeight: 1.15, marginBottom: 3 },
+  phaseNumberCurrent: { fontFamily: F.display, fontSize: 26, fontWeight: 700, color: '#5BD08F', lineHeight: 1.15, marginBottom: 3 },
+  phaseAges: { fontFamily: F.sans, fontSize: 7, fontWeight: 400, color: PLATE_FAINT, letterSpacing: 0.5 },
+  phaseName: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 400, color: PLATE_INK, lineHeight: 1.3 },
 
   // Current indicator
   currentBadge: {
-    backgroundColor: C.emerald, paddingHorizontal: 6, paddingVertical: 3,
+    backgroundColor: '#2FA866', paddingHorizontal: 6, paddingVertical: 3,
     alignSelf: 'flex-start', marginTop: 2,
   },
-  currentBadgeText: { fontFamily: F.sans, fontSize: 5.5, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchment },
+  currentBadgeText: { fontFamily: F.sans, fontSize: 5.5, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase', color: '#0E0D10' },
 
   // ── Current pinnacle detail ────────────────────────────────────────────────
   currentDetail: {
@@ -111,7 +113,9 @@ export default function Page22Pinnacles({ data }: Props) {
         </Text>
         <View style={S.headingRule} />
 
-        {/* Horizontal road map */}
+        {/* Horizontal road map, on a dark plate like the other hero charts */}
+        <View style={S.plateWrap}>
+        <ChartPlate padding={14}>
         <View style={S.roadMapContainer}>
           {pinnacles.map((p, i) => {
             const isCurrent = i === currentIdx;
@@ -119,7 +123,7 @@ export default function Page22Pinnacles({ data }: Props) {
             const blockStyle = isCurrent ? S.phaseBlockCurrent : isPast ? S.phaseBlockDim : S.phaseBlock;
             const numStyle = isCurrent ? S.phaseNumberCurrent : S.phaseNumber;
             const labelStyle = isCurrent ? S.phaseLabelCurrent : S.phaseLabel;
-            const labelColor = isCurrent ? C.emerald : isPast ? C.parchmentFaint : C.parchmentFaint;
+            const labelColor = isCurrent ? '#5BD08F' : PLATE_FAINT;
 
             const ageRange = p.endAge
               ? `Ages ${p.startAge}–${p.endAge}`
@@ -150,6 +154,8 @@ export default function Page22Pinnacles({ data }: Props) {
               </React.Fragment>
             );
           })}
+        </View>
+        </ChartPlate>
         </View>
 
         {/* Current pinnacle detail */}

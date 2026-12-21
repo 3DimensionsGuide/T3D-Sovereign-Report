@@ -64,3 +64,9 @@ test('the Advanced report\'s openers follow the same grammar, and the Integratio
   const integration = read('src/lib/report/advanced/synthesis/Page01Divider.tsx');
   assert.match(integration, /<TriadSeal size=\{190\} \/>/);
 });
+
+test('the Base report\'s Pinnacles page sets its road map on the same dark plate as the free sample', () => {
+  const s = read('src/lib/report/section4/Page22Pinnacles.tsx');
+  assert.match(s, /<ChartPlate padding=\{14\}>/);
+  assert.match(s, /backgroundColor: '#12261B'/, 'the current Pinnacle is lit in emerald on the plate');
+});
