@@ -1,5 +1,4 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { AccentView } from '@/components/AccentView';
 import { GoldButton } from '@/components/GoldButton';
 import { InviteCard } from '@/components/InviteCard';
 import { LENS_TEXT, LensLabel } from '@/components/Lens';
@@ -14,26 +13,25 @@ const T = themes.practice;
 export function TribeIntro({ onAdd }: { onAdd: () => void }) {
   return (
     <View style={{ gap: space.md }}>
+      {/* One card: the question, what you will see in a minute, and the three things it reads, so the button is on
+          the first screen. */}
       <View style={styles.hero}>
         <Text style={styles.eyebrow}>My Tribe</Text>
         <Text accessibilityRole="header" style={styles.heroTitle}>Why do some people feel easy, and others do not?</Text>
-        <Text style={styles.body}>
-          Add a friend or someone you are seeing. In a minute you will see how your design fits with theirs, so you know how to
-          ask, when to move and what to watch for.
-        </Text>
+        <Text style={styles.body}>Add someone and in a minute you will see how your designs fit:</Text>
+        <View style={styles.benefitRow}>
+          <LensLabel lens="vehicle">How you ask</LensLabel>
+          <Text style={styles.small}>Bringing a plan or a question so you both feel heard.</Text>
+        </View>
+        <View style={styles.benefitRow}>
+          <LensLabel lens="road">Where you line up</LensLabel>
+          <Text style={styles.small}>Where your paths meet, and where your pace differs this year.</Text>
+        </View>
+        <View style={styles.benefitRow}>
+          <LensLabel lens="stoplight">Where you spark</LensLabel>
+          <Text style={styles.small}>Where your skies fit, soften or clash, strongest first.</Text>
+        </View>
       </View>
-      <AccentView style={[styles.benefit, { borderLeftColor: colors.vehicle }]}>
-        <LensLabel lens="vehicle">How you ask</LensLabel>
-        <Text style={styles.body}>How to bring a plan or a question to each other so you both feel heard.</Text>
-      </AccentView>
-      <AccentView style={[styles.benefit, { borderLeftColor: colors.road }]}>
-        <LensLabel lens="road">Where you line up</LensLabel>
-        <Text style={styles.body}>Where your paths meet, and where your pace differs this year.</Text>
-      </AccentView>
-      <AccentView style={[styles.benefit, { borderLeftColor: colors.stoplight }]}>
-        <LensLabel lens="stoplight">Where you spark</LensLabel>
-        <Text style={styles.body}>Where your skies fit, soften or clash, strongest first.</Text>
-      </AccentView>
       <GoldButton label="Add your first person" onPress={onAdd} />
       <Text style={styles.small}>Their birth details stay on this phone. Nothing about them is saved on our server.</Text>
     </View>
@@ -92,8 +90,8 @@ export function TribeList({ people, onOpen, onAdd }: { people: TribeMember[]; on
 const styles = StyleSheet.create({
   hero: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 12 },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  heroTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
-  benefit: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, borderLeftWidth: 4, padding: space.lg, gap: 6 },
+  heroTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  benefitRow: { gap: 2, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   groupTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 27, color: colors.parchment, paddingTop: space.xs },

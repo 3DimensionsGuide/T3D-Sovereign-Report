@@ -182,8 +182,8 @@ export function SevenDay({ data }: { data: PracticeData }) {
         <Text style={styles.eyebrow}>{data.type ? `${data.type} · 7 days` : '7 days'}</Text>
         <Text accessibilityRole="header" style={styles.title}>{data.experiment.title}</Text>
         <Premise text={data.experiment.premise} />
-        {/* Said once here. That notes stay on the phone is said once, under the page title. */}
-        <Text style={styles.small}>Three short check-ins a day: morning, midday and evening.</Text>
+        {/* Said once here, where the writing happens. */}
+        <Text style={styles.small}>Three short check-ins a day: morning, midday and evening. Your notes stay on this phone.</Text>
         <GoldButton label="Begin day 1" onPress={() => start(today)} />
       </View>
     );

@@ -39,15 +39,18 @@ test('a screen reader hears each check and its lamp', () => {
   );
 });
 
-test('Practice opens on the week, says what each part does, and closes a day with a moment', () => {
+test('Practice opens on the week, each view\'s own card says what it does, and a day closes with a moment', () => {
   const practice = read('mobile/src/app/(tabs)/practice.tsx');
   assert.match(practice, /useState<Mode>\('week'\)/);
   assert.match(practice, /value: 'week', label: 'My week'/);
-  assert.match(practice, /EXPLAIN\[mode\]/);
+  // No line under the tabs: it repeated the card below it in every view.
+  assert.doesNotMatch(practice, /EXPLAIN/);
   const week = read('mobile/src/components/practice/SevenDay.tsx');
   assert.match(week, /Day \$\{day\} complete/);
   assert.match(week, /isReduceMotionEnabled/);
   const decide = read('mobile/src/components/practice/DecideFlow.tsx');
-  assert.match(decide, /Three checks, in this order/);
+  // The numbered steps show the order, so no label says it again.
+  assert.doesNotMatch(decide, /Three checks, in this order/);
+  assert.match(read('mobile/src/components/practice/CheckLamps.tsx'), /`Step \$\{i \+ 1\}`/);
   assert.match(decide, /VERDICT_LAMP\[verdict\]/);
 });

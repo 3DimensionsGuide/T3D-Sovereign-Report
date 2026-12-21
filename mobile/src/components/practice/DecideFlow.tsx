@@ -40,7 +40,7 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
         <Text accessibilityRole="header" style={styles.title}>What are you deciding?</Text>
         <Text style={styles.body}>{data.decide.intro}</Text>
         <Text style={styles.pace}>{data.decide.pace}</Text>
-        <Text style={styles.eyebrow}>Three checks, in this order</Text>
+        {/* The card above says "three checks in this order"; the numbered steps show it, so no label repeats it. */}
         <CheckLamps steps={steps} answers={{}} current={-1} />
         <Field
           label="The decision"
@@ -51,7 +51,7 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
           returnKeyType="done"
         />
         <GoldButton label="Start the checks" disabled={text.trim().length < 3} onPress={() => setStepIndex(0)} />
-        {text.trim().length < 3 ? <Text style={styles.hint}>Write your decision above to begin.</Text> : null}
+        <Text style={styles.hint}>{text.trim().length < 3 ? 'Write your decision above to begin. ' : ''}It stays on this phone.</Text>
       </View>
     );
   }

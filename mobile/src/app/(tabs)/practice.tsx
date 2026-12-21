@@ -23,14 +23,6 @@ const OPTIONS = [
   { value: 'together', label: 'Together' },
 ] as const;
 
-/** The line under the tabs. My week has none: its card already says what the week is. */
-const EXPLAIN: Record<Mode, string | null> = {
-  week: null,
-  decide: 'Run one decision through three checks: Authority, Road, Stoplight.',
-  log: 'Your saved decisions, and how each one turned out.',
-  together: 'Add friends and romantic interests, and see how you fit with each of them.',
-};
-
 export default function Practice() {
   const chart = useT3DStore((s) => s.chart);
   const { data, error, loading, retry, offline, savedAt, refresh, refreshing } = usePractice(chart?.leadId);
@@ -42,13 +34,14 @@ export default function Practice() {
       <View style={styles.head}>
         <Text style={styles.eyebrow}>Put it to work</Text>
         <Text accessibilityRole="header" style={styles.title}>Practice</Text>
-        <Text style={guidance}>Decide through your design. Everything you write stays on this phone.</Text>
+        {/* One line, so the first card starts higher. Each view says where its notes are kept, at the point of writing. */}
+        <Text style={guidance}>Decide through your design.</Text>
       </View>
       {!premium ? (
         <PremiumGate title="The Practice tab" detail="Daily practices that put your Strategy and timing to work: a seven-day experiment, a three-check decision flow, your history, and deciding together." />
       ) : null}
       {premium ? <Segmented options={OPTIONS} value={mode} onChange={setMode} /> : null}
-      {premium && EXPLAIN[mode] ? <Text style={styles.explain}>{EXPLAIN[mode]}</Text> : null}
+      {/* No line under the tabs: each view's own card says what it is. */}
       {premium && mode === 'together' ? <Together /> : null}
       {premium && mode !== 'together' ? (
       <ReadingStatus loading={loading} error={error} hasData={!!data} loadingText="Loading your practice…" onRetry={retry} offline={offline} savedAt={savedAt}>
@@ -72,6 +65,5 @@ const styles = StyleSheet.create({
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   head: { gap: 6, paddingTop: space.lg, paddingBottom: space.sm },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
-  explain: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
 });
