@@ -158,3 +158,13 @@ export function wholeSignHouse(longitude: number, ascendant: number): number {
   const sign = (l: number) => Math.floor((((l % 360) + 360) % 360) / 30);
   return ((sign(longitude) - sign(ascendant) + 12) % 12) + 1;
 }
+
+/** Aspects as they are said aloud: "Sun opposite Moon", "Uranus conjunct Neptune". */
+export const ASPECT_VERB: Record<'conjunction' | 'sextile' | 'square' | 'trine' | 'opposition', string> = {
+  conjunction: 'conjunct', sextile: 'sextile', square: 'square', trine: 'trine', opposition: 'opposite',
+};
+
+/** A related-term chip's label. House chips say "House 2", not the house's full title. */
+export function chipTitle(id: string, title: string): string {
+  return /^astro:house:\d+$/.test(id) ? title.split(':')[0]!.trim() : title;
+}

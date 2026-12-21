@@ -165,7 +165,7 @@ const ASPECTS: [string, string, string, string, string][] = [
   ['opposition', 'Opposition', '180°', 'Two points facing each other across the chart.', 'An opposition pulls in two directions and asks for balance and awareness of both sides. T3D marks it as friction.'],
 ];
 for (const [key, name, angle, summary, body] of ASPECTS) {
-  add(`astro:aspect:${key}`, 'Astrology', name, `${angle} · ${summary}`, [body, `The exact angle is ${angle}. T3D counts a contact as active within 3° and as peak within 1°.`, 'Flow and friction are descriptions of the weather, not scores. Neither one is good or bad.'], ['astro:orb', 'astro:transit']);
+  add(`astro:aspect:${key}`, 'Astrology', name, `${angle} · ${summary}`, [body, 'In your birth chart, T3D lists aspects within 3° and marks those within 1° as tight. In today’s sky, a contact is active within 3° and at its peak within 1°.', 'Flow and friction are descriptions of the weather, not scores. Neither one is good or bad.'], ['astro:orb', 'astro:transit']);
 }
 
 // Astrology terms

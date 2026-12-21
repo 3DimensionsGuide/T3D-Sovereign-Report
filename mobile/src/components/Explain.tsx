@@ -16,6 +16,7 @@ import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens'
 
 import { AccentView } from '@/components/AccentView';
 import { BarFade } from '@/components/BarFade';
+import { chipTitle } from '@/lib/copyText';
 import { SceneView } from '@/components/SceneView';
 import { termDrawing } from '@/charts/termDrawings';
 export const GROUP_ACCENT: Record<GlossaryGroup, string> = {
@@ -205,7 +206,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
                             onPress={() => goTo(r.id)}
                             style={styles.chip}
                           >
-                            <Text style={styles.chipText}>{r.title}</Text>
+                            <Text style={styles.chipText}>{chipTitle(r.id, r.title)}</Text>
                           </Pressable>
                         ))}
                       </View>

@@ -224,7 +224,7 @@ export default function Chart() {
       <FadeIn delay={400}>
         <View style={styles.actions}>
           <GoldButton label="Share your T3D card" onPress={() => router.push('/share-card' as Href)} />
-          <GoldButton label="Glossary · tap any term" variant="ghost" onPress={() => router.push('/glossary')} />
+          <GoldButton label="Browse all terms" variant="ghost" onPress={() => router.push('/glossary')} />
         </View>
       </FadeIn>
     </Screen>
