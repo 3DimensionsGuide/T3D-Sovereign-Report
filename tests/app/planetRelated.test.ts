@@ -24,7 +24,7 @@ test('aspect chips follow the tightest contacts, not a fixed conjunction', () =>
   const ids = sun.relatedEntries.map((r) => r.id);
   assert.ok(ids.includes('astro:aspect:trine'));
   assert.ok(!ids.includes('astro:aspect:conjunction'));
-  assert.match(sun.yours ?? '', /closest aspect is a square to Moon/);
+  assert.match(sun.yours ?? '', /closest aspect is a square to your Moon/);
   const moon = buildEntry('astro:planet:moon', ctx)!.relatedEntries.map((r) => r.id);
   assert.ok(moon.includes('astro:aspect:square'));
 });

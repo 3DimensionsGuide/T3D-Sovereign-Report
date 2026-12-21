@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { TriadLoader } from '@/components/TriadLoader';
+import { sentences } from '@/lib/copyText';
 import { BarFade } from '@/components/BarFade';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LENS_TEXT, SignalMarker, TIMING_LABEL } from '@/components/Lens';
@@ -52,6 +53,18 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
  * the person's chart it moves through, how long it stays, and the contacts it makes to their chart today.
  * Pass null to hide it.
  */
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "the Sun" and "the Moon" take an article in a sentence; the planets do not. */
+function inSentence(name: string): string {
+  return name === 'Sun' || name === 'Moon' ? `the ${name}` : name;
+}
+
+/** The planet entry's own line about how long it stays in a sign, dropped here because "How long it stays" says it. */
+function withoutPace(paragraph: string): string {
+  return sentences(paragraph).filter((s) => !/\bper sign\b/.test(s)).join(' ');
+}
+
 export function PlanetSheet({
   mark, today, onClose, onSelectTransit,
 }: {
@@ -105,10 +118,10 @@ export function PlanetSheet({
                 {planet ? (
                   <>
                     <Text style={styles.strong}>{planet.summary}</Text>
-                    {planet.locked ? null : planet.body.slice(0, 1).map((p) => <Text key={p} style={styles.body}>{p}</Text>)}
+                    {planet.locked ? null : planet.body.slice(0, 1).map(withoutPace).filter(Boolean).map((p) => <Text key={p} style={styles.body}>{p}</Text>)}
                   </>
                 ) : <TriadLoader />}
-                <Pressable accessibilityRole="button" accessibilityLabel={`More about ${mark.name}`} onPress={() => learn(planetId(mark.body))} style={styles.linkRow}><Text style={styles.link}>{`More about ${mark.name}`}</Text></Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={`More about ${inSentence(mark.name)}`} onPress={() => learn(planetId(mark.body))} style={styles.linkRow}><Text style={styles.link}>{`More about ${inSentence(mark.name)} ›`}</Text></Pressable>
               </Section>
 
               <Section label={`The style of ${mark.sign}`}>
@@ -118,15 +131,12 @@ export function PlanetSheet({
                     {sign.locked ? null : sign.body.slice(1).map((p) => <Text key={p} style={styles.body}>{p}</Text>)}
                   </>
                 ) : <TriadLoader />}
-                <Text style={styles.body}>
-                  {`So ${mark.name} is working through ${mark.sign} today: the planet says what is happening, the sign says how it tends to happen.`}
-                </Text>
               </Section>
 
               {mark.retrograde && retrogradeNote(mark.body) ? (
                 <Section label="Retrograde">
                   <Text style={styles.body}>{retrogradeNote(mark.body)}</Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel={'What retrograde means'} onPress={() => learn('astro:retrograde')} style={styles.linkRow}><Text style={styles.link}>{'What retrograde means'}</Text></Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={'What retrograde means'} onPress={() => learn('astro:retrograde')} style={styles.linkRow}><Text style={styles.link}>{'What retrograde means ›'}</Text></Pressable>
                 </Section>
               ) : null}
 
@@ -134,10 +144,10 @@ export function PlanetSheet({
                 {house ? (
                   <>
                     <Text style={styles.body}>
-                      {`${mark.name} is moving through your ${ordinal(house)} house: ${houseTheme(house)}.`}
+                      {`${capitalize(inSentence(mark.name))} is moving through your ${ordinal(house)} house: ${houseTheme(house)}.`}
                     </Text>
                     <Pressable accessibilityRole="button" accessibilityLabel={`About your ${ordinal(house)} house`} onPress={() => learn(houseId(house))} style={styles.linkRow}>
-                      <Text style={styles.link}>{`About your ${ordinal(house)} house`}</Text>
+                      <Text style={styles.link}>{`About your ${ordinal(house)} house ›`}</Text>
                     </Pressable>
                     {profile && !profile.birthTimeKnown ? (
                       <Text style={styles.muted}>Houses are approximate without your exact birth time.</Text>
@@ -146,7 +156,13 @@ export function PlanetSheet({
                 ) : (
                   <Text style={styles.muted}>Your houses need your birth chart. Open My Chart to load it.</Text>
                 )}
-                {planet?.yours ? <Text style={styles.body}>{`Your birth chart: ${planet.yours}`}</Text> : null}
+                {planet?.yours ? (
+                  // Its own small label, so today's house and the birth house do not run together.
+                  <View style={styles.birth}>
+                    <Text style={styles.label}>In your birth chart</Text>
+                    <Text style={styles.body}>{planet.yours.replace(/ is in (\d+°)/, ' is at $1')}</Text>
+                  </View>
+                ) : null}
               </Section>
 
               <Section label="How long it stays">
@@ -167,16 +183,20 @@ export function PlanetSheet({
                       }}
                       style={({ pressed }) => [styles.contact, pressed && { opacity: 0.8 }]}
                     >
-                      <Text style={styles.contactText}>{bodyName(hit.transiting)} {aspectWord(hit.aspect)} your {natalName(hit.natal)}</Text>
+                      {/* Same pattern as the Today list: plain title and one gold ›, then the signal and orb on one line. */}
+                      <View style={styles.contactHead}>
+                        <Text style={[styles.contactText, styles.flex]}>{bodyName(hit.transiting)} {aspectWord(hit.aspect)} your {natalName(hit.natal)}</Text>
+                        <Text style={styles.chevron}>›</Text>
+                      </View>
                       <View style={styles.nature}>
                         <SignalMarker kind={hit.nature === 'friction' ? 'friction' : hit.nature === 'flow' ? 'flow' : 'neutral'} size={14} />
-                        <Text style={styles.muted}>{TIMING_LABEL[hit.nature === 'friction' ? 'friction' : hit.nature === 'flow' ? 'flow' : 'neutral']} · {hit.orb.toFixed(1)}° from exact · tap for the full meaning</Text>
+                        <Text style={[styles.muted, styles.flex]}>{TIMING_LABEL[hit.nature === 'friction' ? 'friction' : hit.nature === 'flow' ? 'flow' : 'neutral']} · {hit.orb.toFixed(1)}° from exact</Text>
                       </View>
                     </Pressable>
                   ))
                 ) : (
                   <Text style={styles.body}>
-                    {mark.name} makes no close contact to your chart today. That is a real reading: this planet is in the background of your day.
+                    {capitalize(inSentence(mark.name))} makes no close contact to your chart today. That is a real reading: this planet is in the background of your day.
                   </Text>
                 )}
               </Section>
@@ -216,5 +236,9 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: colors.hairline,
   },
   contactText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
-  nature: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  nature: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  contactHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.gold },
+  flex: { flex: 1 },
+  birth: { gap: 6, marginTop: space.sm },
 });

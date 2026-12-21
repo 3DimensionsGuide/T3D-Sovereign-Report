@@ -22,5 +22,5 @@ test('the closest-aspect line says "an opposition"', () => {
       houses: { ascendant: 5, mc: 275 },
     },
   } as unknown as ChartContext;
-  assert.match(buildEntry('astro:planet:sun', ctx)?.yours ?? '', /is an opposition to Moon/);
+  assert.match(buildEntry('astro:planet:sun', ctx)?.yours ?? '', /is an opposition to your Moon/);
 });

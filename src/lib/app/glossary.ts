@@ -95,8 +95,8 @@ function add(id: string, group: GlossaryGroup, title: string, summary: string, b
 
 // Planets and points
 const PLANETS: [string, string, string, string][] = [
-  ['sun', 'Sun', 'Your core identity and vitality.', 'The Sun is the centre of the chart: who you are becoming, what keeps you vital, and the kind of recognition you seek. Its sign shows your basic orientation; its house shows the area of life where you shine most.'],
-  ['moon', 'Moon', 'Your emotional needs and instincts.', 'The Moon describes what makes you feel safe, how you react before you think, and your habits of care. It moves fastest of all the bodies, so it colours each day and is the main driver of the Today screen.'],
+  ['sun', 'Sun', 'Your core identity and vitality.', 'The Sun is the center of the chart: who you are becoming, what keeps you vital, and the kind of recognition you seek. Its sign shows your basic orientation; its house shows the area of life where you shine most.'],
+  ['moon', 'Moon', 'Your emotional needs and instincts.', 'The Moon describes what makes you feel safe, how you react before you think, and your habits of care. It moves fastest of all the bodies, so it colors each day and is the main driver of the Today screen.'],
   ['mercury', 'Mercury', 'How you think, speak and learn.', 'Mercury is your mental style: how you take in information, put things into words and make connections. Its sign describes the tone of your thinking.'],
   ['venus', 'Venus', 'What you love and value.', 'Venus shows what you are drawn to, how you express affection and how you value people, beauty and money.'],
   ['mars', 'Mars', 'Your drive and how you act.', 'Mars is your energy to pursue and defend: how you start things, how you compete and how anger shows up in you.'],
@@ -224,7 +224,7 @@ add('astro:sidereal', 'Astrology', 'Sidereal zodiac', 'The zodiac anchored to th
 ], ['astro:tropical']);
 add('astro:wholesign', 'Astrology', 'Whole-Sign Houses', 'Each house is one full sign.', [
   'Your rising sign becomes the whole of the 1st house, the next sign the whole of the 2nd, and so on round the chart. Every house is exactly one sign — no house is larger than another and no sign is split between two houses.',
-  'It is the oldest house system there is, and it is the one T3D uses throughout. The reason is the Stoplight: when a house boundary and a sign boundary are the same line, a transiting planet changes house at the exact moment it changes sign. The shift is unmistakable, the way a light changing colour is unmistakable.',
+  'It is the oldest house system there is, and it is the one T3D uses throughout. The reason is the Stoplight: when a house boundary and a sign boundary are the same line, a transiting planet changes house at the exact moment it changes sign. The shift is unmistakable, the way a light changing color is unmistakable.',
   'Systems that cut houses by degree blur that. They can put a planet in one sign and two different houses depending on the method, which is fine for interpretation and useless for timing.',
   'It also makes annual profections work cleanly, since a profection year advances by exactly one sign and therefore by exactly one house.',
 ], ['astro:ascendant', 'astro:profection']);
@@ -267,14 +267,14 @@ add('hd:strategy', 'Human Design', 'Strategy', 'How your Type is built to meet l
   'If Strategy feels like a restriction, that is usually the mind objecting to losing the job. What it actually protects is the thing that makes you different from everyone else.',
 ], ['hd:authority', 'hd:notself']);
 add('hd:authority', 'Human Design', 'Authority', 'Where your best decisions come from.', [
-  'Authority is the specific place in your body that is built to decide: the gut’s immediate response, the emotions needing time to come to clarity, the spleen’s instant and quiet knowing, or — where no Centre provides it — a process that works through conversation or through a lunar cycle.',
+  'Authority is the specific place in your body that is built to decide: the gut’s immediate response, the emotions needing time to come to clarity, the spleen’s instant and quiet knowing, or — where no Center provides it — a process that works through conversation or through a lunar cycle.',
   'It gives signals rather than reasons. A sacral sound, a settled feeling that was not there yesterday, an instinct that arrives once and does not repeat. None of that argues its case the way a pros-and-cons list does.',
   'T3D puts Authority above everything else, including the sky, and the reason is structural rather than reverent. Transits are the conditions outside you; your Authority is inside the body that has to live with the decision. Keep that order and the sky stays what it is — information about the terrain. Reverse it and the weather starts making your choices.',
-  'Having no inner Authority is not having no way to decide. It means the process runs through your environment or through time rather than through a defined Centre, which is slower and no less reliable.',
+  'Having no inner Authority is not having no way to decide. It means the process runs through your environment or through time rather than through a defined Center, which is slower and no less reliable.',
 ], ['hd:strategy', 'astro:transit']);
 add('hd:notself', 'Human Design', 'Not-self', 'The signal that you are off track.', [
   'A specific feeling tied to your Type: frustration for a Generator, bitterness for a Projector, anger for a Manifestor, disappointment for a Reflector.',
-  'It tends to appear when the mind has taken over the decisions — usually through an open Centre, where the pressure to prove yourself, to avoid a confrontation or to end the discomfort quickly is strongest.',
+  'It tends to appear when the mind has taken over the decisions — usually through an open Center, where the pressure to prove yourself, to avoid a confrontation or to end the discomfort quickly is strongest.',
   'Read it as instrumentation. It is a light on the dashboard telling you which way you have drifted, and the response it asks for is returning to Strategy and Authority, not self-examination.',
   'It is not a character flaw and not evidence that something is wrong with you. Everybody meets their not-self theme; it is the signal working.',
 ], ['hd:strategy', 'hd:signature']);
@@ -285,22 +285,22 @@ add('hd:signature', 'Human Design', 'Signature', 'The feeling of being aligned.'
   'Which is why it cannot be manufactured. Chasing the feeling directly is the surest way not to get it; the feeling follows the operation.',
 ], ['hd:notself']);
 add('hd:bodygraph', 'Human Design', 'Bodygraph', 'The map of your design.', [
-  'The whole chart in one diagram: nine Centres, joined by 36 channels, built from 64 gates. It is drawn twice over — once from your birth moment and once from the design epoch — and the two sets of activations are laid on the same figure.',
-  'Coloured Centres are defined and run consistently. White Centres are open and take in what is around them. That single distinction carries most of what the bodygraph has to say.',
+  'The whole chart in one diagram: nine Centers, joined by 36 channels, built from 64 gates. It is drawn twice over — once from your birth moment and once from the design epoch — and the two sets of activations are laid on the same figure.',
+  'Colored Centers are defined and run consistently. White Centers are open and take in what is around them. That single distinction carries most of what the bodygraph has to say.',
   'In T3D terms it maps the Vehicle: the machinery you are driving, where it generates its own power and where it runs on what it picks up from outside.',
   'It is not a personality test. It describes mechanics — how energy moves through a body — rather than traits, and it does not sort people into kinds of person.',
 ], ['hd:defined', 'hd:open', 'hd:channel']);
 add('hd:defined', 'Human Design', 'Defined Center', 'A Center that works the same way all the time.', [
-  'A Centre is defined when a complete channel reaches it — both gates at either end of a connecting line active, closing the circuit. Define a channel and you define both Centres it touches.',
+  'A Center is defined when a complete channel reaches it — both gates at either end of a connecting line active, closing the circuit. Define a channel and you define both Centers it touches.',
   'It then runs the same way all the time, regardless of who you are with. It is reliable in you and, because an aura broadcasts, other people feel it coming off you consistently.',
-  'This is the part of you worth leaning on and the part worth watching. Fixed energy is dependable, and it is also the energy you are most likely to press onto someone whose Centre is open there.',
-  'Defined is not better than open. It means fixed, and fixed is useful for consistency and useless for flexibility. The open version of the same Centre has advantages this one does not.',
+  'This is the part of you worth leaning on and the part worth watching. Fixed energy is dependable, and it is also the energy you are most likely to press onto someone whose Center is open there.',
+  'Defined is not better than open. It means fixed, and fixed is useful for consistency and useless for flexibility. The open version of the same Center has advantages this one does not.',
 ], ['hd:open', 'hd:channel']);
 add('hd:open', 'Human Design', 'Open Center', 'A Center that takes in and amplifies.', [
-  'A Centre with no complete channel reaching it — whether it holds a hanging gate or nothing at all.',
-  'It takes in and amplifies whatever is around it rather than generating its own steady supply, so what you feel there is often not originally yours. In a crowded room an open Centre is reading the room.',
-  'Over time it is where you become wise in a way nobody with that Centre defined can be. Having sampled every version of that energy through hundreds of people, you end up able to recognise it in a way someone with it fixed never can.',
-  'It is not damage and there is nothing missing. An open Centre is a working sensor, and the trouble only starts when the mind treats what it picks up as a verdict on you.',
+  'A Center with no complete channel reaching it — whether it holds a hanging gate or nothing at all.',
+  'It takes in and amplifies whatever is around it rather than generating its own steady supply, so what you feel there is often not originally yours. In a crowded room an open Center is reading the room.',
+  'Over time it is where you become wise in a way nobody with that Center defined can be. Having sampled every version of that energy through hundreds of people, you end up able to recognise it in a way someone with it fixed never can.',
+  'It is not damage and there is nothing missing. An open Center is a working sensor, and the trouble only starts when the mind treats what it picks up as a verdict on you.',
 ], ['hd:defined', 'hd:hanging']);
 add('hd:hanging', 'Human Design', 'Hanging gate', 'A gate without its channel partner.', [
   'One end of a channel activated and the other end not. The gate is live in you; the circuit is not closed.',
@@ -309,10 +309,10 @@ add('hd:hanging', 'Human Design', 'Hanging gate', 'A gate without its channel pa
   'It is not a deficiency waiting for another person to fix. The theme is available to you whenever the right connection or transit arrives, and it is not something to go hunting for in a relationship.',
 ], ['hd:channel', 'hd:open']);
 add('hd:channel', 'Human Design', 'Channel', 'Two gates that join two Centers.', [
-  'A line between two Centres with both of its gates activated. Completing it defines both Centres at either end and establishes a permanent circuit.',
+  'A line between two Centers with both of its gates activated. Completing it defines both Centers at either end and establishes a permanent circuit.',
   'What it produces is not the two gates added together. A channel makes a third thing — one consistent current with its own character, which is why channels have names of their own rather than being listed as pairs.',
   'Your defined channels are where your energy reliably runs. Following Strategy and Authority is what lets them power what you do instead of being pushed.',
-  'There are 36 of them, and the ones you have define the shape of your bodygraph. Which Centres end up coloured is entirely a consequence of which channels are complete.',
+  'There are 36 of them, and the ones you have define the shape of your bodygraph. Which Centers end up colored is entirely a consequence of which channels are complete.',
 ], ['hd:hanging', 'hd:defined']);
 add('hd:personality', 'Human Design', 'Personality (conscious)', 'What you know about yourself.', [
   'The activations calculated from your exact birth moment, drawn in black on the bodygraph.',
@@ -610,8 +610,8 @@ function personalise(id: string, ctx: ChartContext): string | null {
     if (p?.longitude === undefined) return null;
     const house = typeof asc === 'number' ? ` in your ${houseOf(p.longitude, asc)}${suffix(houseOf(p.longitude, asc))} house` : '';
     const top = closestAspects(m[1]!, tr)[0];
-    const aspect = top ? ` Its closest aspect is ${withArticle(top.type)} to ${PLANET_NAME[top.other] ?? top.other} (${top.orb.toFixed(1)}° from exact).` : '';
-    return `Your ${PLANET_NAME[m[1]!] ?? m[1]} is in ${p.formatted ?? signOf(p.longitude)}${house}${p.retrograde ? ', retrograde' : ''}.${aspect}`;
+    const aspect = top ? ` Its closest aspect is ${withArticle(top.type)} to your ${PLANET_NAME[top.other] ?? top.other} (${top.orb.toFixed(1)}° from exact).` : '';
+    return `Your ${PLANET_NAME[m[1]!] ?? m[1]} is ${p.formatted ? `at ${p.formatted}` : `in ${signOf(p.longitude)}`}${house}${p.retrograde ? ', retrograde' : ''}.${aspect}`;
   }
   if ((m = /^astro:sign:(.+)$/.exec(id)) && tr) {
     const here = Object.keys(PLANET_NAME)
