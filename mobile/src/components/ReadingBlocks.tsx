@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { LENS_COLOR, LENS_TEXT, LensIcon, type LensName } from '@/components/Lens';
 import { capFirst } from '@/lib/skyText';
-import { readableParagraphs, summaryLine } from '@/lib/copyText';
+import { curlyQuotes, readableParagraphs, summaryLine } from '@/lib/copyText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarFade } from '@/components/BarFade';
 import { GoldButton } from '@/components/GoldButton';
@@ -185,7 +185,7 @@ export function PinnedSections({ visual }: { visual: ReactNode }) {
 export function Block({ label, text }: { label: string; text: string | null | undefined }) {
   const lens = useReadingLens();
   if (!text) return null;
-  const { lead, paragraphs } = readableParagraphs(text);
+  const { lead, paragraphs } = readableParagraphs(curlyQuotes(text));
   return (
     <View style={styles.block}>
       <Text style={[styles.blockLabel, { color: LENS_TEXT[lens] }]}>{sentence(label)}</Text>

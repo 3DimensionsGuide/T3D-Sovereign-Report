@@ -110,3 +110,35 @@ export function readableParagraphs(text: string, longAt = 300): { lead: string |
   for (let i = 0; i < rest.length; i += 2) paragraphs.push(rest.slice(i, i + 2).join(' '));
   return { lead: lead ?? null, paragraphs };
 }
+
+/**
+ * Typographer's quotes for text that arrives with straight ones: "word" becomes “word” and it's becomes it’s.
+ */
+export function curlyQuotes(text: string): string {
+  return text
+    .replace(/(^|[\s(\[—-])"/g, '$1“')
+    .replace(/"/g, '”')
+    .replace(/(^|[\s(\[—-])'/g, '$1‘')
+    .replace(/'/g, '’');
+}
+
+/** A clock time with an ordinary space before AM/PM. iOS puts a narrow space there, which reads as "9:51PM". */
+export function clockTime(date: Date, locale?: string): string {
+  return date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }).replace(/[  ]/g, ' ');
+}
+
+/**
+ * A readable name for a birth time zone, such as "Pacific Time" for America/Los_Angeles, falling back to the
+ * zone's own id if the phone cannot name it.
+ */
+export function zoneName(timezone: string, at: Date = new Date()): string {
+  try {
+    const part = new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'longGeneric' })
+      .formatToParts(at)
+      .find((p) => p.type === 'timeZoneName');
+    if (part && !/^GMT/.test(part.value)) return part.value;
+  } catch {
+    // An unknown zone or an older Intl: use the id below.
+  }
+  return timezone.replace(/_/g, ' ');
+}

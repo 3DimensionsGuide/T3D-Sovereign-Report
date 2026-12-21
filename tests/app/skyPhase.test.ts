@@ -49,5 +49,5 @@ test('by day the sun is drawn and the purple eases back; at night it is gone', (
 });
 
 test('the Today screen draws the sun only in the sky room', () => {
-  assert.match(readFileSync('mobile/src/components/Screen.tsx', 'utf8'), /isSky \? <SkySun/);
+  assert.match(readFileSync('mobile/src/components/Screen.tsx', 'utf8'), /isSky && sun \? <SkySun/);
 });

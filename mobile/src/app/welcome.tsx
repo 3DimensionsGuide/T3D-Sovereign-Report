@@ -15,6 +15,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { ChartRequestError, requestBirthPreview } from '@/lib/api';
 import type { BirthPreview } from '@/lib/previewTypes';
 import { labelStyle, colors, fonts, radius, space, guidance } from '@/theme/tokens';
+import { curlyQuotes } from '@/lib/copyText';
 
 import { AccentView } from '@/components/AccentView';
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -97,14 +98,14 @@ export default function Welcome() {
             <AccentView style={[styles.card, { borderLeftColor: colors.road }]}>
               <LensLabel lens="road">The Road · Life Path {preview.lifePath.number}</LensLabel>
               <Text accessibilityRole="header" style={styles.cardTitle}>{preview.lifePath.name}</Text>
-              <Text style={styles.body}>{preview.lifePath.direction}</Text>
-              <Text style={styles.body}>{preview.lifePath.plain}</Text>
+              <Text style={styles.body}>{curlyQuotes(preview.lifePath.direction)}</Text>
+              <Text style={styles.body}>{curlyQuotes(preview.lifePath.plain)}</Text>
             </AccentView>
 
             <AccentView style={[styles.card, { borderLeftColor: colors.stoplight }]}>
               <LensLabel lens="stoplight">The Stoplight · Sun in {preview.sun.sign}</LensLabel>
               <Text accessibilityRole="header" style={styles.cardTitle}>{preview.sun.sign}, {preview.sun.element}</Text>
-              <Text style={styles.body}>{preview.sun.orientation}</Text>
+              <Text style={styles.body}>{curlyQuotes(preview.sun.orientation)}</Text>
               {preview.sun.cusp ? (
                 <Text style={styles.note}>
                   Your birth date falls on the day the Sun changes sign, so your birth time and place
@@ -118,7 +119,7 @@ export default function Welcome() {
                 <>
                   <LensLabel lens="vehicle">The Vehicle · Sun in Gate {preview.vehicle.gate}</LensLabel>
                   <Text accessibilityRole="header" style={styles.cardTitle}>Gate {preview.vehicle.gate}, {preview.vehicle.name}</Text>
-                  <Text style={styles.body}>{preview.vehicle.meaning}</Text>
+                  <Text style={styles.body}>{curlyQuotes(preview.vehicle.meaning)}</Text>
                   <Text style={styles.body}>This gate sits in your {preview.vehicle.center}. It is one piece of your design.</Text>
                   {preview.vehicle.cusp ? (
                     <Text style={styles.note}>
@@ -134,8 +135,12 @@ export default function Welcome() {
                   <Text accessibilityRole="header" style={styles.cardTitle}>Your full chart adds</Text>
                 </>
               )}
+              {/* Each item lines up after its diamond, so a second line starts under the words, not the mark. */}
               {preview.locked.map((line) => (
-                <Text key={line} style={styles.body}>◇  {line}</Text>
+                <View key={line} style={styles.bullet}>
+                  <Text style={styles.bulletMark}>◇</Text>
+                  <Text style={[styles.body, styles.bulletText]}>{line}</Text>
+                </View>
               ))}
             </AccentView>
 
@@ -163,6 +168,9 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
+  bullet: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  bulletMark: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchment },
+  bulletText: { flex: 1 },
   hero: { gap: space.md, paddingTop: space.lg },
   // The logo is 694 by 506, so the box keeps that shape and the lettering is never squashed.
   logo: { width: 208, aspectRatio: 694 / 506, alignSelf: 'flex-start' },

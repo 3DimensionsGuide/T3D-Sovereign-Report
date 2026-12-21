@@ -4,6 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { Pressable } from '@/components/Pressable';
 import { animateLayout } from '@/lib/motion';
 import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
+import { clockTime } from '@/lib/copyText';
 
 /** Where the wheels open when nothing has been chosen yet. Never shown as a value. */
 const WHEEL_START = new Date(1990, 0, 1, 12, 0);
@@ -90,7 +91,7 @@ export function BirthTimeField({ value, onChange }: { value: Date | null; onChan
       placeholder="Choose a time"
       value={value}
       onChange={onChange}
-      format={(d) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+      format={(d) => clockTime(d)}
     />
   );
 }

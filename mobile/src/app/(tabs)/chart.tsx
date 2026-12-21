@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { SkeletonCards } from '@/components/Skeleton';
 import { StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
+import { clockTime } from '@/lib/copyText';
 import { Screen } from '@/components/Screen';
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
@@ -44,7 +45,7 @@ export function birthLine(isoDate: string, time: string | null, city: string): s
   let when = 'time unknown';
   if (time) {
     const [h, min] = time.split(':').map(Number) as [number, number];
-    when = new Date(2000, 0, 1, h, min).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    when = clockTime(new Date(2000, 0, 1, h, min));
   }
   return [date, when, city].filter(Boolean).join(' · ');
 }

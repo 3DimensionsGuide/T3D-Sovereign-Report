@@ -4,10 +4,11 @@ import { LENS_LABEL, LENS_TEXT, LensIcon, type LensName } from '@/components/Len
 import { TriadSeal } from '@/components/TriadSeal';
 import { colors, fonts, space } from '@/theme/tokens';
 
-const STEPS: { lens: LensName; line: string }[] = [
-  { lens: 'vehicle', line: 'Reading how you are built' },
-  { lens: 'road', line: 'Counting the numbers in your name and date' },
-  { lens: 'stoplight', line: 'Placing the sky at the moment you were born' },
+/** What each lens is doing while the chart is worked out, and what it has done once it is ready. */
+const STEPS: { lens: LensName; line: string; doneLine: string }[] = [
+  { lens: 'vehicle', line: 'Reading how you are built', doneLine: 'Read how you are built' },
+  { lens: 'road', line: 'Counting the numbers in your name and date', doneLine: 'Counted the numbers in your name and date' },
+  { lens: 'stoplight', line: 'Placing the sky at the moment you were born', doneLine: 'Placed the sky at the moment you were born' },
 ];
 
 /**
@@ -50,7 +51,7 @@ export function CalculatingView({ done }: { done: boolean }) {
             <LensIcon lens={s.lens} size={18} />
             <View style={styles.rowText}>
               <Text style={[styles.lens, { color: LENS_TEXT[s.lens] }]}>{LENS_LABEL[s.lens]}</Text>
-              <Text style={styles.line}>{s.line}</Text>
+              <Text style={styles.line}>{done ? s.doneLine : s.line}</Text>
             </View>
           </Animated.View>
         ))}

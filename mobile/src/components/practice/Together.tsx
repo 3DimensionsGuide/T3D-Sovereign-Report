@@ -23,6 +23,7 @@ import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens
 import { AccentView } from '@/components/AccentView';
 import { TypeShape } from '@/components/practice/TypeShape';
 import { spokenPair, typeShapeKind } from '@/lib/typeShapes';
+import { clockTime } from '@/lib/copyText';
 
 const T = themes.practice;
 const sc = (t: string): string => t.charAt(0) + t.slice(1).toLowerCase().replace(/ · /g, ' · ');
@@ -98,7 +99,7 @@ function PartnerForm({ member, onDone, onCancel }: { member?: TribeMember; onDon
         <Text accessibilityRole="header" style={styles.title}>Is this right?</Text>
         <Text style={styles.body}>
           {label.trim()}, born {birthDate?.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-          {timeKnown && birthTime ? ` at ${birthTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ', birth time not known'}.
+          {timeKnown && birthTime ? ` at ${clockTime(birthTime, 'en-US')}` : ', birth time not known'}.
         </Text>
         <Text style={styles.small}>Check the place especially. A wrong match changes their Human Design.</Text>
         {candidates.map((c, i) => (
@@ -164,7 +165,7 @@ function PartnerForm({ member, onDone, onCancel }: { member?: TribeMember; onDon
             style={styles.chooseBtn}
           >
             <Text style={styles.chooseText}>
-              {birthTime ? birthTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'Choose time'}
+              {birthTime ? clockTime(birthTime, 'en-US') : 'Choose time'}
             </Text>
           </Pressable>
       </View>

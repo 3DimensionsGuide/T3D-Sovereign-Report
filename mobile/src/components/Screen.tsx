@@ -32,9 +32,14 @@ interface ScreenProps {
   room?: RoomName;
   /** Dims the line art (the stars) for screens that are mostly text, so no dot sits on a letter. */
   quietArt?: boolean;
+  /**
+   * Draws the time-of-day sun. Only Today asks for it: on onboarding and other sky screens it sat behind the
+   * logo, the step bars and the headings.
+   */
+  sun?: boolean;
 }
 
-export function Screen({ children, refreshing = false, onRefresh, scrollRef, scrollOffset, onScrollY, overlay, room = 'sky', quietArt = false }: ScreenProps) {
+export function Screen({ children, refreshing = false, onRefresh, scrollRef, scrollOffset, onScrollY, overlay, room = 'sky', quietArt = false, sun = false }: ScreenProps) {
   const { width } = useWindowDimensions();
   const focused = useIsFocused();
   const scrollY = useSharedValue(0);
@@ -58,7 +63,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
       </ParallaxLayer>
       <ParallaxLayer scrollY={scrollY} factor={reduce ? 0 : PARALLAX.art}>
         <RoomArtLayer kind={base.art} color={base.artColor} width={width} opacity={artOpacity} paused={!focused} />
-        {isSky ? <SkySun color={sky.glow.color} width={width} sun={sky.sun} /> : null}
+        {isSky && sun ? <SkySun color={sky.glow.color} width={width} sun={sky.sun} /> : null}
       </ParallaxLayer>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <ScrollView

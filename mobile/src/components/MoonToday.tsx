@@ -5,10 +5,11 @@ import { LENS_TEXT, LensIcon } from '@/components/Lens';
 import type { MoonDay, MoonDaySegment } from '@/lib/timelineTypes';
 import { ordinal } from '@/lib/skyText';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { clockTime } from '@/lib/copyText';
 
 const T = themes.timeline;
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const clock = (iso: string) => clockTime(new Date(iso));
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
 /** When the Moon is in the sign, in the person's own time. */

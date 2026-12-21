@@ -60,5 +60,5 @@ export function buildReveal(chart: RevealChart, birthTimeKnown: boolean): Reveal
 /** The first thing the person reads on Today, in their own Type and Authority. */
 export function firstRunLine(chart: RevealChart): string {
   const { type, authority, strategy } = chart.humanDesign;
-  return `You are a ${type} with ${authority} authority. Your strategy: ${strategy}.`;
+  return `You are a ${type}. Your Strategy: ${strategy}. Your Authority: ${authority}.`;
 }

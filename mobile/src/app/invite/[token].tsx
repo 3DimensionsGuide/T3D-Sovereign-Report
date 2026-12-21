@@ -22,6 +22,7 @@ import { trackAction } from '@/lib/track';
 import { localDateString } from '@/lib/useTimeline';
 import { useT3DStore } from '@/store/useT3DStore';
 import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
+import { clockTime } from '@/lib/copyText';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const dateString = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -180,7 +181,7 @@ export default function InviteScreen() {
               <Text style={styles.pickerLabel}>Your birth time</Text>
               <Pressable accessibilityRole="button" accessibilityLabel={`Your birth time, ${timeString(birthTime)}. Change`}
                 onPress={() => setPickingTime((v) => !v)} style={styles.chooseBtn}>
-                <Text style={styles.chooseText}>{birthTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</Text>
+                <Text style={styles.chooseText}>{clockTime(birthTime, 'en-US')}</Text>
               </Pressable>
             </View>
           ) : null}

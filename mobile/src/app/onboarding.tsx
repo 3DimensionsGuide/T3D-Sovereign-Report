@@ -23,6 +23,7 @@ import { useCoachStore } from '@/store/useCoachStore';
 import { useJourneyStore } from '@/store/useJourneyStore';
 import { useT3DStore } from '@/store/useT3DStore';
 import { labelStyle, colors, fonts, radius, space, guidance } from '@/theme/tokens';
+import { clockTime, zoneName } from '@/lib/copyText';
 
 const TITLES = ['What is your name?', 'When were you born?', 'Where were you born?'];
 // Two lines at most, so the Continue button stays on screen without scrolling.
@@ -416,7 +417,7 @@ export default function Onboarding() {
   if (candidates) {
     const dateText = birthDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const timeText = timeKnown
-      ? birthTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+      ? clockTime(birthTime, 'en-US')
       : '12:00 PM (we are assuming noon)';
     return (
       <Screen quietArt>
@@ -441,7 +442,7 @@ export default function Onboarding() {
               key={`${c.label}-${c.latitude}`}
               accessibilityRole="radio"
               accessibilityState={{ selected: i === chosen }}
-              accessibilityLabel={`${c.label}, time zone ${c.timezone}${i === chosen ? ', selected' : ''}`}
+              accessibilityLabel={`${c.label}, time zone ${zoneName(c.timezone)}${i === chosen ? ', selected' : ''}`}
               onPress={() => setChosen(i)}
               style={[styles.placeRow, i === chosen && styles.placeRowOn]}
             >
@@ -451,7 +452,7 @@ export default function Onboarding() {
               <View style={styles.placeText}>
                 <Text style={styles.placeLabel}>{c.label}</Text>
                 <Text style={styles.hint}>
-                  {c.timezone}{c.utcOffset ? ` · ${c.utcOffset} on your birth date` : ''}
+                  {zoneName(c.timezone)}{c.utcOffset ? ` · ${c.utcOffset} on your birth date` : ''}
                 </Text>
                 <Text style={styles.hintSmall}>
                   {Math.abs(c.latitude).toFixed(2)}° {c.latitude >= 0 ? 'N' : 'S'},{' '}
@@ -608,7 +609,8 @@ const styles = StyleSheet.create({
   },
   pickerLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment, flexShrink: 1 },
   /** Takes the free width so the label wraps beside the switch and the switch stays centred on it. */
-  switchLabel: { flex: 1, lineHeight: 22 },
+  // No fixed line height: with larger text sizes a fixed 22 pushed the words below the switch.
+  switchLabel: { flex: 1 },
   unknownTime: { fontFamily: fonts.body, fontSize: 17, color: colors.parchmentMuted },
   hint: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   actions: { gap: space.md, marginTop: space.md },

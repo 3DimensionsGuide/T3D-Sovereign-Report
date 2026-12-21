@@ -14,7 +14,7 @@ import { select } from '@/lib/haptics';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { Segmented } from '@/components/Segmented';
 import { aspectWord, bodyName, capFirst, houseTheme, natalName, ordinal } from '@/lib/skyText';
-import { withPeriod } from '@/lib/copyText';
+import { clockTime, withPeriod } from '@/lib/copyText';
 import { LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
 import { SpineAxis, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
@@ -128,7 +128,7 @@ function localKey(d: Date): string {
 }
 
 function timeOf(at: string): string {
-  return new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return clockTime(new Date(at));
 }
 
 /** The Moon leaves a gate within hours, so it gets a clock time; the Sun gets a date. */

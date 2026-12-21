@@ -3,12 +3,15 @@ import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing, FadeIn, cancelAnimation, useAnimatedProps, useSharedValue, withDelay, withRepeat, withSequence, withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Polygon, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Mask, Path, Polygon, Rect, Stop } from 'react-native-svg';
 import { useReduceMotion } from '@/lib/motion';
 import { LENS_COLOR } from '@/components/Lens';
 import type { RoomArt as ArtKind } from '@/theme/rooms';
 
 const HEIGHT = 460;
+/** Where the sun starts to fade, and where it is gone: just above the first line of Today's header. */
+const SUN_FADE_FROM = 60;
+const SUN_FADE_TO = 92;
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** A fixed set of star positions, so the sky looks the same every time you open the tab. */
@@ -125,6 +128,7 @@ export function RoomArtLayer({
  */
 export function SkySun({ color, width, sun }: { color: string; width: number; sun: { opacity: number; cx: number; y: number } }) {
   const reduce = useReduceMotion();
+  const id = `sunfade${useId().replace(/\W/g, '')}`;
   if (sun.opacity < 0.02) return null;
   const x = (sun.cx / 100) * width;
   const rays = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6);
@@ -137,24 +141,36 @@ export function SkySun({ color, width, sun }: { color: string; width: number; su
       style={[styles.fill, { opacity: sun.opacity }]}
     >
       <Svg width="100%" height={HEIGHT}>
-        {[64, 98, 140].map((r, i) => (
-          <Circle key={r} cx={x} cy={sun.y} r={r} fill="none" stroke={color} strokeWidth={0.9} opacity={0.3 - i * 0.08} />
-        ))}
-        {rays.map((a) => (
-          <Line
-            key={a}
-            x1={x + Math.cos(a) * 36}
-            y1={sun.y + Math.sin(a) * 36}
-            x2={x + Math.cos(a) * 54}
-            y2={sun.y + Math.sin(a) * 54}
-            stroke={color}
-            strokeWidth={1.4}
-            strokeLinecap="round"
-            opacity={0.55}
-          />
-        ))}
-        <Circle cx={x} cy={sun.y} r={26} fill={color} opacity={0.4} />
-        <Circle cx={x} cy={sun.y} r={18} fill={color} opacity={0.6} />
+        {/* The sun fades out above the page's first line of text, so its rays never cross a word. */}
+        <Defs>
+          <LinearGradient id={id} x1="0" y1={SUN_FADE_FROM} x2="0" y2={SUN_FADE_TO} gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={1} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </LinearGradient>
+          <Mask id={`${id}m`} x="0" y="0" width="100%" height={HEIGHT}>
+            <Rect x="0" y="0" width="100%" height={HEIGHT} fill={`url(#${id})`} />
+          </Mask>
+        </Defs>
+        <G mask={`url(#${id}m)`}>
+          {[52, 80, 114].map((r, i) => (
+            <Circle key={r} cx={x} cy={sun.y} r={r} fill="none" stroke={color} strokeWidth={0.9} opacity={0.3 - i * 0.08} />
+          ))}
+          {rays.map((a) => (
+            <Line
+              key={a}
+              x1={x + Math.cos(a) * 29}
+              y1={sun.y + Math.sin(a) * 29}
+              x2={x + Math.cos(a) * 43}
+              y2={sun.y + Math.sin(a) * 43}
+              stroke={color}
+              strokeWidth={1.4}
+              strokeLinecap="round"
+              opacity={0.55}
+            />
+          ))}
+          <Circle cx={x} cy={sun.y} r={21} fill={color} opacity={0.4} />
+          <Circle cx={x} cy={sun.y} r={14} fill={color} opacity={0.6} />
+        </G>
       </Svg>
     </Animated.View>
   );
