@@ -25,7 +25,7 @@ test('every saved reading is keyed on the content version', () => {
 test('reading blocks curl their quotes and keep names in labels', () => {
   const b = read('mobile/src/components/ReadingBlocks.tsx');
   assert.match(b, /\{curlyQuotes\(t\)\}/);
-  assert.match(b, /curlyQuotes\(open \? subtitle : summaryLine\(subtitle\)\)/);
+  assert.match(b, /curlyQuotes\(open \? subtitle : closedSummary\(subtitle\)\)/);
   assert.match(b, /text === text\.toUpperCase\(\) \? capFirst\(text\.toLowerCase\(\)\) : text/);
   assert.match(read('mobile/src/components/readings/VehicleReading.tsx'), /label=\{`Your bridge gate: Gate \$\{h\.gate\}, \$\{h\.ichingName\}`\}/);
 });

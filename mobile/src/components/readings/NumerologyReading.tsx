@@ -17,6 +17,17 @@ function shortDate(isoDay: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+/**
+ * The Inner drivers intro opens on the name, not the Life Path: the report's passage begins by recalling the
+ * Life Path, which reads oddly as the first line of a section about your name.
+ */
+export function innerDriversNote(text: string): string {
+  return text.replace(
+    /^Your Life Path comes from your birth date — the mission itself\. Your full birth name, though, encodes three more layers underneath it:/,
+    'Your full birth name encodes three layers beneath your Life Path:',
+  );
+}
+
 /** Accordion in the Road's emerald. */
 function Accordion(props: Omit<ComponentProps<typeof BaseAccordion>, 'accent'>) {
   return <BaseAccordion accent={colors.road} {...props} />;
@@ -44,7 +55,6 @@ function LifePathBody({ c }: { c: LifePathContent }) {
 function NameBody({ c }: { c: NameNumberContent }) {
   return (
     <>
-      <Block label="THE CORE THEME" text={c.theme} />
       <Block label="WHEN IT'S OVEREXPRESSED" text={c.overexpressed} />
       <Block label="WHEN IT'S UNDEREXPRESSED" text={c.underexpressed} />
     </>
@@ -54,7 +64,6 @@ function NameBody({ c }: { c: NameNumberContent }) {
 function PassionBody({ c }: { c: HiddenPassionContent }) {
   return (
     <>
-      <Block label="THE FREQUENCY" text={c.theme} />
       <Block label="THE GIFT" text={c.gift} />
       <Block label="THE SHADOW" text={c.shadow} />
     </>
@@ -146,14 +155,11 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
         ) : null}
 
         <SectionTitle eyebrow="YOUR STANCE" title="How you show up" note="Also from your birth date: your daily stance and your first impression." />
-        <Accordion badge={data.birthday.display} title="Birthday Number" subtitle={data.birthday.description}>
-          <Block label="WHAT IT MEANS" text={data.birthday.description} />
-        </Accordion>
-        <Accordion badge={data.attitude.display} title="Attitude Number" subtitle={data.attitude.description}>
-          <Block label="WHAT IT MEANS" text={data.attitude.description} />
-        </Accordion>
+        {/* One sentence each, said in full in the header: these cards don't open. */}
+        <Accordion badge={data.birthday.display} title="Birthday Number" subtitle={data.birthday.description} />
+        <Accordion badge={data.attitude.display} title="Attitude Number" subtitle={data.attitude.description} />
 
-        <SectionTitle eyebrow="YOUR NAME" title="Inner drivers" note={data.innerDrivers.mechanism} />
+        <SectionTitle eyebrow="YOUR NAME" title="Inner drivers" note={innerDriversNote(data.innerDrivers.mechanism)} />
         {data.innerDrivers.destiny.content ? (
           <Accordion badge={String(data.innerDrivers.destiny.number)} title="Destiny (Expression)" subtitle={data.innerDrivers.destiny.content.theme}>
             <NameBody c={data.innerDrivers.destiny.content} />
@@ -173,7 +179,7 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
 
         {data.nameColumns && data.nameColumns.length === 9 ? (
           <>
-            <SectionTitle eyebrow="WHERE THE NUMBERS COME FROM" title="Your name in nine columns" note="Every letter of your full birth name sits under its number, 1 to 9. The tallest column is your Hidden Passion and an empty column is a Karmic Lesson." />
+            <SectionTitle eyebrow="WHERE THE NUMBERS COME FROM" title="Your name in nine columns" chip="Your name" note="Every letter of your full birth name sits under its number, 1 to 9. The tallest column is your Hidden Passion and an empty column is a Karmic Lesson." />
             <NameColumns columns={data.nameColumns} />
           </>
         ) : null}
@@ -191,7 +197,6 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
         ) : (
           data.karmicLessons.items.map((k) => (
             <Accordion key={k.number} badge={String(k.number)} title={`Missing ${k.number}`} subtitle={k.theme}>
-              <Block label="WHAT IT MEANS" text={k.theme} />
               <Block label="THE PRACTICE" text={k.practice} />
             </Accordion>
           ))
@@ -203,7 +208,7 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
         <SectionTitle eyebrow="YOUR LIFE PHASES" title="Challenges" note="The recurring lesson that travels with each Pinnacle." />
         {data.challenges.map((c) => <ChallengeBlock key={c.label} c={c} />)}
 
-        <SectionTitle eyebrow="RIGHT NOW" title="Pinnacle and Challenge together" />
+        <SectionTitle eyebrow="RIGHT NOW" title="Pinnacle and Challenge together" chip="Right now" />
         <NoteCard text={data.interplay} />
     </View>
   );

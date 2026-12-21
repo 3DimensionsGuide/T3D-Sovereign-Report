@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { LENS_COLOR, LENS_TEXT, LensIcon, type LensName } from '@/components/Lens';
 import { capFirst } from '@/lib/skyText';
-import { curlyQuotes, readableParagraphs, summaryLine } from '@/lib/copyText';
+import { curlyQuotes, readableParagraphs, sentences, summaryLine } from '@/lib/copyText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarFade } from '@/components/BarFade';
 import { GoldButton } from '@/components/GoldButton';
@@ -306,12 +306,31 @@ export function Accordion({
   now?: boolean;
   /** Called with the new state each time the card is opened or closed by a tap. */
   onOpenChange?: (open: boolean) => void;
-  children: ReactNode;
+  /** Leave out for a card whose header already says everything: it shows whole, with no chevron. */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const reportOpen = useContext(CardOpenContext);
   // A card that starts open counts as the one being read until another is opened (the first on the page wins).
   useEffect(() => { if (defaultOpen) reportOpen(title, true, true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (children == null) {
+    return (
+      <View style={[styles.card, now && { borderColor: accent, borderWidth: 2 }]} accessible accessibilityLabel={`${title}. ${srNote ? `${srNote} ` : ''}${subtitle ?? ''}`}>
+        <View style={styles.cardHead}>
+          <View style={[styles.badge, badgeShape === 'square' && styles.badgeSquare, { borderColor: accent }]}>
+            {typeof badge === 'string' ? (
+              <Text style={[styles.badgeText, [...badge].length >= 3 && styles.badgeTextLong]} numberOfLines={1} adjustsFontSizeToFit>{badge}</Text>
+            ) : badge}
+          </View>
+          <View style={styles.headText}>
+            {now ? <Text style={styles.nowTag}>Active now</Text> : null}
+            <Text style={styles.cardTitle}>{curlyQuotes(title)}</Text>
+            {subtitle ? <Text style={styles.cardSub}>{curlyQuotes(subtitle)}</Text> : null}
+          </View>
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={[styles.card, now && { borderColor: accent, borderWidth: 2 }]}>
       <Pressable
@@ -334,13 +353,22 @@ export function Accordion({
           {now ? <Text style={styles.nowTag}>Active now</Text> : null}
           <Text style={styles.cardTitle}>{curlyQuotes(title)}</Text>
           {/* Closed, the summary is whole sentences that fit; never cut mid-word by a line limit. */}
-          {subtitle ? <Text style={styles.cardSub}>{curlyQuotes(open ? subtitle : summaryLine(subtitle))}</Text> : null}
+          {subtitle ? <Text style={styles.cardSub}>{curlyQuotes(open ? subtitle : closedSummary(subtitle))}</Text> : null}
         </View>
         <Chevron open={open} style={styles.chevron} />
       </Pressable>
       {open ? <View style={styles.cardBody}>{children}</View> : null}
     </View>
   );
+}
+
+/**
+ * A closed card's summary: whole sentences that fit. When even the first sentence is too long to fit, the whole
+ * first sentence shows rather than one cut off with "…".
+ */
+export function closedSummary(text: string): string {
+  const short = summaryLine(text);
+  return short.endsWith('…') ? (sentences(text)[0] ?? text) : short;
 }
 
 /** Loading / error wrapper shared by the readings. */
