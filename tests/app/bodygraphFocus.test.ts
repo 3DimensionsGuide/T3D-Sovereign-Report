@@ -36,7 +36,8 @@ test('an open center says it is open and has no channels', () => {
   const f = centerFocusInfo(hd, 'root');
   assert.equal(f.defined, false);
   assert.equal(f.channels.length, 0);
-  assert.match(focusSentence(f), /Root is open/);
+  assert.match(focusSentence(f), /No complete channel runs through it/);
+  assert.doesNotMatch(focusSentence(f), /Root is open/); // the heading says it: "Root Center, open"
 });
 
 test('with a focus, channels that do not touch the center fade and the center is outlined', () => {

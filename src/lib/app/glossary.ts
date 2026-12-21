@@ -528,16 +528,19 @@ function channelSpan(gates: readonly number[]): string {
 function buildChannel(a: number, b: number): Static | null {
   const ch = CHANNELS.find((c) => (c.gates[0] === a && c.gates[1] === b) || (c.gates[0] === b && c.gates[1] === a));
   if (!ch) return null;
-  const ka = GATE_KEYNOTES[ch.gates[0]];
-  const kb = GATE_KEYNOTES[ch.gates[1]];
+  const [lo, hi] = [Math.min(...ch.gates), Math.max(...ch.gates)];
+  const ka = GATE_KEYNOTES[lo];
+  const kb = GATE_KEYNOTES[hi];
   const circ = CIRCUIT_GROUP_MEANING[ch.group];
   return {
     group: 'Human Design',
     title: `${ch.name} (${channelSpan(ch.gates)})`,
-    summary: `${ch.group} circuitry · ${ch.subCircuit}`,
+    // "Integration circuitry · Integration" said one word twice; the sub-circuit shows only when it adds something.
+    summary: ch.subCircuit && ch.subCircuit !== ch.group ? `${ch.group} circuitry · ${ch.subCircuit}` : `${ch.group} circuitry`,
     body: [
-      `The channel of ${ch.name} joins Gate ${ch.gates[0]} (${ka?.ichingName ?? ''}) in the ${centerName(ka?.center ?? '')} with Gate ${ch.gates[1]} (${kb?.ichingName ?? ''}) in the ${centerName(kb?.center ?? '')}.`,
-      `${ka?.coreMeaning ?? ''} ${kb?.coreMeaning ?? ''}`.trim(),
+      `The channel of ${ch.name} joins Gate ${lo} (${ka?.ichingName ?? ''}) in the ${centerName(ka?.center ?? '')} with Gate ${hi} (${kb?.ichingName ?? ''}) in the ${centerName(kb?.center ?? '')}.`,
+      ...(ka?.coreMeaning ? [`Gate ${lo}: ${ka.coreMeaning}`] : []),
+      ...(kb?.coreMeaning ? [`Gate ${hi}: ${kb.coreMeaning}`] : []),
       `It belongs to the ${ch.group} family (${circ.keynote}).`,
     ],
     related: [`hd:circuit:${ch.group}`, `hd:gate:${ch.gates[0]}`, `hd:gate:${ch.gates[1]}`],
@@ -585,6 +588,19 @@ export function gateYoursLine(n: number, hits: { planet: string; epoch: string; 
   return `You have Gate ${n} ${times}: ${list}.`;
 }
 
+/**
+ * "This channel is defined in your chart: Gate 20 through your Personality South Node and Gate 34 through your
+ * Personality North Node."
+ */
+export function channelYoursLine(a: number, ha: { planet: string; epoch: string }[], b: number, hb: { planet: string; epoch: string }[]): string {
+  const who = (hs: { planet: string; epoch: string }[]) => {
+    const each = hs.map((h) => `your ${h.epoch === 'personality' ? 'Personality' : 'Design'} ${h.planet}`);
+    return each.length <= 1 ? each.join('') : `${each.slice(0, -1).join(', ')} and ${each[each.length - 1]}`;
+  };
+  if (!ha.length || !hb.length) return 'This channel is defined in your chart.';
+  return `This channel is defined in your chart: Gate ${a} through ${who(ha)}, and Gate ${b} through ${who(hb)}.`;
+}
+
 /** The "In your chart" line for an entry, or null when nothing personal applies. */
 function personalise(id: string, ctx: ChartContext): string | null {
   const hd = ctx.hd ?? null;
@@ -617,7 +633,11 @@ function personalise(id: string, ctx: ChartContext): string | null {
     const a = Number(m[1]);
     const b = Number(m[2]);
     const has = hd.activeChannels.some((c) => c.gates?.includes(a) && c.gates?.includes(b));
-    if (has) return 'This channel is defined in your chart.';
+    if (has) {
+      const hits = (n: number) => (hd.activeGates ?? []).filter((g) => g.gate === n)
+        .map((g) => ({ planet: PLANET_NAME[g.planet] ?? g.planet, epoch: g.epoch }));
+      return channelYoursLine(Math.min(a, b), hits(Math.min(a, b)), Math.max(a, b), hits(Math.max(a, b)));
+    }
     const ga = hd.activeGates?.some((g) => g.gate === a);
     const gb = hd.activeGates?.some((g) => g.gate === b);
     if (ga || gb) return `You have Gate ${ga ? a : b} but not its partner, so it is a hanging gate in your chart.`;

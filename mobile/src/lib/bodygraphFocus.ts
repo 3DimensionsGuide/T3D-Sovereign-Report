@@ -42,18 +42,24 @@ export function centerFocusInfo(hd: BodygraphData, id: string): CenterFocusInfo 
 const list = (words: string[]): string =>
   words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
 
-/** Two or three plain sentences about the center. */
+/** A center's full name, "Head Center", "G Center". */
+export const centerFullName = (name: string): string => (/center/i.test(name) ? name : `${name} Center`);
+
+/** A center's heading under the chips: "Head Center, open". */
+export const focusHeading = (f: CenterFocusInfo): string => `${centerFullName(f.name)}, ${f.defined ? 'defined' : 'open'}`;
+
+/** One or two plain sentences about the center. The heading above already says whether it is defined or open. */
 export function focusSentence(f: CenterFocusInfo): string {
   const parts: string[] = [];
   if (f.defined) {
     const to = [...new Set(f.channels.map((c) => centerLabel(c.other)))];
     parts.push(
       f.channels.length > 0
-        ? `${f.name} is defined. It is joined to ${list(to)} by ${f.channels.length === 1 ? 'one channel' : `${f.channels.length} channels`}, so it works the same way in you every day.`
-        : `${f.name} is defined.`,
+        ? `It is joined to ${list(to)} by ${f.channels.length === 1 ? 'one channel' : `${f.channels.length} channels`}, so it works the same way in you every day.`
+        : 'It works the same way in you every day.',
     );
   } else {
-    parts.push(`${f.name} is open. No complete channel runs through it, so it takes in and amplifies what is around you.`);
+    parts.push('No complete channel runs through it, so it takes in and amplifies what is around you.');
   }
   if (f.hanging.length > 0) {
     parts.push(

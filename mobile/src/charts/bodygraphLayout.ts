@@ -22,15 +22,15 @@ export const BODYGRAPH_W = 400;
 export const BODYGRAPH_H = 600;
 
 export const CENTER_SHAPES: readonly CenterShape[] = [
-  { id: 'head', label: 'HEAD', polygon: [[200, 28], [160, 85], [240, 85]], labelAt: [200, 68] },
-  { id: 'ajna', label: 'AJNA', polygon: [[160, 125], [240, 125], [200, 170]], labelAt: [200, 138] },
-  { id: 'throat', label: 'THROAT', polygon: [[150, 205], [250, 205], [250, 262], [150, 262]], labelAt: [200, 233] },
+  { id: 'head', label: 'Head', polygon: [[200, 28], [160, 85], [240, 85]], labelAt: [200, 68] },
+  { id: 'ajna', label: 'Ajna', polygon: [[160, 125], [240, 125], [200, 170]], labelAt: [200, 138] },
+  { id: 'throat', label: 'Throat', polygon: [[150, 205], [250, 205], [250, 262], [150, 262]], labelAt: [200, 233] },
   { id: 'g_center', label: 'G', polygon: [[200, 290], [240, 330], [200, 370], [160, 330]], labelAt: [200, 330] },
-  { id: 'heart', label: 'HEART', polygon: [[280, 320], [305, 375], [255, 375]], labelAt: [280, 362] },
-  { id: 'sacral', label: 'SACRAL', polygon: [[150, 405], [250, 405], [250, 475], [150, 475]], labelAt: [200, 440] },
-  { id: 'spleen', label: 'SPLEEN', polygon: [[35, 395], [35, 505], [125, 450]], labelAt: [58, 450] },
-  { id: 'solar_plexus', label: 'SOLAR PLEXUS', polygon: [[365, 395], [365, 505], [275, 450]], labelAt: [338, 450] },
-  { id: 'root', label: 'ROOT', polygon: [[150, 530], [250, 530], [250, 586], [150, 586]], labelAt: [200, 558] },
+  { id: 'heart', label: 'Heart', polygon: [[280, 320], [305, 375], [255, 375]], labelAt: [280, 362] },
+  { id: 'sacral', label: 'Sacral', polygon: [[150, 405], [250, 405], [250, 475], [150, 475]], labelAt: [200, 440] },
+  { id: 'spleen', label: 'Spleen', polygon: [[35, 395], [35, 505], [125, 450]], labelAt: [58, 450] },
+  { id: 'solar_plexus', label: 'Solar Plexus', polygon: [[365, 395], [365, 505], [275, 450]], labelAt: [338, 450] },
+  { id: 'root', label: 'Root', polygon: [[150, 530], [250, 530], [250, 586], [150, 586]], labelAt: [200, 558] },
 ] as const;
 
 /** Anchor point (on the edge of its center) of every gate, 1–64. */

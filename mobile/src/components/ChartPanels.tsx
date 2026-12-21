@@ -6,7 +6,7 @@ import { LENS_TEXT, LensIcon, SIGNAL_LABEL, SignalMarker, type LensName, type Si
 import { aspectId, centerId, channelId, gateId, natalId } from '@/lib/termIds';
 import { buildBodygraphScene } from '@/charts/bodygraph';
 import { CENTER_SHAPES } from '@/charts/bodygraphLayout';
-import { centerFocusInfo, centerLabel, focusSentence } from '@/lib/bodygraphFocus';
+import { centerFocusInfo, centerFullName, centerLabel, focusHeading, focusSentence } from '@/lib/bodygraphFocus';
 import { chartColors } from '@/charts/palette';
 import type { BodygraphData, WheelAspect, WheelBody, WheelChart, WheelPoint } from '@/charts/chartTypes';
 import { ASPECT_SYMBOLS, BODY_GLYPHS, BODY_NAMES, buildWheelScene, sameContact, sameFocus, type WheelFocus } from '@/charts/wheel';
@@ -359,14 +359,14 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
     setFocusId((cur) => (cur === id ? null : id));
   };
   const label =
-    `Human Design bodygraph. ${hd.type}, ${hd.authority} authority, profile ${hd.profile}. ` +
+    `Human Design bodygraph. ${hd.type}, ${authorityLabel(hd.authority)}, ${hd.profile} Profile. ` +
     `Defined centers: ${hd.definedCenters.map((c) => CENTER_NAMES[c] ?? c).join(', ') || 'none'}.`;
 
   return (
     <View style={styles.panel}>
       <View style={styles.headline}>
         <Text style={styles.headType}>{hd.type}</Text>
-        <Text style={styles.headMeta}>{hd.authority} authority · Profile {hd.profile}</Text>
+        <Text style={styles.headMeta}>{authorityLabel(hd.authority)} · {hd.profile} Profile</Text>
       </View>
 
       <View style={styles.figure} onLayout={(e) => setFigureWidth(e.nativeEvent.layout.width)}>
@@ -404,7 +404,7 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
       <View accessibilityLiveRegion="polite" style={{ gap: space.sm }}>
         {info ? (
           <>
-            <Text style={styles.focusLine}>{info.name} · {info.defined ? 'Defined' : 'Open'}</Text>
+            <Text accessibilityRole="header" style={styles.focusLine}>{focusHeading(info)}</Text>
             <Text style={styles.note}>{focusSentence(info)}</Text>
             {info.channels.map((ch, i) => (
               <TermPressable key={ch.gates.join('-')} id={channelId(Math.min(...ch.gates), Math.max(...ch.gates))} style={[styles.row, i === info.channels.length - 1 && styles.rowLast]}>
@@ -413,11 +413,11 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
             ))}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`What is the ${info.name} center?`}
+              accessibilityLabel={`More about the ${centerFullName(info.name)}`}
               onPress={() => open(centerId(info.id))}
               style={styles.learnBtn}
             >
-              <Text style={styles.learnText}>{`What is the ${info.name} center?`}</Text>
+              <Text style={styles.learnText}>{`More about the ${centerFullName(info.name)} ›`}</Text>
             </Pressable>
           </>
         ) : (
@@ -515,6 +515,10 @@ function KeyGroup({ word, items }: { word: string; items: { label: string; swatc
       </View>
     </View>
   );
+}
+
+function authorityLabel(authority: string): string {
+  return /authority/i.test(authority) ? authority : `${authority} Authority`;
 }
 
 function centerCountLine(defined: number, open: number): string {
