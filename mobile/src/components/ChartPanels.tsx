@@ -14,7 +14,7 @@ import { Segmented } from '@/components/Segmented';
 import type { SkyPosition } from '@/lib/api';
 import { nowContacts, nowPlanets, nowRows, zodiacShift } from '@/lib/wheelNow';
 import { SceneView } from '@/components/SceneView';
-import { TriadEdge } from '@/components/TriadEdge';
+import { placementLine, showRetro } from '@/lib/copyText';
 import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 
 const T = themes.chart;
@@ -24,7 +24,6 @@ const T = themes.chart;
 function Section({ title, lens, children }: { title: string; lens: LensName; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <TriadEdge />
       <View style={styles.sectionHead}>
         <LensIcon lens={lens} size={13} />
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: LENS_TEXT[lens] }]}>{title}</Text>
@@ -202,25 +201,21 @@ export function WheelPanel({ tropical, sidereal, sky = null }: { tropical: Wheel
           <Text style={styles.note}>
             The outer ring of crimson symbols is where the planets are right now. The inner wheel is your birth chart. The house is the part of your life each one is moving through today.
           </Text>
-          {todayRows.map((p) => (
-            <TermPressable key={p.body} id={natalId(p.body)} style={styles.row} label={`${BODY_NAMES[p.body]} today in ${p.formatted}${p.retrograde ? ', retrograde' : ''}, in your house ${p.house}`}>
+          {todayRows.map((p, i) => (
+            <TermPressable key={p.body} id={natalId(p.body)} style={[styles.row, i === todayRows.length - 1 && styles.rowLast]} label={`${BODY_NAMES[p.body]} today in ${p.formatted}${showRetro(p.body, p.retrograde) ? ', retrograde' : ''}, in your house ${p.house}`}>
               <Text style={styles.glyph}>{BODY_GLYPHS[p.body]}</Text>
-              <Text style={styles.rowName}>{BODY_NAMES[p.body]}</Text>
-              <Text style={styles.rowValue}>{p.formatted}{p.retrograde ? ' ℞' : ''} · House {p.house}</Text>
+              <PlacementText name={BODY_NAMES[p.body]} placement={placementLine(p.body, p.formatted, p.house, p.retrograde)} />
             </TermPressable>
           ))}
         </Section>
       ) : null}
 
       <Section title="Planets and points" lens="stoplight">
-        {chart.planets.map((p) => (
-          <TermPressable key={p.body} id={natalId(p.body)} style={styles.row} label={
-            `${BODY_NAMES[p.body]} in ${p.formatted}, house ${p.house}${p.retrograde ? ', retrograde' : ''}`}>
+        {chart.planets.map((p, i) => (
+          <TermPressable key={p.body} id={natalId(p.body)} style={[styles.row, i === chart.planets.length - 1 && styles.rowLast]} label={
+            `${BODY_NAMES[p.body]} in ${p.formatted}, house ${p.house}${showRetro(p.body, p.retrograde) ? ', retrograde' : ''}`}>
             <Text style={styles.glyph}>{BODY_GLYPHS[p.body]}</Text>
-            <Text style={styles.rowName}>{BODY_NAMES[p.body]}</Text>
-            <Text style={styles.rowValue}>
-              {p.formatted}{p.retrograde ? ' ℞' : ''} · House {p.house}
-            </Text>
+            <PlacementText name={BODY_NAMES[p.body]} placement={placementLine(p.body, p.formatted, p.house, p.retrograde)} />
           </TermPressable>
         ))}
       </Section>
@@ -230,17 +225,30 @@ export function WheelPanel({ tropical, sidereal, sky = null }: { tropical: Wheel
           <Text style={styles.note}>No major aspects within 3°.</Text>
         ) : (
           chart.aspects.map((a, i) => (
-            <TermPressable key={`${a.a}-${a.b}-${i}`} id={aspectId(a.aspect)} style={styles.row}
+            <TermPressable key={`${a.a}-${a.b}-${i}`} id={aspectId(a.aspect)} style={[styles.row, i === chart.aspects.length - 1 && styles.rowLast]}
               label={`${pointName(a.a)} ${ASPECT_NAMES[a.aspect]} ${pointName(a.b)}. ${SIGNAL_LABEL[ASPECT_SIGNAL[a.aspect]]}. ${a.orb.toFixed(1)} degrees${a.peak ? ', exact' : ''}`}>
               <SignalMarker kind={ASPECT_SIGNAL[a.aspect]} size={15} />
               <Text style={styles.aspectText}>
                 {pointName(a.a)} · {ASPECT_NAMES[a.aspect]} · {pointName(a.b)}
               </Text>
-              <Text style={styles.rowValue}>{a.orb.toFixed(1)}°{a.peak ? ' · exact' : ''}</Text>
+              <Text style={styles.orbValue} numberOfLines={1}>{a.orb.toFixed(1)}°{a.peak ? ' · exact' : ''}</Text>
             </TermPressable>
           ))
         )}
       </Section>
+    </View>
+  );
+}
+
+/**
+ * A planet's sign position and house as one line under its name, so long ones
+ * ("North Node", "4°33' Sagittarius · House 2") never break mid-row at larger text sizes.
+ */
+function PlacementText({ name, placement }: { name: string; placement: string }) {
+  return (
+    <View style={styles.placement}>
+      <Text style={styles.rowName}>{name}</Text>
+      <Text style={styles.placementLine}>{placement}</Text>
     </View>
   );
 }
@@ -469,6 +477,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: T.rule,
   },
+  rowLast: { borderBottomWidth: 0 },
+  placement: { flex: 1, gap: 2 },
+  placementLine: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
+  orbValue: { marginLeft: 'auto', paddingLeft: space.sm, flexShrink: 0, fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, textAlign: 'right' },
   glyph: { width: 26, fontSize: 17, color: colors.parchment, textAlign: 'center' },
   rowName: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   rowValue: { marginLeft: 'auto', fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, textAlign: 'right', flexShrink: 1 },

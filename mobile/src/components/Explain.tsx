@@ -15,6 +15,7 @@ import { LockIcon } from '@/components/LockIcon';
 import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
+import { BarFade } from '@/components/BarFade';
 import { SceneView } from '@/components/SceneView';
 import { termDrawing } from '@/charts/termDrawings';
 export const GROUP_ACCENT: Record<GlossaryGroup, string> = {
@@ -54,6 +55,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
   const [entry, setEntry] = useState<ExplainEntry | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const scroller = useRef<ScrollView>(null);
 
   const currentId = trail[trail.length - 1] ?? null;
@@ -63,6 +65,9 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
   const goTo = useCallback((id: string) => setTrail((t) => [...t, id]), []);
   const back = useCallback(() => setTrail((t) => t.slice(0, -1)), []);
   const close = useCallback(() => setTrail([]), []);
+
+  // Each new term opens at the top, so the fade under the bar starts hidden.
+  useEffect(() => setScrolled(false), [currentId]);
 
   useEffect(() => {
     if (!currentId || !leadId) {
@@ -132,9 +137,16 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
               <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={styles.barButton}>
                 <Text style={styles.barButtonText}>Close ✕</Text>
               </Pressable>
+              {scrolled ? <BarFade color={colors.surface} height={20} /> : null}
             </View>
 
-            <ScrollView ref={scroller} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <ScrollView
+              ref={scroller}
+              contentContainerStyle={styles.content}
+              showsVerticalScrollIndicator={false}
+              scrollEventThrottle={32}
+              onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 4)}
+            >
               {loading ? (
                 <View style={styles.center} accessibilityLiveRegion="polite">
                   <TriadLoader />
@@ -147,7 +159,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
               ) : entry ? (
                 <>
                   <Text style={[styles.eyebrow, { color: accent }]}>
-                    {GROUP_GLYPH[entry.group]}  {entry.group.toUpperCase()}
+                    {GROUP_GLYPH[entry.group]}  {entry.group}
                   </Text>
                   <Text accessibilityRole="header" style={styles.title}>{entry.title}</Text>
                   <Text style={styles.summary}>{entry.summary}</Text>
@@ -288,7 +300,7 @@ const styles = StyleSheet.create({
     paddingTop: space.sm,
   },
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.md },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.md, zIndex: 1 },
   barButton: { minHeight: TOUCH - 4, minWidth: 96, justifyContent: 'center' },
   barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md },

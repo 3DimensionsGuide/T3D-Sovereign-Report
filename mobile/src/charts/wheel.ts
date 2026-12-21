@@ -223,7 +223,7 @@ export function buildWheelScene(
     }
     hotspots.push({ x: gx, y: gy, key: pl.body, label: `${BODY_NAMES[pl.body]} in ${pl.formatted}` });
     prims.push({ k: 'text', x: gx, y: gy, s: BODY_GLYPHS[pl.body] + TEXT_STYLE, size: 19, fill: c.parchment, font: 'symbol' });
-    if (pl.retrograde) {
+    if (pl.retrograde && pl.body !== 'northNode') {
       const [rx, ry] = polar(spread[i], asc, rPlanet - 13);
       prims.push({ k: 'text', x: rx, y: ry, s: 'R', size: 7, fill: c.friction, font: 'bold' });
     }
@@ -273,7 +273,7 @@ export function buildWheelScene(
       }
       hotspots.push({ x: gx, y: gy, key: `now:${pl.body}`, label: `${BODY_NAMES[pl.body]} today` });
       prims.push({ k: 'text', x: gx, y: gy, s: BODY_GLYPHS[pl.body] + TEXT_STYLE, size: 17, fill: c.stoplight, font: 'symbol' });
-      if (pl.retrograde) {
+      if (pl.retrograde && pl.body !== 'northNode') {
         const [rx, ry] = polar(nowSpread[i], asc, rNow + 12);
         prims.push({ k: 'text', x: rx, y: ry, s: 'R', size: 7, fill: c.friction, font: 'bold' });
       }

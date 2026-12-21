@@ -142,3 +142,13 @@ export function zoneName(timezone: string, at: Date = new Date()): string {
   }
   return timezone.replace(/_/g, ' ');
 }
+
+/** The lunar nodes move backwards almost all the time, so "retrograde" on a node says nothing. */
+export function showRetro(body: string, retrograde: boolean | undefined): boolean {
+  return Boolean(retrograde) && body !== 'northNode';
+}
+
+/** A planet's place in a list: "24°15' Aquarius · House 4 · retrograde". The word, not ℞, which iOS draws in a fallback font. */
+export function placementLine(body: string, formatted: string, house: number, retrograde: boolean | undefined): string {
+  return `${formatted} · House ${house}${showRetro(body, retrograde) ? ' · retrograde' : ''}`;
+}

@@ -611,7 +611,7 @@ function personalise(id: string, ctx: ChartContext): string | null {
     const house = typeof asc === 'number' ? ` in your ${houseOf(p.longitude, asc)}${suffix(houseOf(p.longitude, asc))} house` : '';
     const top = closestAspects(m[1]!, tr)[0];
     const aspect = top ? ` Its closest aspect is ${withArticle(top.type)} to your ${PLANET_NAME[top.other] ?? top.other} (${top.orb.toFixed(1)}° from exact).` : '';
-    return `Your ${PLANET_NAME[m[1]!] ?? m[1]} is ${p.formatted ? `at ${p.formatted}` : `in ${signOf(p.longitude)}`}${house}${p.retrograde ? ', retrograde' : ''}.${aspect}`;
+    return `Your ${PLANET_NAME[m[1]!] ?? m[1]} is ${p.formatted ? `at ${p.formatted}` : `in ${signOf(p.longitude)}`}${house}${p.retrograde && !m[1]!.endsWith('Node') ? ', retrograde' : ''}.${aspect}`;
   }
   if ((m = /^astro:sign:(.+)$/.exec(id)) && tr) {
     const here = Object.keys(PLANET_NAME)

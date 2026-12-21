@@ -40,9 +40,10 @@ test('text stays AAA on every tab card', () => {
   }
 });
 
-test('My Chart cards carry the three-colour Triad edge and the tab bar line follows the room', () => {
+test('My Chart Overview carries the three-colour Triad edge and the tab bar line follows the room', () => {
   assert.match(readFileSync('mobile/src/components/TriadEdge.tsx', 'utf8'), /vehicle[\s\S]*road[\s\S]*stoplight/);
   assert.match(readFileSync('mobile/src/app/(tabs)/chart.tsx', 'utf8'), /<TriadEdge \/>/);
-  assert.match(readFileSync('mobile/src/components/ChartPanels.tsx', 'utf8'), /<TriadEdge \/>/);
+  // The single-lens cards on Wheel and Bodygraph do not carry it (Dec 21, 2026).
+  assert.doesNotMatch(readFileSync('mobile/src/components/ChartPanels.tsx', 'utf8'), /<TriadEdge \/>/);
   assert.match(readFileSync('mobile/src/app/(tabs)/_layout.tsx', 'utf8'), /borderTopColor: topLine/);
 });

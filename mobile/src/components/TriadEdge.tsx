@@ -5,7 +5,8 @@ const HEIGHT = 3;
 
 /**
  * A fine three-colour strip along the top of a card: amber, emerald, crimson.
- * It is the Triad's signature on My Chart. Decorative only: it ignores touches and is hidden from
+ * It is the Triad's signature on My Chart's Overview, where all three lenses meet.
+ * The single-lens cards on the Wheel and Bodygraph views do not carry it. Decorative only: it ignores touches and is hidden from
  * screen readers. The card it sits in must have `overflow: 'hidden'` so the strip follows its rounded corners.
  */
 export function TriadEdge() {
