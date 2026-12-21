@@ -83,8 +83,16 @@ const PLANET_LABEL: Record<string, string> = {
 };
 const PLANET_ORDER = Object.keys(PLANET_LABEL);
 
+/** The app names these two Centers as My Chart does; the report keeps its longer names. */
+const APP_CENTER_NAME: Record<string, string> = { g_center: 'G Center', heart: 'Heart' };
+
 function centerName(id: string): string {
-  return CENTER_DISPLAY_NAME[id] ?? id;
+  return APP_CENTER_NAME[id] ?? CENTER_DISPLAY_NAME[id] ?? id;
+}
+
+/** "Amplified Mental Pressure" → "Amplified mental pressure", matching the app's sentence-case subtitles. */
+function sentenceCase(text: string): string {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase() : text;
 }
 
 function num(value: unknown): number {
@@ -235,13 +243,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       defined: defined.map((id) => ({
         id,
         name: centerName(id),
-        title: CENTER_CAPACITIES[id]?.title ?? '',
+        title: sentenceCase(CENTER_CAPACITIES[id]?.title ?? ''),
         description: CENTER_CAPACITIES[id]?.description ?? '',
       })),
       open: open.map((id) => ({
         id,
         name: centerName(id),
-        title: OPEN_CENTER_THEMES[id]?.title ?? '',
+        title: sentenceCase(OPEN_CENTER_THEMES[id]?.title ?? ''),
         sensitivity: OPEN_CENTER_THEMES[id]?.sensitivity ?? '',
         wisdom: OPEN_CENTER_THEMES[id]?.wisdom ?? '',
         notDefect: OPEN_CENTER_THEMES[id]?.notDefect ?? '',

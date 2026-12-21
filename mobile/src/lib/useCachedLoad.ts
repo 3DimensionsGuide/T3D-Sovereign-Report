@@ -104,4 +104,4 @@ export function useCachedLoad<T>({ key, fetcher, maxAgeMs }: Options<T>) {
  * Raise this whenever the server's reading text changes (wording, order, new sections). It is part of the saved
  * readings' keys, so the app fetches fresh copies at once instead of showing the old text for up to a day.
  */
-export const READING_CONTENT_VERSION = 3;
+export const READING_CONTENT_VERSION = 4;

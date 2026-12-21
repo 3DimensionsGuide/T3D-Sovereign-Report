@@ -50,6 +50,12 @@ function capFirstWord(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** "The Yes/No Reset" → "The yes/no reset"; "The Wave Wait" → "Reset: the wave wait". Says "reset" once. */
+export function resetLabel(title: string): string {
+  const lower = title.toLowerCase();
+  return /reset$/.test(lower) ? lower.charAt(0).toUpperCase() + lower.slice(1) : `Reset: ${lower}`;
+}
+
 function bridgeLine(b: Bridge): string {
   return `${b.groupA.join(' + ')}  ↔  ${b.groupB.join(' + ')}`;
 }
@@ -114,7 +120,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
             <Block label="HOW IT GETS OVERRIDDEN" text={data.authority.distortion} />
             <Bullets label="DO" items={data.authority.doList} />
             <Bullets label="DON'T" items={data.authority.doNotList} />
-            <Block label={`RESET: ${data.authority.reset.title.toUpperCase()}`} text={data.authority.reset.instruction} />
+            <Block label={resetLabel(data.authority.reset.title)} text={data.authority.reset.instruction} />
           </Accordion>
         </>
       ) : null}

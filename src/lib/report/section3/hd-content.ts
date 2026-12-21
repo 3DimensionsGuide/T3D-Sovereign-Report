@@ -124,7 +124,7 @@ export interface AuthorityContent {
 export const AUTHORITY_CONTENT: Record<string, AuthorityContent> = {
   'Sacral': {
     authority:    'Sacral',
-    mechanism:    'Your authority lives in your gut — a pre-verbal body response that says yes or no before your mind has had time to reason. The Sacral speaks in sensations, not sentences. It does not explain itself. It simply moves, or it doesn\'t.',
+    mechanism:    'Your Authority lives in your gut — a pre-verbal body response that says yes or no before your mind has had time to reason. The Sacral speaks in sensations, not sentences. It does not explain itself. It simply moves, or it doesn\'t.',
     falseUrgency: 'The Sacral is routinely overridden by the mind\'s need to appear decisive, reasonable, or available. The real authority is quieter, simpler, and requires you to stop thinking long enough to feel it.',
     doList: [
       'Notice your gut\'s response before your reasoning begins',
@@ -143,7 +143,7 @@ export const AUTHORITY_CONTENT: Record<string, AuthorityContent> = {
   },
   'Emotional': {
     authority:    'Emotional Solar Plexus',
-    mechanism:    'Your authority is the emotional wave — a natural rhythm of highs and lows your nervous system moves through. Clarity doesn\'t arrive at the peak of excitement or the trough of disappointment. It arrives in the stillness between them, when the wave has settled and a calm knowing remains.',
+    mechanism:    'Your Authority is the emotional wave — a natural rhythm of highs and lows your nervous system moves through. Clarity doesn\'t arrive at the peak of excitement or the trough of disappointment. It arrives in the stillness between them, when the wave has settled and a calm knowing remains.',
     falseUrgency: 'You will frequently feel pressure to decide now. This pressure is almost never real. Deciding at the peak of enthusiasm produces the same regret as deciding at the bottom of a low. The wave always looks different at its extremes.',
     doList: [
       'Give yourself time across multiple emotional states before committing',
@@ -162,7 +162,7 @@ export const AUTHORITY_CONTENT: Record<string, AuthorityContent> = {
   },
   'Splenic': {
     authority:    'Splenic',
-    mechanism:    'Your authority speaks once, quietly, in the first moment of contact with a decision. It does not repeat itself. It does not explain its reasoning. By the time you\'re analyzing, the signal has already arrived — and usually already been overridden.',
+    mechanism:    'Your Authority speaks once, quietly, in the first moment of contact with a decision. It does not repeat itself. It does not explain its reasoning. By the time you\'re analyzing, the signal has already arrived — and usually already been overridden.',
     falseUrgency: 'The Splenic signal is consistently buried under the noise of mental analysis. Once you begin thinking through a decision, you\'ve moved past the moment when your authority spoke. The work is retrieval, not deliberation.',
     doList: [
       'Return to the first moment you encountered a decision — before thinking began',
@@ -181,7 +181,7 @@ export const AUTHORITY_CONTENT: Record<string, AuthorityContent> = {
   },
   'Self-Projected': {
     authority:    'Self-Projected',
-    mechanism:    'Your authority lives in your own voice — specifically, in what you hear yourself say when you speak freely about a decision to someone who listens without advising. The clarity does not arrive through thinking. It arrives through speaking. You need to say it out loud to know what you actually think.',
+    mechanism:    'Your Authority lives in your own voice — specifically, in what you hear yourself say when you speak freely about a decision to someone who listens without advising. The clarity does not arrive through thinking. It arrives through speaking. You need to say it out loud to know what you actually think.',
     falseUrgency: 'Mental deliberation produces confusion for this authority, not clarity. The more you think through a decision alone, the more options seem equally valid. You are not built to decide in your own head. You need a witness.',
     doList: [
       'Find a trusted person who will listen without offering advice',
@@ -200,7 +200,7 @@ export const AUTHORITY_CONTENT: Record<string, AuthorityContent> = {
   },
   'Ego': {
     authority:    'Ego (Heart)',
-    mechanism:    'Your authority is the will — your genuine desire, your commitment to yourself, what you actually want when you remove social expectation from the equation. The question is not "should I?" The question is "do I want this, and am I willing to fully commit to it?"',
+    mechanism:    'Your Authority is the will — your genuine desire, your commitment to yourself, what you actually want when you remove social expectation from the equation. The question is not "should I?" The question is "do I want this, and am I willing to fully commit to it?"',
     falseUrgency: 'The Ego authority is consistently confused by obligation and social pressure. "I should want this" is not the same as "I want this." The distinction produces very different outcomes — one sustains, one exhausts.',
     doList: [
       'Ask honestly and directly: do I want this?',
@@ -219,7 +219,7 @@ export const AUTHORITY_CONTENT: Record<string, AuthorityContent> = {
   },
   'None': {
     authority:    'No Inner Authority (Mental)',
-    mechanism:    'Your authority is environmental — you don\'t have a single internal signal. Clarity arrives through moving through different environments, conversations, and contexts over time. You are sampling the world. Your sense of what\'s right accumulates from the outside in.',
+    mechanism:    'Your Authority is environmental — you don\'t have a single internal signal. Clarity arrives through moving through different environments, conversations, and contexts over time. You are sampling the world. Your sense of what\'s right accumulates from the outside in.',
     falseUrgency: 'Any pressure to decide immediately is almost always false. Your clarity is not internal and not instant — it\'s environmental and cumulative. Rushing the process consistently produces outcomes you later wish you\'d waited on.',
     doList: [
       'Give yourself time across different environments before deciding',
@@ -238,7 +238,7 @@ export const AUTHORITY_CONTENT: Record<string, AuthorityContent> = {
   },
   'Lunar': {
     authority:    'Lunar (Reflector)',
-    mechanism:    'Your authority is the lunar cycle — twenty-eight days of moving through all sixty-four gates as the Moon transits them. Major decisions deserve a full cycle. Minor ones can be felt across a week or two. Your clarity is cyclical by design.',
+    mechanism:    'Your Authority is the lunar cycle — twenty-eight days of moving through all sixty-four gates as the Moon transits them. Major decisions deserve a full cycle. Minor ones can be felt across a week or two. Your clarity is cyclical by design.',
     falseUrgency: 'Almost all urgency you encounter is not genuine. Decisions that feel life-or-death immediate rarely are. Your design is built to assess across time, not to respond in the moment.',
     doList: [
       'Wait for the full lunar cycle before committing to major decisions',
