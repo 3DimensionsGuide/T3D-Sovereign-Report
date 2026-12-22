@@ -11,6 +11,7 @@ import { PremiumGate } from '@/components/PremiumGate';
 import { usePremium } from '@/lib/usePremium';
 import { useTimeline } from '@/lib/useTimeline';
 import { yearQuote } from '@/lib/skyText';
+import { houseLine } from '@/lib/houseNames';
 import { useT3DStore } from '@/store/useT3DStore';
 import { labelStyle, colors, fonts, heroCard, radius, space, TOUCH, guidance } from '@/theme/tokens';
 
@@ -75,7 +76,7 @@ export default function YearAheadScreen() {
               <AccentView style={[styles.card, { borderLeftColor: colors.stoplight }]}>
                 <Text style={[styles.cardEyebrow, { color: LENS_TEXT.stoplight }]}>● The topic of the year</Text>
                 <Text accessibilityRole="header" style={styles.cardTitle}>
-                  {y.topic.houseName} (house {y.topic.house}) in {y.topic.sign}
+                  {houseLine(y.topic.house)}, in {y.topic.sign}
                 </Text>
                 <Text style={styles.body}>{y.topic.theme}</Text>
                 <Text style={styles.innerTitle}>Lord of the Year: {y.topic.lord}</Text>

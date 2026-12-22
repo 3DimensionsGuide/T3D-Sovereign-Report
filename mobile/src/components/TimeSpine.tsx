@@ -87,7 +87,10 @@ export function SpineRow({ s, from, to }: { s: SpineSeason; from: string; to: st
           <View key={i} style={[styles.exact, { left: pct(f) }]} />
         ))}
       </View>
-      <Text maxFontSizeMultiplier={1.3} style={styles.meta}>{TIMING_LABEL[s.nature]}. {s.meta}</Text>
+      {/* The signal word leads as a tag in its own colour, not as a bare sentence ("Pause."). */}
+      <Text maxFontSizeMultiplier={1.3} style={styles.meta}>
+        <Text style={[styles.tagWord, { color }]}>{TIMING_LABEL[s.nature]}</Text> · {s.meta}
+      </Text>
     </View>
   );
 }
@@ -145,6 +148,7 @@ const styles = StyleSheet.create({
   cutFade: { position: 'absolute', top: 0, bottom: 0, width: 28 },
   exact: { position: 'absolute', top: 2, bottom: 2, width: 3, marginLeft: -1, borderRadius: 1, backgroundColor: colors.obsidian },
   meta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
+  tagWord: { fontFamily: fonts.bodyBold },
   cycle: { gap: 6 },
   cycleTrack: { flexDirection: 'row', height: 34, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.obsidian },
   segment: { justifyContent: 'center', paddingHorizontal: 8 },

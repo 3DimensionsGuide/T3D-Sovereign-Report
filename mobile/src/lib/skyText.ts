@@ -24,6 +24,16 @@ export const bodyName = (body: SkyBody): string => BODY_NAMES[body];
 export const natalName = (point: NatalPointName): string => NATAL_NAMES[point];
 export const aspectWord = (aspect: DailyAspect): string => ASPECT_WORDS[aspect];
 
+/** The verbs the Timeline's event list uses: "Saturn opposes your Sun", "Venus meets your Rising sign". */
+const ASPECT_VERBS: Record<DailyAspect, string> = {
+  conjunction: 'meets',
+  sextile: 'sextiles',
+  square: 'squares',
+  trine: 'trines',
+  opposition: 'opposes',
+};
+export const aspectVerb = (aspect: DailyAspect): string => ASPECT_VERBS[aspect];
+
 /** General whole-sign house themes. */
 const HOUSE_THEMES: Record<number, string> = {
   1: 'self, body, and how you show up',

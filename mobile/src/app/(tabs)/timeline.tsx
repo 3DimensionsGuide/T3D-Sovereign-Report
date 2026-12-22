@@ -14,8 +14,9 @@ import { GoldButton } from '@/components/GoldButton';
 import { select } from '@/lib/haptics';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { Segmented } from '@/components/Segmented';
-import { aspectWord, bodyName, capFirst, houseTheme, natalName, ordinal } from '@/lib/skyText';
-import { clockTime, withPeriod } from '@/lib/copyText';
+import { aspectVerb, bodyName, houseTheme, natalName, ordinal } from '@/lib/skyText';
+import { houseLine } from '@/lib/houseNames';
+import { clockTime } from '@/lib/copyText';
 import { LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
 import { SpineAxis, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
@@ -166,10 +167,10 @@ function YearCard({ data }: { data: TimelineResult }) {
             Lord of the Year: {bodyName(p.lord)}
           </Text>
           <Text style={styles.blockBody}>
-            Your {ordinal(p.house)} house ({p.sign}) is activated from{' '}
+            {houseLine(p.house)}, in {p.sign}. Active from{' '}
             {yearRangeLabel(p.startsOn, p.endsOn, (d, withYear) =>
               d.toLocaleDateString(undefined, withYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' }))}
-            . {withPeriod(capFirst(houseTheme(p.house)))}
+            .
           </Text>
         </View>
         {py ? (
@@ -195,18 +196,23 @@ function YearCard({ data }: { data: TimelineResult }) {
   );
 }
 
+/** "Reflection and Inner Development" → "Reflection and inner development". */
+function sentenceCase(t: string): string {
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+}
+
 /** "Reflection and inner development. Both run until Sep 30, 2031." when they end together, else one line each. */
 function cyclesLine(p: CycleWindow, c: CycleWindow): string {
   if (p.endsOn && p.endsOn === c.endsOn) {
     const until = parseDay(p.endsOn).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-    return `${p.theme ? `${p.theme}. ` : ''}Both run until ${until}.`;
+    return `${p.theme ? `${sentenceCase(p.theme)}. ` : ''}Both run until ${until}.`;
   }
   return `${cycleUntil('Pinnacle', p)} ${cycleUntil('Challenge', c)}`;
 }
 
 /** "Pinnacle 7, Expansion, until Mar 3, 2031." or "Challenge 1 from age 54 onward." */
 function cycleUntil(name: string, c: CycleWindow): string {
-  const theme = c.theme ? `, ${c.theme},` : '';
+  const theme = c.theme ? `, ${sentenceCase(c.theme)},` : '';
   return c.endsOn
     ? `${name} ${numLabel(c.number)}${theme} until ${parseDay(c.endsOn).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}.`
     : `${name} ${numLabel(c.number)}${theme} from age ${c.startAge} onward.`;
@@ -216,7 +222,7 @@ function spineSeason(s: ActiveSeason, i: number): SpineSeason {
   const reaches = seasonReach(s.exactAt, s.closest, new Date());
   return {
     key: `${s.body}-${s.natal}-${s.aspect}-${i}`,
-    title: `${bodyName(s.body)} ${aspectWord(s.aspect)} your ${natalName(s.natal)}`,
+    title: `${bodyName(s.body)} ${aspectVerb(s.aspect)} your ${natalName(s.natal)}`,
     nature: NATURE_KIND[s.nature],
     windowStart: s.windowStart,
     windowEnd: s.windowEnd,
@@ -232,7 +238,8 @@ function spineSeason(s: ActiveSeason, i: number): SpineSeason {
  */
 export function contactNote(contact: TimelineEvent['contact'], channel?: string): string | null {
   if (!contact) return null;
-  const ch = channel ? channel.replace('-', '–') : null;
+  // Word joiners either side of the dash keep "5–15" on one line.
+  const ch = channel ? channel.replace('-', '\u2060–\u2060') : null;
   if (contact === 'electromagnetic' && ch) return `Completes your Channel ${ch}`;
   if (contact === 'companionship' && ch) return `Part of your Channel ${ch}`;
   return CONTACT_LABEL[contact];
@@ -401,8 +408,8 @@ export default function Timeline() {
   const renderDay = ([day, events]: [string, TimelineEvent[]]) => (
               <View key={day} style={styles.day}>
                 <View style={styles.dayHead}>
-                  <View style={[styles.node, day === groups[0]?.[0] && styles.nodeFirst]} />
-                  <Text accessibilityRole="header" style={styles.dayTitle}>{longDate(day)}</Text>
+                  <View style={[styles.node, day === localKey(new Date()) && styles.nodeFirst]} />
+                  <Text accessibilityRole="header" style={styles.dayTitle}>{day === localKey(new Date()) ? `Today · ${longDate(day)}` : longDate(day)}</Text>
                   {lens === 'all' && personalByDate.get(day) ? (
                     <Text style={styles.dayBadge}>Personal Day {numLabel(personalByDate.get(day)!)}</Text>
                   ) : null}

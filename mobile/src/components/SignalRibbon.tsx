@@ -73,7 +73,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
     <View style={styles.wrap}>
       <Text maxFontSizeMultiplier={1.15} accessibilityRole="header" style={styles.title}>The next 60 days</Text>
       <Text maxFontSizeMultiplier={1.15} style={styles.sub}>
-        {ribbonSummary(counts('flow'), counts('friction'), counts('caution'))} The number under each day is your Personal Day. Tap a day to read it.
+        {ribbonSummary(counts('flow'), counts('friction'), counts('caution'))} The rest are quiet; ◆ marks one with a gate change. The number under each day is your Personal Day. Tap a day to read it.
       </Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ribbon}>

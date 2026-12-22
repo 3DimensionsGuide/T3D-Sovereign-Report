@@ -90,7 +90,7 @@ test('Timeline: signal ribbon, road rail, shared markers and the copy fixes', ()
   const timeline = read('mobile/src/app/(tabs)/timeline.tsx');
   assert.match(timeline, /<SignalRibbon /);
   assert.ok(!timeline.includes('NATURE_LABEL'));
-  assert.match(timeline, /capFirst\(houseTheme/);
+  assert.match(timeline, /\{houseLine\(p\.house\)\}, in \{p\.sign\}/);
   const sky = read('mobile/src/lib/skyText.ts');
   assert.match(sky, /A year ruled by/);
   assert.match(read('mobile/src/app/year.tsx'), /yearQuote\(/);
