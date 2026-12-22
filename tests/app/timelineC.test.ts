@@ -24,7 +24,7 @@ test('the slow transit signal is a coloured tag, not a bare word opening the lin
 });
 
 test('the 60-day summary explains quiet days and the diamond', () => {
-  assert.match(read('mobile/src/components/SignalRibbon.tsx'), /The rest are quiet; ◆ marks one with a gate change\./);
+  assert.match(read('mobile/src/components/SignalRibbon.tsx'), /The rest are quiet; <Text style=\{\{ color: colors\.vehicle \}\}>◆<\/Text> marks one with a gate change\./);
 });
 
 test('cycle themes are sentence case, channels stay on one line, and today is named', () => {

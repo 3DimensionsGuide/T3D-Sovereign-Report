@@ -11,15 +11,17 @@ const pct = (n: number) => `${n * 100}%` as `${number}%`;
 
 /** The axis for the spine: today at the left, month starts along it, the last day at the right. */
 export function SpineAxis({ from, to, fromLabel, toLabel }: { from: string; to: string; fromLabel: string; toLabel: string }) {
-  // A month label too close to the last-day label would print on top of it, so it is left out.
-  const ticks = monthTicks(from, to).filter((t) => t.x < 0.76);
+  // A month label too close to "Today" or the last-day label would print on top of it, so only the
+  // label is left out; the tick mark stays so the month still shows on the line.
+  const ticks = monthTicks(from, to);
+  const labelled = (x: number) => x >= 0.2 && x < 0.76;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.axis}>
       <View style={styles.axisLine} />
       <View style={[styles.today, { left: 0 }]} />
       {ticks.map((t) => (
         <View key={t.label + t.x} style={[styles.tick, { left: pct(t.x) }]}>
-          <Text maxFontSizeMultiplier={1.3} style={styles.tickLabel}>{t.label}</Text>
+          {labelled(t.x) ? <Text maxFontSizeMultiplier={1.3} style={styles.tickLabel}>{t.label}</Text> : null}
         </View>
       ))}
       <Text maxFontSizeMultiplier={1.3} style={[styles.endLabel, { left: 0 }]}>{fromLabel}</Text>
