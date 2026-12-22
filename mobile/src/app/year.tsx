@@ -78,7 +78,7 @@ export default function YearAheadScreen() {
                   {y.topic.houseName} (house {y.topic.house}) in {y.topic.sign}
                 </Text>
                 <Text style={styles.body}>{y.topic.theme}</Text>
-                <Text style={styles.cardTitle}>Lord of the Year: {y.topic.lord}</Text>
+                <Text style={styles.innerTitle}>Lord of the Year: {y.topic.lord}</Text>
                 {y.topic.lordQuote ? <Text style={styles.body}>{yearQuote(y.topic.lordQuote)}</Text> : null}
               </AccentView>
 
@@ -137,6 +137,7 @@ const styles = StyleSheet.create({
   heroCard: { ...heroCard },
   cardEyebrow: { ...labelStyle, color: colors.parchmentMuted },
   cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  innerTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 24, color: colors.parchment, marginTop: 4 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: colors.parchmentMuted },
   item: { gap: 6 },

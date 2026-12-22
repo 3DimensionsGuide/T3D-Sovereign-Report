@@ -127,7 +127,8 @@ const styles = StyleSheet.create({
   },
   compact: { minHeight: 48 },
   // Width follows the label, so the spare room goes to the longest word and it no longer has to shrink.
-  fit: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
+  // `flex: 0` first: with `flex: 1` still set, Yoga treats an auto basis as 0 and every choice comes out the same width.
+  fit: { flex: 0, flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
   inner: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
   pressed: { backgroundColor: colors.surface },
   label: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },

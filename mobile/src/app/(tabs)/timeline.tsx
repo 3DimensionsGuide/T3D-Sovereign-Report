@@ -7,7 +7,7 @@ import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'reac
 import { Pressable } from '@/components/Pressable';
 import { Screen } from '@/components/Screen';
 import { TimelinePinBar } from '@/components/TimelinePinBar';
-import { datedNear, lunationGlyph, seasonReach } from '@/lib/timelineText';
+import { datedRange, lunationGlyph, seasonReach } from '@/lib/timelineText';
 import { pinnedMonthAt, showJumpToday, type PinSection } from '@/lib/timelinePin';
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
@@ -187,12 +187,21 @@ function YearCard({ data }: { data: TimelineResult }) {
           <Text style={styles.blockTitle}>
             Pinnacle {numLabel(data.pinnacle.current.number)} · Challenge {numLabel(data.challenge.current.number)}
           </Text>
-          <Text style={styles.blockBody}>{cycleUntil('Pinnacle', data.pinnacle.current)} {cycleUntil('Challenge', data.challenge.current)}</Text>
+          <Text style={styles.blockBody}>{cyclesLine(data.pinnacle.current, data.challenge.current)}</Text>
         </View>
         <GoldButton label="Your year ahead ›" variant="ghost" onPress={() => router.push('/year' as Href)} />
       </Panel>
     </FadeIn>
   );
+}
+
+/** "Reflection and inner development. Both run until Sep 30, 2031." when they end together, else one line each. */
+function cyclesLine(p: CycleWindow, c: CycleWindow): string {
+  if (p.endsOn && p.endsOn === c.endsOn) {
+    const until = parseDay(p.endsOn).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return `${p.theme ? `${p.theme}. ` : ''}Both run until ${until}.`;
+  }
+  return `${cycleUntil('Pinnacle', p)} ${cycleUntil('Challenge', c)}`;
 }
 
 /** "Pinnacle 7, Expansion, until Mar 3, 2031." or "Challenge 1 from age 54 onward." */
@@ -213,18 +222,25 @@ function spineSeason(s: ActiveSeason, i: number): SpineSeason {
     windowEnd: s.windowEnd,
     exactAt: s.exactAt,
     lord: s.lord,
-    meta: `In effect ${datedNear(s.windowStart, new Date())} to ${datedNear(s.windowEnd, new Date())}. ${reaches}.`,
+    meta: `In effect ${datedRange(s.windowStart, s.windowEnd, new Date())}. ${reaches}.`,
   };
 }
 
 /**
- * The contact a gate change makes with your chart, unless the title already says it
- * ("…: completes your Channel 18–58" would otherwise be followed by "Completes your channel").
+ * The contact a gate change makes with your chart, always on the line under the title, naming the
+ * channel when there is one: "Completes your Channel 20–57", "Part of your Channel 38–28".
  */
-export function contactNote(title: string, contact: TimelineEvent['contact']): string | null {
+export function contactNote(contact: TimelineEvent['contact'], channel?: string): string | null {
   if (!contact) return null;
-  const label = CONTACT_LABEL[contact];
-  return title.toLowerCase().includes(label.toLowerCase()) ? null : label;
+  const ch = channel ? channel.replace('-', '–') : null;
+  if (contact === 'electromagnetic' && ch) return `Completes your Channel ${ch}`;
+  if (contact === 'companionship' && ch) return `Part of your Channel ${ch}`;
+  return CONTACT_LABEL[contact];
+}
+
+/** "Moon enters Gate 57: completes your Channel 20-57" → "Moon enters Gate 57"; the channel moves to the line under. */
+export function gateTitle(title: string): string {
+  return title.replace(/:\s.*$/, '');
 }
 
 /** One event as a row inside its day's card: icon, title, then one small line with the time, the kind and any tags. */
@@ -232,7 +248,8 @@ function EventRow({ e, open, onToggle, locked, future, first }: { e: TimelineEve
   const flags: string[] = [];
   if (e.lord) flags.push('★ Lord of the Year');
   if (e.profectedHouse) flags.push('⌂ Your profected house');
-  const contact = e.kind === 'gate' ? contactNote(e.title, e.contact) : null;
+  const contact = e.kind === 'gate' ? contactNote(e.contact, e.channel) : null;
+  const title = e.kind === 'gate' ? gateTitle(e.title) : e.title;
   return (
     <Pressable
       onPress={onToggle}
@@ -240,15 +257,15 @@ function EventRow({ e, open, onToggle, locked, future, first }: { e: TimelineEve
       accessibilityState={{ expanded: open }}
       accessibilityLabel={
         locked
-          ? `${timeOf(e.at)}. ${e.title}. ${open ? 'The explanation is part of Premium. Subscriptions are not open yet.' : 'Part of Premium. Double tap to learn more.'}`
-          : `${timeOf(e.at)}. ${e.title}. ${open ? e.detail : 'Double tap for details.'}`
+          ? `${timeOf(e.at)}. ${title}. ${open ? 'The explanation is part of Premium. Subscriptions are not open yet.' : 'Part of Premium. Double tap to learn more.'}`
+          : `${timeOf(e.at)}. ${title}${contact ? `, ${contact}` : ''}. ${open ? e.detail : 'Double tap for details.'}`
       }
       style={({ pressed }) => [styles.event, !first && styles.eventDivider, pressed && styles.eventPressed]}
     >
       <View style={styles.eventHead}>
         <Text style={[styles.eventGlyph, { color: KIND_COLOR[e.kind] }]}>{e.kind === 'lunation' ? lunationGlyph(e.title) : KIND_GLYPH[e.kind]}</Text>
         <View style={styles.eventTitleWrap}>
-          <Text style={styles.eventTitle}>{e.title}</Text>
+          <Text style={styles.eventTitle}>{title}</Text>
           <View style={styles.eventMeta}>
             <Text style={styles.eventKind}>{timeOf(e.at)} · {KIND_LABEL[e.kind]}</Text>
             {e.kind === 'transit' || e.kind === 'return' ? <NatureTag nature={e.nature} /> : null}
@@ -556,8 +573,8 @@ export default function Timeline() {
           ) : (
             <View onLayout={onSectionLayout('now', false)} style={styles.monthBlock}>
               <View style={styles.monthHead}>
-                <Text accessibilityRole="header" style={styles.monthName}>{monthTitle(nowMonthKey)}</Text>
-                <Text style={styles.monthCount}>This week</Text>
+                {/* The pinned bar already names the month, so the heading just says which part of it this is. */}
+                <Text accessibilityRole="header" style={styles.monthName}>This week</Text>
               </View>
               {visibleGroups.length === 0 ? (
                 <Text style={styles.sub}>Nothing this week.</Text>

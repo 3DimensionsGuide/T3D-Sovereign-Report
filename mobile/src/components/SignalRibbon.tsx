@@ -101,6 +101,8 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
         })}
       </ScrollView>
 
+      {/* Today's events are listed under "This week" just below, so the panel is for a day picked ahead. */}
+      {selected === 0 ? null : (
       <DayDetail
         data={data}
         index={selected}
@@ -112,6 +114,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
         title={date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
         personalDay={current.personalDay}
       />
+      )}
     </View>
   );
 }

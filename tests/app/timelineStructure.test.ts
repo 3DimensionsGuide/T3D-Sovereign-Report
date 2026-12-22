@@ -25,7 +25,7 @@ test('Timeline reads in order: ribbon, lens row, slow transits, your year, then 
 test('each day is one card, its events are rows, and a tag the title already says is not repeated', () => {
   assert.match(timeline, /<View style=\{styles\.dayCard\}>/);
   assert.match(timeline, /export function contactNote/);
-  assert.match(timeline, /const contact = e\.kind === 'gate' \? contactNote\(e\.title, e\.contact\) : null;/);
+  assert.match(timeline, /const contact = e\.kind === 'gate' \? contactNote\(e\.contact, e\.channel\) : null;/);
 });
 
 test('"Your year" has one call to action', () => {

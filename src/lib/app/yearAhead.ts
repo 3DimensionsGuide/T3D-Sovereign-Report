@@ -115,14 +115,12 @@ export function buildYearAhead(timeline: TimelineResult): YearAhead {
   if (nowNames.length > 0) {
     summaryParts.push(`This year sits inside ${withArticle(nowNames.join(' and '))} chapter, which sets a wider backdrop of growth.`);
   }
-  summaryParts.push(
-    `The topic that tends to come forward is your ${p.house}${ordinalSuffix(p.house)} house, ${houseName.toLowerCase()}: ${theme.charAt(0).toLowerCase()}${theme.slice(1)}`,
-  );
+  // One sentence naming the three threads; the cards below hold the detail, so nothing is said twice.
   const lordName = lord === 'Sun' || lord === 'Moon' ? `the ${lord}` : lord;
-  summaryParts.push(`${cap(lordName)} is your Lord of the Year, so its themes and any contact it makes to your chart tend to matter more than usual.`);
-  if (py && meaning) {
-    summaryParts.push(`Personal Year ${py} (${meaning.word.toLowerCase()}) sets the pace: ${meaning.line.charAt(0).toLowerCase()}${meaning.line.slice(1)}`);
-  }
+  const pace = py && meaning ? ` and a Personal Year ${py} pace of ${meaning.word.toLowerCase()}` : '';
+  summaryParts.push(
+    `${p.house === 8 || p.house === 11 ? 'An' : 'A'} ${p.house}${ordinalSuffix(p.house)} house year (${houseName.replace(' & ', ' and ').toLowerCase()}), with ${lordName} as Lord of the Year${pace}.`,
+  );
 
   return {
     age,

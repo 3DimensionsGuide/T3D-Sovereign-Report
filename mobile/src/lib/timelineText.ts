@@ -17,11 +17,36 @@ export function lunationGlyph(title: string): string {
   return '☽';
 }
 
-/** "Mar 8", or "Mar 8, 2028" once the day is more than six months from today, so a long transit's dates read in order. */
+const SIX_MONTHS = 182 * 86_400_000;
+
+function isFar(isoDay: string, now: Date): boolean {
+  return Math.abs(parseDay(isoDay).getTime() - now.getTime()) > SIX_MONTHS;
+}
+
+function monthDay(isoDay: string): string {
+  return parseDay(isoDay).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/** "Mar 8", or "Mar 8, 2028" once the day is more than six months from today. */
 export function datedNear(isoDay: string, now: Date): string {
-  const d = parseDay(isoDay);
-  const far = Math.abs(d.getTime() - now.getTime()) > 182 * 86_400_000;
-  return d.toLocaleDateString(undefined, far ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' });
+  return isFar(isoDay, now) ? `${monthDay(isoDay)}, ${isoDay.slice(0, 4)}` : monthDay(isoDay);
+}
+
+/** "Oct 14 to Feb 3", or "Dec 5, 2026 to Mar 8, 2029": if either end needs its year, both get one. */
+export function datedRange(start: string, end: string, now: Date): string {
+  if (isFar(start, now) || isFar(end, now)) return `${monthDay(start)}, ${start.slice(0, 4)} to ${monthDay(end)}, ${end.slice(0, 4)}`;
+  return `${monthDay(start)} to ${monthDay(end)}`;
+}
+
+function andList(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** "Jan 21 and Feb 2", or grouped by year once any date is far off: "Mar 19 and Jun 29, 2027; Jan 21 and Sep 18, 2028". */
+export function datedList(days: readonly string[], now: Date): string {
+  if (!days.some((d) => isFar(d, now))) return andList(days.map(monthDay));
+  const years = [...new Set(days.map((d) => d.slice(0, 4)))];
+  return years.map((y) => `${andList(days.filter((d) => d.startsWith(y)).map(monthDay))}, ${y}`).join('; ');
 }
 
 /** The exact passes still ahead ("Next exact Jan 24"), the last one if all have gone, or the closest pass. */
@@ -29,7 +54,7 @@ export function seasonReach(exactAt: readonly string[], closest: { orb: number; 
   const today = localKey(now);
   const days = [...exactAt].map((a) => localKey(new Date(a))).sort();
   const ahead = days.filter((d) => d >= today);
-  if (ahead.length > 0) return `${ahead.length < days.length ? 'Next exact' : 'Exact'} ${ahead.map((d) => datedNear(d, now)).join(', ')}`;
+  if (ahead.length > 0) return `${ahead.length < days.length ? 'Next exact' : 'Exact'} ${datedList(ahead, now)}`;
   if (days.length > 0) return `Was exact ${datedNear(days[days.length - 1]!, now)}`;
   return `Closest ${closest.orb.toFixed(1)}° on ${datedNear(localKey(new Date(closest.at)), now)}`;
 }
