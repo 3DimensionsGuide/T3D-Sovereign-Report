@@ -9,7 +9,8 @@ import { ElementBalance, StoplightCompare } from '@/components/readings/Stopligh
 import { TimeLordBar } from '@/components/readings/TimeLordBar';
 import { AspectIcon, feelSignal } from '@/components/AspectIcon';
 import { SIGNAL_COLOR } from '@/components/Lens';
-import { houseLabel, HOUSE_NAMES } from '@/lib/houseNames';
+import { houseLine } from '@/lib/houseNames';
+import { blendLabel, corePattern, degreesOnly, dropWatchFor, planetBadge } from '@/lib/stoplightLabels';
 import { PremiumGate } from '@/components/PremiumGate';
 import { usePremium } from '@/lib/usePremium';
 import { useStoplight } from '@/lib/useStoplight';
@@ -42,26 +43,26 @@ function BigThree({ lens, prefix }: { lens: BigThreeLens; prefix: string }) {
     <>
       <Accordion
         badge={SIGN_GLYPH[lens.sun.sign] ?? '☉'}
-        title={`${prefix} Sun in ${lens.sun.sign}`}
-        subtitle={`${lens.sun.formatted} · ${lens.sun.element}, ${lens.sun.modality}`}
+        title={`Sun in ${lens.sun.sign}`}
+        subtitle={`${degreesOnly(lens.sun.formatted, lens.sun.sign)} · ${lens.sun.element}, ${lens.sun.modality}`}
         defaultOpen={prefix === 'Tropical'}
       >
         <Block label="WHICH WAY YOU LEAN" text={lens.sun.orientation} />
         <Bullets label="YOU MAY RECOGNIZE THIS WHEN…" items={lens.sun.recognize} />
-        <Block label="WATCH FOR" text={lens.sun.watchFor} />
-        <Block label={`WHERE IT SHINES: ${lens.sun.arenaName.toUpperCase()} (HOUSE ${lens.sun.house})`} text={lens.sun.arena} />
+        <Block label="WATCH FOR" text={dropWatchFor(lens.sun.watchFor)} />
+        <Block label={`Where it shines: ${houseLine(lens.sun.house)}`} text={lens.sun.arena} />
       </Accordion>
       <Accordion
         badge={SIGN_GLYPH[lens.moon.sign] ?? '☽'}
-        title={`${prefix} Moon in ${lens.moon.sign}`}
-        subtitle={`${lens.moon.formatted} · ${lens.moon.element}, ${lens.moon.modality}`}
+        title={`Moon in ${lens.moon.sign}`}
+        subtitle={`${degreesOnly(lens.moon.formatted, lens.moon.sign)} · ${lens.moon.element}, ${lens.moon.modality}`}
       >
         <Block label="WHAT YOU NEED EMOTIONALLY" text={lens.moon.text} />
       </Accordion>
       <Accordion
         badge={SIGN_GLYPH[lens.rising.sign] ?? '↑'}
-        title={`${prefix} Rising in ${lens.rising.sign}`}
-        subtitle={`${lens.rising.formatted} · ${lens.rising.element}, ${lens.rising.modality}`}
+        title={`Rising in ${lens.rising.sign}`}
+        subtitle={`${degreesOnly(lens.rising.formatted, lens.rising.sign)} · ${lens.rising.element}, ${lens.rising.modality}`}
       >
         <Block label="HOW OTHERS MEET YOU" text={lens.rising.text} />
       </Accordion>
@@ -83,18 +84,18 @@ function NodesSection({ nodes }: { nodes: NodesReading }) {
       <Accordion
         badge="☊"
         title={`North Node in ${nodes.north.sign}`}
-        subtitle={[nodes.north.formatted, houseLabel(nodes.north.house)].filter(Boolean).join(' · ')}
+        subtitle={[degreesOnly(nodes.north.formatted, nodes.north.sign), houseLine(nodes.north.house)].filter(Boolean).join(' · ')}
       >
         <Block label="THE DIRECTION OF GROWTH" text={nodes.growth} />
-        {nodes.houseGrowth ? <Block label={`WHERE IT SHOWS UP (HOUSE ${nodes.north.house})`} text={nodes.houseGrowth} /> : null}
+        {nodes.houseGrowth ? <Block label={`Where it shows up: ${houseLine(nodes.north.house)}`} text={nodes.houseGrowth} /> : null}
       </Accordion>
       <Accordion
         badge="☋"
         title={`South Node in ${nodes.south.sign}`}
-        subtitle={[nodes.south.formatted, houseLabel(nodes.south.house)].filter(Boolean).join(' · ')}
+        subtitle={[degreesOnly(nodes.south.formatted, nodes.south.sign), houseLine(nodes.south.house)].filter(Boolean).join(' · ')}
       >
         <Block label="WHAT FEELS FAMILIAR" text={nodes.familiar} />
-        {nodes.houseFamiliar ? <Block label={`WHERE IT SHOWS UP (HOUSE ${nodes.south.house})`} text={nodes.houseFamiliar} /> : null}
+        {nodes.houseFamiliar ? <Block label={`Where it shows up: ${houseLine(nodes.south.house)}`} text={nodes.houseFamiliar} /> : null}
         <Block label="HOLDING THE BALANCE" text={nodes.balance} />
       </Accordion>
       <Footnote text={nodes.closing} />
@@ -113,7 +114,7 @@ function AspectsSection({ aspects }: { aspects: NatalAspects }) {
           accent={SIGNAL_COLOR[feelSignal(a.feel)]}
           badge={<AspectIcon feel={a.feel} />}
           title={a.line}
-          subtitle={`${FEEL_WORD[a.feel] ?? a.feel} · ${a.orb.toFixed(1)}° from exact${a.tight ? ' · very tight' : ''}`}
+          subtitle={`${FEEL_WORD[a.feel] ?? a.feel} · ${a.orb.toFixed(1)}° from exact${a.tight ? ' · tight' : ''}`}
         >
           <Block label="THE THEME" text={a.theme} />
           <Block label="HOW IT TENDS TO FEEL" text={a.text} />
@@ -148,7 +149,7 @@ function PlanetCard({ p }: { p: StoplightPlanet }) {
     <Accordion
       badge={PLANET_GLYPH[p.key] ?? '●'}
       title={p.placement}
-      subtitle={withRetro(p.group !== 'outer' ? houseLabel(p.house) ?? p.houseName : p.houseName ?? (p.house ? HOUSE_NAMES[p.house] : null), p.retrograde)}
+      subtitle={withRetro(houseLine(p.house) ?? p.houseName, p.retrograde)}
     >
       <Block label="WHAT IT IS BUILT TO DO" text={p.theme} />
       <Block label="THE GIFT" text={p.gift} />
@@ -172,26 +173,26 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
       <SectionTitle eyebrow="YOUR BALANCE" title="Elements in your Big Three" chip="Elements" />
       <ElementBalance lens={data.tropical} />
 
-      <SectionTitle eyebrow="YOUR SKY AT BIRTH" title="Your Big Three" note={data.lensNote} />
+      <SectionTitle eyebrow="YOUR SKY AT BIRTH" title="Tropical Big Three" note={data.lensNote} />
       <BigThree lens={data.tropical} prefix="Tropical" />
 
       <SectionTitle eyebrow="A SECOND LENS" title="Sidereal Big Three" note={data.siderealNote} />
       <BigThree lens={data.sidereal} prefix="Sidereal" />
 
       <SectionTitle eyebrow="HOW THEY WORK TOGETHER" title="Your core pattern" />
-      <Accordion badge="☉☽" title={data.sunMoon.label} subtitle="Sun and Moon together">
-        <Block label="THE TENSION" text={data.sunMoon.tension} />
+      <Accordion badge="☉☽" title={corePattern(data.sunMoon.label).title} subtitle={corePattern(data.sunMoon.label).subtitle}>
+        <Block label="THE FRICTION" text={data.sunMoon.tension} />
         <Block label="THE RESOURCE" text={data.sunMoon.resource} />
         <Block label="A PRACTICE" text={data.sunMoon.practice} />
       </Accordion>
-      <Accordion badge="◍" title={data.elements.label} subtitle="Element blend of your Sun, Moon and Rising">
+      <Accordion badge="◍" title={blendLabel(data.elements.label)} subtitle="Element blend of your Sun, Moon and Rising">
         <Block label="PACING" text={data.elements.pacing} />
         <Block label="HOW YOU HANDLE CHANGE" text={data.elements.change} />
         <Block label="EMOTION" text={data.elements.emotion} />
         <Block label="THE GIFT" text={data.elements.gift} />
         <Block label="THE FRICTION" text={data.elements.friction} />
       </Accordion>
-      <Accordion badge={modalityCount(data.modality.label, data.tropical)} title={data.modality.label} subtitle="Modality blend of your Sun, Moon and Rising">
+      <Accordion badge={modalityCount(data.modality.label, data.tropical)} title={blendLabel(data.modality.label)} subtitle="Modality blend of your Sun, Moon and Rising">
         <Block label="WHAT IT MEANS" text={data.modality.description} />
       </Accordion>
 
@@ -233,7 +234,7 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
         next={data.timeLord.next}
       />
       <Accordion
-        badge={data.timeLord.planet.slice(0, 2)}
+        badge={planetBadge(data.timeLord.planet)}
         title={`Time Lord: ${data.timeLord.planet}`}
         subtitle={`${data.timeLord.startYear} to ${data.timeLord.endYear} · about ${data.timeLord.yearsRemaining} years left`}
       >
@@ -241,12 +242,12 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
         {data.timeLord.paragraphs.map((t, i) => (
           <Block key={t} label={i === 0 ? 'WHAT THIS LOOKS LIKE' : 'HOW IT PLAYS OUT'} text={t} />
         ))}
-        <Block label="WATCH FOR" text={data.timeLord.watchFor} />
+        <Block label="WATCH FOR" text={dropWatchFor(data.timeLord.watchFor)} />
       </Accordion>
       <Accordion
-        badge={data.lordOfYear.lord.slice(0, 2)}
+        badge={planetBadge(data.lordOfYear.lord)}
         title={`Lord of the Year: ${data.lordOfYear.lord}`}
-        subtitle={`Age ${data.lordOfYear.age} · ${data.lordOfYear.houseName} (house ${data.lordOfYear.house})`}
+        subtitle={`Age ${data.lordOfYear.age} · ${houseLine(data.lordOfYear.house) ?? data.lordOfYear.houseName}`}
       >
         <Block label="YOUR YEAR'S ARENA" text={data.lordOfYear.houseTheme} />
         <Block label="THE SIGN ON THIS HOUSE" text={`${data.lordOfYear.sign}, ruled by ${data.lordOfYear.lord}.`} />
