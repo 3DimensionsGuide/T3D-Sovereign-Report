@@ -37,11 +37,14 @@ export function Segmented<T extends string>({
   value,
   onChange,
   compact = false,
+  fitLabels = false,
 }: {
   options: ReadonlyArray<SegmentOption<T>>;
   value: T;
   onChange: (next: T) => void;
   compact?: boolean;
+  /** Each choice is as wide as its label needs, so a long word like "Stoplight" is not shrunk smaller than the rest. */
+  fitLabels?: boolean;
 }) {
   const spots = useRef<Record<string, { x: number; width: number }>>({});
   const [measured, setMeasured] = useState(0);
@@ -89,7 +92,7 @@ export function Segmented<T extends string>({
                 if (!selected) select();
                 onChange(opt.value);
               }}
-              style={({ pressed }) => [styles.item, compact && styles.compact, pressed && !selected && { backgroundColor: th.raised }]}
+              style={({ pressed }) => [styles.item, compact && styles.compact, fitLabels && styles.fit, pressed && !selected && { backgroundColor: th.raised }]}
             >
               <View style={styles.inner}>
                 {typeof opt.icon === 'function' ? opt.icon(selected) : opt.icon}
@@ -123,6 +126,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm + 2,
   },
   compact: { minHeight: 48 },
+  // Width follows the label, so the spare room goes to the longest word and it no longer has to shrink.
+  fit: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
   inner: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
   pressed: { backgroundColor: colors.surface },
   label: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },

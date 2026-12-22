@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'reac
 import { Pressable } from '@/components/Pressable';
 import { Screen } from '@/components/Screen';
 import { TimelinePinBar } from '@/components/TimelinePinBar';
+import { datedNear, lunationGlyph, seasonReach } from '@/lib/timelineText';
 import { pinnedMonthAt, showJumpToday, type PinSection } from '@/lib/timelinePin';
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
@@ -203,9 +204,7 @@ function cycleUntil(name: string, c: CycleWindow): string {
 }
 
 function spineSeason(s: ActiveSeason, i: number): SpineSeason {
-  const reaches = s.exactAt.length > 0
-    ? `Exact ${s.exactAt.map((a) => shortDate(localKey(new Date(a)))).join(', ')}`
-    : `Closest ${s.closest.orb.toFixed(1)}° on ${shortDate(localKey(new Date(s.closest.at)))}`;
+  const reaches = seasonReach(s.exactAt, s.closest, new Date());
   return {
     key: `${s.body}-${s.natal}-${s.aspect}-${i}`,
     title: `${bodyName(s.body)} ${aspectWord(s.aspect)} your ${natalName(s.natal)}`,
@@ -214,7 +213,7 @@ function spineSeason(s: ActiveSeason, i: number): SpineSeason {
     windowEnd: s.windowEnd,
     exactAt: s.exactAt,
     lord: s.lord,
-    meta: `In effect ${shortDate(s.windowStart)} to ${shortDate(s.windowEnd)}. ${reaches}.`,
+    meta: `In effect ${datedNear(s.windowStart, new Date())} to ${datedNear(s.windowEnd, new Date())}. ${reaches}.`,
   };
 }
 
@@ -247,7 +246,7 @@ function EventRow({ e, open, onToggle, locked, future, first }: { e: TimelineEve
       style={({ pressed }) => [styles.event, !first && styles.eventDivider, pressed && styles.eventPressed]}
     >
       <View style={styles.eventHead}>
-        <Text style={[styles.eventGlyph, { color: KIND_COLOR[e.kind] }]}>{KIND_GLYPH[e.kind]}</Text>
+        <Text style={[styles.eventGlyph, { color: KIND_COLOR[e.kind] }]}>{e.kind === 'lunation' ? lunationGlyph(e.title) : KIND_GLYPH[e.kind]}</Text>
         <View style={styles.eventTitleWrap}>
           <Text style={styles.eventTitle}>{e.title}</Text>
           <View style={styles.eventMeta}>
@@ -447,6 +446,7 @@ export default function Timeline() {
               value={lens}
               onChange={(l) => { setLens(l); setOpenId(null); }}
               compact
+              fitLabels
             />
           </FadeIn>
           {/* Today's own readings live on the Today tab, so here they appear only for a day ahead picked in the ribbon. */}

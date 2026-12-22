@@ -37,5 +37,5 @@ test('the server builds Moon days and the Stoplight lens shows them', () => {
   assert.match(readFileSync('src/server/engines/timeline.ts', 'utf8'), /moonDays\.push\(/);
   assert.match(readFileSync('mobile/src/components/DayLenses.tsx', 'utf8'), /export function StoplightDayBlock/);
   assert.match(readFileSync('mobile/src/app/(tabs)/timeline.tsx', 'utf8'), /lens === 'all' \|\| lens === 'stoplight'[\s\S]{0,80}StoplightDayBlock/);
-  assert.match(readFileSync('mobile/src/lib/useTimeline.ts', 'utf8'), /CACHE_VERSION = 7/);
+  assert.match(readFileSync('mobile/src/lib/useTimeline.ts', 'utf8'), /CACHE_VERSION = 8/);
 });

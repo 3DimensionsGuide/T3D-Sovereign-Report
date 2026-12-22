@@ -15,8 +15,8 @@ export function TimelinePinBar({ month, detail, onJumpToday }: { month: string |
   return (
     <View pointerEvents="box-none" style={[styles.bar, { top }]}>
       <View style={styles.text} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={styles.month} numberOfLines={1}>{month ?? 'Timeline'}</Text>
-        {detail ? <Text style={styles.detail} numberOfLines={1}>{detail}</Text> : null}
+        <Text style={styles.month} numberOfLines={1} maxFontSizeMultiplier={1.2}>{month ?? 'Timeline'}</Text>
+        {detail ? <Text style={styles.detail} numberOfLines={1} maxFontSizeMultiplier={1.2}>{detail}</Text> : null}
       </View>
       {onJumpToday ? (
         <Pressable
@@ -42,9 +42,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
     backgroundColor: T.surface,
   },
-  text: { flex: 1, gap: 1 },
-  month: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, color: colors.parchment },
-  detail: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
+  // The text column is as tall as the Jump button, so the bar keeps one height whether or not the button shows.
+  text: { flex: 1, gap: 1, minHeight: TOUCH, justifyContent: 'center' },
+  month: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 22, color: colors.parchment },
+  detail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   jump: {
     minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.md,
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.gold,

@@ -118,7 +118,8 @@ export function buildYearAhead(timeline: TimelineResult): YearAhead {
   summaryParts.push(
     `The topic that tends to come forward is your ${p.house}${ordinalSuffix(p.house)} house, ${houseName.toLowerCase()}: ${theme.charAt(0).toLowerCase()}${theme.slice(1)}`,
   );
-  summaryParts.push(`${lord} is your Lord of the Year, so ${lord}’s themes and any contact it makes to your chart tend to matter more than usual.`);
+  const lordName = lord === 'Sun' || lord === 'Moon' ? `the ${lord}` : lord;
+  summaryParts.push(`${cap(lordName)} is your Lord of the Year, so its themes and any contact it makes to your chart tend to matter more than usual.`);
   if (py && meaning) {
     summaryParts.push(`Personal Year ${py} (${meaning.word.toLowerCase()}) sets the pace: ${meaning.line.charAt(0).toLowerCase()}${meaning.line.slice(1)}`);
   }
@@ -130,7 +131,7 @@ export function buildYearAhead(timeline: TimelineResult): YearAhead {
     summary: summaryParts.join(' '),
     chapter: {
       items: chapter,
-      none: 'No major long cycle is centered on this year. That is common, and it leaves the topic and pace below to set the tone.',
+      none: 'No major long cycle is centered on this year. That is common, and it leaves the topic and pace above to set the tone.',
     },
     topic: { house: p.house, houseName, sign: p.sign, lord, theme, lordQuote },
     pace: {
