@@ -105,7 +105,7 @@ test('step 6: readings pieces exist and are wired', async () => {
   const sl = r('components/readings/StoplightReading.tsx');
   assert.match(sl, /<StoplightCompare /);
   assert.match(sl, /<ElementBalance /);
-  assert.match(r('components/readings/StoplightCompare.tsx'), /Different sign/);
+  assert.match(r('components/readings/StoplightCompare.tsx'), /different sign/);
   assert.match(r('components/readings/StoplightCompare.tsx'), /of 3/);
 });
 

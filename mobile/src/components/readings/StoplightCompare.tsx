@@ -1,12 +1,13 @@
 import { SIGN_GLYPH } from '@/lib/signGlyphs';
 import { StyleSheet, Text, View } from 'react-native';
 import type { BigThreeLens } from '@/lib/stoplightTypes';
+import { compareSummary } from '@/lib/compareSummary';
 import { LENS_TEXT } from '@/components/Lens';
 import { colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.readings;
 
-/** Tropical and sidereal Big Three side by side; differing signs are marked in words. */
+/** Tropical and sidereal Big Three side by side; a quiet dot marks a sign that moves, and one line says it in words. */
 export function StoplightCompare({ tropical, sidereal }: { tropical: BigThreeLens; sidereal: BigThreeLens }) {
   const rows = [
     ['Sun', tropical.sun.sign, sidereal.sun.sign],
@@ -24,12 +25,13 @@ export function StoplightCompare({ tropical, sidereal }: { tropical: BigThreeLen
         <View key={name} style={styles.row}>
           <Text style={[styles.name, styles.label]}>{name}</Text>
           <Text style={[styles.sign, styles.col]}>{`${SIGN_GLYPH[t] ?? ''} ${t}`}</Text>
-          <View style={styles.col}>
-            <Text style={styles.sign}>{`${SIGN_GLYPH[s] ?? ''} ${s}`}</Text>
-            {t !== s ? <Text style={styles.diff}>Different sign</Text> : <Text style={styles.same}>Same sign</Text>}
+          <View style={[styles.col, styles.signRow]}>
+            <Text style={styles.sign} accessibilityLabel={t !== s ? `${s}, a different sign` : s}>{`${SIGN_GLYPH[s] ?? ''} ${s}`}</Text>
+            {t !== s ? <View style={styles.dot} importantForAccessibility="no" accessibilityElementsHidden /> : null}
           </View>
         </View>
       ))}
+      <Text style={styles.summary}>{compareSummary(rows.filter(([, t, s]) => t !== s).map(([name]) => name))}</Text>
     </View>
   );
 }
@@ -68,8 +70,9 @@ const styles = StyleSheet.create({
   head: { fontFamily: fonts.bodyMedium, fontSize: 13, color: LENS_TEXT.stoplight },
   name: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   sign: { fontFamily: fonts.body, fontSize: 17, color: colors.parchment },
-  diff: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold },
-  same: { fontFamily: fonts.body, fontSize: 13, color: colors.parchment, opacity: 0.8 },
+  signRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold },
+  summary: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: colors.parchment, opacity: 0.85, marginTop: 4 },
   track: { flex: 1, height: 10, borderRadius: 5, backgroundColor: T.surface, overflow: 'hidden' },
   fill: { height: 10, backgroundColor: colors.stoplight },
   count: { width: 48, textAlign: 'right', fontFamily: fonts.body, fontSize: 13, color: colors.parchment },

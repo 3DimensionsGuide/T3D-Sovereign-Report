@@ -216,6 +216,11 @@ function byHouse(
  * The report's personal-planets passage covers five planets (Mercury to Saturn). In the app, Jupiter and Saturn
  * have their own section that calls them less personal, so this section's intro keeps to its three planets.
  */
+/** The card title already names the ruler, so the passage starts at what it means. */
+export function rulerPassage(text: string): string {
+  return text.replace(/^Your chart is (?:co-)?ruled by [^.]+\.\s*/, '');
+}
+
 export function personalPlanetsNote(text: string): string {
   return text
     .replace('but five more planets were', 'but more planets were')
@@ -271,15 +276,15 @@ export function buildStoplight(
       ? null
       : 'No birth time was entered, so 12:00 noon was used. Your Sun sign and the slower planets are reliable. Your Rising sign, houses, Time Lord and Lord of the Year depend on the birth time, so treat them as approximate. Your Moon sign is usually right but can differ if the Moon changed sign that day.',
     lensNote:
-      'Tropical astrology (the Western standard) ties signs to the seasons and is the main lens here. Sidereal ties signs to the visible stars and is offered as a second lens. T3D reads both and uses whole-sign houses.',
+      'Read in the tropical lens, with whole-sign houses.',
     tropical: trop,
     sidereal: sid,
     siderealNote:
-      'The sidereal zodiac sits about 24° behind the tropical one, so your Sun, Moon or Rising may land in a different sign. Read it as a second lens on the same sky, not a replacement.',
+      'The same sky, read about 24° back. A second lens, not a replacement.',
     sunMoon,
     elements,
     modality,
-    ruler,
+    ruler: { ...ruler, description: rulerPassage(ruler.description) },
     planets,
     mechanisms: {
       personal: personalPlanetsNote(PERSONAL_PLANETS_MECHANISM),

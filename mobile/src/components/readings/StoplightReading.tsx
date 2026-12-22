@@ -7,7 +7,6 @@ import {
 import type { BigThreeLens, NatalAspects, NodesReading, StoplightDetail, StoplightPlanet } from '@/lib/stoplightTypes';
 import { ElementBalance, StoplightCompare } from '@/components/readings/StoplightCompare';
 import { TimeLordBar } from '@/components/readings/TimeLordBar';
-import { periodQuote } from '@/lib/timeLordBar';
 import { AspectIcon, feelSignal } from '@/components/AspectIcon';
 import { SIGNAL_COLOR } from '@/components/Lens';
 import { houseLabel, HOUSE_NAMES } from '@/lib/houseNames';
@@ -79,7 +78,7 @@ const FEEL_WORD: Record<string, string> = {
 function NodesSection({ nodes }: { nodes: NodesReading }) {
   return (
     <>
-      <SectionTitle eyebrow="YOUR LUNAR NODES" title="Where you grow, where you rest" note={nodes.intro} />
+      <SectionTitle eyebrow="YOUR LUNAR NODES" title="Where you grow, where you rest" chip="Lunar nodes" note={nodes.intro} />
       {nodes.note ? <NoteCard text={nodes.note} /> : null}
       <Accordion
         badge="☊"
@@ -125,6 +124,11 @@ function AspectsSection({ aspects }: { aspects: NatalAspects }) {
   );
 }
 
+/** "Ruler of your Aries Rising", or "Rulers of your Scorpio Rising" when two planets share it. */
+export function rulerTitle(ruler: string, risingSign: string): string {
+  return `${ruler.includes(' and ') ? 'Rulers' : 'Ruler'} of your ${risingSign} Rising`;
+}
+
 /** Retrograde is written as the word at the end of the subtitle, never as the ℞ glyph. */
 function withRetro(subtitle: string | null | undefined, retrograde: boolean | undefined): string | null {
   if (!retrograde) return subtitle ?? null;
@@ -163,9 +167,9 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
     <View style={{ gap: space.md }}>
       {data.timeNote ? <NoteCard text={data.timeNote} /> : null}
 
-      <SectionTitle eyebrow="AT A GLANCE" title="Two lenses, side by side" note="Most Western charts use the tropical lens. Some traditions use sidereal, which is based on the visible stars." />
+      <SectionTitle eyebrow="AT A GLANCE" title="Two lenses, side by side" note="Tropical ties the signs to the seasons and is the main lens here. Sidereal ties them to the visible stars." />
       <StoplightCompare tropical={data.tropical} sidereal={data.sidereal} />
-      <SectionTitle eyebrow="YOUR BALANCE" title="Elements in your Big Three" />
+      <SectionTitle eyebrow="YOUR BALANCE" title="Elements in your Big Three" chip="Elements" />
       <ElementBalance lens={data.tropical} />
 
       <SectionTitle eyebrow="YOUR SKY AT BIRTH" title="Your Big Three" note={data.lensNote} />
@@ -192,17 +196,17 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
       </Accordion>
 
       <SectionTitle eyebrow="YOUR CHART RULER" title={data.ruler.ruler} />
-      <Accordion badge="♛" title={`Ruled by ${data.ruler.ruler}`} subtitle={data.ruler.arena}>
+      <Accordion badge="♛" title={rulerTitle(data.ruler.ruler, data.tropical.rising.sign)} subtitle={data.ruler.arena}>
         <Block label="WHAT IT MEANS" text={data.ruler.description} />
       </Accordion>
 
-      <SectionTitle eyebrow="YOUR PLANETS" title="Mercury, Venus, Mars" note={data.mechanisms.personal} />
+      <SectionTitle eyebrow="YOUR PLANETS" title="Mercury, Venus, Mars" chip="Personal planets" note={data.mechanisms.personal} />
       {personal.map((p) => <PlanetCard key={p.key} p={p} />)}
 
-      <SectionTitle eyebrow="YOUR PLANETS" title="Jupiter and Saturn" note={data.mechanisms.social} />
+      <SectionTitle eyebrow="YOUR PLANETS" title="Jupiter and Saturn" chip="Social planets" note={data.mechanisms.social} />
       {social.map((p) => <PlanetCard key={p.key} p={p} />)}
 
-      <SectionTitle eyebrow="YOUR PLANETS" title="Uranus, Neptune, Pluto" note={data.mechanisms.outer} />
+      <SectionTitle eyebrow="YOUR PLANETS" title="Uranus, Neptune, Pluto" chip="Outer planets" note={data.mechanisms.outer} />
       {outer.map((p) => <PlanetCard key={p.key} p={p} />)}
 
       {data.nodes ? (
@@ -232,10 +236,8 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
         badge={data.timeLord.planet.slice(0, 2)}
         title={`Time Lord: ${data.timeLord.planet}`}
         subtitle={`${data.timeLord.startYear} to ${data.timeLord.endYear} · about ${data.timeLord.yearsRemaining} years left`}
-        now
       >
         <Block label="THE THEME OF THIS PERIOD" text={data.timeLord.tagline} />
-        <Block label="IN THIS PERIOD" text={periodQuote(data.timeLord.quote, data.timeLord.startYear, data.timeLord.endYear)} />
         {data.timeLord.paragraphs.map((t, i) => (
           <Block key={t} label={i === 0 ? 'WHAT THIS LOOKS LIKE' : 'HOW IT PLAYS OUT'} text={t} />
         ))}
@@ -245,7 +247,6 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
         badge={data.lordOfYear.lord.slice(0, 2)}
         title={`Lord of the Year: ${data.lordOfYear.lord}`}
         subtitle={`Age ${data.lordOfYear.age} · ${data.lordOfYear.houseName} (house ${data.lordOfYear.house})`}
-        now
       >
         <Block label="YOUR YEAR'S ARENA" text={data.lordOfYear.houseTheme} />
         <Block label="THE SIGN ON THIS HOUSE" text={`${data.lordOfYear.sign}, ruled by ${data.lordOfYear.lord}.`} />
