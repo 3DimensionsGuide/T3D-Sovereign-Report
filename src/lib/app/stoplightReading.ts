@@ -149,7 +149,8 @@ function buildLens(chart: ChartData): BigThreeLens | null {
       recognize: [...sunContent.recognize],
       watchFor: sunContent.watchFor,
       house,
-      arenaName: arena.name,
+      // The app names every house one way (the planet cards' names), not the report's Sun-page wording.
+      arenaName: HOUSE_NAMES[house] ?? arena.name,
       arena: arena.description,
     },
     moon: {
@@ -211,6 +212,17 @@ function byHouse(
   };
 }
 
+/**
+ * The report's personal-planets passage covers five planets (Mercury to Saturn). In the app, Jupiter and Saturn
+ * have their own section that calls them less personal, so this section's intro keeps to its three planets.
+ */
+export function personalPlanetsNote(text: string): string {
+  return text
+    .replace('but five more planets were', 'but more planets were')
+    .replace(/\s*Jupiter shows where[^]*?not in spite of it\./, '')
+    .replace('All five move fast enough', 'All three move fast enough');
+}
+
 export function buildStoplight(
   tropical: ChartData,
   sidereal: ChartData,
@@ -270,7 +282,7 @@ export function buildStoplight(
     ruler,
     planets,
     mechanisms: {
-      personal: PERSONAL_PLANETS_MECHANISM,
+      personal: personalPlanetsNote(PERSONAL_PLANETS_MECHANISM),
       social: SOCIAL_PLANETS_MECHANISM,
       outer: OUTER_PLANETS_MECHANISM,
     },

@@ -348,7 +348,12 @@ const angDiff = (a: number, b: number) => {
 
 function pairText(a: Body, b: Body, feel: AspectFeel): { text: string; theme: string } {
   const known = PAIR[sortedKey(a, b)];
-  const theme = `${ROLE[a]} and ${ROLE[b]}`;
+  // A sentence, not two phrases glued with "and" (the roles often contain "and" themselves).
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const theme =
+    feel === 'easy' ? `${cap(ROLE[a])}, supported by your ${ROLE[b]}.`
+    : feel === 'challenging' ? `${cap(ROLE[a])}, set against your ${ROLE[b]}.`
+    : `${cap(ROLE[a])}, fused with your ${ROLE[b]}.`;
   if (known) {
     if (feel === 'easy') return { text: known.easy, theme };
     if (feel === 'challenging') return { text: known.hard, theme };
@@ -358,12 +363,12 @@ function pairText(a: Body, b: Body, feel: AspectFeel): { text: string; theme: st
     };
   }
   if (feel === 'easy') {
-    return { text: `Your ${ROLE[a]} and your ${ROLE[b]} tend to work together without much effort. It can be a natural strength, and it helps not to take it for granted.`, theme };
+    return { text: `Your ${ROLE[a]} tends to support your ${ROLE[b]} without much effort. It can be a natural strength, and it helps not to take it for granted.`, theme };
   }
   if (feel === 'challenging') {
-    return { text: `Your ${ROLE[a]} and your ${ROLE[b]} can pull in different directions. That friction tends to keep you adjusting, and it is often where you grow most.`, theme };
+    return { text: `Your ${ROLE[a]} can pull against your ${ROLE[b]}. That friction tends to keep you adjusting, and it is often where you grow most.`, theme };
   }
-  return { text: `Your ${ROLE[a]} and your ${ROLE[b]} work as one impulse, so you tend to feel them together. How it feels depends on the nature of the two.`, theme };
+  return { text: `Your ${ROLE[a]} merges with your ${ROLE[b]}, so you tend to feel them as one impulse. How it feels depends on the nature of the two.`, theme };
 }
 
 export function buildNatalAspects(tropical: ChartData, birthTimeKnown: boolean): NatalAspects {

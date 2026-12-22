@@ -125,12 +125,26 @@ function AspectsSection({ aspects }: { aspects: NatalAspects }) {
   );
 }
 
+/** Retrograde is written as the word at the end of the subtitle, never as the ℞ glyph. */
+function withRetro(subtitle: string | null | undefined, retrograde: boolean | undefined): string | null {
+  if (!retrograde) return subtitle ?? null;
+  return subtitle ? `${subtitle} · retrograde` : 'Retrograde';
+}
+
+/** How many of the Big Three share the dominant modality, as the badge's "2/3". */
+function modalityCount(label: string, lens: StoplightDetail['tropical']): string {
+  const m = /^(Cardinal|Fixed|Mutable)/.exec(label)?.[1];
+  if (!m) return '◇';
+  const n = [lens.sun.modality, lens.moon.modality, lens.rising.modality].filter((x) => x === m).length;
+  return n ? `${n}/3` : '◇';
+}
+
 function PlanetCard({ p }: { p: StoplightPlanet }) {
   return (
     <Accordion
       badge={PLANET_GLYPH[p.key] ?? '●'}
-      title={`${p.placement}${p.retrograde ? ' ℞' : ''}`}
-      subtitle={p.group !== 'outer' ? houseLabel(p.house) ?? p.houseName : p.houseName ?? (p.house ? HOUSE_NAMES[p.house] : null)}
+      title={p.placement}
+      subtitle={withRetro(p.group !== 'outer' ? houseLabel(p.house) ?? p.houseName : p.houseName ?? (p.house ? HOUSE_NAMES[p.house] : null), p.retrograde)}
     >
       <Block label="WHAT IT IS BUILT TO DO" text={p.theme} />
       <Block label="THE GIFT" text={p.gift} />
@@ -173,7 +187,7 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
         <Block label="THE GIFT" text={data.elements.gift} />
         <Block label="THE FRICTION" text={data.elements.friction} />
       </Accordion>
-      <Accordion badge={/^(Cardinal|Fixed|Mutable)/.exec(data.modality.label)?.[1]?.slice(0, 3).toUpperCase() ?? '◇'} title={data.modality.label} subtitle="Modality blend of your Sun, Moon and Rising">
+      <Accordion badge={modalityCount(data.modality.label, data.tropical)} title={data.modality.label} subtitle="Modality blend of your Sun, Moon and Rising">
         <Block label="WHAT IT MEANS" text={data.modality.description} />
       </Accordion>
 
