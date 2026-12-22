@@ -70,9 +70,24 @@ function PassionBody({ c }: { c: HiddenPassionContent }) {
   );
 }
 
+/** "Building and Foundation" → "Building and foundation", matching the app's sentence-case titles. */
+export function sentenceCaseTheme(theme: string): string {
+  return theme.charAt(0).toUpperCase() + theme.slice(1).toLowerCase();
+}
+
+/** "Third Challenge (Main)" → "Third Challenge, your main one": says what "Main" means. */
+export function challengeTitle(label: string): string {
+  return label.replace(/\s*\(Main\)$/, ', your main one');
+}
+
+/** The interplay card sits under a "Right now" heading, so it doesn't open with "Right now," again. */
+export function interplayText(text: string): string {
+  return text.replace(/^Right now, (\w)/, (_m, c: string) => c.toUpperCase());
+}
+
 function datesLine(c: { startAge: number; endAge: number | null; startsOn: string; endsOn: string | null }): string {
   return c.endAge == null || !c.endsOn
-    ? `From age ${c.startAge} (${shortDate(c.startsOn)}) onward`
+    ? `Age ${c.startAge} onward · from ${shortDate(c.startsOn)}`
     : `Ages ${c.startAge}–${c.endAge} · ${shortDate(c.startsOn)} to ${shortDate(c.endsOn)}`;
 }
 
@@ -80,7 +95,7 @@ function PinnacleBlock({ p }: { p: PinnacleCard }) {
   return (
     <Accordion
       badge={String(p.number)}
-      title={`${p.label}${p.theme ? `: ${p.theme}` : ''}`}
+      title={`${p.label}${p.theme ? `: ${sentenceCaseTheme(p.theme)}` : ''}`}
       subtitle={datesLine(p)}
       now={p.current}
       defaultOpen={p.current}
@@ -97,7 +112,7 @@ function ChallengeBlock({ c }: { c: ChallengeCard }) {
     <Accordion
       badge={String(c.number)}
       badgeShape="square"
-      title={c.label}
+      title={challengeTitle(c.label)}
       subtitle={datesLine(c)}
       now={c.current}
       defaultOpen={c.current}
@@ -186,7 +201,7 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
 
         <SectionTitle eyebrow="UNDER THE SURFACE" title="Hidden Passion" note={data.hiddenPassion.mechanism} />
         {data.hiddenPassion.content ? (
-          <Accordion badge={String(data.hiddenPassion.number)} title={`Hidden Passion ${data.hiddenPassion.number}`} subtitle={data.hiddenPassion.content.theme}>
+          <Accordion badge={String(data.hiddenPassion.number)} title="Hidden Passion" srNote={`Number ${data.hiddenPassion.number}.`} subtitle={data.hiddenPassion.content.theme}>
             <PassionBody c={data.hiddenPassion.content} />
           </Accordion>
         ) : null}
@@ -196,7 +211,7 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
           <NoteCard text="Every number from 1 to 9 appears in your name, so you have no missing-number lessons. Nothing is absent that has to be built from scratch." />
         ) : (
           data.karmicLessons.items.map((k) => (
-            <Accordion key={k.number} badge={String(k.number)} title={`Missing ${k.number}`} subtitle={k.theme}>
+            <Accordion key={k.number} badge={String(k.number)} title="Karmic Lesson" srNote={`Missing ${k.number}.`} subtitle={k.theme}>
               <Block label="THE PRACTICE" text={k.practice} />
             </Accordion>
           ))
@@ -209,7 +224,7 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
         {data.challenges.map((c) => <ChallengeBlock key={c.label} c={c} />)}
 
         <SectionTitle eyebrow="RIGHT NOW" title="Pinnacle and Challenge together" chip="Right now" />
-        <NoteCard text={data.interplay} />
+        <NoteCard text={interplayText(data.interplay)} />
     </View>
   );
 }

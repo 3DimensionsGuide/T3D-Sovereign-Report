@@ -12,6 +12,8 @@ const ROAD_Y = 70;
 const CHALLENGE_Y = 128;
 
 const ages = (c: { startAge: number; endAge: number | null }) => (c.endAge == null ? `${c.startAge}+` : `${c.startAge}–${c.endAge}`);
+/** "Ages 29–38", or "Age 47+" for the open-ended last chapter, as on the cards below. */
+const agesLabel = (c: { startAge: number; endAge: number | null }) => `${c.endAge == null ? 'Age' : 'Ages'} ${ages(c)}`;
 
 /**
  * The life road: four Pinnacles as circles along the road, the four Challenges as squares below them,
@@ -43,7 +45,7 @@ export function RoadPath({ pinnacles, challenges }: { pinnacles: PinnacleCard[];
           <SvgText key={`t${i}`} x={x(i)} y={ROAD_Y + 6} fontSize={17} fontFamily={fonts.bodyBold} fill={colors.parchment} textAnchor="middle">{String(p.number)}</SvgText>
         ))}
         {pinnacles.map((p, i) => (
-          <SvgText key={`a${i}`} x={x(i)} y={ROAD_Y + 38} fontSize={11.5} fontFamily={fonts.body} fill={colors.parchment} opacity={0.8} textAnchor="middle">{`Age ${ages(p)}`}</SvgText>
+          <SvgText key={`a${i}`} x={x(i)} y={ROAD_Y + 38} fontSize={11.5} fontFamily={fonts.body} fill={colors.parchment} opacity={0.8} textAnchor="middle">{agesLabel(p)}</SvgText>
         ))}
         {current >= 0 ? (
           <>
