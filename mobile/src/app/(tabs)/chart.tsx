@@ -110,7 +110,8 @@ export default function Chart() {
           drawingCaption="Bodygraph"
           // Type and Profile are the portrait's headline above, so the card carries the rest.
           rows={[
-            { label: 'Strategy', value: hd.strategy, labelId: STRATEGY_ID },
+            // The server's wording (one source for every screen) wins over the copy saved on this phone at sign-up.
+            { label: 'Strategy', value: drawing.data?.humanDesign.strategy ?? hd.strategy, labelId: STRATEGY_ID },
             { label: 'Authority', value: hd.authority, valueId: authorityId(hd.authority), labelId: 'hd:authority' },
           ]}
           notes={[profileNote]}

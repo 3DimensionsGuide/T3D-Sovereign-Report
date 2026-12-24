@@ -17,6 +17,7 @@ import { longitudeToGate } from '@/server/engines/human_design';
 import { calculateDailySky, type NatalSkyPoints } from '@/server/engines/dailySky';
 import type { AstrologyResult } from '@/server/engines/types';
 import { parseSkyInstant } from '@/lib/app/skyDate';
+import { strategyFor } from '@/lib/app/strategy';
 import { limitRequest } from '@/server/rateLimit';
 import { authenticateApp } from '@/server/appAuth';
 
@@ -99,7 +100,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           gates: { sun: longitudeToGate(skyLongitudes.sun), moon: longitudeToGate(skyLongitudes.moon) },
           vehicle: {
             type: results?.humanDesign?.type ?? null,
-            strategy: results?.humanDesign?.strategy ?? null,
+            strategy: strategyFor(results?.humanDesign?.type, results?.humanDesign?.strategy),
             authority: results?.humanDesign?.authority ?? null,
           },
           reminder: REMINDER,

@@ -7,6 +7,7 @@
  * repair route that re-geocodes an already-written lead.
  */
 
+import { strategyFor } from '@/lib/app/strategy';
 import { NextResponse } from 'next/server';
 import { db }    from '@/server/db';
 import { and, eq, isNull, sql } from 'drizzle-orm';
@@ -252,7 +253,7 @@ export async function POST(
           type:      humanDesignResults.type,
           authority: humanDesignResults.authority,
           profile:   humanDesignResults.profile,
-          strategy:  humanDesignResults.strategy,
+          strategy:  strategyFor(humanDesignResults.type, humanDesignResults.strategy),
         },
       },
     }, { status: 200 });

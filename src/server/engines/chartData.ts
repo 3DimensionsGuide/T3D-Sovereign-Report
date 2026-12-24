@@ -11,6 +11,7 @@
  */
 
 import type { AstrologyResult, ChartData, HumanDesignResult } from './types';
+import { strategyFor } from '@/lib/app/strategy';
 
 export type WheelBody =
   | 'sun' | 'moon' | 'mercury' | 'venus' | 'mars'
@@ -154,7 +155,7 @@ export function buildChartDrawingData(
       type: humanDesign.type,
       authority: humanDesign.authority,
       profile: humanDesign.profile,
-      strategy: humanDesign.strategy,
+      strategy: strategyFor(humanDesign.type, humanDesign.strategy) ?? humanDesign.strategy,
       notSelf: humanDesign.notSelf,
       incarnationCross: humanDesign.incarnationCross,
       definedCenters: humanDesign.definedCenters,
