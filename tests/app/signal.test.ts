@@ -47,7 +47,7 @@ test('Stoplight lamp: quiet and flow are Go, friction is Slow, peak friction is 
 test('Vehicle lamp: a transit gate that completes your channel is a Go spark', () => {
   const l = vehicleLamp(vehicle({ natalGates: [57], transit: { sun: 34, moon: 2 } }));
   assert.equal(l.state, 'go');
-  assert.match(l.reason, /completes your Channel 34-57/);
+  assert.match(l.reason, /completes your Channel 34\u2060–\u206057/);
   assert.match(l.reason, /not a decision/);
 });
 

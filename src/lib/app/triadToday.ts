@@ -131,7 +131,7 @@ export function buildTriadToday(
     steps: [
       strategyStep,
       authorityStep,
-      `Road check: does what you are about to do fit ${withArticle(p.label)} day? Lean in: ${p.leanIn}`,
+      `Road check: does what you are about to do fit ${withArticle(p.label)} day? Lean in: ${lowerFirst(p.leanIn)}`,
       card
         ? `Sky check: ${card.title}. ${card.invitation}`
         : `Sky check: ${moonLine}`,

@@ -76,8 +76,9 @@ const NATAL_NAME: Record<Natal, string> = {
   jupiter: 'Jupiter', saturn: 'Saturn', ascendant: 'Ascendant', midheaven: 'Midheaven',
 };
 
-const ASPECT_NAME: Record<Aspect, string> = {
-  conjunction: 'conjunct', sextile: 'sextile', square: 'square', trine: 'trine', opposition: 'opposite',
+/** Card titles read as a sentence, with the same verbs as the Timeline: "Mercury sextiles your Mercury". */
+const ASPECT_VERB: Record<Aspect, string> = {
+  conjunction: 'meets', sextile: 'sextiles', square: 'squares', trine: 'trines', opposition: 'opposes',
 };
 
 /** The quality of force each transiting body brings, in plain terms. */
@@ -226,7 +227,7 @@ export function buildTransitCard(input: TransitCardInput, vehicle: TransitCardVe
   const authContent = authKey ? AUTHORITY_CONTENT[authKey] : null;
 
   return {
-    title: `${BODY_NAME[transiting]} ${ASPECT_NAME[aspect]} your ${NATAL_NAME[natal]}`,
+    title: `${BODY_NAME[transiting]} ${ASPECT_VERB[aspect]} your ${NATAL_NAME[natal]}`,
     nature,
     natureLine: NATURE_LINE[nature],
     timingState: timingState(input),

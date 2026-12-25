@@ -63,15 +63,17 @@ export interface SkyContact {
 
 export function stoplightLamp(top: SkyContact | null, title: string | null): Lamp {
   if (!top) return { state: 'go', reason: 'The sky is quiet: no close contacts to your chart.' };
+  // The title is already a sentence ("Mercury sextiles your Mercury"), so the reason follows a colon,
+  // the same shape as the Vehicle and Road rows.
   const what = title ?? 'The tightest sky contact';
   if (top.nature === 'friction' && top.peak) {
-    return { state: 'pause', reason: `${what} is at its peak with friction. Give it room.` };
+    return { state: 'pause', reason: `${what}: at its peak, with friction. Give it room.` };
   }
   if (top.nature === 'friction') {
-    return { state: 'slow', reason: `${what} carries some friction. Go carefully.` };
+    return { state: 'slow', reason: `${what}: some friction, so go carefully.` };
   }
-  if (top.nature === 'flow') return { state: 'go', reason: `${what} carries an easy current.` };
-  return { state: 'go', reason: `${what} blends energies without pushing against you.` };
+  if (top.nature === 'flow') return { state: 'go', reason: `${what}: an easy current.` };
+  return { state: 'go', reason: `${what}: a blend that does not push against you.` };
 }
 
 export interface VehicleGateData {
@@ -134,10 +136,13 @@ export function contactFor(who: 'Sun' | 'Moon', gate: number, data: VehicleGateD
   return { who, gate, kind: 'flavor', channel: null };
 }
 
+/** "10-20" as shown to a person: an en dash, held on one line by word joiners (as on the Timeline). */
+const shownChannel = (channel: string | null): string => (channel ?? '').replace('-', '\u2060–\u2060');
+
 const KIND_SENTENCE: Record<Contact, (c: GateContact) => string> = {
-  electromagnetic: (c) => `The ${c.who} is in Gate ${c.gate}, which completes your Channel ${c.channel}: a spark, not a decision.`,
-  companionship: (c) => `The ${c.who} is in Gate ${c.gate}, part of Channel ${c.channel}, which you already hold: an easy match.`,
-  compromise: (c) => `The Sun and Moon together make Channel ${c.channel} and you hold only one of its gates: a compromise, so go carefully.`,
+  electromagnetic: (c) => `The ${c.who} is in Gate ${c.gate}, which completes your Channel ${shownChannel(c.channel)}: a spark, not a decision.`,
+  companionship: (c) => `The ${c.who} is in Gate ${c.gate}, part of Channel ${shownChannel(c.channel)}, which you already hold: an easy match.`,
+  compromise: (c) => `The Sun and Moon together make Channel ${shownChannel(c.channel)} and you hold only one of its gates: a compromise, so go carefully.`,
   amplified: (c) => `The ${c.who} is in Gate ${c.gate}, in a center you leave open: its energy is amplified, so do not take it as your own.`,
   flavor: (c) => `The ${c.who} is in Gate ${c.gate}, adding a flavor to what is already steady in you.`,
 };
