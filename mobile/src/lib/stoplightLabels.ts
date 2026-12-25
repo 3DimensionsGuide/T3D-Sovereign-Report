@@ -21,6 +21,8 @@ export function blendLabel(label: string): string {
   if (dominant) return `Mostly ${dominant[1]!.toLowerCase()}`;
   const blend = /^(\w+)-(\w+) Blend$/.exec(label);
   if (blend) return `${blend[1]}–${blend[2]!.toLowerCase()} blend`;
+  const three = /^Three Elements, No (\w+)$/.exec(label);
+  if (three) return `Three elements, no ${three[1]!.toLowerCase()}`;
   const plus = /^(\w+) \+ (\w+)$/.exec(label);
   if (plus) return `${plus[1]} and ${plus[2]!.toLowerCase()}`;
   return label;

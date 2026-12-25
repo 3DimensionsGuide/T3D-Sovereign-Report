@@ -232,6 +232,14 @@ export function getElementPattern(elements: string[]): ElementPattern {
     return patterns[top] ?? patterns['Air']!;
   }
 
+  // Three different elements, one missing. Every element present has a single voice, so none of
+  // them can stand for the blend; the pattern is named by the element that is absent.
+  const present = Object.values(counts).filter((n) => n > 0).length;
+  if (present === 3) {
+    const missing = Object.keys(counts).find((e) => counts[e] === 0)!;
+    return THREE_ELEMENT_PATTERNS[missing]!;
+  }
+
   // Mixed patterns
   const pair = [top, second].sort().join('-');
   const mixed: Record<string, ElementPattern> = {
@@ -286,6 +294,46 @@ export function getElementPattern(elements: string[]): ElementPattern {
   };
   return mixed[pair] ?? mixed['Air-Water']!;
 }
+
+// ─── THREE-ELEMENT PATTERNS ───────────────────────────────────────────────────
+// Sun, Moon and Rising in three different elements, keyed by the element that is missing.
+// Founder-approved wording (Dec 2026), built from the T3D knowledge base: what each element does,
+// that a single placement in an element has "a huge voice", and that a missing element tends to show
+// at an extreme or to be drawn in through other people (Darby Costello).
+const THREE_ELEMENT_PATTERNS: Record<string, ElementPattern> = {
+  Earth: {
+    label:    'Three Elements, No Earth',
+    pacing:   'Quick to start and quick to feel. Fire and air keep you moving, while water pulls you inward, so your pace follows your mood more than a plan.',
+    change:   'Easy to begin, slower to settle. Fire and air welcome the new; water needs it to feel right first.',
+    emotion:  'Air puts a name to it, fire acts on it, and water stays with it.',
+    gift:     'Range. Each element has one strong voice in your Big Three, so you can inspire, explain and empathize, and move between them as the moment needs.',
+    friction: 'Earth is the missing element: the slow, practical work of finishing and keeping things steady. It tends to come either surprisingly naturally or not at all, and you may find yourself drawn to steady, practical people who supply it.',
+  },
+  Fire: {
+    label:    'Three Elements, No Fire',
+    pacing:   'Steady and considered. Earth and water slow you down and air keeps you thinking, so you plan and feel your way before you move.',
+    change:   'Accepted once it makes sense and feels safe. You rarely rush the new.',
+    emotion:  'Air puts a name to it, earth grounds it, and water holds it.',
+    gift:     'Range. You can explain, build and care, and move between them as the moment needs.',
+    friction: 'Fire is the missing element: the spark to begin before you feel ready. It tends to come either surprisingly naturally or not at all, and you may find yourself drawn to bold, energetic people who light the way.',
+  },
+  Air: {
+    label:    'Three Elements, No Air',
+    pacing:   'Strong and instinctive. Fire starts, earth builds and water feels, so you move more by instinct than by talking it through.',
+    change:   'Driven by what you want and what you feel, then tested against what is practical.',
+    emotion:  'Fire acts on it, earth works it through, and water holds it. Putting it into words can take time.',
+    gift:     'Range. You bring drive, staying power and depth, and move between them as the moment needs.',
+    friction: 'Air is the missing element: stepping back to put things into words and see the bigger picture. It tends to come either surprisingly naturally or not at all, and you may find yourself drawn to people who talk things through.',
+  },
+  Water: {
+    label:    'Three Elements, No Water',
+    pacing:   'Active and outward. Fire and air keep you moving, and earth makes it useful.',
+    change:   'Welcome when it makes sense and can be built on.',
+    emotion:  'Fire moves it, air explains it, and earth works it off. Sitting quietly with a feeling may come less easily.',
+    gift:     'Range. You can inspire, explain and build, and move between them as the moment needs.',
+    friction: 'Water is the missing element: feeling slowly and letting emotion guide you. It tends to come either surprisingly naturally or not at all, and you may find yourself drawn to people who feel deeply.',
+  },
+};
 
 // ─── MODALITY BLEND PATTERNS ──────────────────────────────────────────────────
 export function getModalityPattern(modalities: string[]): {
