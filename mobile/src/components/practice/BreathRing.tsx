@@ -76,7 +76,9 @@ export function BreathRing() {
             : 'Optional. Three slow breaths settle the mind so your body answers first.'}
       </Text>
       {!reduce && !running ? (
-        <GoldButton label={finished ? 'Breathe again' : 'Take three slow breaths'} variant="ghost" onPress={() => { progress.setValue(0); setStep(0); }} />
+        <View style={styles.button}>
+          <GoldButton label={finished ? 'Breathe again' : 'Take three slow breaths'} variant="ghost" onPress={() => { progress.setValue(0); setStep(0); }} />
+        </View>
       ) : null}
     </View>
   );
@@ -89,5 +91,6 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: 3 },
   word: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   count: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
+  button: { alignSelf: 'stretch' },
   note: { alignSelf: 'stretch', fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted, textAlign: 'center' },
 });

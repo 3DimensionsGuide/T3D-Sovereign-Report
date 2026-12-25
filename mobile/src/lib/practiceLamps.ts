@@ -33,11 +33,6 @@ export const VERDICT_LAMP: Record<VerdictKey, LampState> = {
 };
 
 export const LAMP_WORD: Record<LampState, string> = { go: 'Go', slow: 'Slow', pause: 'Pause' };
-export const LAMP_PHRASE: Record<LampState, string> = {
-  go: 'Your checks line up',
-  slow: 'Go carefully',
-  pause: 'Conditions favor waiting',
-};
 
 export const CHECK_NAME: Record<CheckKey, string> = {
   vehicle: 'Your Authority',
