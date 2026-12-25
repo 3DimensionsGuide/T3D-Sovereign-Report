@@ -6,6 +6,7 @@ import { Pressable } from '@/components/Pressable';
 import type { TribeMember } from '@/lib/togetherTypes';
 import { canAdd, groupTribe, MAX_TRIBE, RELATION_LABEL, RELATION_LINE, readLabel, tribeCountLine } from '@/lib/tribe';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { OTHER_PERSON_DETAILS } from '@/lib/privacyCopy';
 
 const T = themes.practice;
 
@@ -33,7 +34,7 @@ export function TribeIntro({ onAdd }: { onAdd: () => void }) {
         </View>
       </View>
       <GoldButton label="Add your first person" onPress={onAdd} />
-      <Text style={styles.small}>Their birth details stay on this phone. Nothing about them is saved on our server.</Text>
+      <Text style={styles.small}>{OTHER_PERSON_DETAILS}</Text>
     </View>
   );
 }

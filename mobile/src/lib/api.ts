@@ -117,6 +117,8 @@ export class ChartRequestError extends Error {}
 const REQUEST_TIMEOUT_MS = 45000;
 
 export async function requestChart(profile: BirthProfile): Promise<{ chart: ChartResult; optInCode: OptInCodeStatus }> {
+  // Asking for a chart is the one way back in after deleting: see `deleted` under SIGNING IN.
+  if (!deleting) deleted = false;
   let response: Response;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -256,7 +258,17 @@ export interface TodayResult {
  */
 let signingIn: Promise<boolean> | null = null;
 
+/**
+ * Signing in again recalculates the chart, and that writes a row on the server. While "Delete my
+ * data" is running, and after it has finished, a screen whose request comes back with `reauth`
+ * must not do that, or it would quietly put back the record the person just deleted. The block
+ * lifts only when the person asks for a chart again themselves, through onboarding.
+ */
+let deleting = false;
+let deleted = false;
+
 async function doSignIn(): Promise<boolean> {
+  if (deleting || deleted) return false;
   const profile = useT3DStore.getState().profile;
   if (!profile) {
     // Nothing saved to sign in with: the person goes back through onboarding.
@@ -472,13 +484,34 @@ export function requestBirthPreview(birthDate: string): Promise<BirthPreview> {
  * stops working at the same moment.
  */
 export async function requestDeleteMyData(): Promise<{ removed: number; blanked: number }> {
-  const result = await postApp<{ removed: number; blanked: number }>(
-    '/api/app/delete-data',
-    { confirm: true },
-    'Could not delete your data. Please try again.',
-  );
-  await clearSessionToken();
-  return result;
+  const failure = 'Could not delete your data. Please try again.';
+  deleting = true;
+  try {
+    // A sign-in already on its way has to land before the delete, never after it.
+    if (signingIn) await signingIn;
+
+    const body = { confirm: true };
+    let reply = await send<{ removed: number; blanked: number }>('/api/app/delete-data', body, true);
+
+    // An expired session still has to be able to delete. This is the only sign-in allowed while
+    // deleting, and the delete that follows removes the row it refreshes.
+    const profile = useT3DStore.getState().profile;
+    if (!reply.success && reply.reauth === true && profile) {
+      try {
+        await requestChart(profile);
+        reply = await send<{ removed: number; blanked: number }>('/api/app/delete-data', body, true);
+      } catch {
+        // Falls through to the failure below, so the person can try again.
+      }
+    }
+
+    if (!reply.success) throw new ChartRequestError(reply.error || failure);
+    deleted = true;
+    await clearSessionToken();
+    return reply.data as { removed: number; blanked: number };
+  } finally {
+    deleting = false;
+  }
 }
 
 export function requestPractice(localDate: string): Promise<PracticeData> {

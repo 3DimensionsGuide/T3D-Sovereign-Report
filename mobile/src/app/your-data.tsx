@@ -19,6 +19,8 @@ import { useDayLogStore } from '@/store/useDayLogStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useJourneyStore } from '@/store/useJourneyStore';
 import { useT3DStore } from '@/store/useT3DStore';
+import { useMeetTriadStore } from '@/store/useMeetTriadStore';
+import { OTHER_PERSON_DETAILS_ABOUT } from '@/lib/privacyCopy';
 import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
 import { AccentView } from '@/components/AccentView';
@@ -45,7 +47,8 @@ const SECTIONS: Section[] = [
     title: 'Where your information lives',
     paragraphs: [
       'On our server: your name, email, birth date, time and place, and your calculated chart, so your readings load each time.',
-      'On this phone only: your decision log, your 7-day check-ins, your daily "How did today land?" answers, and the other person you decide with. We never receive these.',
+      'On this phone only: your decision log, your 7-day check-ins and your daily "How did today land?" answers. We never receive these.',
+      OTHER_PERSON_DETAILS_ABOUT,
     ],
   },
 ];
@@ -70,6 +73,8 @@ export default function YourData() {
       usePracticeStore.getState().clearAll();
       useJourneyStore.getState().clearAll();
       useDayLogStore.getState().clearAll();
+      useMeetTriadStore.getState().clearAll();
+      useCoachStore.getState().replay();
       await clearAllCached();
       await clearReminder();
       router.replace('/onboarding' as Href);
@@ -83,7 +88,7 @@ export default function YourData() {
   function confirmDelete() {
     Alert.alert(
       'Delete all your data?',
-      'This removes your details and chart from our server and clears your decision log, check-ins and daily answers from this phone. It cannot be undone.',
+      'This removes your details and chart from our server, and clears everything saved on this phone: your decision log, check-ins, daily answers, progress and the people you added. It cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete everything', style: 'destructive', onPress: () => { void deleteEverything(); } },

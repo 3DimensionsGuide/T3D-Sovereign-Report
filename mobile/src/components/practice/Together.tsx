@@ -24,6 +24,7 @@ import { AccentView } from '@/components/AccentView';
 import { TypeShape } from '@/components/practice/TypeShape';
 import { spokenPair, typeShapeKind } from '@/lib/typeShapes';
 import { clockTime } from '@/lib/copyText';
+import { OTHER_PERSON_FORM } from '@/lib/privacyCopy';
 
 const T = themes.practice;
 const sc = (t: string): string => t.charAt(0) + t.slice(1).toLowerCase().replace(/ · /g, ' · ');
@@ -129,8 +130,7 @@ function PartnerForm({ member, onDone, onCancel }: { member?: TribeMember; onDon
       <Text style={styles.eyebrow}>{member ? 'Edit person' : 'Add to My Tribe'}</Text>
       <Text accessibilityRole="header" style={styles.title}>{member ? `Update ${member.profile.label}` : 'Who would you like to add?'}</Text>
       <Text style={styles.body}>
-        Their birth details are used to work out their Type, Authority and chart, and are kept on this phone only. They are not
-        saved on our server.
+        {OTHER_PERSON_FORM}
       </Text>
       <Text style={styles.pickerLabel}>How do you know them?</Text>
       <Segmented options={RELATION_OPTIONS} value={relation} onChange={setRelation} compact />

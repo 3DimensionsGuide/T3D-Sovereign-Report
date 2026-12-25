@@ -56,6 +56,7 @@ test('Together shows the intro when empty, the list otherwise, and the store mig
 test('the intro asks for action and keeps the privacy promise; relation is always written out', () => {
   const t = readFileSync('mobile/src/components/practice/Tribe.tsx', 'utf8');
   assert.match(t, /Add your first person/);
-  assert.match(t, /stay on this phone/);
+  // The privacy line now comes from one shared source; deleteMyData.test.ts checks its wording.
+  assert.match(t, /\{OTHER_PERSON_DETAILS\}/);
   assert.match(t, /RELATION_LABEL\[m\.relation\]/);
 });

@@ -14,6 +14,8 @@ interface MeetTriadState {
   start: (todayKey: string) => void;
   markDone: (day: number) => void;
   setPremium: (value: boolean) => void;
+  /** Forgets all progress (used when all data is deleted). */
+  clearAll: () => void;
 }
 
 export const useMeetTriadStore = create<MeetTriadState>()(
@@ -27,6 +29,7 @@ export const useMeetTriadStore = create<MeetTriadState>()(
       },
       markDone: (day) => set((s) => (s.done.includes(day) ? s : { done: [...s.done, day].sort((a, b) => a - b) })),
       setPremium: (premium) => set({ premium }),
+      clearAll: () => set({ startedOn: null, done: [], premium: false }),
     }),
     { name: 't3d-meet-triad-v1', storage: createJSONStorage(() => AsyncStorage) },
   ),
