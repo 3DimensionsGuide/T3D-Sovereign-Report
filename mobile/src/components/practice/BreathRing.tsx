@@ -8,7 +8,8 @@ const T = themes.practice;
 
 const BREATHS = 3;
 const COUNT_MS = 4000;
-const SIZE = 132;
+// Big enough that "Breathe out" and "Breath 3 of 3" stay inside the ring at its smallest.
+const SIZE = 168;
 
 /**
  * A slow breathing ring for the Sacral check. Tapping the button plays three breaths once (four seconds in,
@@ -46,7 +47,7 @@ export function BreathRing() {
     return () => anim.stop();
   }, [step, running, progress]);
 
-  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.62, 1] });
+  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.78, 1] });
   const opacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] });
 
   const word = running ? (step % 2 === 0 ? 'Breathe in' : 'Breathe out') : finished ? 'Now ask' : 'Ready';

@@ -13,6 +13,7 @@
  */
 
 import { AUTHORITY_PROTOCOL, TYPE_EXPERIMENT } from '@/lib/report/tokens';
+import type { TodayLight } from '@/lib/app/practiceSignal';
 
 export interface PracticeChoice {
   id: string;
@@ -29,7 +30,7 @@ export interface PracticeStep {
   choices: PracticeChoice[];
 }
 
-export type VerdictKey = 'proceed' | 'reconsider' | 'wait' | 'decline';
+export type VerdictKey = 'proceed' | 'careful' | 'reconsider' | 'wait' | 'decline';
 
 export interface PracticeData {
   type: string | null;
@@ -40,6 +41,8 @@ export interface PracticeData {
     pace: string;
     /** Days to wait before looking at an unclear decision again. */
     revisitDays: number;
+    /** Today's Stoplight, read from the sky as the Today tab reads it; null when the chart lacks the data. */
+    todaySignal: TodayLight | null;
     steps: PracticeStep[];
     verdicts: Record<VerdictKey, { title: string; text: string }>;
   };
@@ -90,7 +93,7 @@ const VEHICLE_CHOICES: PracticeChoice[] = [
 
 export function buildPractice(
   vehicle: { type: string | null; authority: string | null },
-  context: { lifePath: number | null; personalYear: number | null; sunSign: string | null },
+  context: { lifePath: number | null; personalYear: number | null; sunSign: string | null; todaySignal?: TodayLight | null },
 ): PracticeData {
   const key = pickAuthorityKey(vehicle.authority);
   const protocol = AUTHORITY_PROTOCOL[key ?? 'Sacral'] ?? AUTHORITY_PROTOCOL['Sacral']!;
@@ -118,6 +121,7 @@ export function buildPractice(
       intro: 'When you have to choose, run it through three checks in this order. Your Authority leads. The Road and the Stoplight add context; they do not overrule it.',
       pace: pace.text,
       revisitDays: pace.days,
+      todaySignal: context.todaySignal ?? null,
       steps: [
         {
           key: 'vehicle',
@@ -151,6 +155,10 @@ export function buildPractice(
         proceed: {
           title: 'Your checks line up',
           text: 'Your Authority gave a clear yes, and neither the Road nor the Stoplight argues against it. This is a decision you can commit to.',
+        },
+        careful: {
+          title: 'Go carefully',
+          text: 'Your Authority gave a clear yes, so this is still a yes. The Road or the Stoplight showed Slow, so go at a steady pace and keep an eye on that part as you move.',
         },
         reconsider: {
           title: 'Your Authority says yes, your Road says look again',

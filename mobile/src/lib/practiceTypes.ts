@@ -13,7 +13,9 @@ export interface PracticeStep {
   choices: PracticeChoice[];
 }
 
-export type VerdictKey = 'proceed' | 'reconsider' | 'wait' | 'decline';
+export type VerdictKey = 'proceed' | 'careful' | 'reconsider' | 'wait' | 'decline';
+
+export type LightChoice = 'green' | 'yellow' | 'red';
 
 export interface PracticeData {
   type: string | null;
@@ -23,6 +25,8 @@ export interface PracticeData {
     intro: string;
     pace: string;
     revisitDays: number;
+    /** Today's Stoplight from the sky, as the Today tab reads it. Older replies may not have it. */
+    todaySignal?: { choice: LightChoice; reason: string } | null;
     steps: PracticeStep[];
     verdicts: Record<VerdictKey, { title: string; text: string }>;
   };

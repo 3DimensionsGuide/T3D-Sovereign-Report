@@ -27,6 +27,7 @@ export function lampForChoice(check: CheckKey, choiceId: string | undefined): La
  */
 export const VERDICT_LAMP: Record<VerdictKey, LampState> = {
   proceed: 'go',
+  careful: 'slow',
   reconsider: 'slow',
   wait: 'pause',
   decline: 'pause',
@@ -51,11 +52,15 @@ export function spokenChecks(answers: Partial<Record<CheckKey, string>>): string
     .join(' ');
 }
 
-/** Simple, visible rule: the Authority leads; the Road and the Stoplight add context. */
+/**
+ * Simple, visible rule: the Authority leads; the Road and the Stoplight add context. A clear yes with a
+ * Slow from either of the others is still a yes, but it reads "Go carefully", not "Your checks line up".
+ */
 export function verdictFor(vehicle: string, road: string, light: string): VerdictKey {
   if (vehicle === 'no') return 'decline';
   if (vehicle === 'unclear') return 'wait';
   if (light === 'red') return 'wait';
   if (road === 'away') return 'reconsider';
+  if (road === 'unsure' || light === 'yellow') return 'careful';
   return 'proceed';
 }

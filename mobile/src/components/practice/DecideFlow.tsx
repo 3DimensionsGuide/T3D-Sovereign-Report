@@ -11,7 +11,7 @@ import { CheckLamps } from '@/components/practice/CheckLamps';
 import { ResultLamp } from '@/components/practice/ResultLamp';
 import { COLOR, SHAPE, WORD } from '@/components/SignalLamp';
 import { lampForChoice, VERDICT_LAMP, verdictFor } from '@/lib/practiceLamps';
-import type { PracticeData } from '@/lib/practiceTypes';
+import type { LightChoice, PracticeData } from '@/lib/practiceTypes';
 import { localDateString } from '@/lib/useTimeline';
 import { addDays, usePracticeStore } from '@/store/usePracticeStore';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
@@ -20,6 +20,8 @@ const T = themes.practice;
 
 const ORDER = ['vehicle', 'road', 'stoplight'] as const;
 
+const LIGHT_WORD: Record<LightChoice, string> = { green: 'Green', yellow: 'Yellow', red: 'Red' };
+
 export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () => void }) {
   const addDecision = usePracticeStore((s) => s.addDecision);
   const [text, setText] = useState('');
@@ -27,6 +29,15 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const steps = [...data.decide.steps].sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
   const done = stepIndex >= steps.length;
+  const today = data.decide.todaySignal ?? null;
+
+  /** Moving onto the Stoplight check picks today's real signal, unless the person already chose one. */
+  const goTo = (i: number) => {
+    if (steps[i]?.key === 'stoplight' && today && !answers.stoplight) {
+      setAnswers((a) => ({ ...a, stoplight: today.choice }));
+    }
+    setStepIndex(i);
+  };
 
   const reset = () => {
     setText('');
@@ -50,7 +61,7 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
           maxLength={140}
           returnKeyType="done"
         />
-        <GoldButton label="Start the checks" disabled={text.trim().length < 3} onPress={() => setStepIndex(0)} />
+        <GoldButton label="Start the checks" disabled={text.trim().length < 3} onPress={() => goTo(0)} />
         <Text style={styles.hint}>{text.trim().length < 3 ? 'Write your decision above to begin. ' : ''}It stays on this phone.</Text>
       </View>
     );
@@ -109,6 +120,16 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
       <Text accessibilityRole="header" style={styles.title}>{step.title}</Text>
       <Text style={styles.decisionText}>{text.trim()}</Text>
       <Text style={styles.prompt}>{step.prompt}</Text>
+      {step.key === 'stoplight' && today ? (
+        <View style={styles.today} accessible accessibilityLabel={`Today’s signal: ${LIGHT_WORD[today.choice]}. ${today.reason}`}>
+          <View style={styles.todayRow}>
+            <SignalMarker kind={SHAPE[lampForChoice('stoplight', today.choice)!]} size={18} color={COLOR[lampForChoice('stoplight', today.choice)!]} />
+            <Text style={styles.todayTitle}>{`Today’s signal: ${LIGHT_WORD[today.choice]}`}</Text>
+          </View>
+          <Text style={styles.body}>{today.reason}</Text>
+          <Text style={styles.todayHint}>Picked for you from today’s sky. Change it if this decision is for another day.</Text>
+        </View>
+      ) : null}
       <Text style={styles.body}>{step.instruction}</Text>
       {step.key === 'vehicle' && /sacral/i.test(data.authority ?? '') ? <BreathRing /> : null}
       <Text style={styles.signal}>{step.signal}</Text>
@@ -142,7 +163,7 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
       <GoldButton
         label={stepIndex === steps.length - 1 ? 'See my result' : 'Next check'}
         disabled={!answers[step.key]}
-        onPress={() => setStepIndex(stepIndex + 1)}
+        onPress={() => goTo(stepIndex + 1)}
       />
       <GoldButton label={stepIndex === 0 ? 'Back' : 'Previous check'} variant="ghost" onPress={() => setStepIndex(stepIndex - 1)} />
     </View>
@@ -167,5 +188,9 @@ const styles = StyleSheet.create({
   choiceLampText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
   choiceText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
   recap: { gap: 4, paddingLeft: space.md, borderLeftWidth: 4 },
+  today: { gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
+  todayRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  todayTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 23, color: colors.parchment },
+  todayHint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   recapLabel: { ...labelStyle },
 });

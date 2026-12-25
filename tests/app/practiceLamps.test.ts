@@ -17,7 +17,7 @@ test('every answer lights one lamp, and nothing chosen lights none', () => {
 });
 
 test('every verdict maps to Go, Slow or Pause, and the words are the app\'s own', () => {
-  assert.deepEqual(Object.keys(VERDICT_LAMP).sort(), ['decline', 'proceed', 'reconsider', 'wait']);
+  assert.deepEqual(Object.keys(VERDICT_LAMP).sort(), ['careful', 'decline', 'proceed', 'reconsider', 'wait']);
   assert.equal(VERDICT_LAMP.proceed, 'go');
   assert.equal(VERDICT_LAMP.reconsider, 'slow');
   assert.equal(VERDICT_LAMP.wait, 'pause');

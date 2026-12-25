@@ -13,7 +13,7 @@ test('authority names map to keys', () => {
 test('practice always has three ordered steps and four verdicts', () => {
   const p = buildPractice({ type: 'Generator', authority: 'Sacral' }, { lifePath: 3, personalYear: 5, sunSign: 'Leo' });
   assert.deepEqual(p.decide.steps.map((s) => s.key), ['vehicle', 'road', 'stoplight']);
-  assert.deepEqual(Object.keys(p.decide.verdicts).sort(), ['decline', 'proceed', 'reconsider', 'wait']);
+  assert.deepEqual(Object.keys(p.decide.verdicts).sort(), ['careful', 'decline', 'proceed', 'reconsider', 'wait']);
   assert.equal(p.experiment.checkins.length, 3);
 });
 

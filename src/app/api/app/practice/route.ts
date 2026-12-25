@@ -13,8 +13,38 @@
 import { NextResponse } from 'next/server';
 import { buildPractice } from '@/lib/app/practice';
 import { calculateDayNumerology } from '@/server/engines/dayNumerology';
+import { calculateDailySky, type NatalSkyPoints } from '@/server/engines/dailySky';
+import type { AstrologyResult } from '@/server/engines/types';
+import { todayLight, type TodayLight } from '@/lib/app/practiceSignal';
 import { limitRequest } from '@/server/rateLimit';
 import { authenticateApp } from '@/server/appAuth';
+
+function isNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+/** Today's Stoplight from the chart's own points, or null when the chart lacks them. Never throws. */
+function readTodayLight(astrology: AstrologyResult | undefined): TodayLight | null {
+  try {
+    const t = astrology?.tropical;
+    if (
+      !t || !isNumber(t.sun?.longitude) || !isNumber(t.moon?.longitude) || !isNumber(t.mercury?.longitude) ||
+      !isNumber(t.venus?.longitude) || !isNumber(t.mars?.longitude) || !isNumber(t.jupiter?.longitude) ||
+      !isNumber(t.saturn?.longitude) || !isNumber(t.houses?.ascendant) || !isNumber(t.houses?.mc)
+    ) {
+      return null;
+    }
+    const natal: NatalSkyPoints = {
+      sun: t.sun.longitude, moon: t.moon.longitude, mercury: t.mercury.longitude,
+      venus: t.venus.longitude, mars: t.mars.longitude, jupiter: t.jupiter.longitude,
+      saturn: t.saturn.longitude, ascendant: t.houses.ascendant, midheaven: t.houses.mc,
+    };
+    return todayLight(calculateDailySky(natal, new Date()));
+  } catch (error: unknown) {
+    console.error('[T3D Practice Signal Error]', error);
+    return null;
+  }
+}
 
 export async function POST(request: Request): Promise<NextResponse> {
   const limited = await limitRequest(request, 'app');
@@ -39,7 +69,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const results = lead.results as unknown as {
       humanDesign?: { type?: string; authority?: string };
       numerology?: { lifePath?: number };
-      astrology?: { tropical?: { sun?: { sign?: string } } };
+      astrology?: AstrologyResult;
     } | null;
     const birthDate = (lead.birthData as { date?: string } | null)?.date;
 
@@ -55,6 +85,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         lifePath: typeof lifePath === 'number' && Number.isFinite(lifePath) ? lifePath : null,
         personalYear,
         sunSign: results?.astrology?.tropical?.sun?.sign ?? null,
+        todaySignal: readTodayLight(results?.astrology),
       },
     );
 

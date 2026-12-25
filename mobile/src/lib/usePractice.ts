@@ -8,7 +8,8 @@ import { useLocalDate } from '@/lib/useLocalDate';
 export function usePractice(leadId: number | undefined) {
   const day = useLocalDate();
   const result = useCachedLoad<PracticeData>({
-    key: leadId ? `practice|${leadId}|${day}` : null,
+    // v2: the reply now carries today's Stoplight and the "Go carefully" result.
+    key: leadId ? `practice|v2|${leadId}|${day}` : null,
     fetcher: () => requestPractice(localDateString()),
     maxAgeMs: FOREVER,
   });
