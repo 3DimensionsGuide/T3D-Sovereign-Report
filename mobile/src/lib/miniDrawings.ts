@@ -39,32 +39,30 @@ export interface MiniRoad {
 }
 
 const BAR_GAP = 3;
-const MIN_BAR = 16;
+const MAX_CIRCLE = 22;
 
+/**
+ * Four equal circles, one per Pinnacle, spread across the width. They used to be sized by the years
+ * each Pinnacle covers, but in a drawing this small the nine-year chapters came out narrower than
+ * they were tall and read as squeezed ovals. The large "Your life road" chart shows the years.
+ */
 export function buildMiniRoad(model: RoadStripModel, width = 92, height = 44): MiniRoad {
   const n = model.segments.length;
-  const room = width - BAR_GAP * Math.max(0, n - 1);
-  // Real widths follow the share of a life each Pinnacle covers, but none shrinks below what a number needs.
-  const raw = model.segments.map((s) => Math.max(MIN_BAR, (s.widthPct / 100) * room));
-  const scale = room / raw.reduce((a, b) => a + b, 0);
-  let x = 0;
-  const bars: MiniRoadBar[] = model.segments.map((s, i) => {
-    const w = Math.round(raw[i]! * scale * 100) / 100;
-    const bar: MiniRoadBar = {
-      x: Math.round(x * 100) / 100,
-      width: w,
-      number: s.number,
-      state: s.current ? 'current' : s.past ? 'past' : 'future',
-    };
-    x += w + BAR_GAP;
-    return bar;
-  });
+  const size = Math.min(MAX_CIRCLE, (width - BAR_GAP * Math.max(0, n - 1)) / Math.max(1, n));
+  const gap = n > 1 ? (width - size * n) / (n - 1) : 0;
+  const round = (v: number) => Math.round(v * 100) / 100;
+  const bars: MiniRoadBar[] = model.segments.map((s, i) => ({
+    x: round(i * (size + gap)),
+    width: round(size),
+    number: s.number,
+    state: s.current ? 'current' : s.past ? 'past' : 'future',
+  }));
   const current = bars.find((b) => b.state === 'current');
   return {
     width,
     height,
-    barY: 3,
-    barHeight: 22,
+    barY: round(3 + (MAX_CIRCLE - size) / 2),
+    barHeight: round(size),
     bars,
     markerX: current ? Math.round((current.x + current.width / 2) * 100) / 100 : null,
     spoken: `Your four Pinnacles along your life. ${model.sentence}`,

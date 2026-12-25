@@ -444,7 +444,7 @@ export const OPEN_CENTER_THEMES: Record<string, OpenCenterTheme> = {
     priority:    2,
   },
   ajna: {
-    title:       'Openness to Certainty',
+    title:       'Open to Many Ways of Thinking',
     sensitivity: 'You amplify others\' need to be certain — and may feel pressure to arrive at fixed positions on things you\'re genuinely uncertain about.',
     wisdom:      'You develop a rare comfort with uncertainty and multiple truths. You become wise at holding complexity without collapsing it prematurely.',
     notDefect:   'This is not indecision. It is an ability to hold more than one perspective at once.',

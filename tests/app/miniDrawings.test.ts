@@ -21,14 +21,18 @@ test('longitude comes from sign, degrees and minutes', () => {
   assert.equal(longitudeFromPlacement('Nope', 1), null);
 });
 
-test('mini road: four bars that fill the width, one current, marker under it', () => {
+test('mini road: four equal circles that fill the width, one current, marker under it', () => {
   const r = buildMiniRoad(model, 92, 44);
   assert.equal(r.bars.length, 4);
   const last = r.bars[3]!;
   assert.ok(Math.abs(last.x + last.width - 92) < 0.1);
   assert.deepEqual(r.bars.map((b) => b.state), ['past', 'current', 'future', 'future']);
-  assert.ok(r.bars.every((b) => b.width >= 12));
-  assert.equal(r.markerX, r.bars[1]!.x + r.bars[1]!.width / 2);
+  // Every circle is the same size whatever the years each Pinnacle covers (the model gives 40/20/20/20),
+  // and none is narrower than it is tall.
+  assert.ok(r.bars.every((b) => b.width === r.bars[0]!.width));
+  assert.ok(r.bars.every((b) => b.width >= r.barHeight));
+  assert.ok(r.barHeight >= 18);
+  assert.ok(Math.abs(r.markerX! - (r.bars[1]!.x + r.bars[1]!.width / 2)) < 0.01);
   assert.match(r.spoken, /Second Pinnacle/);
 });
 

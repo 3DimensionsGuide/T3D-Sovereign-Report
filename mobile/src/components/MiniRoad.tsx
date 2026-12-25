@@ -8,9 +8,9 @@ import { useT3DStore } from '@/store/useT3DStore';
 import { colors, fonts } from '@/theme/tokens';
 
 /**
- * The four Pinnacles in miniature, as rounded pills (Pinnacles are round; squares mean Challenges). Each pill's
- * width follows the years that chapter covers. In it: the one you are in has a bold green outline and a triangle under it;
- * past ones are solid lines, the ones ahead are dashed. The numbers are written in the bars.
+ * The four Pinnacles in miniature, as four equal circles (Pinnacles are round; squares mean Challenges). The one you
+ * are in has a bold green outline and a triangle under it; past ones are solid lines, the ones ahead are dashed. The
+ * numbers are written in the circles.
  */
 export function MiniRoad() {
   const chart = useT3DStore((s) => s.chart);
