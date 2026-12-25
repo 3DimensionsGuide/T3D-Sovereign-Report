@@ -43,6 +43,7 @@ import { activationCertainty, alsoReads, profileReading } from '@/lib/app/chartC
 import { timeUnknownNote } from '@/lib/app/timeCertainty';
 import { limitRequest } from '@/server/rateLimit';
 import { authenticateApp } from '@/server/appAuth';
+import { appCommas } from '@/lib/app/appCopy';
 import {
   DEFINITION_MEANING,
   VARIABLES_MECHANISM,
@@ -351,7 +352,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           }]
         : [];
     });
-    const variables = variableItems.length ? { mechanism: VARIABLES_MECHANISM, items: variableItems } : null;
+    const variables = variableItems.length ? { mechanism: appCommas(VARIABLES_MECHANISM), items: variableItems } : null;
 
     return NextResponse.json(
       {

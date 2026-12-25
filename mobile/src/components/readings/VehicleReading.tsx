@@ -104,7 +104,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
             <Bullets label="YOU MAY RECOGNIZE THIS WHEN…" items={data.type.recognize} />
             <Block label="WATCH FOR" text={data.type.watchFor} />
             <Block label="TRY THIS" text={data.type.tryThis} />
-            <Block label="YOUR STRATEGY IN PRACTICE" text={data.type.strategyPractice} />
+            <Block label="Your Strategy in practice" text={data.type.strategyPractice} />
             <Bullets label="THE NOT-SELF VOICE" items={data.type.notSelfVoice} />
           </Accordion>
         </>
@@ -112,7 +112,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
 
       {data.authority ? (
         <>
-          <SectionTitle eyebrow="HOW YOU DECIDE" title="Authority" note="The one place your real decisions come from. Everything else, including the sky, is information." />
+          <SectionTitle eyebrow="HOW YOU DECIDE" title="Authority" note="The one place your real decisions come from. Everything else, including the Stoplight, is information." />
           {/* The header gives the first sentence; "How it works" goes on from there, so nothing is said twice. */}
           <Accordion badge="◆" title={data.authority.name} subtitle={firstSentence(data.authority.mechanism)[0]}>
             <Block label="HOW IT WORKS" text={firstSentence(data.authority.mechanism)[1] || null} />

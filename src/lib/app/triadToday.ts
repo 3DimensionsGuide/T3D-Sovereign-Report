@@ -126,7 +126,7 @@ export function buildTriadToday(
       quiet: card ? null : `The sky is quiet ${dayWord}: no close contacts to your chart.`,
     },
     frame:
-      `Let your ${authorityName} lead. Your Personal Day reads as ${p.label}, and the sky is ${skyWord} ${dayWord}. ` +
+      `Let your ${authorityName} lead. Your Personal Day reads as ${p.label}, and the Stoplight is ${skyWord} ${dayWord}. ` +
       'Treat both as information about conditions. The decision itself comes from how your Authority responds.',
     steps: [
       strategyStep,
@@ -137,6 +137,6 @@ export function buildTriadToday(
         : `Sky check: ${moonLine}`,
     ],
     closing:
-      'If your Authority says yes and the Road and the sky are not pushing against it, that is a clear signal to move at your own pace. If only urgency is pushing, that is pressure, not your Authority.',
+      'If your Authority says yes and the Road and the Stoplight are not pushing against it, that is a clear signal to move at your own pace. If only urgency is pushing, that is pressure, not your Authority.',
   };
 }

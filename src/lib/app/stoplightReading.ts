@@ -42,6 +42,7 @@ import {
 import { HOUSE_NAMES, HOUSE_THEMES } from '@/lib/report/advanced/stoplight/transits-content';
 import { calculateFirdaria, calculateProfection, type FirdariaPlanet } from '@/lib/report/tokens';
 import type { ChartData, PlanetPosition } from '@/server/engines/types';
+import { appCommas } from '@/lib/app/appCopy';
 import { buildNatalAspects, buildNodes, type NatalAspects, type NodesReading } from '@/lib/app/natalExtras';
 
 const SIGNS = [
@@ -216,8 +217,13 @@ export function rulerPassage(text: string): string {
 }
 
 export function personalPlanetsNote(text: string): string {
-  return text
+  return appCommas(text)
     .replace('but five more planets were', 'but more planets were')
+    // Three sentences, one per planet, become one, so the short intro before "Read more" names all three.
+    .replace(
+      'Mercury shows how you think and communicate. Venus shows what you love and value, and how you love. Mars shows how you act, pursue, and get angry.',
+      'Mercury shapes how you think, Venus what you value and Mars how you act.',
+    )
     .replace(/\s*Jupiter shows where[^]*?not in spite of it\./, '')
     .replace('All five move fast enough', 'All three move fast enough');
 }
@@ -282,8 +288,8 @@ export function buildStoplight(
     planets,
     mechanisms: {
       personal: personalPlanetsNote(PERSONAL_PLANETS_MECHANISM),
-      social: SOCIAL_PLANETS_MECHANISM,
-      outer: OUTER_PLANETS_MECHANISM,
+      social: appCommas(SOCIAL_PLANETS_MECHANISM),
+      outer: appCommas(OUTER_PLANETS_MECHANISM),
     },
     timeLord: {
       planet: firdaria.current.planet,

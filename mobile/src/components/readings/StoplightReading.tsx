@@ -196,7 +196,7 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
         <Block label="WHAT IT MEANS" text={data.modality.description} />
       </Accordion>
 
-      <SectionTitle eyebrow="YOUR CHART RULER" title={data.ruler.ruler} />
+      <SectionTitle eyebrow={/\band\b/.test(data.ruler.ruler) ? 'YOUR CHART RULERS' : 'YOUR CHART RULER'} title={data.ruler.ruler} />
       <Accordion badge="♛" title={rulerTitle(data.ruler.ruler, data.tropical.rising.sign)} subtitle={data.ruler.arena}>
         <Block label="WHAT IT MEANS" text={data.ruler.description} />
       </Accordion>

@@ -28,6 +28,7 @@ import {
   LIFE_PATH_CONTENT,
   PINNACLE_THEMES,
 } from '@/lib/report/section4/road-content';
+import { appCommas, karmicLessonsNote } from '@/lib/app/appCopy';
 import {
   CHALLENGE_CONTENT,
   DESTINY_CONTENT,
@@ -181,11 +182,11 @@ export async function POST(request: Request): Promise<NextResponse> {
         personality: { number: num.personality, content: PERSONALITY_CONTENT[num.personality] ?? null },
       },
       hiddenPassion: {
-        mechanism: HIDDEN_PASSION_MECHANISM,
+        mechanism: appCommas(HIDDEN_PASSION_MECHANISM),
         number: num.hiddenPassion,
         content: HIDDEN_PASSION_CONTENT[num.hiddenPassion] ?? null,
       },
-      karmicLessons: { mechanism: KARMIC_LESSONS_MECHANISM, items: karmic },
+      karmicLessons: { mechanism: karmicLessonsNote(KARMIC_LESSONS_MECHANISM), items: karmic },
       // The same letters the numbers above are read from, laid out under 1 to 9.
       nameColumns: calculateNameColumns(lead.firstName, lead.middleName ?? undefined, lead.lastName),
       pinnacles,

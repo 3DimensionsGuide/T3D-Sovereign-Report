@@ -14,7 +14,7 @@ test('the personal-planets intro keeps to Mercury, Venus and Mars', () => {
   const t = personalPlanetsNote(PERSONAL_PLANETS_MECHANISM);
   assert.doesNotMatch(t, /five|Jupiter|Saturn/);
   assert.match(t, /All three move fast enough/);
-  assert.match(t, /Mars shows how you act, pursue, and get angry\. All three/);
+  assert.match(t, /Mercury shapes how you think, Venus what you value and Mars how you act\. All three/);
 });
 
 test('the Sun\'s house uses the same name as the planet cards', () => {
