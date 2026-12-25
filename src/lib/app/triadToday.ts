@@ -137,6 +137,6 @@ export function buildTriadToday(
         : `Sky check: ${moonLine}`,
     ],
     closing:
-      'If your Authority says yes and the Road and the sky are not pushing against it, that is a clear signal to move at your own pace. If only a sense of urgency is pushing, that tells you about the urgency, not about the decision.',
+      'If your Authority says yes and the Road and the sky are not pushing against it, that is a clear signal to move at your own pace. If only urgency is pushing, that is pressure, not your Authority.',
   };
 }

@@ -117,12 +117,6 @@ function signOf(longitude: number): string {
   return SIGNS[Math.floor(norm / 30)] ?? 'Aries';
 }
 
-function ordinal(n: number): string {
-  const v = n % 100;
-  const suffix = v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
-  return `${n}${suffix}`;
-}
-
 function formatLongitude(longitude: number): string {
   const norm = ((longitude % 360) + 360) % 360;
   const inSign = norm % 30;
@@ -202,7 +196,7 @@ function byHouse(
   if (!c) return null;
   return {
     key, name, group: 'outer',
-    placement: `${name} in the ${ordinal(house)} house`,
+    placement: `${name} in ${pos.sign}`,
     house,
     houseName: HOUSE_NAMES[house] ?? null,
     retrograde: pos.retrograde,

@@ -112,6 +112,8 @@ function ChallengeBlock({ c }: { c: ChallengeCard }) {
     <Accordion
       badge={String(c.number)}
       badgeShape="square"
+      // Challenges are lessons of a period, not warnings: grey, the current one gold, as on the life road.
+      badgeColor={c.current ? colors.gold : colors.parchmentMuted}
       title={challengeTitle(c.label)}
       subtitle={datesLine(c)}
       now={c.current}

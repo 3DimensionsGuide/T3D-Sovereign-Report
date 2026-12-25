@@ -140,7 +140,7 @@ export function contactFor(who: 'Sun' | 'Moon', gate: number, data: VehicleGateD
 const shownChannel = (channel: string | null): string => (channel ?? '').replace('-', '\u2060–\u2060');
 
 const KIND_SENTENCE: Record<Contact, (c: GateContact) => string> = {
-  electromagnetic: (c) => `The ${c.who} is in Gate ${c.gate}, which completes your Channel ${shownChannel(c.channel)}: a spark, not a decision.`,
+  electromagnetic: (c) => `The ${c.who} is in Gate ${c.gate}, which completes your Channel ${shownChannel(c.channel)}: a spark worth noticing.`,
   companionship: (c) => `The ${c.who} is in Gate ${c.gate}, part of Channel ${shownChannel(c.channel)}, which you already hold: an easy match.`,
   compromise: (c) => `The Sun and Moon together make Channel ${shownChannel(c.channel)} and you hold only one of its gates: a compromise, so go carefully.`,
   amplified: (c) => `The ${c.who} is in Gate ${c.gate}, in a center you leave open: its energy is amplified, so do not take it as your own.`,

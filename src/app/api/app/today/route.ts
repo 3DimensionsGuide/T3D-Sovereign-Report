@@ -26,8 +26,8 @@ interface TodayRequest {
   at?: unknown;
 }
 
-const REMINDER =
-  'Planetary transits are weather, not commands. Make today’s decisions through your Human Design Strategy and Inner Authority.';
+// One short line: the lamp and "How to use today" already say the decision comes from Strategy and Authority.
+const REMINDER = 'Planetary transits are weather, not commands.';
 
 function isNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);

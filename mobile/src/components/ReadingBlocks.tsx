@@ -6,7 +6,7 @@ import { LENS_COLOR, LENS_TEXT, LensIcon, type LensName } from '@/components/Len
 import { capFirst } from '@/lib/skyText';
 import { curlyQuotes, readableParagraphs, sentences, summaryLine } from '@/lib/copyText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BarFade } from '@/components/BarFade';
+import { BarFade, EdgeFade } from '@/components/BarFade';
 import { GoldButton } from '@/components/GoldButton';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { OfflineNote } from '@/components/OfflineNote';
@@ -158,6 +158,7 @@ export function PinnedSections({ visual }: { visual: ReactNode }) {
   return (
     <View style={[styles.pinned, { top }]}>
       <View style={styles.pinnedVisual} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{visual}</View>
+      <View style={styles.pinnedStrip}>
       <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pinnedRow}>
         {entries.map((e) => {
           const on = e.id === currentId;
@@ -176,6 +177,10 @@ export function PinnedSections({ visual }: { visual: ReactNode }) {
           );
         })}
       </ScrollView>
+        {/* Chips that scroll past either end fade out instead of being cut at a hard edge. */}
+        <EdgeFade color={T.surface} side="left" />
+        <EdgeFade color={T.surface} side="right" width={28} />
+      </View>
       <BarFade color={T.surface} />
     </View>
   );
@@ -292,10 +297,12 @@ export function Footnote({ text }: { text: string }) {
 
 /** A card that opens to reveal the full interpretation. */
 export function Accordion({
-  accent, badge, badgeShape = 'circle', title, subtitle, srNote, defaultOpen = false, now = false, onOpenChange, children,
+  accent, badge, badgeShape = 'circle', badgeColor, title, subtitle, srNote, defaultOpen = false, now = false, onOpenChange, children,
 }: {
   accent: string;
   badge: ReactNode;
+  /** The badge outline, when it should differ from the card's accent (Challenges: grey, the current one gold). */
+  badgeColor?: string;
   /** Circle by default. A rounded square marks a Challenge, matching its drawing in the glossary. */
   badgeShape?: 'circle' | 'square';
   title: string;
@@ -317,7 +324,7 @@ export function Accordion({
     return (
       <View style={[styles.card, now && { borderColor: accent, borderWidth: 2 }]} accessible accessibilityLabel={`${title}. ${srNote ? `${srNote} ` : ''}${subtitle ?? ''}`}>
         <View style={styles.cardHead}>
-          <View style={[styles.badge, badgeShape === 'square' && styles.badgeSquare, { borderColor: accent }]}>
+          <View style={[styles.badge, badgeShape === 'square' && styles.badgeSquare, { borderColor: badgeColor ?? accent }]}>
             {typeof badge === 'string' ? (
               <Text style={[styles.badgeText, [...badge].length >= 3 && styles.badgeTextLong]} numberOfLines={1} adjustsFontSizeToFit>{badge}</Text>
             ) : badge}
@@ -340,7 +347,7 @@ export function Accordion({
         accessibilityLabel={`${title}. ${srNote ? `${srNote} ` : ''}${subtitle ?? ''}${now ? ' Active now.' : ''} ${open ? 'Expanded.' : 'Double tap to read.'}`}
         style={({ pressed }) => [styles.cardHead, pressed && styles.pressed]}
       >
-        <View style={[styles.badge, badgeShape === 'square' && styles.badgeSquare, { borderColor: accent }]}>
+        <View style={[styles.badge, badgeShape === 'square' && styles.badgeSquare, { borderColor: badgeColor ?? accent }]}>
           {typeof badge === 'string' ? (
             <Text style={[styles.badgeText, [...badge].length >= 3 && styles.badgeTextLong]} numberOfLines={1} adjustsFontSizeToFit>
               {badge}
@@ -417,7 +424,8 @@ const styles = StyleSheet.create({
     backgroundColor: T.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
   },
   pinnedVisual: { minWidth: 40, height: 48, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  pinnedRow: { gap: space.sm, paddingRight: space.md, alignItems: 'center' },
+  pinnedStrip: { flex: 1, alignSelf: 'stretch', justifyContent: 'center' },
+  pinnedRow: { gap: space.sm, paddingLeft: space.sm, paddingRight: space.lg, alignItems: 'center' },
   pinnedChip: { minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, backgroundColor: T.surface },
   pinnedChipOn: { backgroundColor: colors.gold },
   pinnedChipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },

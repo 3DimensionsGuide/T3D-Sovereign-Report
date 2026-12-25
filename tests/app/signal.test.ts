@@ -48,7 +48,7 @@ test('Vehicle lamp: a transit gate that completes your channel is a Go spark', (
   const l = vehicleLamp(vehicle({ natalGates: [57], transit: { sun: 34, moon: 2 } }));
   assert.equal(l.state, 'go');
   assert.match(l.reason, /completes your Channel 34\u2060–\u206057/);
-  assert.match(l.reason, /not a decision/);
+  assert.match(l.reason, /a spark worth noticing\./);
 });
 
 test('Vehicle lamp: repeating a channel you already hold is companionship and Go', () => {
