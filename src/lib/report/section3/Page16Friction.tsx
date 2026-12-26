@@ -8,6 +8,7 @@ import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
+import { forAuthority } from '@/lib/report/schema/authority';
 import { NOT_SELF_VOICE, AUTHORITY_DISTORTION, AUTHORITY_CONTENT } from './hd-content';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -96,15 +97,8 @@ interface Props {
 export default function Page16Friction({ data }: Props) {
   const voices = NOT_SELF_VOICE[data.hdType] ?? NOT_SELF_VOICE['Generator']!;
 
-  const authorityKey = Object.keys(AUTHORITY_DISTORTION).find(k =>
-    data.hdAuthority.toLowerCase().includes(k.toLowerCase())
-  ) ?? 'Sacral';
-  const distortionText = AUTHORITY_DISTORTION[authorityKey] ?? AUTHORITY_DISTORTION['Sacral']!;
-
-  const authorityKey2 = Object.keys(AUTHORITY_CONTENT).find(k =>
-    data.hdAuthority.toLowerCase().includes(k.toLowerCase())
-  ) ?? 'Sacral';
-  const ac = AUTHORITY_CONTENT[authorityKey2] ?? AUTHORITY_CONTENT['Sacral']!;
+  const distortionText = forAuthority(AUTHORITY_DISTORTION, data.hdAuthority);
+  const ac = forAuthority(AUTHORITY_CONTENT, data.hdAuthority);
 
   return (
     <Page size="LETTER" style={S.page}>

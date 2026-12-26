@@ -18,6 +18,7 @@ import { C, F, PAGE } from '../tokens';
 import { AUTHORITY_PROTOCOL } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { forAuthority } from '@/lib/report/schema/authority';
 
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
@@ -79,10 +80,7 @@ const S = StyleSheet.create({
 });
 
 function getAuthorityPrompt(authority: string): string {
-  const key = Object.keys(AUTHORITY_PROTOCOL).find(k =>
-    authority.toLowerCase().includes(k.toLowerCase())
-  ) ?? 'Sacral';
-  return AUTHORITY_PROTOCOL[key]?.prompt ?? 'What does your correct decision mechanism say?';
+  return forAuthority(AUTHORITY_PROTOCOL, authority).prompt;
 }
 
 interface Props {

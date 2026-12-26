@@ -25,6 +25,7 @@
  */
 
 import type { ReportData } from '../tokens';
+import { forAuthority } from '@/lib/report/schema/authority';
 
 // ─── Voice and constraint constants ──────────────────────────────────────────
 
@@ -236,11 +237,7 @@ function buildFallbackSynthesis(data: ReportData): string {
     'Pisces':      'operates best in emotionally safe, low-pressure environments',
   };
 
-  const authKey = Object.keys(authorityAction).find(k =>
-    hdAuthority.toLowerCase().includes(k.toLowerCase())
-  ) ?? 'Sacral';
-
-  const action   = authorityAction[authKey] ?? 'checking the correct internal signal';
+  const action   = forAuthority(authorityAction, hdAuthority);
   const terrain  = lpTerrain[lifePath] ?? `deepening what Life Path ${lifePathDisplay} is asking for`;
   const stoplight = sunAction[sunSign] ?? `moving when the environment supports ${sunSign} energy`;
 

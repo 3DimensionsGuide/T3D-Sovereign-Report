@@ -8,6 +8,7 @@ import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
+import { forAuthority } from '@/lib/report/schema/authority';
 import { AUTHORITY_CONTENT } from './hd-content';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -138,12 +139,7 @@ interface Props {
 }
 
 export default function Page12Authority({ data }: Props) {
-  // Match authority to content — look for partial match
-  const authorityKey = Object.keys(AUTHORITY_CONTENT).find(k =>
-    data.hdAuthority.toLowerCase().includes(k.toLowerCase())
-  ) ?? 'Sacral';
-
-  const ac = AUTHORITY_CONTENT[authorityKey] ?? AUTHORITY_CONTENT['Sacral']!;
+  const ac = forAuthority(AUTHORITY_CONTENT, data.hdAuthority);
 
   return (
     <Page size="LETTER" style={S.page}>

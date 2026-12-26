@@ -503,39 +503,24 @@ function determineType(
 // ─── AUTHORITY HIERARCHY ──────────────────────────────────────────────────────
 
 /**
- * QA FIX: Ego and Self-Projected authority both require their center to be
- * defined specifically THROUGH a channel that reaches the Throat — not
- * merely "defined somewhere." Heart defined via 26-44 (Spleen) or 40-37
- * (Solar Plexus) alone is not Ego authority; G-Center defined via 25-51
- * (Heart), 2-14/15-5/46-29 (Sacral), or 10-57 (Spleen) alone is not
- * Self-Projected authority. The previous version of this function granted
- * both from raw center-definition membership, which could assign the wrong
- * Authority — the single most actionable output of a Human Design reading —
- * for any chart where Heart or G-Center is defined but not Throat-connected.
+ * The first defined center in this order is the Authority: Solar Plexus, Sacral, Spleen, Heart, G Center.
+ * With none of them, a chart that has any definition is Mental, and one with none at all is a Reflector: Lunar.
+ *
+ * By the time the Heart is reached, its only possible channels lead to the Throat (21-45) or the G Center
+ * (25-51), because the others would already have defined the Spleen or the Solar Plexus. Both are Ego Authority.
+ * By the time the G Center is reached, it can only be joined to the Throat, which is Self-Projected.
+ *
+ * An earlier version accepted only 21-45 as Ego. A Manifestor whose Heart reaches the Throat through the G
+ * Center came out Self-Projected, which belongs to Projectors alone, and a Projector with only 25-51 came out
+ * Lunar, which belongs to Reflectors alone.
  */
-const HEART_TO_THROAT_CHANNEL = '21-45'; // Money Line — the only channel that makes Ego authority valid
-const G_TO_THROAT_CHANNELS: readonly string[] = ['1-8', '7-31', '13-33', '10-20']; // Inspiration, Alpha, Prodigal, Awakening
-
-function isChannelActive(activeChannels: ActiveChannel[], sortedGateKey: string): boolean {
-  return activeChannels.some((ch) => [...ch.gates].sort((a, b) => a - b).join('-') === sortedGateKey);
-}
-
-function determineAuthority(definedCenters: Set<HDCenter>, activeChannels: ActiveChannel[]): HDAuthority {
+function determineAuthority(definedCenters: Set<HDCenter>): HDAuthority {
   if (definedCenters.has('solar_plexus')) return 'Emotional';
   if (definedCenters.has('sacral'))       return 'Sacral';
   if (definedCenters.has('spleen'))       return 'Splenic';
-
-  if (isChannelActive(activeChannels, HEART_TO_THROAT_CHANNEL)) return 'Ego';
-  if (G_TO_THROAT_CHANNELS.some((key) => isChannelActive(activeChannels, key))) return 'Self-Projected';
-
-  // NOTE: a chart with Heart or G-Center defined but NOT Throat-connected,
-  // and no Ajna/Throat definition either, falls all the way to 'Lunar' here
-  // even though it isn't a Reflector — real HD would call that "No Inner
-  // Authority" (a distinct category from Reflector's true Lunar authority).
-  // This file's HDAuthority type has no separate value for that case; adding
-  // one is a larger, type-level change outside the scope of this fix.
-  if (definedCenters.has('ajna') || definedCenters.has('throat')) return 'Mental';
-  return 'Lunar'; // Reflector
+  if (definedCenters.has('heart'))        return 'Ego';
+  if (definedCenters.has('g_center'))     return 'Self-Projected';
+  return definedCenters.size > 0 ? 'Mental' : 'Lunar';
 }
 
 // ─── STRATEGY & NOT-SELF ─────────────────────────────────────────────────────
@@ -593,7 +578,7 @@ export function calculateHumanDesign(input: HumanDesignInput): HumanDesignResult
 
   // ── Type, Authority, Profile ───────────────────────────────────────────────
   const type      = determineType(definedCenters, activeChannels);
-  const authority = determineAuthority(definedCenters, activeChannels);
+  const authority = determineAuthority(definedCenters);
 
   // Profile: Personality Sun line / Design Sun line
   const pSunActivation = personalityActivations.find((a) => a.planet === 'sun');

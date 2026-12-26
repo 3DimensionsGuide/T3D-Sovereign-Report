@@ -243,8 +243,25 @@ describe('Human Design rules', () => {
       if (centers.has('solar_plexus')) assert.equal(hd.authority, 'Emotional');
       else if (centers.has('sacral')) assert.equal(hd.authority, 'Sacral');
       else if (centers.has('spleen')) assert.equal(hd.authority, 'Splenic');
+      else if (centers.has('heart')) assert.equal(hd.authority, 'Ego');
+      else if (centers.has('g_center')) assert.equal(hd.authority, 'Self-Projected');
+      else assert.equal(hd.authority, centers.size > 0 ? 'Mental' : 'Lunar');
+      // Two Authorities belong to one Type each.
+      if (hd.authority === 'Self-Projected') assert.equal(hd.type, 'Projector');
+      assert.equal(hd.authority === 'Lunar', hd.type === 'Reflector');
     });
   }
+
+  // Charts the old rule got wrong: it accepted only channel 21-45 as Ego Authority.
+  test('a defined Heart is Ego Authority even when it reaches the Throat through the G Center, or not at all', () => {
+    const at = (birthDate: string, birthTime: string) =>
+      calculateHumanDesign({ birthDate, birthTime, latitude: 40.7, longitude: -74, timezone: 'America/New_York' });
+    const manifestor = at('1999-06-17', '13:26');
+    assert.deepEqual([manifestor.type, manifestor.authority], ['Manifestor', 'Ego']);
+    const projector = at('1969-03-22', '03:34');
+    assert.deepEqual([projector.type, projector.authority], ['Projector', 'Ego']);
+    assert.ok(!projector.definedCenters.includes('throat'));
+  });
 
   // This test is the one that exposes the Type bug found while building the suite.
   // It checks the engine against the rule in the T3D NotebookLM sources: a motor

@@ -231,7 +231,13 @@ export function digitSum(n: number): number {
   return Math.abs(n).toString().split('').reduce((a, b) => a + parseInt(b, 10), 0);
 }
 
-/** Calculate Life Path with compound display e.g. "34/7" */
+/**
+ * Calculate Life Path with compound display e.g. "34/7".
+ *
+ * Month, day and year are reduced separately and 11 and 22 are kept whole before adding, the same rule as the
+ * chart engine (calculateLifePath). Month and day used to be summed digit by digit first, which turned November
+ * into 2 and the 22nd into 4, so the report could print a different Life Path from the app.
+ */
 export function computeLifePath(birthDate: string): {
   reduced: number; compound: number; display: string;
 } {
@@ -240,8 +246,8 @@ export function computeLifePath(birthDate: string): {
   const day   = parseInt(parts[2] ?? '1', 10);
   const year  = parseInt(parts[0] ?? '1990', 10);
 
-  const mR = reduceNumber(digitSum(month));
-  const dR = reduceNumber(digitSum(day));
+  const mR = reduceNumber(month);
+  const dR = reduceNumber(day);
   const yR = reduceNumber(digitSum(year));
 
   const compound = mR + dR + yR;

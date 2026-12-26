@@ -14,6 +14,7 @@ import { TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE, AUTHORITY_PROTOCOL } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { forAuthority } from '@/lib/report/schema/authority';
 
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV,
@@ -209,11 +210,7 @@ interface Props {
 
 export default function Page7DecisionProtocol({ data }: Props) {
   // Get the authority-specific protocol
-  const authorityKey = Object.keys(AUTHORITY_PROTOCOL).find(k =>
-    data.hdAuthority.toLowerCase().includes(k.toLowerCase())
-  ) ?? 'Sacral';
-
-  const protocol = AUTHORITY_PROTOCOL[authorityKey] ?? AUTHORITY_PROTOCOL['Sacral']!;
+  const protocol = forAuthority(AUTHORITY_PROTOCOL, data.hdAuthority);
 
   const steps = [
     {

@@ -151,37 +151,6 @@ export function calculatePersonalYear(birthDate: string): number {
   return personalYearNumber(birthDate, todayIso());
 }
 
-// ─── COMPOUND LIFE PATH ───────────────────────────────────────────────────────
-export function calculateLifePathFull(birthDate: string): {
-  compound: number; reduced: number; display: string;
-} {
-  const parts = birthDate.split('-');
-  const month = parseInt(parts[1] ?? '1', 10);
-  const day   = parseInt(parts[2] ?? '1', 10);
-  const year  = parseInt(parts[0] ?? '1990', 10);
-
-  function digitSum(n: number): number {
-    return n.toString().split('').reduce((a, b) => a + parseInt(b, 10), 0);
-  }
-  function reduce(n: number): number {
-    if (n === 11 || n === 22 || n === 33) return n;
-    if (n <= 9) return n;
-    return reduce(digitSum(n));
-  }
-
-  const mR = reduce(digitSum(month));
-  const dR = reduce(digitSum(day));
-  const yR = reduce(digitSum(year));
-
-  const compound = mR + dR + yR;
-  const reduced  = reduce(compound);
-  const display  = (compound !== reduced && compound > 9)
-    ? `${compound}/${reduced}`
-    : String(reduced);
-
-  return { compound, reduced, display };
-}
-
 // ─── BIRTHDAY NUMBER ──────────────────────────────────────────────────────────
 export function calculateBirthday(birthDate: string): { number: number; display: string } {
   const day = parseInt(birthDate.split('-')[2] ?? '1', 10);

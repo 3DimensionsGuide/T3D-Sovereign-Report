@@ -27,7 +27,7 @@ const VALID_HD_TYPES = [
 ] as const;
 
 const VALID_AUTHORITIES = [
-  'Sacral', 'Emotional', 'Splenic', 'Self-Projected', 'Ego', 'None', 'Lunar',
+  'Sacral', 'Emotional', 'Splenic', 'Self-Projected', 'Ego', 'Mental', 'None', 'Lunar',
 ] as const;
 
 const VALID_PROFILES = [

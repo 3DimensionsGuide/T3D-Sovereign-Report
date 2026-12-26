@@ -14,6 +14,7 @@ import { AUTHORITY_PROTOCOL, TYPE_EXPERIMENT, PERSONAL_YEAR_THEMES } from '../to
 import { SIGN_ELEMENT, MOON_SIGN_CONTENT } from '../section5/astro-content';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { forAuthority } from '@/lib/report/schema/authority';
 
 // ── Shared styles ────────────────────────────────────────────────────────────
 const BASE = StyleSheet.create({
@@ -79,6 +80,7 @@ const DECISION_PACE: Record<string, string> = {
   'Self-Projected':  'Through speaking. Talk the relationship through out loud with someone who will listen without advising. What you hear yourself say is the data — not what you planned to say.',
   'Ego':             'Through honest desire. Ask: do I actually want this relationship, or do I think I should? The distinction between genuine desire and obligation determines the quality of what follows.',
   'None':            'Through environmental exposure over time. How you feel about this person across different contexts and moments is the data — not a single encounter, however compelling.',
+  'Lunar':           'Across a full lunar cycle. How you feel about this person at several points in the month is the data. A major commitment deserves the whole cycle, and someone else\'s urgency does not shorten it.',
 };
 
 // ─── RECALIBRATION STATES ────────────────────────────────────────────────────
@@ -174,10 +176,7 @@ export function Page36CreativeWork({ data }: P36Props) {
 interface P37Props { data: Pick<ReportData, 'hdAuthority' | 'hdType' | 'hdNotSelf' | 'moonSign' | 'sunSign'>; }
 
 export function Page37Relate({ data }: P37Props) {
-  const authorityKey = Object.keys(DECISION_PACE).find(k =>
-    data.hdAuthority.toLowerCase().includes(k.toLowerCase())
-  ) ?? 'Sacral';
-  const pace = DECISION_PACE[authorityKey] ?? DECISION_PACE['Sacral']!;
+  const pace = forAuthority(DECISION_PACE, data.hdAuthority);
   const moonNeeds = MOON_SIGN_CONTENT[data.moonSign] ?? `Your ${data.moonSign} Moon shapes what you need to feel emotionally safe in close relationships.`;
   const sunEl = SIGN_ELEMENT[data.sunSign] ?? 'Fire';
 

@@ -30,7 +30,7 @@
  * Bumped by hand when a stored number could change. Dated, so the age of a chart's engine is
  * legible without looking anything up.
  */
-export const ENGINE_VERSION = '2026.11.07';
+export const ENGINE_VERSION = '2026.12.26';
 
 /**
  * The files whose contents can change a stored chart.
@@ -59,7 +59,7 @@ export const ENGINE_SOURCES: readonly string[] = [
  * they change. Not a security measure — a tripwire, so an engine cannot be edited without somebody
  * deciding whether the version should move.
  */
-export const ENGINE_FINGERPRINT = 'b400fb8cc940cac6';
+export const ENGINE_FINGERPRINT = 'b2c0098b8c539f26';
 
 /**
  * True when this chart was calculated by the engines running now.

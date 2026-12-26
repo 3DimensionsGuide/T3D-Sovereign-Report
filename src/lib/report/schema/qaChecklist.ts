@@ -40,7 +40,7 @@ const VALID_HD_TYPES = new Set([
   'Manifesting Generator', 'Generator', 'Projector', 'Manifestor', 'Reflector',
 ]);
 const VALID_AUTHORITIES = new Set([
-  'Sacral', 'Emotional', 'Splenic', 'Self-Projected', 'Ego', 'None', 'Lunar',
+  'Sacral', 'Emotional', 'Splenic', 'Self-Projected', 'Ego', 'Mental', 'None', 'Lunar',
 ]);
 const VALID_PROFILES = new Set([
   '1/3','1/4','2/4','2/5','3/5','3/6','4/6','4/1','5/1','5/2','6/2','6/3',

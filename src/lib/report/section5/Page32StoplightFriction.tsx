@@ -20,6 +20,7 @@ import { C, F, PAGE } from '../tokens';
 import { TechnicalLines } from '../shared/PageComponents';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { forAuthority } from '@/lib/report/schema/authority';
 
 // ─── Content maps — Moon sign driven ─────────────────────────────────────────
 
@@ -287,8 +288,7 @@ interface Props { data: ReportData; }
 
 export default function Page32StoplightFriction({ data }: Props) {
   const fc = MOON_FRICTION[data.moonSign] ?? MOON_FRICTION['Aries']!;
-  const returnNote = RETURN_BY_AUTHORITY[data.hdAuthority]
-    ?? RETURN_BY_AUTHORITY['Sacral']!;
+  const returnNote = forAuthority(RETURN_BY_AUTHORITY, data.hdAuthority);
 
   const steps = [
     {
