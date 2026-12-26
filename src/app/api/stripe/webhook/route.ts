@@ -7,7 +7,7 @@
  * 'paid' and nothing gets generated or emailed.
  *
  * Handles:
- *   payment_intent.succeeded      → marks the order 'paid', triggers delivery
+ *   payment_intent.succeeded      → marks the order 'paid' and delivers once (see @/server/orderDelivery)
  *   payment_intent.payment_failed → marks the order 'failed'
  *
  * IMPORTANT: This route reads the raw request body (via request.text())
@@ -21,9 +21,10 @@ import Stripe from 'stripe';
 import { waitUntil } from '@vercel/functions';
 import { db }    from '@/server/db';
 import { leads, orders } from '@/server/db/schema';
-import { eq }    from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { getOrderByPaymentIntentId, getProductById } from '@/lib/products/queries';
 import { generateAndEmailReport } from '@/lib/report/generateAndEmailReport';
+import { claimDelivery } from '@/server/orderDelivery';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2026-07-29.dahlia',
@@ -76,29 +77,33 @@ export async function POST(request: Request) {
           break;
         }
 
-        // Idempotent: safe to run even if Stripe sends this event more
-        // than once (which it does occasionally, by design) — re-marking
-        // an already-'paid' order and re-triggering delivery is harmless
-        // aside from a possible duplicate email, which is an acceptable
-        // trade-off against ever missing delivery.
-        await db.update(orders)
-          .set({ status: 'paid', updatedAt: new Date() })
-          .where(eq(orders.id, order.id));
-
-        // Legacy mirror: rows/routes that pre-date the orders table still
-        // read leads.reportPurchased directly. Only set for the Sovereign
-        // Report so it keeps meaning what it always meant.
-        const product = await getProductById(order.productId);
-        if (product?.slug === 'sovereign-report') {
-          await db.update(leads)
-            .set({ reportPurchased: true })
-            .where(eq(leads.id, order.leadId));
+        // Stripe can send this notification more than once. Only the request that actually
+        // moves the order to 'paid' delivers; a repeat skips, unless the order was paid but never
+        // delivered and the last attempt is over 15 minutes old, in which case exactly one repeat
+        // tries again. A refunded order is never flipped back to paid.
+        const claim = await claimDelivery(order.id);
+        if (claim === 'skip') {
+          console.log(`[Stripe Webhook] Order ${order.id} already paid; repeat notification skipped (PaymentIntent ${paymentIntent.id})`);
+          break;
         }
 
-        console.log(
-          `[Stripe Webhook] ✓ Order ${order.id} (lead ${order.leadId}, ${product?.name ?? 'unknown product'}) marked paid ` +
-          `(PaymentIntent ${paymentIntent.id}, $${(paymentIntent.amount / 100).toFixed(2)})`
-        );
+        const product = await getProductById(order.productId);
+        if (claim === 'first') {
+          // Legacy mirror: rows/routes that pre-date the orders table still
+          // read leads.reportPurchased directly. Only set for the Sovereign
+          // Report so it keeps meaning what it always meant.
+          if (product?.slug === 'sovereign-report') {
+            await db.update(leads)
+              .set({ reportPurchased: true })
+              .where(eq(leads.id, order.leadId));
+          }
+          console.log(
+            `[Stripe Webhook] ✓ Order ${order.id} (lead ${order.leadId}, ${product?.name ?? 'unknown product'}) marked paid ` +
+            `(PaymentIntent ${paymentIntent.id}, $${(paymentIntent.amount / 100).toFixed(2)})`
+          );
+        } else {
+          console.warn(`[Stripe Webhook] Order ${order.id} was paid but never delivered; trying delivery again`);
+        }
 
         // Generate the deliverable and email it, in the background — AFTER
         // this handler has already returned its response to Stripe below.
@@ -120,9 +125,11 @@ export async function POST(request: Request) {
 
         const order = await getOrderByPaymentIntentId(paymentIntent.id);
         if (order) {
+          // Only a pending order can fail. Stripe does not promise to send notifications in order,
+          // so a late 'failed' must never undo a payment that already succeeded.
           await db.update(orders)
             .set({ status: 'failed', updatedAt: new Date() })
-            .where(eq(orders.id, order.id));
+            .where(and(eq(orders.id, order.id), eq(orders.status, 'pending')));
         }
         // Customer can retry checkout, which opens a fresh order.
         break;
