@@ -12,7 +12,7 @@
  * Authority; the sky is weather. Nothing here tells anyone what to do.
  */
 
-import { AUTHORITY_PROTOCOL, TYPE_EXPERIMENT } from '@/lib/report/tokens';
+import { AUTHORITY_PROTOCOL, PERSONAL_YEAR_THEMES, TYPE_EXPERIMENT } from '@/lib/report/tokens';
 import type { TodayLight } from '@/lib/app/practiceSignal';
 
 export interface PracticeChoice {
@@ -91,6 +91,24 @@ const VEHICLE_CHOICES: PracticeChoice[] = [
   { id: 'no', label: 'A clear no' },
 ];
 
+/**
+ * App-only wording for an Authority check where the report's instruction says the same thing twice as the
+ * signal line under it. The PDF keeps the report's own wording.
+ */
+const APP_INSTRUCTION: Partial<Record<(typeof AUTHORITY_ORDER)[number], string>> = {
+  Sacral: 'Before reasoning through the decision, notice your body\'s immediate response. Not a thought, a sensation.',
+};
+
+const LIGHT_MEANINGS = 'Green means conditions support movement. Yellow means proceed with awareness. Red means wait for the signal to change.';
+
+/** "Your Personal Year 4 is a Year of Building and Foundation: discipline, structure and steady work are rewarded this year." */
+function personalYearLine(py: number): string | null {
+  const theme = PERSONAL_YEAR_THEMES[py];
+  if (!theme) return null;
+  const essence = theme.essence.replace(/, and /g, ' and ');
+  return `Your Personal Year ${py} is a ${theme.title}: ${essence.charAt(0).toLowerCase()}${essence.slice(1)}`;
+}
+
 export function buildPractice(
   vehicle: { type: string | null; authority: string | null },
   context: { lifePath: number | null; personalYear: number | null; sunSign: string | null; todaySignal?: TodayLight | null },
@@ -103,11 +121,21 @@ export function buildPractice(
   const py = context.personalYear;
   const sun = context.sunSign;
 
-  const roadInstruction = lp
-    ? `Your Life Path ${lp} has a direction, a kind of question your life keeps asking. Does this decision move toward that question or away from it?${py ? ` In a Personal Year ${py}, what is this year asking for?` : ''}`
-    : 'Your numbers describe a direction, a kind of question your life keeps asking. Does this decision move toward that question or away from it?';
+  const yearLine = py ? personalYearLine(py) : null;
+  const roadInstruction = [
+    lp
+      ? `Your Life Path ${lp} has a direction, a kind of question your life keeps asking. Does this decision move toward that question or away from it?`
+      : 'Your numbers describe a direction, a kind of question your life keeps asking. Does this decision move toward that question or away from it?',
+    yearLine ?? (py ? `In a Personal Year ${py}, what is this year asking for?` : null),
+  ].filter(Boolean).join(' ');
 
-  const stoplightInstruction = `${sun ? `Your ${sun} Sun shapes how you meet decisions by nature. ` : ''}${py ? `Your Personal Year ${py} sets the broader timing. ` : ''}Green means conditions support movement. Yellow means proceed with awareness. Red means wait for the signal to change.`;
+  // Today's signal box shows the real light, and the answer buttons say what each colour means, so the
+  // colour meanings only appear when there is no signal box (or no Sun sign to say instead).
+  const todaySignal = context.todaySignal ?? null;
+  const stoplightInstruction = [
+    sun ? `Your ${sun} Sun shapes how you meet decisions by nature.` : null,
+    !sun || !todaySignal ? LIGHT_MEANINGS : null,
+  ].filter(Boolean).join(' ');
 
   const typeKey = Object.keys(TYPE_EXPERIMENT).find((k) => k.toLowerCase() === (vehicle.type ?? '').toLowerCase()) ?? 'Generator';
   const experiment = TYPE_EXPERIMENT[typeKey] ?? TYPE_EXPERIMENT['Generator']!;
@@ -121,14 +149,14 @@ export function buildPractice(
       intro: 'When you have to choose, run it through three checks in this order. Your Authority leads. The Road and the Stoplight add context; they do not overrule it.',
       pace: pace.text,
       revisitDays: pace.days,
-      todaySignal: context.todaySignal ?? null,
+      todaySignal,
       steps: [
         {
           key: 'vehicle',
           system: 'THE VEHICLE',
           title: 'Check your Authority',
           prompt: protocol.prompt,
-          instruction: protocol.instruction,
+          instruction: (key && APP_INSTRUCTION[key]) ?? protocol.instruction,
           signal: protocol.signal,
           choices: VEHICLE_CHOICES,
         },
