@@ -78,6 +78,12 @@ const toCenters = (g: { centersAllDay: string[]; centersAnyTime: string[] }): Ce
   possible: new Set(g.centersAnyTime),
 });
 
+/** The first word of a saved name, for use inside sentences. Falls back to the whole label. */
+export function firstWordOf(label: string): string {
+  const first = label.trim().split(/\s+/)[0];
+  return first && first.length > 0 ? first : label;
+}
+
 /** "You" is the person looking at the reading; "them" is the other person. */
 export function computeTogether(you: TogetherSide, them: TogetherSide, localDate: string) {
   const youKnown = you.birthTime !== null && you.place !== null;
@@ -89,8 +95,10 @@ export function computeTogether(you: TogetherSide, them: TogetherSide, localDate
   const youPerson: TogetherPersonInput = you.saved && youKnown
     ? { label: 'You', type: you.saved.type, authority: you.saved.authority, certainty: 'sure', possibilities: [] }
     : { label: 'You', type: yourC.type, authority: yourC.authority, certainty: yourC.certainty, possibilities: yourC.possibilities };
+  // Running text uses the first word of the name ("Nikea"); the phone's header keeps the full name.
+  const themName = firstWordOf(them.label);
   const partner: TogetherPersonInput = {
-    label: them.label, type: theirC.type, authority: theirC.authority, certainty: theirC.certainty, possibilities: theirC.possibilities,
+    label: themName, type: theirC.type, authority: theirC.authority, certainty: theirC.certainty, possibilities: theirC.possibilities,
   };
 
   const yourDay = calculateDayNumerology(you.birthDate, localDate);
@@ -100,11 +108,11 @@ export function computeTogether(you: TogetherSide, them: TogetherSide, localDate
   const data = buildDecideTogether(youPerson, partner, {
     youLabel: 'you',
     youNumber: text(yourDay.personal),
-    partnerLabel: them.label,
+    partnerLabel: themName,
     partnerNumber: text(theirDay.personal),
   });
 
-  const labels = { you: 'You', them: them.label };
+  const labels = { you: 'You', them: themName };
   const known = { you: youKnown, them: themKnown };
 
   // Each piece is optional: if one cannot be built, the rest still return.

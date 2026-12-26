@@ -72,7 +72,7 @@ test('tight Sun conjunction is found; wide gap is not', () => {
   const close = buildSynastry(chart({ sun: 10 }), chart({ sun: 12 }), labels, known);
   assert.ok(close.items.some((i) => i.aspect === 'conjunction'));
   const none = buildSynastry(chart({ sun: 10, venus: 100 }), chart({ sun: 160, venus: 205, mars: 70, moon: 20 }), labels, known);
-  assert.equal(none.items.some((i) => i.aspect === 'conjunction' && i.line.includes('Sun with')), false);
+  assert.equal(none.items.some((i) => i.aspect === 'conjunction' && i.line.includes('Sun and')), false);
 });
 
 test('a Moon with an unknown birth time is never compared, and the note says whose', () => {

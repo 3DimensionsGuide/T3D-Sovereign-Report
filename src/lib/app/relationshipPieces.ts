@@ -283,7 +283,7 @@ export function buildNumberPair(
   const yearRootSame = root(you.personalYear) === root(them.personalYear);
   const yText = yearSame || yearRootSame
     ? `You are in the same Personal Year, so your timing tends to line up. You may be asking similar things of this year.`
-    : `You are in different Personal Years, so this year's pace may feel different for each of you. One of you may lean toward movement and the other toward rest. Knowing that can keep you from reading a different pace as less care.`;
+    : `You are in different Personal Years, so this year's pace may feel different for each of you. Knowing that can keep you from reading a different pace as less care.`;
 
   return {
     youLifePath: show(you.lifePath),
@@ -429,9 +429,9 @@ export function buildSynastry(
           : pm.stretch;
     const youWord = labels.you.toLowerCase() === 'you' ? 'Your' : `${labels.you}'s`;
     const themWord = `${labels.them}'s`;
-    const verb = asp.name === 'conjunction' ? 'with' : `in ${asp.name} to`;
     found.push({
-      line: `${youWord} ${BODY_NAME[bodyYou]} ${verb} ${themWord} ${BODY_NAME[bodyThem]}${asp.name === 'conjunction' ? ' (conjunction)' : ''}`,
+      // The line under the title names the aspect, so the title just pairs the two planets.
+      line: `${youWord} ${BODY_NAME[bodyYou]} and ${themWord} ${BODY_NAME[bodyThem]}`,
       aspect: asp.name,
       orb: Math.round(asp.orb * 10) / 10,
       theme: pm.theme,
@@ -462,6 +462,6 @@ export function buildSynastry(
     items,
     note,
     closing:
-      'These show where your two charts touch most closely, using the tropical zodiac. Easy links tend to bring ease and tight links tend to bring friction, and most relationships have both.',
+      'These use the tropical zodiac. Easy links tend to bring ease and tight links tend to bring friction, and most relationships have both.',
   };
 }

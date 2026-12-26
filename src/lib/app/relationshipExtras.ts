@@ -52,6 +52,8 @@ interface Voice {
   t: string;
   /** The open person's Type, when known. */
   type?: string | null;
+  /** The person with the defined center, as an object ("you", "Nikea"). */
+  d?: string;
 }
 
 interface CenterText {
@@ -132,7 +134,7 @@ const CENTER_TEXT: Record<(typeof CENTER_ORDER)[number], CenterText> = {
     name: 'Spleen',
     theme: 'instinct, safety and well-being',
     brings: 'a steady instinct for safety and well-being',
-    feels: (v) => `${v.r} ${v.t} to feel more secure and settled around them.`,
+    feels: (v) => `${v.r} ${v.t} to feel more secure and settled around ${v.d ?? 'them'}.`,
     watch: () => 'That borrowed security can make it hard to leave a situation that is no longer good.',
     grows: (v) => `Seeing where the safety comes from helps ${v.r} judge what is right for ${v.r === 'You' ? 'you' : 'them'} without leaning on it.`,
   },
@@ -197,6 +199,7 @@ export function buildCenterEffects(
         r: youDefine ? themName : youName,
         t: receiverIsYou ? 'tend' : 'tends',
         type: youDefine ? types.them : types.you,
+        d: youDefine ? (youIsYou ? 'you' : labels.you) : themName,
       };
       const definer = youDefine ? youName : themName;
       const definerHas = youDefine && youIsYou ? 'have' : 'has';
@@ -233,7 +236,7 @@ export function buildCenterEffects(
     intro:
       'A defined center is a steady source. An open center takes in what is around it and tends to amplify it. Where one of you is defined and the other is open, the open person often feels the other’s energy strongly.',
     closing:
-      'These are tendencies in how your two designs meet, not a verdict on the relationship. An open center is also where a person can learn the most, and each of you still decides through your own Strategy and Authority.',
+      'These are tendencies in how your two designs meet, not a verdict. An open center is also where a person can learn the most.',
   };
 }
 
@@ -394,6 +397,6 @@ export function buildHouseOverlays(
     intro:
       'A house overlay shows where in life one person’s planets land in the other person’s chart. It points to the areas of life where each of you tends to be felt most by the other.',
     closing:
-      'These show where you may tend to affect each other, using whole-sign houses and the tropical zodiac. They are tendencies, not verdicts, and most pairs have both easy and demanding areas.',
+      'These use whole-sign houses and the tropical zodiac. Most pairs have both easy and demanding areas.',
   };
 }

@@ -55,7 +55,7 @@ export function TribeList({ people, onOpen, onAdd }: { people: TribeMember[]; on
       <View style={styles.hero}>
         <Text style={styles.eyebrow}>My Tribe</Text>
         <Text accessibilityRole="header" style={styles.heroTitle}>The people in your life</Text>
-        <Text style={styles.small}>{tribeCountLine(people.length)}. Tap anyone to see how you fit.</Text>
+        <Text style={styles.small}>{tribeCountLine(people.length)}. Tap a name to see how you fit.</Text>
       </View>
       {groupTribe(people).map((g) => (
         <View key={g.relation} style={{ gap: space.sm }}>

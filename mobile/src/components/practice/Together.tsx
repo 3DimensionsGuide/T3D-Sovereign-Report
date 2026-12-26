@@ -260,7 +260,7 @@ function CentersSection({ e }: { e: CenterEffects }) {
   return (
     <View style={{ gap: space.md }}>
       <View style={styles.card}>
-        <LensLabel lens="vehicle">{sc("HUMAN DESIGN · CENTERS")}</LensLabel>
+        <LensLabel lens="vehicle">{"Human Design · centers"}</LensLabel>
         <Text accessibilityRole="header" style={styles.title}>Defined and open centers</Text>
         <Text style={styles.small}>{e.intro}</Text>
       </View>
@@ -347,7 +347,7 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
   return (
     <View style={{ gap: space.md }}>
       <View style={styles.card}>
-        <LensLabel lens="vehicle">{sc("HUMAN DESIGN · CHANNELS")}</LensLabel>
+        <LensLabel lens="vehicle">{"Human Design · channels"}</LensLabel>
         <Text accessibilityRole="header" style={styles.title}>How your charts connect</Text>
         <Text style={styles.small}>
           When two charts sit side by side, a channel can be completed, shared, or carried by one of you. There are four ways this happens.
@@ -379,8 +379,7 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
           <Text style={styles.small}>Worth noticing: {g.watch}</Text>
         </View>
       ))}
-      <Text style={styles.small}>{c.closing}</Text>
-      {e ? <CentersSection e={e} /> : null}
+      {e ? <CentersSection e={e} /> : <Text style={styles.small}>{c.closing}</Text>}
     </View>
   );
 }
@@ -415,7 +414,7 @@ function SkyView({ s, h }: { s: Synastry | null; h: HouseOverlays | null }) {
       <View style={styles.card}>
         <LensLabel lens="stoplight">{sc("ASTROLOGY · CONNECTIONS")}</LensLabel>
         <Text accessibilityRole="header" style={styles.title}>Where your skies touch</Text>
-        <Text style={styles.small}>The closest links between your two birth charts, strongest first.</Text>
+        <Text style={styles.small}>The links that matter most between your two birth charts, the most important first.</Text>
       </View>
       {s.note ? <View style={styles.noteBox}><Text style={styles.body}>{s.note}</Text></View> : null}
       {s.items.length === 0 ? (
