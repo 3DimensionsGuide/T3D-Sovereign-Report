@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { splitCurrentMonth, splitPersonalDays, splitWeek } from '@/lib/timelineMonths';
 import { SkeletonCards } from '@/components/Skeleton';
 import { router, type Href } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { Screen } from '@/components/Screen';
 import { TimelinePinBar } from '@/components/TimelinePinBar';
@@ -20,11 +20,14 @@ import { clockTime } from '@/lib/copyText';
 import { LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
 import { SpineAxis, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
+import { RoadArt } from '@/components/RoadArt';
+import { RoadHero } from '@/components/RoadHero';
+import { monthMarks, ROAD_HEIGHT, ROAD_WIDTH, trailsFor } from '@/lib/roadHero';
 import type { ActiveSeason, CycleWindow, TimelineEvent, TimelineKind, TimelineResult } from '@/lib/timelineTypes';
 import { useTimeline } from '@/lib/useTimeline';
 import { OfflineNote } from '@/components/OfflineNote';
 import { useT3DStore } from '@/store/useT3DStore';
-import { labelStyle, colors, fonts, radius, space, guidance, themes, TOUCH } from '@/theme/tokens';
+import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 import { animateLayout } from '@/lib/motion';
 import { Chevron } from '@/components/Chevron';
 import { LockIcon } from '@/components/LockIcon';
@@ -430,8 +433,14 @@ export default function Timeline() {
               </View>
   );
 
+  const { width } = useWindowDimensions();
+  const todayKey = localKey(new Date());
+  const trails = useMemo(() => (data ? trailsFor(data.seasons, todayKey) : []), [data, todayKey]);
+  const months = useMemo(() => monthMarks(todayKey), [todayKey]);
   return (
     <Screen room="road"
+      hero={<RoadArt trails={trails} months={months} width={width} />}
+      heroHeight={(ROAD_HEIGHT * width) / ROAD_WIDTH}
       refreshing={refreshing}
       onRefresh={refresh}
       scrollRef={scrollRef}
@@ -446,13 +455,7 @@ export default function Timeline() {
         ) : null
       }
     >
-      <FadeIn>
-        <View style={styles.header}>
-          <Text style={styles.eyebrow}>The road ahead</Text>
-          <Text accessibilityRole="header" style={styles.title}>Timeline</Text>
-          <Text style={guidance}>Your next 60 days, read against your own chart.</Text>
-        </View>
-      </FadeIn>
+      <RoadHero seasons={data ? data.seasons : null} trails={trails} width={width} />
 
       {loading && !data ? (
         <SkeletonCards label="Reading the sky…" />
@@ -484,7 +487,19 @@ export default function Timeline() {
             <FadeIn><VehicleDayBlock data={data} selectedDay={selectedDay} premium={premium} /></FadeIn>
           ) : null}
 
-          {(lens === 'all' || lens === 'stoplight') && data.seasons.length > 0 ? (
+          {/* Under All the road above already shows the slow transits, so this is one line to the full list. */}
+          {lens === 'all' && data.seasons.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`See all ${data.seasons.length} slow transits`}
+              onPress={() => { select(); animateLayout(); setLens('stoplight'); }}
+              style={({ pressed }) => [styles.showMore, pressed && { opacity: 0.7 }]}
+            >
+              <Text style={styles.showMoreText}>See all {data.seasons.length} slow transits ›</Text>
+            </Pressable>
+          ) : null}
+
+          {lens === 'stoplight' && data.seasons.length > 0 ? (
             <FadeIn delay={100}>
               <Panel label="Slow transits in effect" lens="stoplight">
                 <SpineAxis from={localKey(new Date(data.from))} to={localKey(new Date(data.to))} fromLabel="Today" toLabel={shortDate(localKey(new Date(data.to)))} />
@@ -660,9 +675,6 @@ const styles = StyleSheet.create({
   monthChevron: { fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 26, color: colors.gold },
   showMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   showMoreText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.gold },
-  header: { gap: 6, paddingTop: space.lg, paddingBottom: space.sm },
-  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   center: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger, textAlign: 'center' },

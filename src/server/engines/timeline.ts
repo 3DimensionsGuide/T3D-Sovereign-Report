@@ -28,6 +28,7 @@
  * setup is duplicated on purpose so this file can't change existing behaviour.
  */
 
+import { closestPass, orbWindow } from './orbWindow';
 import fs from 'fs';
 import type { NumerologyCycle, ZodiacSign } from './types';
 import type {
@@ -687,16 +688,10 @@ export function calculateTimeline(input: TimelineInput): TimelineResult {
     return out;
   }
 
-  /** Continuous span (JDs) around `jd` where orb to `point` stays within `maxOrb`. */
-  function orbSpan(body: SkyBody, point: number, jd: number, maxOrb: number, step: number): [number, number] {
-    const within = (t: number) => Math.abs(signedDiff(posAt(body, t).lon, point)) <= maxOrb;
-    const cap = 1500;
-    let lo = jd;
-    while (jd - lo < cap && within(lo - step)) lo -= step;
-    let hi = jd;
-    while (hi - jd < cap && within(hi + step)) hi += step;
-    return [lo, hi];
-  }
+  /** Distance from exact, in degrees, for a body and a fixed ecliptic point. */
+  const orbTo = (body: SkyBody, point: number) => (t: number): number => Math.abs(signedDiff(posAt(body, t).lon, point));
+  /** The person's own calendar day at a moment, not the day in London. */
+  const localDay = (jd: number): string => isoDay(jd - input.tzOffsetMinutes / 1440);
 
   for (const body of transitBodies) {
     const isOuter = OUTER.includes(body);
@@ -708,8 +703,8 @@ export function calculateTimeline(input: TimelineInput): TimelineResult {
           const point = normalize(natal[target] + off);
           for (const exact of exactPasses(body, point, startJd, endJd, step)) {
             const p = posAt(body, exact);
-            const [ws, we] = orbSpan(body, point, exact, ACTIVE_ORB, windowStep);
-            const [ps, pe] = orbSpan(body, point, exact, PEAK_ORB, windowStep);
+            const [ws, we] = orbWindow(orbTo(body, point), exact, ACTIVE_ORB, windowStep);
+            const [ps, pe] = orbWindow(orbTo(body, point), exact, PEAK_ORB, windowStep);
             const nature = classify(aspect, body);
             const sameBodyReturn = aspect === 'conjunction' && body === target;
             const isReturn = sameBodyReturn && (body === 'jupiter' || body === 'saturn' || body === 'sun');
@@ -731,10 +726,10 @@ export function calculateTimeline(input: TimelineInput): TimelineResult {
               house,
               position: formatLon(p.lon),
               lord: involvesLord(body, target),
-              windowStart: isoDay(ws),
-              windowEnd: isoDay(we),
-              peakStart: isoDay(ps),
-              peakEnd: isoDay(pe),
+              windowStart: localDay(ws),
+              windowEnd: localDay(we),
+              peakStart: localDay(ps),
+              peakEnd: localDay(pe),
               retrograde: p.speed < 0,
             });
           }
@@ -753,23 +748,16 @@ export function calculateTimeline(input: TimelineInput): TimelineResult {
           const point = normalize(natal[target] + off);
           const orb = Math.abs(signedDiff(now, point));
           if (orb > ACTIVE_ORB) continue;
-          const [ws, we] = orbSpan(body, point, startJd, ACTIVE_ORB, 2);
+          const [ws, we] = orbWindow(orbTo(body, point), startJd, ACTIVE_ORB, 2);
           const passes = exactPasses(body, point, ws, we, 2);
-          const count = Math.ceil((we - ws) / 2) + 1;
-          const lonsInWindow = series(body, ws, count, 2);
-          let bestI = 0;
-          let bestOrb = Infinity;
-          lonsInWindow.forEach((lon, i) => {
-            const o = Math.abs(signedDiff(lon, point));
-            if (o < bestOrb) { bestOrb = o; bestI = i; }
-          });
+          const closest = closestPass(orbTo(body, point), ws, we, 2);
           seasons.push({
-            closest: { at: iso(ws + bestI * 2), orb: bestOrb },
+            closest: { at: iso(closest.jd), orb: closest.orb },
             body, natal: target, aspect,
             nature: classify(aspect, body),
             orb,
-            windowStart: isoDay(ws),
-            windowEnd: isoDay(we),
+            windowStart: localDay(ws),
+            windowEnd: localDay(we),
             exactAt: passes.map(iso),
             lord: involvesLord(body, target),
           });
