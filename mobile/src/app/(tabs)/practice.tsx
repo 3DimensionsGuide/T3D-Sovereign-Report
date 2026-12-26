@@ -35,7 +35,7 @@ export default function Practice() {
         <Text style={styles.eyebrow}>Put it to work</Text>
         <Text accessibilityRole="header" style={styles.title}>Practice</Text>
         {/* One line, so the first card starts higher. Each view says where its notes are kept, at the point of writing. */}
-        <Text style={guidance}>Decide through your design.</Text>
+        <Text style={guidance}>Live your design, daily.</Text>
       </View>
       {!premium ? (
         <PremiumGate title="The Practice tab" detail="Daily practices that put your Strategy and timing to work: a seven-day experiment, a three-check decision flow, your history, and deciding together." />

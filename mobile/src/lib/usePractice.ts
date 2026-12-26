@@ -9,7 +9,7 @@ export function usePractice(leadId: number | undefined) {
   const day = useLocalDate();
   const result = useCachedLoad<PracticeData>({
     // v4: today's Stoplight (v2), Go carefully (v2), trimmed check wording (v3), the Moon rule (v4).
-    key: leadId ? `practice|v4|${leadId}|${day}` : null,
+    key: leadId ? `practice|v5|${leadId}|${day}` : null,
     fetcher: () => requestPractice(localDateString()),
     maxAgeMs: FOREVER,
   });

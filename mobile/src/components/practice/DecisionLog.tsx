@@ -26,6 +26,13 @@ const FOLLOWED: Array<{ id: Followed; label: string }> = [
   { id: 'other', label: 'I went another way' },
 ];
 
+/** A plain YYYY-MM-DD day, read as a local date so it does not slip a day in the Americas. */
+function formatDay(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  if (!y || !m || !d) return day;
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
@@ -86,7 +93,7 @@ function DecisionCard({ decision, verdicts }: { decision: Decision; verdicts: Pr
     <View style={[styles.card, due && { borderColor: colors.gold }]}>
       <View style={styles.cardTop}>
         <Text style={styles.date}>{formatDate(decision.createdAt)}</Text>
-        <Text style={styles.status}>{decision.closed ? 'Closed' : due ? 'Time to look again' : 'Open'}</Text>
+        <Text style={styles.status}>{decision.closed ? 'Closed' : due ? 'Time to look again' : ''}</Text>
       </View>
       <Text style={styles.decisionText}>{decision.text}</Text>
       {VERDICT_LAMP[decision.verdict as VerdictKey] ? (
@@ -97,7 +104,7 @@ function DecisionCard({ decision, verdicts }: { decision: Decision; verdicts: Pr
         </View>
       ) : null}
       {!decision.closed && decision.revisitOn ? (
-        <Text style={styles.small}>Look again on {decision.revisitOn}</Text>
+        <Text style={styles.small}>Look again on {formatDay(decision.revisitOn)}</Text>
       ) : null}
       {decision.closed ? (
         <Text style={styles.small}>

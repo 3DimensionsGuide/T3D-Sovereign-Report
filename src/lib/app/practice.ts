@@ -109,6 +109,43 @@ function personalYearLine(py: number): string | null {
   return `Your Personal Year ${py} is a ${theme.title}: ${essence.charAt(0).toLowerCase()}${essence.slice(1)}`;
 }
 
+/**
+ * The app's own Seven-Day Experiment wording for the two Sacral Types. A Manifesting Generator responds
+ * and then initiates, and an Emotional Authority waits for clarity, so the premise follows Type and
+ * Authority. The PDF keeps TYPE_EXPERIMENT as it is.
+ */
+const APP_EXPERIMENT: Record<'Manifesting Generator' | 'Generator', { sacral: string; emotional: string; checkins: string[] }> = {
+  'Manifesting Generator': {
+    sacral:
+      'For seven days, practice the move your design is built on: respond first, then act. Before committing to anything new, such as a project, a conversation or a plan, pause and locate your Sacral response. Not a thought. A body signal. A full yes or the absence of one. When the yes is there, move, and skip the steps your gut says are unnecessary.',
+    emotional:
+      'For seven days, practice the move your design is built on: respond first, then act. Before committing to anything new, such as a project, a conversation or a plan, pause and notice your Sacral response, then give it time. Let it settle across your emotional wave, and commit only when the answer still feels clear. Once it does, move, and skip the steps that feel unnecessary.',
+    checkins: [
+      'Morning: What is showing up today that I could respond to before I act?',
+      'Midday: Where did I start something before I had a response to it?',
+      'Evening: What felt genuinely lit up? What felt like effort against friction?',
+    ],
+  },
+  Generator: {
+    sacral:
+      'For seven days, commit to responding rather than initiating. Each time something appears in your environment, such as an opportunity, a question or a request, notice your Sacral response before your mind has a chance to override it.',
+    emotional:
+      'For seven days, commit to responding rather than initiating. Each time something appears in your environment, such as an opportunity, a question or a request, notice your Sacral response, then give it time. Let it settle across your emotional wave before you say yes.',
+    checkins: [
+      'Morning: What is showing up today that I could respond to?',
+      'Midday: Did I say yes from genuine enthusiasm, or from obligation?',
+      'Evening: What drained me? What energized me? Note the pattern.',
+    ],
+  },
+};
+
+export function experimentFor(typeKey: string, authorityKey: string | null): { title: string; premise: string; checkins: string[] } {
+  const base = TYPE_EXPERIMENT[typeKey] ?? TYPE_EXPERIMENT['Generator']!;
+  const app = typeKey === 'Manifesting Generator' || typeKey === 'Generator' ? APP_EXPERIMENT[typeKey] : null;
+  if (!app) return base;
+  return { title: base.title, premise: authorityKey === 'Emotional' ? app.emotional : app.sacral, checkins: app.checkins };
+}
+
 export function buildPractice(
   vehicle: { type: string | null; authority: string | null },
   context: { lifePath: number | null; personalYear: number | null; sunSign: string | null; todaySignal?: TodayLight | null },
@@ -138,7 +175,7 @@ export function buildPractice(
   ].filter(Boolean).join(' ');
 
   const typeKey = Object.keys(TYPE_EXPERIMENT).find((k) => k.toLowerCase() === (vehicle.type ?? '').toLowerCase()) ?? 'Generator';
-  const experiment = TYPE_EXPERIMENT[typeKey] ?? TYPE_EXPERIMENT['Generator']!;
+  const experiment = experimentFor(typeKey, key);
   const whens = ['Morning', 'Midday', 'Evening'] as const;
 
   return {
