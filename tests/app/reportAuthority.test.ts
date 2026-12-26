@@ -61,3 +61,11 @@ test('the wording tables kept inside the report pages cover all seven Authoritie
     for (const a of ['Sacral', 'Emotional', 'Splenic', 'Self-Projected', 'Ego', 'None', 'Lunar']) assert.match(body, new RegExp(`^\\s+'?${a}'?:`, 'm'), `${table} ${a}`);
   }
 });
+
+test('the Moon sign pages speak to every Authority, so none of them says "your Sacral"', () => {
+  const s = readFileSync('src/lib/report/section5/Page32StoplightFriction.tsx', 'utf8');
+  const moons = s.slice(s.indexOf('const MOON_FRICTION'), s.indexOf('const RETURN_BY_AUTHORITY'));
+  assert.ok(moons.length > 1000);
+  assert.doesNotMatch(moons, /sacral|\bgut\b/i);
+  assert.match(moons, /ask: is this my Authority, or just the heat\?/);
+});

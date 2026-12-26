@@ -34,13 +34,13 @@ interface FrictionContent {
 const MOON_FRICTION: Record<string, FrictionContent> = {
   Aries: {
     frictionPattern:
-      'The Aries Moon produces urgency that feels indistinguishable from signal. When a fast emotional response arrives — heat, enthusiasm, frustration — it can present itself as the Sacral\'s yes. The friction is acting from that heat before checking whether it is genuine readiness or simply the first feeling available. Urgency is a condition this Moon creates reliably. It is not the same as confirmed direction.',
+      'The Aries Moon produces urgency that feels indistinguishable from signal. When a fast emotional response arrives — heat, enthusiasm, frustration — it can feel like a true yes. The friction is acting from that heat before checking whether it is genuine readiness or simply the first feeling available. Urgency is a condition this Moon creates reliably. It is not the same as confirmed direction.',
     pauseNote:
       'The urgency. The heat of immediate response. The sense that something needs to happen now — notice that you are feeling it before you decide it is instruction.',
     locateNote:
       'Your Moon is in Aries (Tropical). Urgency and heat are conditions this placement reliably produces. Name it: "I am feeling Aries urgency right now." That naming creates the distance between the condition and the choice.',
     practice:
-      'The Three-Second Check: When urgency arrives, pause three seconds before speaking or committing. In those three seconds, ask your Sacral a yes/no question. Notice what moves in your body — not what you think about what moved.',
+      'The Three-Second Check: When urgency arrives, pause three seconds before speaking or committing. In those three seconds, ask: is this my Authority, or just the heat? Notice what moves in your body — not what you think about what moved.',
   },
   Taurus: {
     frictionPattern:
