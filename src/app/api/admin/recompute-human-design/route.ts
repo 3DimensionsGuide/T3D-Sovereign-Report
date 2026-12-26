@@ -26,48 +26,40 @@
  * SECURITY: this can both read a buyer's full chart data and write to
  * the leads table, so it's gated behind ADMIN_RECOMPUTE_SECRET — set
  * that env var (any long random string) in the deployment's
- * environment variables before this route will do anything. Without a
- * matching ?secret=, every request gets a 401 and nothing is read or
- * written.
+ * environment variables before this route will do anything.
  *
- * Usage (replace YOUR_SECRET with the value of ADMIN_RECOMPUTE_SECRET):
+ * Nothing sensitive travels in the address: the route answers POST only,
+ * the secret goes in an "Authorization: Bearer <secret>" header (checked
+ * in constant time by @/server/adminAuth), and the lead's email or id
+ * goes in the JSON body. That keeps secrets and customer emails out of
+ * browser history and request logs, and a link preview can never write.
+ * A GET (for example the old ?secret= address in a browser) gets a 405
+ * that explains how to call it, and reads nothing.
  *
- *   Dry run — shows the stored vs. freshly-computed diff, writes nothing:
- *     /api/admin/recompute-human-design?email=someone@example.com&secret=YOUR_SECRET
- *     /api/admin/recompute-human-design?id=8&secret=YOUR_SECRET
+ * Usage from Terminal (T3D_ADMIN holds the value of ADMIN_RECOMPUTE_SECRET):
  *
- *   Apply — overwrites results.humanDesign with the fresh value for
- *   every matching lead where it actually differs. Never touches
- *   results.astrology or results.numerology.
- *     /api/admin/recompute-human-design?email=someone@example.com&secret=YOUR_SECRET&apply=true
+ *   curl -s -X POST https://www.3dimensions.guide/api/admin/recompute-human-design \
+ *     -H "Authorization: Bearer $T3D_ADMIN" -H "Content-Type: application/json" \
+ *     -d '<body>'
  *
- * SCAN MODE (?scan=true) -- read-only. Checks EVERY lead and lists only
- * those whose meaningful Human Design fields (type, authority, profile,
- * strategy, cross, centers, channels) differ from the current engine,
- * ignoring tiny rounding differences in planet longitudes. Never writes.
- *     /api/admin/recompute-human-design?scan=true&secret=YOUR_SECRET
+ * Bodies:
+ *   {"email":"someone@example.com"}              dry run: stored vs. fresh diff, writes nothing
+ *   {"id":8}                                      dry run by lead id
+ *   {"email":"someone@example.com","apply":true}  overwrite results.humanDesign where it differs
+ *                                                 (never touches astrology or numerology)
+ *   {"scan":true}                                 read-only: list every lead whose meaningful
+ *                                                 Human Design fields differ from the engine
+ *   {"id":2,"relocate":true}                      re-geocode the stored city/country and show
+ *                                                 what would change, writes nothing
+ *   {"id":2,"relocate":true,"apply":true}         write the corrected birthData.place plus fresh
+ *                                                 results.humanDesign and results.astrology
  *
- * RELOCATE MODE (?relocate=true) — a different, more serious repair.
- * Some early leads were written while GEONAMES_USERNAME wasn't set in
- * this deployment's environment, which makes /api/calculate-t3d's
- * geocoding step silently fall back to New York City coordinates (see
- * @/server/geocoding) instead of failing loudly. That doesn't just make
- * the stored Human Design result wrong — it makes the stored ASTROLOGY
- * result wrong too, since both read the same birthPlace coordinates.
- * Fixing it means re-geocoding the lead's stored city/country, writing
- * the corrected coordinates back into birthData.place, and recomputing
- * both results.humanDesign and results.astrology against those
- * corrected coordinates (results.numerology is untouched either way —
- * it's derived from name and birth date only, never location).
- *
- *   Dry run — re-geocodes the stored city/country and shows what would
- *   change (coordinates, timezone, and the resulting HD profile), writes
- *   nothing:
- *     /api/admin/recompute-human-design?id=2&secret=YOUR_SECRET&relocate=true
- *
- *   Apply — writes the corrected birthData.place plus freshly computed
- *   results.humanDesign and results.astrology:
- *     /api/admin/recompute-human-design?id=2&secret=YOUR_SECRET&relocate=true&apply=true
+ * RELOCATE MODE is for early leads written while GEONAMES_USERNAME wasn't
+ * set, when /api/calculate-t3d's geocoding silently fell back to New York
+ * City coordinates (see @/server/geocoding). That makes both the stored
+ * Human Design and astrology results wrong, since both read the same
+ * birthPlace coordinates. results.numerology is untouched either way —
+ * it's derived from name and birth date only, never location.
  */
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
@@ -79,6 +71,7 @@ import { calculateAstrology } from '@/server/engines/astrology';
 import { resolveGeoAndTimezone } from '@/server/geocoding';
 import { limitRequest } from '@/server/rateLimit';
 import { isBlankedLead } from '@/server/dataDeletion';
+import { checkAdminSecret } from '@/server/adminAuth';
 
 type BirthData = {
   date: string;
@@ -204,7 +197,7 @@ async function handleRelocate(
     applied,
     note: apply
       ? 'birthData.place, results.humanDesign, and results.astrology were all updated to the re-geocoded coordinates. results.numerology was left untouched (it never depends on location).'
-      : 'Coordinates differ from what\'s stored — add &apply=true to write the correction (updates birthData.place, results.humanDesign, and results.astrology).',
+      : 'Coordinates differ from what\'s stored — add "apply":true to write the correction (updates birthData.place, results.humanDesign, and results.astrology).',
   };
 }
 
@@ -260,28 +253,36 @@ async function handleRecompute(
       ? 'Stored results.humanDesign already agrees with the current engine — no change needed.'
       : apply
         ? 'results.humanDesign updated. astrology and numerology were left untouched.'
-        : 'Mismatch found but not applied — add &apply=true to write it.',
+        : 'Mismatch found but not applied — add "apply":true to write it.',
   };
 }
 
-export async function GET(request: Request): Promise<NextResponse> {
+/** Anything sensitive travels in the header and body of a POST, so a GET only explains how to call it. */
+export async function GET(): Promise<NextResponse> {
+  return NextResponse.json(
+    { error: 'Use POST, with the secret in an "Authorization: Bearer <secret>" header and the lead in a JSON body.' },
+    { status: 405, headers: { Allow: 'POST' } },
+  );
+}
+
+type AdminBody = { email?: unknown; id?: unknown; apply?: unknown; relocate?: unknown; scan?: unknown };
+
+export async function POST(request: Request): Promise<NextResponse> {
   const limited = await limitRequest(request, 'admin');
   if (limited) return limited;
-  const url = new URL(request.url);
-  const secret = url.searchParams.get('secret');
-  const expected = process.env.ADMIN_RECOMPUTE_SECRET;
 
-  if (!expected) {
-    return NextResponse.json(
-      { error: 'ADMIN_RECOMPUTE_SECRET is not set in this deployment\'s environment variables.' },
-      { status: 500 },
-    );
-  }
-  if (!secret || secret !== expected) {
-    return NextResponse.json({ error: 'Missing or incorrect secret.' }, { status: 401 });
+  const auth = checkAdminSecret(request, process.env.ADMIN_RECOMPUTE_SECRET);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
+  let body: AdminBody = {};
+  try {
+    const parsed: unknown = await request.json();
+    if (parsed && typeof parsed === 'object') body = parsed as AdminBody;
+  } catch {
+    return NextResponse.json({ error: 'Send a JSON body, for example {"email":"someone@example.com"}.' }, { status: 400 });
   }
 
-  if (url.searchParams.get('scan') === 'true') {
+  if (body.scan === true) {
     const all = await db.select().from(leads);
     const MEANINGFUL = ['type', 'authority', 'profile', 'strategy', 'notSelf', 'incarnationCross', 'definedCenters', 'undefinedCenters', 'activeChannels'];
     const affected: Record<string, unknown>[] = [];
@@ -322,21 +323,21 @@ export async function GET(request: Request): Promise<NextResponse> {
     });
   }
 
-  const emailParam = url.searchParams.get('email');
-  const idParam = url.searchParams.get('id');
-  const apply = url.searchParams.get('apply') === 'true';
-  const relocate = url.searchParams.get('relocate') === 'true';
+  const emailParam = typeof body.email === 'string' && body.email.trim() ? body.email.trim().toLowerCase() : null;
+  const idParam = typeof body.id === 'number' && Number.isInteger(body.id) && body.id > 0 ? body.id : null;
+  const apply = body.apply === true;
+  const relocate = body.relocate === true;
 
   if (!emailParam && !idParam) {
     return NextResponse.json(
-      { error: 'Pass ?email=<email> or ?id=<leadId> to identify the lead.' },
+      { error: 'Put "email" or a numeric "id" in the JSON body to identify the lead.' },
       { status: 400 },
     );
   }
 
   const rows = idParam
-    ? await db.select().from(leads).where(eq(leads.id, Number(idParam)))
-    : await db.select().from(leads).where(eq(leads.email, emailParam!.toLowerCase().trim()));
+    ? await db.select().from(leads).where(eq(leads.id, idParam))
+    : await db.select().from(leads).where(eq(leads.email, emailParam!));
 
   if (rows.length === 0) {
     return NextResponse.json({ matched: 0, leads: [] }, { status: 200 });
