@@ -226,7 +226,7 @@ function PersonCard({ p }: { p: TogetherPerson }) {
           <Text style={styles.personTitle}>{p.type ?? 'Type unknown'} · {p.authority ?? 'Authority unknown'}</Text>
           {p.strategy ? <Text style={styles.small}>Strategy: {p.strategy}</Text> : null}
           {p.paceText ? <Text style={styles.small}>{p.paceText}.</Text> : null}
-          {p.prompt ? <Text style={styles.body}>First check: {p.prompt}</Text> : null}
+          {p.prompt ? <Text style={styles.body}>{p.label === 'You' ? 'First check' : `A question to ask ${p.label}`}: {p.prompt}</Text> : null}
         </>
       ) : (
         <>
@@ -322,6 +322,26 @@ function HousesSection({ h }: { h: HouseOverlays }) {
   );
 }
 
+/** Channel groups to show. Dominance is split by who carries the channel, each with its own note. */
+function connectionGroups(c: HdConnections) {
+  type Row = HdConnections['items'][number];
+  const groups: Array<{ key: string; title: string; mark: string; what: string; feels: string; watch: string; rows: Row[] }> = [];
+  for (const k of c.kinds) {
+    const rows = c.items.filter((i) => i.kind === k.kind);
+    if (rows.length === 0) continue;
+    const base = { title: k.title, what: k.what, feels: k.feels };
+    if (k.bySide && rows.every((r) => r.bringer)) {
+      for (const side of ['you', 'them'] as const) {
+        const sideRows = rows.filter((r) => r.bringer === side);
+        if (sideRows.length > 0) groups.push({ key: `${k.kind}-${side}`, ...base, ...k.bySide[side], rows: sideRows });
+      }
+    } else {
+      groups.push({ key: k.kind, ...base, mark: k.mark, watch: k.watch, rows });
+    }
+  }
+  return groups;
+}
+
 function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: CenterEffects | null; partnerLabel: string }) {
   if (!c) return <Unavailable what="the channel connections" />;
   return (
@@ -342,27 +362,23 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
           </Text>
         </View>
       ) : null}
-      {c.kinds.map((k) => {
-        const rows = c.items.filter((i) => i.kind === k.kind);
-        if (rows.length === 0) return null;
-        return (
-          <View key={k.kind} style={[styles.person, { borderLeftColor: colors.vehicle }]}>
-            <LensLabel lens="vehicle">{`${k.title} · ${k.mark}`}</LensLabel>
-            <Text style={styles.small}>{k.what}</Text>
-            <Text style={styles.body}>{k.feels}</Text>
-            {rows.map((r) => (
-              <View key={r.channel} style={styles.rowBox}>
-                <Text style={styles.personTitle}>
-                  {r.channel}  <Text style={styles.small}>{[...r.gates].sort((a, b) => a - b).join('–')}</Text>
-                </Text>
-                <Text style={styles.small}>{r.centers}</Text>
-                <Text style={styles.body}>{r.holders}</Text>
-              </View>
-            ))}
-            <Text style={styles.small}>Worth noticing: {k.watch}</Text>
-          </View>
-        );
-      })}
+      {connectionGroups(c).map((g) => (
+        <View key={g.key} style={[styles.person, { borderLeftColor: colors.vehicle }]}>
+          <LensLabel lens="vehicle">{`${g.title} · ${g.mark}`}</LensLabel>
+          <Text style={styles.small}>{g.what}</Text>
+          <Text style={styles.body}>{g.feels}</Text>
+          {g.rows.map((r) => (
+            <View key={r.channel} style={styles.rowBox}>
+              <Text style={styles.personTitle}>
+                {r.channel}  <Text style={styles.small}>{[...r.gates].sort((a, b) => a - b).join('–')}</Text>
+              </Text>
+              <Text style={styles.small}>{r.centers}</Text>
+              <Text style={styles.body}>{r.holders}</Text>
+            </View>
+          ))}
+          <Text style={styles.small}>Worth noticing: {g.watch}</Text>
+        </View>
+      ))}
       <Text style={styles.small}>{c.closing}</Text>
       {e ? <CentersSection e={e} /> : null}
     </View>
@@ -428,7 +444,7 @@ export function TogetherReading({ data, partnerLabel, relation }: { data: Decide
   return (
     <View style={{ gap: space.md }}>
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>{relation ? `${relation} · Together` : 'Together'}</Text>
+        <Text style={styles.eyebrow}>{relation ?? 'Together'}</Text>
         <Text accessibilityRole="header" style={styles.title}>You and {partnerLabel}</Text>
         <Text style={styles.small}>
           Four views of the two of you. Each of you still decides through your own Strategy and Authority.
@@ -448,8 +464,8 @@ export function TogetherReading({ data, partnerLabel, relation }: { data: Decide
       {data.note ? <View style={styles.noteBox}><Text style={styles.body}>{data.note}</Text></View> : null}
 
       {data.tempo ? (
-        <View style={[styles.person, { borderLeftColor: colors.road }]}>
-          <LensLabel lens="road">{sc("YOUR TEMPO")}</LensLabel>
+        <View style={[styles.person, { borderLeftColor: colors.vehicle }]}>
+          <LensLabel lens="vehicle">{sc("YOUR TEMPO")}</LensLabel>
           <Text style={styles.personTitle}>{data.tempo.title}</Text>
           <Text style={styles.body}>{data.tempo.text}</Text>
         </View>

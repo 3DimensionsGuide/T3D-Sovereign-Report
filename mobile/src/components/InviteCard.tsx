@@ -12,7 +12,8 @@ import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
  * Invite someone to compare charts. The link carries no birth details; the friend adds their own birth date and
  * sees how the two of you fit together. Free for everyone, on both sides.
  */
-export function InviteCard() {
+/** `secondary` shows the send button outlined, for screens that already have a gold action. */
+export function InviteCard({ secondary = false }: { secondary?: boolean } = {}) {
   const chart = useT3DStore((s) => s.chart);
   const profile = useT3DStore((s) => s.profile);
   const [showName, setShowName] = useState(true);
@@ -54,7 +55,7 @@ export function InviteCard() {
         />
       </View>
       {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
-      <GoldButton label="Send an invite" onPress={() => void onInvite()} loading={busy} />
+      <GoldButton label="Send an invite" variant={secondary ? 'ghost' : 'gold'} onPress={() => void onInvite()} loading={busy} />
     </View>
   );
 }

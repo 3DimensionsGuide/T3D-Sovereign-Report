@@ -83,7 +83,7 @@ export function TribeList({ people, onOpen, onAdd }: { people: TribeMember[]; on
       ) : (
         <Text style={styles.small}>Your tribe is full at {MAX_TRIBE} people. Remove someone to add a new person.</Text>
       )}
-      <InviteCard />
+      <InviteCard secondary />
     </View>
   );
 }

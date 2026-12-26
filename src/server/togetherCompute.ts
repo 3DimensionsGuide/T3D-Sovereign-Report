@@ -112,7 +112,10 @@ export function computeTogether(you: TogetherSide, them: TogetherSide, localDate
   let centers = null;
   try {
     connections = buildConnections(toGates(yourC), toGates(theirC), labels, known);
-    centers = buildCenterEffects(toCenters(yourC), toCenters(theirC), labels, known);
+    centers = buildCenterEffects(toCenters(yourC), toCenters(theirC), labels, known, {
+      you: yourC.certainty === 'sure' ? yourC.type : null,
+      them: theirC.certainty === 'sure' ? theirC.type : null,
+    });
   } catch {
     connections = null;
     centers = null;

@@ -30,6 +30,8 @@ export interface ChannelConnection {
   centers: string;
   /** Who holds what, in plain words. */
   holders: string;
+  /** For a Dominance connection: who carries the whole channel. */
+  bringer?: 'you' | 'them';
 }
 
 export interface ConnectionKindInfo {
@@ -39,6 +41,8 @@ export interface ConnectionKindInfo {
   what: string;
   feels: string;
   watch: string;
+  /** Dominance only: a heading mark and a note for each side, so the two are shown apart. */
+  bySide?: { you: { mark: string; watch: string }; them: { mark: string; watch: string } };
 }
 
 export interface HdConnections {
@@ -102,6 +106,22 @@ function unknownTimes(known: { you: boolean; them: boolean }): string | null {
   return null;
 }
 
+/** Dominance reads differently depending on who carries the channel, so each side gets its own note. */
+function dominanceBySide(youWord: string, themWord: string): NonNullable<ConnectionKindInfo['bySide']> {
+  const youIsYou = youWord.trim().toLowerCase() === 'you';
+  const youSubject = youIsYou ? 'You' : youWord;
+  return {
+    you: {
+      mark: `${youSubject} ${youIsYou ? 'bring' : 'brings'} it`,
+      watch: `The channel is part of how ${youIsYou ? 'you are' : `${youWord} is`} made, so ${themWord} may feel it strongly. It helps to let ${themWord} take in as much of it as feels right.`,
+    },
+    them: {
+      mark: `${themWord} brings it`,
+      watch: `The channel is part of how ${themWord} is made, so it is not something to change. It helps to see it as theirs, and to notice how much of it you want around you.`,
+    },
+  };
+}
+
 const KIND_ORDER: ConnectionKind[] = ['electromagnetic', 'companionship', 'dominance', 'compromise'];
 
 export function buildConnections(
@@ -133,15 +153,18 @@ export function buildConnections(
     const theirCount = (b1 === 'yes' ? 1 : 0) + (b2 === 'yes' ? 1 : 0);
     let kind: ConnectionKind | null = null;
     let holders = '';
+    let bringer: 'you' | 'them' | undefined;
     if (yourCount === 2 && theirCount === 2) {
       kind = 'companionship';
       holders = 'You both have this channel.';
     } else if (yourCount === 2 && theirCount === 0) {
       kind = 'dominance';
       holders = `${youWord} have the whole channel. ${themWord} has neither gate.`;
+      bringer = 'you';
     } else if (yourCount === 0 && theirCount === 2) {
       kind = 'dominance';
       holders = `${themWord} has the whole channel. ${youWord} have neither gate.`;
+      bringer = 'them';
     } else if (yourCount === 2 && theirCount === 1) {
       kind = 'compromise';
       holders = `${youWord} have the whole channel. ${themWord} has one gate (${b1 === 'yes' ? g1 : g2}).`;
@@ -163,6 +186,7 @@ export function buildConnections(
       gates: [g1, g2],
       centers: `${CENTER_NAME[ch.fromCenter] ?? ch.fromCenter} to ${CENTER_NAME[ch.toCenter] ?? ch.toCenter}`,
       holders,
+      ...(bringer ? { bringer } : {}),
     });
   }
 
@@ -176,7 +200,10 @@ export function buildConnections(
     : null;
 
   return {
-    kinds: KIND_ORDER.map((kind) => ({ kind, ...KIND_INFO[kind] })),
+    kinds: KIND_ORDER.map((kind) =>
+      kind === 'dominance'
+        ? { kind, ...KIND_INFO[kind], bySide: dominanceBySide(youWord, themWord) }
+        : { kind, ...KIND_INFO[kind] }),
     items,
     leftOut,
     note,

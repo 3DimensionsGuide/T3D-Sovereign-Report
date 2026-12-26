@@ -27,8 +27,11 @@ export interface DecideTogether {
 export type ConnectionKind = 'electromagnetic' | 'companionship' | 'dominance' | 'compromise';
 
 export interface HdConnections {
-  kinds: Array<{ kind: ConnectionKind; title: string; mark: string; what: string; feels: string; watch: string }>;
-  items: Array<{ kind: ConnectionKind; channel: string; gates: [number, number]; centers: string; holders: string }>;
+  kinds: Array<{
+    kind: ConnectionKind; title: string; mark: string; what: string; feels: string; watch: string;
+    bySide?: { you: { mark: string; watch: string }; them: { mark: string; watch: string } };
+  }>;
+  items: Array<{ kind: ConnectionKind; channel: string; gates: [number, number]; centers: string; holders: string; bringer?: 'you' | 'them' }>;
   leftOut: number;
   note: string | null;
   closing: string;

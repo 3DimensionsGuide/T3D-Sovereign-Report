@@ -50,6 +50,8 @@ interface Voice {
   r: string;
   /** Verb ending: "tend" for you, "tends" for a name. */
   t: string;
+  /** The open person's Type, when known. */
+  type?: string | null;
 }
 
 interface CenterText {
@@ -86,7 +88,13 @@ const CENTER_TEXT: Record<(typeof CENTER_ORDER)[number], CenterText> = {
     brings: 'a steady voice and a consistent way of expressing',
     feels: (v) => `${v.r} ${v.t} to feel a pull to speak up or draw attention when close to it.`,
     watch: () => 'The urge can come out as talking over others or filling every silence.',
-    grows: (v) => `Waiting for the right moment or an invitation tends to help ${v.r === 'You' ? 'your' : 'their'} words land better.`,
+    grows: (v) => {
+      const words = `${v.r === 'You' ? 'your' : `${v.r}'s`} words land better.`;
+      const type = (v.type ?? '').toLowerCase();
+      if (type.includes('generator')) return `Waiting for something to respond to, or being asked yes-or-no questions, tends to help ${words}`;
+      if (type.includes('projector')) return `Waiting for the right moment or an invitation tends to help ${words}`;
+      return `Waiting for the right moment tends to help ${words}`;
+    },
   },
   g_center: {
     name: 'G Center',
@@ -160,6 +168,7 @@ export function buildCenterEffects(
   them: CenterKnowledge,
   labels: { you: string; them: string },
   timesKnown: { you: boolean; them: boolean },
+  types: { you: string | null; them: string | null } = { you: null, them: null },
 ): CenterEffects {
   const items: CenterEffectItem[] = [];
   const bothDefined: string[] = [];
@@ -187,6 +196,7 @@ export function buildCenterEffects(
       const voice: Voice = {
         r: youDefine ? themName : youName,
         t: receiverIsYou ? 'tend' : 'tends',
+        type: youDefine ? types.them : types.you,
       };
       const definer = youDefine ? youName : themName;
       const definerHas = youDefine && youIsYou ? 'have' : 'has';
