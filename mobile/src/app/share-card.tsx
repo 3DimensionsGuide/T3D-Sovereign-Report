@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { success } from '@/lib/haptics';
-import { Platform, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { PixelRatio, Platform, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { captureRef } from 'react-native-view-shot';
 import { Screen } from '@/components/Screen';
@@ -12,7 +12,7 @@ import { trackAction } from '@/lib/track';
 import { CarouselShareCard } from '@/components/CarouselShareCard';
 import { SigilShareCard } from '@/components/SigilShareCard';
 import { SigilWallpaper } from '@/components/SigilWallpaper';
-import { WALLPAPER_CAPTURE, type WallpaperVariant } from '@/lib/wallpaper';
+import { captureSize, WALLPAPER_CAPTURE, type WallpaperVariant } from '@/lib/wallpaper';
 import { StoryShareCard } from '@/components/StoryShareCard';
 import { TodayShareCard } from '@/components/TodayShareCard';
 import { Segmented } from '@/components/Segmented';
@@ -96,7 +96,7 @@ export default function ShareCard() {
     setError(null);
     setBusy(true);
     try {
-      const size = kind === 'wallpaper' ? WALLPAPER_CAPTURE : { width: 1080, height: tall ? 1920 : 1350 };
+      const size = captureSize(kind === 'wallpaper' ? WALLPAPER_CAPTURE : { width: 1080, height: tall ? 1920 : 1350 }, Platform.OS === 'ios' ? PixelRatio.get() : 1);
       const uri = await captureRef(cardRef, { format: 'png', quality: 1, ...size, result: 'tmpfile' });
       const label = kind === 'today' ? 'My frame for today' : kind === 'sigil' ? 'My T3D Sigil' : kind === 'wallpaper' ? 'My T3D Sigil wallpaper' : kind === 'carousel' ? `My T3D Triad, ${LENSES.indexOf(lens) + 1} of 3` : 'My T3D Triad';
       const message = await messageFor(label, `${label} · ${LINKS[kind]}`);
@@ -145,9 +145,13 @@ export default function ShareCard() {
       {kind !== 'today' && kind !== 'carousel' && kind !== 'wallpaper' ? <Segmented options={SHAPES} value={shape} onChange={setShape} compact /> : null}
 
       <View style={styles.preview}>
+        {/* The saved picture is the inner box, which is square and solid, so no see-through corner or outline is
+            saved with it. The rounded frame around a wallpaper is only for this preview. */}
+        <View style={kind === 'wallpaper' && styles.frame}>
+        <View ref={cardRef} collapsable={false} style={styles.capture}>
         {kind === 'today' ? (
           triad.data ? (
-            <TodayShareCard ref={cardRef} data={triad.data} firstName={withName && first ? first : null} />
+            <TodayShareCard data={triad.data} firstName={withName && first ? first : null} />
           ) : (
             <Text accessibilityLiveRegion="polite" style={styles.small}>
               {triad.error ?? 'Getting today’s frame…'}
@@ -155,7 +159,6 @@ export default function ShareCard() {
           )
         ) : kind === 'carousel' ? (
           <CarouselShareCard
-            ref={cardRef}
             lens={lens}
             chart={chart}
             birthTimeKnown={profile.birthTimeKnown}
@@ -163,10 +166,9 @@ export default function ShareCard() {
             birthNumber={birthNumber}
           />
         ) : kind === 'wallpaper' ? (
-          <SigilWallpaper ref={cardRef} chart={chart} variant={screen} birthTimeKnown={profile.birthTimeKnown} />
+          <SigilWallpaper chart={chart} variant={screen} birthTimeKnown={profile.birthTimeKnown} />
         ) : kind === 'sigil' ? (
           <SigilShareCard
-            ref={cardRef}
             chart={chart}
             tall={tall}
             firstName={withName && first ? first : null}
@@ -174,19 +176,19 @@ export default function ShareCard() {
           />
         ) : tall ? (
           <StoryShareCard
-            ref={cardRef}
             chart={chart}
             firstName={withName && first ? first : null}
             birthTimeKnown={profile.birthTimeKnown}
           />
         ) : (
           <ProfileShareCard
-            ref={cardRef}
             chart={chart}
             firstName={withName && first ? first : null}
             birthTimeKnown={profile.birthTimeKnown}
           />
         )}
+        </View>
+        </View>
       </View>
 
       {kind !== 'today' && kind !== 'wallpaper' && !profile.birthTimeKnown ? (
@@ -235,7 +237,7 @@ export default function ShareCard() {
       </Text>
         </>
       ) : null}
-      <GoldButton label="BACK" variant="ghost" onPress={() => router.back()} />
+      <GoldButton label="Back" variant="ghost" onPress={() => router.back()} />
     </Screen>
   );
 }
@@ -245,6 +247,8 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   preview: { alignItems: 'center', marginVertical: space.md },
+  capture: { backgroundColor: colors.obsidian },
+  frame: { borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline },
   switchRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   switchLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },

@@ -41,6 +41,7 @@ export const SigilWallpaper = forwardRef<View, Props>(function SigilWallpaper({ 
 });
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.obsidian, borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline },
+  // Square and with no outline: this is the picture that goes on the phone, corner to corner.
+  card: { backgroundColor: colors.obsidian, overflow: 'hidden' },
   art: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
 });

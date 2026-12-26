@@ -1,6 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SkeletonCards } from '@/components/Skeleton';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { Pressable } from '@/components/Pressable';
+import { tap } from '@/lib/haptics';
+import { isReduceMotion } from '@/lib/motion';
 import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { clockTime } from '@/lib/copyText';
 import { Screen } from '@/components/Screen';
@@ -28,7 +32,7 @@ import { useChartData } from '@/lib/useChartData';
 import { formatLongitude } from '@/lib/api';
 import { useT3DStore } from '@/store/useT3DStore';
 import { TriadEdge } from '@/components/TriadEdge';
-import { labelStyle, colors, fonts, guidance, radius, space, themes } from '@/theme/tokens';
+import { colors, fonts, guidance, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.chart;
 
@@ -54,11 +58,22 @@ export default function Chart() {
   const chart = useT3DStore((state) => state.chart);
   const profile = useT3DStore((state) => state.profile);
   const [view, setView] = useState<'overview' | 'wheel' | 'bodygraph'>('overview');
+  const { width, height } = useWindowDimensions();
+  const [replay, setReplay] = useState(0);
+  const scrollRef = useRef<ScrollView | null>(null);
+  /** Where the Overview, Wheel and Bodygraph switch sits on the page. */
+  const switchY = useRef(0);
+  /** The dial stays above the switch in every view, so picking the Wheel or Bodygraph brings the switch to the top. */
+  const showView = useCallback((next: typeof view) => {
+    setView(next);
+    const to = next === 'overview' ? 0 : Math.max(0, switchY.current - space.md);
+    requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: to, animated: !isReduceMotion() }));
+  }, []);
   const { view: requestedView, t: requestedAt } = useLocalSearchParams<{ view?: string; t?: string }>();
   // Today's bodygraph chip opens this tab straight on the bodygraph.
   useEffect(() => {
-    if (requestedView === 'bodygraph' || requestedView === 'wheel') setView(requestedView);
-  }, [requestedView, requestedAt]);
+    if (requestedView === 'bodygraph' || requestedView === 'wheel') showView(requestedView);
+  }, [requestedView, requestedAt, showView]);
   const drawing = useChartData(chart?.leadId);
   const skyNow = useSkyNow(chart?.leadId);
 
@@ -66,8 +81,13 @@ export default function Chart() {
     router.push({ pathname: '/readings', params: { lens, t: String(Date.now()) } } as unknown as Href);
   };
 
+  const shareSigil = () => router.push({ pathname: '/share-card', params: { kind: 'sigil' } } as unknown as Href);
+
   if (!chart || !profile) return <Redirect href="/onboarding" />;
 
+  const fullName = [profile.firstName, profile.middleName, profile.lastName].filter(Boolean).join(' ');
+  // A long name takes a second line at a smaller size, rather than shrinking until it is hard to read.
+  const longName = fullName.length > 20;
   const { humanDesign: hd, numerology: num, astrology: astro } = chart;
   const risingNote = profile.birthTimeKnown
     ? null
@@ -79,20 +99,30 @@ export default function Chart() {
     : 'Profile uses 12:00 noon because no birth time was entered, so it is not settled. Your Vehicle reading says which it could be.';
 
   return (
-    <Screen room="observatory" refreshing={drawing.refreshing} onRefresh={drawing.refresh}>
-      <FadeIn>
-        <View style={styles.header}>
-          <Text style={styles.eyebrow}>Your T3D chart</Text>
-          <Text accessibilityRole="header" style={styles.name}>
-            {[profile.firstName, profile.middleName, profile.lastName].filter(Boolean).join(' ')}
-          </Text>
-          <Text style={styles.meta}>{birthLine(profile.birthDate, profile.birthTimeKnown ? profile.birthTime : null, profile.city)}</Text>
-        </View>
-      </FadeIn>
+    <Screen room="observatory" refreshing={drawing.refreshing} onRefresh={drawing.refresh} scrollRef={scrollRef}>
+      <View style={styles.hero}>
+        <Pressable
+          accessibilityRole="imagebutton"
+          accessibilityLabel="Your T3D Sigil: a drawing made from your chart, with your Vehicle at the center, your Road around it, and your Stoplight on the outer ring. Double tap to watch it come together."
+          onPress={() => { tap(); setReplay((n) => n + 1); }}
+          style={styles.dial}
+        >
+          <Sigil chart={chart} birthTimeKnown={profile.birthTimeKnown} size={width} animate replay={replay} />
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Share your Sigil" onPress={shareSigil} style={styles.share}>
+          <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
+            <Path d="M10 12.5V2.5M6.5 6L10 2.5L13.5 6M5 9H4V17.5H16V9H15" stroke={colors.parchment} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        </Pressable>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} numberOfLines={longName ? 3 : 1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.name, longName && styles.nameLong]}>
+          {fullName}
+        </Text>
+        <Text style={styles.meta}>{birthLine(profile.birthDate, profile.birthTimeKnown ? profile.birthTime : null, profile.city)}</Text>
+      </View>
 
-      <FadeIn delay={60}>
-        <Segmented options={VIEW_OPTIONS} value={view} onChange={setView} />
-      </FadeIn>
+      <View onLayout={(e) => { switchY.current = e.nativeEvent.layout.y; }}>
+        <Segmented options={VIEW_OPTIONS} value={view} onChange={showView} />
+      </View>
 
       {view === 'overview' ? (
         <>
@@ -176,14 +206,13 @@ export default function Chart() {
         <View style={styles.sigilCard}>
           <TriadEdge />
           <Text accessibilityRole="header" style={styles.sigilTitle}>Your Sigil</Text>
-          <Sigil chart={chart} birthTimeKnown={profile.birthTimeKnown} size={240} />
           <Text style={[guidance, styles.sigilNote]}>
             Drawn only from your chart, so no two are alike: your Vehicle in the center, your Road around it, and your Sun, Moon and Rising on the outer ring.
           </Text>
           {/* Side by side at equal widths, rather than two buttons each sized to its own words. */}
           <View style={styles.sigilActions}>
             <View style={styles.half}>
-              <GoldButton label="Share" variant="ghost" fit onPress={() => router.push({ pathname: '/share-card', params: { kind: 'sigil' } } as unknown as Href)} />
+              <GoldButton label="Share" variant="ghost" fit onPress={shareSigil} />
             </View>
             <View style={styles.half}>
               <GoldButton label="Wallpaper" variant="ghost" fit onPress={() => router.push({ pathname: '/share-card', params: { kind: 'wallpaper' } } as unknown as Href)} />
@@ -206,7 +235,8 @@ export default function Chart() {
 
         </>
       ) : (
-        <View style={styles.chartArea}>
+        // Tall enough that the switch can reach the top of the screen while the drawing is still loading.
+        <View style={[styles.chartArea, { minHeight: height * 0.8 }]}>
           {drawing.offline && drawing.data ? <OfflineNote savedAt={drawing.savedAt} /> : null}
           {drawing.data ? (
             view === 'wheel' ? (
@@ -233,10 +263,16 @@ export default function Chart() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 6, paddingTop: space.lg, paddingBottom: space.sm },
-  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  name: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
-  meta: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
+  hero: { alignItems: 'center', gap: 4, paddingBottom: space.sm },
+  /** Edge to edge: it steps out of the page's side padding and up toward the clock. */
+  dial: { marginHorizontal: -space.lg, marginTop: -space.md },
+  share: {
+    position: 'absolute', right: -4, top: -space.md, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(60,64,72,0.5)',
+  },
+  name: { alignSelf: 'stretch', textAlign: 'center', fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 40, lineHeight: 50, color: colors.parchment },
+  nameLong: { fontSize: 32, lineHeight: 40 },
+  meta: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted, textAlign: 'center' },
   moreStack: { gap: space.md },
   sigilCard: {
     alignItems: 'center', gap: space.md, padding: space.lg, marginTop: space.md,

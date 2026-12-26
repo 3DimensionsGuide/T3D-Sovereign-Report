@@ -25,3 +25,11 @@ export function wallpaperLayout(variant: WallpaperVariant): WallpaperLayout {
   const sigilSize = 266;
   return { sigilSize, top: Math.round((WALLPAPER.height - sigilSize) / 2), opacity: 0.55, glowRadius: 237 };
 }
+
+/**
+ * The size to ask the camera for. An iPhone takes it in points and multiplies by the screen's scale, so asking for
+ * 1179 on a three-times screen saved 3537: nine times the pixels, for no more detail.
+ */
+export function captureSize(pixels: { width: number; height: number }, scale: number): { width: number; height: number } {
+  return { width: pixels.width / scale, height: pixels.height / scale };
+}

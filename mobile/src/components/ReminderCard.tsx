@@ -45,7 +45,7 @@ export function ReminderPrompt() {
           </Text>
           <GoldButton label="Turn on daily reminder" onPress={() => void turnOn()} loading={busy} />
           <GoldButton
-            label="NOT NOW"
+            label="Not now"
             variant="ghost"
             onPress={() => useReminderStore.getState().set({ asked: true })}
           />

@@ -84,7 +84,8 @@ export function TriadPortrait({ chart, onOpenLens, live = false }: Props) {
         <Circle cx={S.x} cy={S.y} r={4.2} fill={LENS_COLOR.stoplight} />
       </Svg>}
 
-      <Pressable {...open('vehicle', 'The Vehicle', vehicle)} style={[styles.corner, styles.top, { top: 0 }]}>
+      {/* The live corner has a ring that breathes outward, so its words sit a little higher to stay clear of it. */}
+      <Pressable {...open('vehicle', 'The Vehicle', vehicle)} style={[styles.corner, styles.top, { top: live ? -9 : 0 }]}>
         <Text style={[styles.lens, { color: LENS_TEXT.vehicle }]}>{LENS_LABEL.vehicle}</Text>
         <Text style={styles.head}>{vehicle.head}</Text>
         <Text style={styles.sub}>{vehicle.sub}</Text>
