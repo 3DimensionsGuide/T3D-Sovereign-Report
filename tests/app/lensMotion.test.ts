@@ -46,6 +46,7 @@ test('the lens movement is used where lenses appear', () => {
   assert.match(read('mobile/src/components/SignalLamp.tsx'), /lensTap\(lens\)/);
   assert.match(read('mobile/src/components/RoadStrip.tsx'), /lensTap\('road'\)/);
   assert.match(read('mobile/src/components/TriadTodayCard.tsx'), /<MotionLensIcon/);
-  assert.match(read('mobile/src/app/(tabs)/today.tsx'), /<TriadSeal\s+size=\{36\}/);
+  assert.match(read('mobile/src/components/SignalHero.tsx'), /<MotionLensIcon lens=\{lens\}/);
+  assert.match(read('mobile/src/components/SignalHero.tsx'), /lensTap\(lens\)/);
   assert.match(read('mobile/src/app/welcome.tsx'), /logo-t3d-wordmark\.png/);
 });

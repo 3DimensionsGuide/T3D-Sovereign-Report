@@ -1,7 +1,7 @@
 import type { MutableRefObject, ReactNode, RefObject } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useIsFocused } from 'expo-router';
-import { useSharedValue } from 'react-native-reanimated';
+import { useIsFocused, useSegments } from 'expo-router';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glow } from '@/components/Glow';
 import { RoomArtLayer, SkySun } from '@/components/RoomArt';
@@ -37,13 +37,28 @@ interface ScreenProps {
    * logo, the step bars and the headings.
    */
   sun?: boolean;
+  /**
+   * A full-width picture that starts at the very top of the phone, behind the clock, and scrolls with the page.
+   * Pulled down, it stretches instead of leaving a gap. Leave room for it at the top of the body.
+   */
+  hero?: ReactNode;
+  heroHeight?: number;
 }
 
-export function Screen({ children, refreshing = false, onRefresh, scrollRef, scrollOffset, onScrollY, overlay, room = 'sky', quietArt = false, sun = false }: ScreenProps) {
+export function Screen({ children, refreshing = false, onRefresh, scrollRef, scrollOffset, onScrollY, overlay, room = 'sky', quietArt = false, sun = false, hero, heroHeight = 0 }: ScreenProps) {
   const { width } = useWindowDimensions();
   const focused = useIsFocused();
   const scrollY = useSharedValue(0);
   const reduce = useReduceMotion();
+  // On a tab, the tab bar already covers the space around the home indicator. Adding it again here cut the page
+  // off early and left a dead black strip above the bar.
+  const inTabs = (useSegments() as string[])[0] === '(tabs)';
+  const heroMove = useAnimatedStyle(() => {
+    const y = scrollY.value;
+    return y < 0 && heroHeight > 0
+      ? { transform: [{ translateY: 0 }, { scale: 1 - y / heroHeight }] }
+      : { transform: [{ translateY: -y }, { scale: 1 }] };
+  });
   const base = ROOMS[room];
   // Today's sky follows the time of day; every other room keeps its own fixed light.
   const sky = useSkyLook(room === 'sky');
@@ -65,7 +80,8 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
         <RoomArtLayer kind={base.art} color={base.artColor} width={width} opacity={artOpacity} paused={!focused} />
         {isSky && sun ? <SkySun color={sky.glow.color} width={width} sun={sky.sun} /> : null}
       </ParallaxLayer>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      {hero ? <Animated.View pointerEvents="none" style={[styles.hero, { height: heroHeight }, heroMove]}>{hero}</Animated.View> : null}
+      <SafeAreaView style={styles.safe} edges={inTabs ? ['top'] : ['top', 'bottom']}>
         <ScrollView
           ref={scrollRef}
           scrollEventThrottle={16}
@@ -87,7 +103,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
         >
           {children}
         </ScrollView>
-        <TopFade glows={glows} scrollY={scrollY} reduce={reduce} />
+        <TopFade glows={glows} scrollY={scrollY} reduce={reduce} from={hero ? heroHeight * 0.75 : 0} />
         {overlay}
       </SafeAreaView>
     </View>
@@ -99,6 +115,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.obsidian },
   // TopFade copies this glow under the status bar, so its height there must match.
   glow: { height: 460 },
+  hero: { position: 'absolute', top: 0, left: 0, right: 0, transformOrigin: 'top' },
   safe: { flex: 1 },
   content: { padding: space.lg, paddingBottom: space.xxl, gap: space.md },
 });

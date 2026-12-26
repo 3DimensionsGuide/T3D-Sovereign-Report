@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SkeletonCards } from '@/components/Skeleton';
-import { AccessibilityInfo, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, AppState, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable } from '@/components/Pressable';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -29,9 +30,10 @@ import { TimeNote } from '@/components/TimeNote';
 import { HowToUseToday, TriadTodayCard } from '@/components/TriadTodayCard';
 import { firstSentence } from '@/lib/copyText';
 import { SkyTally, TodaySignal } from '@/components/TodaySignal';
-import { SignalLamp } from '@/components/SignalLamp';
+import { SignalHero } from '@/components/SignalHero';
+import { LampArt } from '@/components/LampArt';
+import { heroSize } from '@/lib/signalHero';
 import { RoadStrip } from '@/components/RoadStrip';
-import { TriadSeal } from '@/components/TriadSeal';
 import { SkyTodayCard } from '@/components/SkyTodayCard';
 import { BodygraphChip } from '@/components/BodygraphChip';
 import { MeetTriadCard } from '@/components/MeetTriadCard';
@@ -286,85 +288,85 @@ export default function Today() {
 
   const numbered = today ? hasWheelPositions(today.transits) : false;
 
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const size = heroSize(width);
+  const waiting = loading && !today && !locked;
+
+  /** The day on screen, with a step back and a step on. Tap the date to choose another day. */
+  const dayBar = (
+    <View>
+      <View style={styles.dateBar}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Previous day"
+          onPress={() => step(-1)}
+          style={({ pressed }) => [styles.stepBtn, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={styles.stepText}>‹</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={picking ? 'Done, show this day' : `${relation ?? 'Today'}, ${dateLabel}. Choose a day`}
+          accessibilityState={{ expanded: picking }}
+          onPress={() => {
+            animateLayout();
+            if (picking && pending) goTo(pending);
+            setPending(picking ? null : shown);
+            setPicking(!picking);
+          }}
+          style={({ pressed }) => [styles.pickBtn, pressed && { opacity: 0.7 }]}
+        >
+          {picking ? <Text style={styles.pickText}>Done</Text> : (
+            <>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{dateLabel}</Text>
+              {relation ? <Text style={styles.eyebrow}>{relation}</Text> : null}
+            </>
+          )}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Next day"
+          onPress={() => step(1)}
+          style={({ pressed }) => [styles.stepBtn, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={styles.stepText}>›</Text>
+        </Pressable>
+      </View>
+      {picking ? (
+        <DateTimePicker
+          value={pending ?? shown}
+          mode="date"
+          display="spinner"
+          themeVariant="dark"
+          minimumDate={MIN_DATE}
+          maximumDate={MAX_DATE}
+          onValueChange={(_event: unknown, value: Date) => setPending(value)}
+          accessibilityLabel="Choose a day"
+        />
+      ) : null}
+      {!isToday ? (
+        <GoldButton label="Back to today" variant="ghost" onPress={() => setViewDate(null)} />
+      ) : null}
+      {pulledBefore === false ? <Text style={[guidance, styles.pullHint]}>Pull down to refresh.</Text> : null}
+    </View>
+  );
+
   return (
-    <Screen room="sky" sun refreshing={refreshing} onRefresh={onRefresh} scrollRef={scrollRef} scrollOffset={scrollOffset}>
-      <FadeIn>
-        <View style={styles.header}>
-          <View style={styles.eyebrowRow}>
-            <Text style={[styles.eyebrow, styles.flexText]}>{isToday ? 'Today' : relation}</Text>
-            {/* The person's own seal: a lens they have no data for is drawn hollow. */}
-            <TriadSeal
-              size={36}
-              animate
-              lenses={triad?.signal
-                ? { vehicle: !!triad.signal.vehicle, road: !!triad.signal.road, stoplight: !!triad.signal.stoplight }
-                : undefined}
-            />
-          </View>
-          <Text accessibilityRole="header" style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{dateLabel}</Text>
-          <Text style={guidance}>{pulledBefore === false ? 'Read against your own chart. Pull down to refresh.' : 'Read against your own chart.'}</Text>
-        </View>
-        <View style={styles.dateBar}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Previous day"
-            onPress={() => step(-1)}
-            style={({ pressed }) => [styles.stepBtn, pressed && { opacity: 0.7 }]}
-          >
-            <Text style={styles.stepText}>‹</Text>
-          </Pressable>
-          {/* The date is already the page title, so this button says what it does instead of repeating it. */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={picking ? 'Done, show this day' : 'Choose a day'}
-            accessibilityState={{ expanded: picking }}
-            onPress={() => {
-              animateLayout();
-              if (picking && pending) goTo(pending);
-              setPending(picking ? null : shown);
-              setPicking(!picking);
-            }}
-            style={({ pressed }) => [styles.pickBtn, picking && styles.pickBtnOpen, pressed && { opacity: 0.8 }]}
-          >
-            <Text style={styles.pickText}>{picking ? 'Done' : 'Choose a day'}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Next day"
-            onPress={() => step(1)}
-            style={({ pressed }) => [styles.stepBtn, pressed && { opacity: 0.7 }]}
-          >
-            <Text style={styles.stepText}>›</Text>
-          </Pressable>
-        </View>
-        {picking ? (
-          <DateTimePicker
-            value={pending ?? shown}
-            mode="date"
-            display="spinner"
-            themeVariant="dark"
-            minimumDate={MIN_DATE}
-            maximumDate={MAX_DATE}
-            onValueChange={(_event: unknown, value: Date) => setPending(value)}
-            accessibilityLabel="Choose a day"
-          />
-        ) : null}
-        {!isToday ? (
-          <GoldButton label="Back to today" variant="ghost" onPress={() => setViewDate(null)} />
-        ) : null}
-      </FadeIn>
+    <Screen room="sky" quietArt hero={<LampArt state={today ? triad?.signal?.overall.state ?? null : null} height={size.artHeight} />} heroHeight={size.artHeight} refreshing={refreshing} onRefresh={onRefresh} scrollRef={scrollRef} scrollOffset={scrollOffset}>
+      {/* Room for the lamp, which is drawn behind the page from the very top of the phone. */}
+      <View style={{ height: Math.max(0, size.wordTop - insets.top - space.lg - space.md) }} />
+
+      {waiting ? <SignalHero signal={null} dayBar={dayBar} /> : null}
+      {!waiting && !(today && triad?.signal) ? <View style={styles.soloBar}>{dayBar}</View> : null}
 
       {locked ? (
         <PremiumGate title="Past and future days" detail="Look back and look ahead in Today’s Sky, not only today. Today stays free." />
       ) : null}
 
-      {loading && !today && !locked ? (
+      {waiting ? (
         <SkeletonCards label="Reading the sky…" />
       ) : null}
-
-      {today ? <FirstRunCard /> : null}
-
-      {offline && today ? <OfflineNote savedAt={savedCopyAt} /> : null}
 
       {error && !locked ? (
         <ErrorState message={error} onRetry={onRefresh} retrying={refreshing} />
@@ -372,14 +374,14 @@ export default function Today() {
 
       {today ? (
         <>
-          <TimeNote scope="sky" />
           {triad?.signal ? (
-            // The one hero: the lamp. Each lens row opens into that lens's whole day, so the frame card and
-            // the three folds that used to repeat it below are gone. Order is always Vehicle, Road, Stoplight.
+            // The words under the lamp. Each lens opens into its whole day, so nothing below repeats it. Order is
+            // always Vehicle, Road, Stoplight.
             <FadeIn delay={10}>
-              <SignalLamp
+              <SignalHero
+                key={localDateString(shown)}
                 signal={triad.signal}
-                isToday={isToday}
+                dayBar={dayBar}
                 frame={firstSentence(triad.frame)[0]}
                 details={{
                   vehicle: (
@@ -444,6 +446,10 @@ export default function Today() {
               <TodaySignal today={today} triad={triad} isToday={isToday} />
             </FadeIn>
           )}
+          {/* Notes sit under the signal, never between the lamp and its word. */}
+          {offline ? <OfflineNote savedAt={savedCopyAt} /> : null}
+          <FirstRunCard />
+          <TimeNote scope="sky" />
           {coachSeen ? <ReminderPrompt /> : null}
           {coachSeen && isToday ? <JourneyCard /> : null}
           {isToday ? (
@@ -557,23 +563,16 @@ export default function Today() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 6, paddingTop: space.lg },
-  eyebrowRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   flexText: { flex: 1 },
-  dateBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, marginVertical: space.sm },
-  stepBtn: {
-    width: 52, height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.hairline,
-    backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center',
-  },
-  stepText: { fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 32, color: colors.gold },
-  pickBtn: {
-    flex: 1, minHeight: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.hairline,
-    backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md,
-  },
-  pickBtnOpen: { borderColor: colors.gold },
+  dateBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  stepBtn: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
+  stepText: { fontFamily: fonts.bodyMedium, fontSize: 28, lineHeight: 32, color: colors.parchment },
+  pickBtn: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
   pickText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.gold },
+  soloBar: { paddingTop: space.lg },
+  pullHint: { textAlign: 'center' },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
+  title: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 23, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   center: { alignItems: 'center', gap: space.sm, paddingVertical: space.xl },
   errorBox: { gap: space.md },

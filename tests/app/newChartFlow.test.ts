@@ -10,9 +10,9 @@ import { firstRunLine, type RevealChart } from '../../mobile/src/lib/reveal';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-test('the sun is drawn on Today only, and fades out above the header text', () => {
+test('the glass lamp takes the place of the small sun on Today', () => {
   assert.match(read('mobile/src/components/Screen.tsx'), /isSky && sun \? <SkySun/);
-  assert.match(read('mobile/src/app/(tabs)/today.tsx'), /<Screen room="sky" sun /);
+  assert.match(read('mobile/src/app/(tabs)/today.tsx'), /<Screen room="sky" quietArt hero=\{<LampArt /);
   assert.match(read('mobile/src/components/RoomArt.tsx'), /mask=\{`url\(#\$\{id\}m\)`\}/);
 });
 

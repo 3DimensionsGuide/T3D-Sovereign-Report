@@ -25,9 +25,9 @@ test('retrograde has its own mark in the sky tally, not the Slow hexagon', () =>
   assert.match(tally, /℞/);
 });
 
-test('the date is said once: the title shows it and the middle button says Choose a day', () => {
+test('the date is said once, and tapping it chooses another day', () => {
   assert.doesNotMatch(today, /display="compact"/);
-  assert.match(today, /'Choose a day'/);
+  assert.match(today, /\$\{dateLabel\}\. Choose a day`/);
   assert.match(today, /display="spinner"/);
 });
 

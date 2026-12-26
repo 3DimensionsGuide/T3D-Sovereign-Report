@@ -44,7 +44,8 @@ test('no in-app text is smaller than 11 points', () => {
   }
 });
 
-test('only the Signal lamp carries the gold hero glow on Today', () => {
+test('no card on Today carries the gold hero glow: the glass lamp is the one hero', () => {
+  assert.doesNotMatch(src('mobile/src/components/SignalHero.tsx'), /<Glass|heroCard|colors\.gold/);
   assert.match(src('mobile/src/components/SignalLamp.tsx'), /<Glass hero /);
   assert.ok(!/<Glass hero /.test(src('mobile/src/components/TriadTodayCard.tsx')));
   assert.ok(!/heroCard/.test(src('mobile/src/components/MeetTriadCard.tsx')));
@@ -63,7 +64,7 @@ test('the circuit resumes each loop from where it stopped, one whole turn at a t
   assert.match(c, /withTiming\(sway\.value \+ 1,/);
 });
 
-test('the Today title is one line with no year, since the date pill shows the full date', () => {
+test('the date on Today is one line with no year', () => {
   const t = src('mobile/src/app/(tabs)/today.tsx');
   assert.ok(!/\{ year: 'numeric' \}/.test(t.slice(t.indexOf('const dateLabel'), t.indexOf('const relation'))));
   assert.match(t, /style=\{styles\.title\} numberOfLines=\{1\} adjustsFontSizeToFit/);

@@ -21,12 +21,16 @@ const GLOW_HEIGHT = 460;
  * parallax) over the top few points, fading out downward, so text dissolves instead. It only appears once
  * the page has moved, so at rest the room's line art at the top is untouched. Decorative.
  */
-export function TopFade({ glows, scrollY, reduce }: { glows: FadeGlow[]; scrollY: SharedValue<number>; reduce: boolean }) {
+export function TopFade({ glows, scrollY, reduce, from = 0 }: {
+  glows: FadeGlow[]; scrollY: SharedValue<number>; reduce: boolean;
+  /** The scroll position where the fade starts. A screen with a hero picture waits until the picture has gone by. */
+  from?: number;
+}) {
   const top = useSafeAreaInsets().top;
   const uid = useId().replace(/\W/g, '');
   const factor = reduce ? 0 : PARALLAX.glow;
 
-  const shown = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, scrollY.value / TOP_FADE)) }));
+  const shown = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (scrollY.value - from) / TOP_FADE)) }));
   // The glow behind starts at the very top of the screen and drifts up with the scroll; this strip starts
   // under the status bar, so the copy is lifted by the inset and by the same drift.
   const drift = useAnimatedProps(() => {
@@ -40,7 +44,8 @@ export function TopFade({ glows, scrollY, reduce }: { glows: FadeGlow[]; scrollY
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.strip, shown]}
+      // Placed from the top of the screen, so it has to step past the clock itself: at 0 it sat hidden behind it.
+      style={[styles.strip, { top }, shown]}
     >
       <Svg width="100%" height={TOP_FADE}>
         <Defs>
@@ -72,5 +77,5 @@ export function TopFade({ glows, scrollY, reduce }: { glows: FadeGlow[]; scrollY
 }
 
 const styles = StyleSheet.create({
-  strip: { position: 'absolute', top: 0, left: 0, right: 0, height: TOP_FADE },
+  strip: { position: 'absolute', left: 0, right: 0, height: TOP_FADE },
 });

@@ -64,7 +64,7 @@ export function JourneyCard() {
           <Text style={styles.stepTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {step.done ? '✓  ' : ''}{step.label}
           </Text>
-          <Text style={styles.detail} numberOfLines={1}>{step.detail}</Text>
+          <Text style={styles.detail} numberOfLines={2}>{step.detail}</Text>
         </Animated.View>
         <Text style={styles.chev}>›</Text>
       </Pressable>

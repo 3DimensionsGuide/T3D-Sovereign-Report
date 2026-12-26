@@ -173,7 +173,8 @@ test('the signal lamp pairs every lamp with a shape and a word, and honours Redu
   assert.match(lamp, /isReduceMotionEnabled/);
   assert.match(lamp, /Conditions favor waiting/);
   const today = read('mobile/src/app/(tabs)/today.tsx');
-  assert.match(today, /<SignalLamp\b/);
+  assert.match(today, /<SignalHero\b/);
+  assert.match(today, /<LampArt /);
 });
 
 test('the Sun and Moon longitudes stay on the server and feed the Vehicle lamp', () => {
@@ -229,7 +230,7 @@ test('with the signal lamp, Today drops the cards that repeat it', () => {
 // card and the three folds no longer repeat it below. Older saved copies without a lamp keep that old layout.
 test('Today is condensed: the lamp holds the frame, and each lens row opens into its day', () => {
   const today = read('mobile/src/app/(tabs)/today.tsx');
-  const lampAt = today.indexOf('<SignalLamp');
+  const lampAt = today.indexOf('<SignalHero');
   const fallbackAt = today.indexOf('{!triad?.signal ? (');
   assert.ok(lampAt > 0 && fallbackAt > lampAt, 'the lamp comes first; the old layout is only the fallback');
   const lampBlock = today.slice(lampAt, fallbackAt);
