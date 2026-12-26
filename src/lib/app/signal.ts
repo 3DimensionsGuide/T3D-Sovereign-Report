@@ -205,9 +205,12 @@ export function buildDailySignal(input: {
   top: SkyContact | null;
   topTitle: string | null;
   vehicle: VehicleGateData | null;
+  /** A closer Moon contact that was set aside for a slower one: acknowledged after the reason. */
+  moonNote?: string | null;
 }): DailySignal {
   const road = roadLamp(input.personal);
-  const stoplight = stoplightLamp(input.top, input.topTitle);
+  const lamp = stoplightLamp(input.top, input.topTitle);
+  const stoplight = input.moonNote ? { ...lamp, reason: `${lamp.reason} ${input.moonNote}` } : lamp;
   const vehicle = input.vehicle ? vehicleLamp(input.vehicle) : null;
   const overall = overallLamp([road, stoplight, ...(vehicle ? [vehicle] : [])]);
   return { overall, vehicle, road, stoplight };

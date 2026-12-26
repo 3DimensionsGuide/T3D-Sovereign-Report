@@ -6,6 +6,7 @@
 
 import { stoplightLamp } from '@/lib/app/signal';
 import { buildTransitCard } from '@/lib/app/transitCard';
+import { cardInput, moonNote, pickLead } from '@/lib/app/skyLead';
 import type { DailySkyResult } from '@/server/engines/dailySky';
 
 export type LightChoice = 'green' | 'yellow' | 'red';
@@ -19,16 +20,10 @@ export interface TodayLight {
 const CHOICE = { go: 'green', slow: 'yellow', pause: 'red' } as const;
 
 export function todayLight(sky: Pick<DailySkyResult, 'transits'>): TodayLight {
-  const hit = sky.transits[0] ?? null;
-  const card = hit
-    ? buildTransitCard(
-        {
-          transiting: hit.transiting, natal: hit.natal, aspect: hit.aspect, nature: hit.nature,
-          orb: hit.orb, peak: hit.peak, applying: hit.applying,
-        },
-        { type: null, authority: null },
-      )
-    : null;
+  // Same lead as the Today tab: a brief Moon contact does not override a slower planet's contact.
+  const { lead: hit, moon } = pickLead(sky.transits);
+  const card = hit ? buildTransitCard(cardInput(hit), { type: null, authority: null }) : null;
   const lamp = stoplightLamp(hit ? { nature: hit.nature, peak: hit.peak } : null, card ? card.title : null);
-  return { choice: CHOICE[lamp.state], reason: lamp.reason };
+  const note = moonNote(moon);
+  return { choice: CHOICE[lamp.state], reason: note ? `${lamp.reason} ${note}` : lamp.reason };
 }

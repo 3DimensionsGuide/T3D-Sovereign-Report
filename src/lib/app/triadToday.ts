@@ -12,6 +12,7 @@ import { HOUSE_THEMES } from '@/lib/report/advanced/stoplight/transits-content';
 import { buildTransitCard, pickAuthorityContent, pickTypeContent } from '@/lib/app/transitCard';
 import type { DayNumerology } from '@/server/engines/dayNumerology';
 import type { DailySkyResult } from '@/server/engines/dailySky';
+import { cardInput, moonNote, pickLead } from '@/lib/app/skyLead';
 import { buildDailySignal, type DailySignal, type VehicleGateData } from '@/lib/app/signal';
 import { withArticle } from './article';
 import { notSelfCue } from '@/lib/report/section3/hd-content';
@@ -65,16 +66,9 @@ export function buildTriadToday(
   const typeContent = pickTypeContent(vehicle.type);
   const authContent = pickAuthorityContent(vehicle.authority);
 
-  const hit = sky.transits[0] ?? null;
-  const card = hit
-    ? buildTransitCard(
-        {
-          transiting: hit.transiting, natal: hit.natal, aspect: hit.aspect, nature: hit.nature,
-          orb: hit.orb, peak: hit.peak, applying: hit.applying,
-        },
-        { type: null, authority: null },
-      )
-    : null;
+  // A brief Moon contact does not lead over a slower planet's contact; it is acknowledged instead.
+  const { lead: hit, moon } = pickLead(sky.transits);
+  const card = hit ? buildTransitCard(cardInput(hit), { type: null, authority: null }) : null;
 
   const p = day.personal;
   const numberText = p.root ? `${p.number}/${p.root}` : String(p.number);
@@ -100,6 +94,7 @@ export function buildTriadToday(
     top: hit ? { nature: hit.nature, peak: hit.peak } : null,
     topTitle: card ? card.title : null,
     vehicle: gateData,
+    moonNote: moonNote(moon),
   });
 
   return {

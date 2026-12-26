@@ -53,7 +53,7 @@ test('the Stoplight check shows today\'s signal and pre-selects it without overr
   assert.match(flow, /steps\[i\]\?\.key === 'stoplight' && today && !answers\.stoplight/);
   assert.match(flow, /Today’s signal: \$\{LIGHT_WORD\[today\.choice\]\}/);
   assert.match(flow, /onPress=\{\(\) => goTo\(stepIndex \+ 1\)\}/);
-  assert.match(read('mobile/src/lib/usePractice.ts'), /practice\|v3\|/);
+  assert.match(read('mobile/src/lib/usePractice.ts'), /practice\|v4\|/);
 });
 
 test('the breathing ring is large enough for its words at its smallest', () => {
