@@ -3,6 +3,8 @@ export type LampState = 'go' | 'slow' | 'pause';
 export interface Lamp {
   state: LampState;
   reason: string;
+  /** A second line always shown under the reason (the Stoplight's set-aside Moon contact). */
+  note?: string;
 }
 
 /** Go, Slow or Pause for each lens and overall. Conditions, never a decision. */

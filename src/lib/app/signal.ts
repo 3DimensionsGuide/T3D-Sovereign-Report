@@ -26,6 +26,8 @@ export interface Lamp {
   state: LampState;
   /** One plain line saying why this lamp shows what it shows. */
   reason: string;
+  /** A second line always shown under the reason (the Stoplight's set-aside Moon contact). */
+  note?: string;
 }
 
 export interface DailySignal {
@@ -210,7 +212,7 @@ export function buildDailySignal(input: {
 }): DailySignal {
   const road = roadLamp(input.personal);
   const lamp = stoplightLamp(input.top, input.topTitle);
-  const stoplight = input.moonNote ? { ...lamp, reason: `${lamp.reason} ${input.moonNote}` } : lamp;
+  const stoplight = input.moonNote ? { ...lamp, note: input.moonNote } : lamp;
   const vehicle = input.vehicle ? vehicleLamp(input.vehicle) : null;
   const overall = overallLamp([road, stoplight, ...(vehicle ? [vehicle] : [])]);
   return { overall, vehicle, road, stoplight };

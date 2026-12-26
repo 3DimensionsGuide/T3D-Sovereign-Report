@@ -105,6 +105,8 @@ function LensRow({ lens, lamp, missing, details }: { lens: LensName; lamp: Lamp 
       </View>
       {/* Closed, the reason is its first whole sentence; never cut mid-word. */}
       {text ? <Text maxFontSizeMultiplier={1.3} style={styles.rowText}>{open ? text : summaryLine(text, 90)}</Text> : null}
+      {/* A note (the set-aside Moon contact) shows whether the row is open or closed. */}
+      {lamp?.note ? <Text maxFontSizeMultiplier={1.3} style={styles.rowText}>{lamp.note}</Text> : null}
     </>
   );
   if (!text && !details) {
@@ -115,7 +117,7 @@ function LensRow({ lens, lamp, missing, details }: { lens: LensName; lamp: Lamp 
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
-      accessibilityLabel={`${LENS_LABEL[lens]}, ${word}. ${text} ${open ? 'Expanded.' : 'Double tap to read in full.'}`}
+      accessibilityLabel={`${LENS_LABEL[lens]}, ${word}. ${text}${lamp?.note ? ` ${lamp.note}` : ''} ${open ? 'Expanded.' : 'Double tap to read in full.'}`}
       onPress={() => {
         lensTap(lens);
         animateLayout();

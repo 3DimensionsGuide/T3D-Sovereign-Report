@@ -40,3 +40,18 @@ test('the Today tab uses the same lead', () => {
   assert.match(src, /moonNote: moonNote\(moon\),/);
   assert.doesNotMatch(src, /sky\.transits\[0\]/);
 });
+
+test('on the Today tab the Moon sentence is its own line, shown whether the row is open or closed', async () => {
+  const { buildDailySignal } = await import('../../src/lib/app/signal');
+  const s = buildDailySignal({
+    personal: { number: 5, root: null, label: 'Change' },
+    top: { nature: 'friction', peak: true },
+    topTitle: 'Saturn opposes your Sun',
+    vehicle: null,
+    moonNote: 'The Moon also trines your Moon: an easy current that passes within the day.',
+  });
+  assert.equal(s.stoplight.reason, 'Saturn opposes your Sun: at its peak, with friction. Give it room.');
+  assert.equal(s.stoplight.note, 'The Moon also trines your Moon: an easy current that passes within the day.');
+  const row = readFileSync(new URL('../../mobile/src/components/SignalLamp.tsx', import.meta.url), 'utf8');
+  assert.match(row, /\{lamp\?\.note \? <Text maxFontSizeMultiplier=\{1\.3\} style=\{styles\.rowText\}>\{lamp\.note\}<\/Text> : null\}/);
+});
