@@ -9,11 +9,13 @@
  * person deletes their data (the lead is gone). The signature is made for this purpose only, so a
  * sample link can never be used as a report or invite link, or the other way round.
  *
- * Secret: SAMPLE_LINK_SECRET if set, otherwise derived from REPORT_LINK_SECRET or STRIPE_WEBHOOK_SECRET
- * (the same fallbacks report and invite links use). With none of them, links can not be made or checked.
+ * Secret: SAMPLE_LINK_SECRET only (see signingSecrets.ts). Links emailed before it existed were signed with a
+ * key derived from REPORT_LINK_SECRET; those are still accepted until LEGACY_LINKS_UNTIL_MS, never made.
+ * Without SAMPLE_LINK_SECRET, links can not be made or checked.
  */
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { legacyLinkKey, ownKey } from '@/server/signingSecrets';
 
 /** The link on the page right after confirming. */
 export const SAMPLE_PAGE_LINK_SECONDS = 60 * 60;
@@ -21,13 +23,7 @@ export const SAMPLE_PAGE_LINK_SECONDS = 60 * 60;
 export const SAMPLE_EMAILED_LINK_SECONDS = 30 * 24 * 60 * 60;
 
 function key(): Buffer | null {
-  const direct = process.env.SAMPLE_LINK_SECRET;
-  if (direct && direct.length >= 16) return Buffer.from(direct, 'utf8');
-  for (const name of ['REPORT_LINK_SECRET', 'STRIPE_WEBHOOK_SECRET']) {
-    const v = process.env[name];
-    if (v && v.length >= 16) return createHmac('sha256', v).update('t3d:sample-links:v1').digest();
-  }
-  return null;
+  return ownKey('SAMPLE_LINK_SECRET');
 }
 
 function sign(leadId: number, expiry: number, k: Buffer): string {
@@ -57,8 +53,12 @@ export function checkSampleToken(token: unknown, nowMs: number = Date.now()): Sa
   const leadId = Number(m[1]);
   const expiry = Number(m[2]);
   const given = Buffer.from(m[3]!, 'hex');
-  const wanted = Buffer.from(sign(leadId, expiry, k), 'hex');
-  if (leadId < 1 || given.length !== wanted.length || !timingSafeEqual(given, wanted)) return { ok: false, reason: 'invalid' };
+  const matches = (key: Buffer | null): boolean => {
+    if (!key) return false;
+    const wanted = Buffer.from(sign(leadId, expiry, key), 'hex');
+    return given.length === wanted.length && timingSafeEqual(given, wanted);
+  };
+  if (leadId < 1 || !(matches(k) || matches(legacyLinkKey('t3d:sample-links:v1', nowMs)))) return { ok: false, reason: 'invalid' };
   if (expiry < Math.floor(nowMs / 1000)) return { ok: false, reason: 'expired' };
   return { ok: true, leadId };
 }

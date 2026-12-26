@@ -67,10 +67,9 @@ test('with no secret, nothing can be made or checked', () => {
   });
 });
 
-test('the report secret is enough to sign sample links', () => {
-  withEnv({ REPORT_LINK_SECRET: SECRET }, () => {
-    const t = makeSampleToken(9, 3600, NOW)!;
-    assert.equal(checkSampleToken(t, NOW).ok, true);
+test('only the sample secret makes sample links', () => {
+  withEnv({ REPORT_LINK_SECRET: SECRET, STRIPE_WEBHOOK_SECRET: SECRET }, () => {
+    assert.equal(makeSampleToken(9, 3600, NOW), null);
   });
 });
 

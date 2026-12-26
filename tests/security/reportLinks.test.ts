@@ -76,11 +76,10 @@ test('with no secret at all nothing is made and nothing is accepted', () => {
   });
 });
 
-test('the webhook secret is used when no dedicated secret is set', () => {
+test('the Stripe webhook secret is never used for download links', () => {
   withSecret(undefined, 'whsec_test_secret_with_enough_length_123', () => {
-    const t = makeReportToken(7, 600, NOW);
-    assert.ok(t);
-    assert.equal(checkReportToken(7, t, NOW), 'ok');
+    assert.equal(makeReportToken(7, 600, NOW), null);
+    assert.equal(checkReportToken(7, 'x', NOW), 'unconfigured');
   });
 });
 

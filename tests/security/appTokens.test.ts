@@ -79,10 +79,10 @@ test('app session: with no secret nothing can be made or checked', () => {
   });
 });
 
-test('app session: a report-link secret is enough on its own', () => {
-  withEnv({ REPORT_LINK_SECRET: SECRET }, () => {
-    assert.equal(appSessionsConfigured(), true);
-    assert.equal(checkAppSessionToken(makeAppSessionToken(9, 1, NOW), NOW).ok, true);
+test('app session: only its own secret signs, never the report-link or Stripe secret', () => {
+  withEnv({ REPORT_LINK_SECRET: SECRET, STRIPE_WEBHOOK_SECRET: SECRET }, () => {
+    assert.equal(appSessionsConfigured(), false);
+    assert.equal(makeAppSessionToken(9, 1, NOW), null);
   });
 });
 
@@ -94,10 +94,9 @@ test('app session: a token made under one secret fails under another', () => {
   );
 });
 
-test('app session: an invite token is not a session token, even on a shared secret', () => {
-  // Both fall back to REPORT_LINK_SECRET, so the derivation labels are what keep them apart.
+test('app session: an invite token is not a session token, even on the same secret value', () => {
   // An invite grants a 30-day peek at a Type and a Life Path; a session grants the whole chart.
-  withEnv({ REPORT_LINK_SECRET: SECRET }, () => {
+  withEnv({ APP_SESSION_SECRET: SECRET, INVITE_LINK_SECRET: SECRET }, () => {
     const invite = makeInviteToken(42, { showName: true, timeKnown: true }, NOW)!;
     assert.equal(checkAppSessionToken(invite, NOW).ok, false);
     const session = makeAppSessionToken(42, 1, NOW)!;

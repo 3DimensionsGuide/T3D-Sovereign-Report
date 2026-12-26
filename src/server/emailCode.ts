@@ -5,11 +5,12 @@
  * leak does not reveal live codes. Codes expire after 15 minutes and allow
  * 5 wrong guesses, after which a new code has to be requested.
  *
- * Secret: the same REPORT_LINK_SECRET / STRIPE_WEBHOOK_SECRET pair used for
- * download links (see reportLinks.ts). If neither exists no code is made.
+ * Secret: a key derived from REPORT_LINK_SECRET with a label of its own, so a code
+ * hash can never stand in for a download link. Without it no code is made.
  */
 
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { secretValue } from '@/server/signingSecrets';
 
 export const CODE_TTL_SECONDS = 15 * 60;
 export const MAX_CODE_ATTEMPTS = 5;
@@ -17,15 +18,8 @@ export const MAX_CODE_ATTEMPTS = 5;
 export const RESEND_GAP_SECONDS = 60;
 
 function key(): Buffer | null {
-  const direct = process.env.REPORT_LINK_SECRET;
-  if (direct && direct.length >= 16) {
-    return createHmac('sha256', direct).update('t3d:email-codes:v1').digest();
-  }
-  const fallback = process.env.STRIPE_WEBHOOK_SECRET;
-  if (fallback && fallback.length >= 16) {
-    return createHmac('sha256', fallback).update('t3d:email-codes:v1').digest();
-  }
-  return null;
+  const report = secretValue('REPORT_LINK_SECRET');
+  return report ? createHmac('sha256', report).update('t3d:email-codes:v1').digest() : null;
 }
 
 /** Six digits, leading zeros allowed. */

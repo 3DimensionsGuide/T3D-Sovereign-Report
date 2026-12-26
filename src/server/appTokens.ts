@@ -20,15 +20,12 @@
  * The token carries no birth data, no name and no email address — only a lead number the server
  * looks up itself.
  *
- * Secret: APP_SESSION_SECRET if set, otherwise derived from REPORT_LINK_SECRET or
- * STRIPE_WEBHOOK_SECRET (the same fallbacks report links and invite links use). The derivation label
- * is specific to app sessions, so an invite token can never be read as a session token, or the
- * reverse, even though both can fall back to the same environment variable. With none of them set,
- * session tokens can not be made or checked, and the app routes answer 503 rather than letting
- * anyone in.
+ * Secret: APP_SESSION_SECRET only (see signingSecrets.ts). Without it, session tokens can not be made
+ * or checked, and the app routes answer 503 rather than letting anyone in.
  */
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { ownKey } from '@/server/signingSecrets';
 
 /** How long a token lasts. The app refreshes it well before this by recalculating. */
 export const APP_SESSION_SECONDS = 180 * 24 * 60 * 60;
@@ -36,13 +33,7 @@ export const APP_SESSION_SECONDS = 180 * 24 * 60 * 60;
 const TOKEN_PATTERN = /^(\d{1,9})\.(\d{1,9})\.(\d{1,12})\.([0-9a-f]{64})$/;
 
 function key(): Buffer | null {
-  const direct = process.env.APP_SESSION_SECRET;
-  if (direct && direct.length >= 16) return Buffer.from(direct, 'utf8');
-  for (const name of ['REPORT_LINK_SECRET', 'STRIPE_WEBHOOK_SECRET']) {
-    const v = process.env[name];
-    if (v && v.length >= 16) return createHmac('sha256', v).update('t3d:app-sessions:v1').digest();
-  }
-  return null;
+  return ownKey('APP_SESSION_SECRET');
 }
 
 /** True when a secret is configured, so tokens can be made and checked. */

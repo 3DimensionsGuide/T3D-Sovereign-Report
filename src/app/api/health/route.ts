@@ -3,7 +3,8 @@
  * Says whether the live site can still calculate correctly and reach its database.
  * Safe to call from an uptime monitor. It returns no personal data and no secrets.
  *
- *   200  { ok: true,  engine: 'ok',       database: 'ok' }
+ *   200  { ok: true,  engine: 'ok',       database: 'ok', signing: 'ok' }
+ *   503  { ok: false, ..., signing: 'missing' }              (a token secret is not set; see signingSecrets.ts)
  *   503  { ok: false, engine: 'mismatch', database: 'ok' }  (numbers differ from the reference charts)
  */
 
@@ -11,6 +12,7 @@ import { NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { checkEngine } from '@/server/healthCheck';
 import { limitRequest } from '@/server/rateLimit';
+import { missingSigningSecrets } from '@/server/signingSecrets';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,12 +35,17 @@ export async function GET(request: Request): Promise<NextResponse> {
   const database = await checkDatabase();
   if (engine.misses.length > 0) console.error('[Health] Numbers differ from the reference charts:', engine.misses.join(', '));
 
-  const ok = engine.status === 'ok' && database === 'ok';
+  // Says only whether every signing secret is set. Which ones are missing goes to the log, never the reply.
+  const missing = missingSigningSecrets();
+  if (missing.length > 0) console.error('[Health] Signing secrets missing or too short:', missing.join(', '));
+  const signing = missing.length === 0 ? 'ok' : 'missing';
+  const ok = engine.status === 'ok' && database === 'ok' && signing === 'ok';
   return NextResponse.json(
     {
       ok,
       engine: engine.status,
       database,
+      signing,
       version: (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7),
     },
     { status: ok ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },

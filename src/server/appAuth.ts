@@ -60,7 +60,7 @@ export async function authenticateApp(request: Request): Promise<AppAuth> {
 
   if (!check.ok) {
     if (check.reason === 'unconfigured') {
-      console.error('[T3D] No APP_SESSION_SECRET (or REPORT_LINK_SECRET / STRIPE_WEBHOOK_SECRET) is set, so the app cannot sign in.');
+      console.error('[T3D] APP_SESSION_SECRET is not set (or is under 16 characters), so the app cannot sign in.');
       return { ok: false, response: NextResponse.json(UNCONFIGURED, { status: 503, headers: noStore }) };
     }
     // A bad signature or a token of the wrong shape is somebody trying it on; an expired one is not.

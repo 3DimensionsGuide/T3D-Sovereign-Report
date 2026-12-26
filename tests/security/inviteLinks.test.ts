@@ -66,8 +66,9 @@ test('with no secret nothing can be made or checked', () => {
   });
 });
 
-test('a report-link secret is enough, and a token made with one secret fails under another', () => {
-  const a = withEnv({ REPORT_LINK_SECRET: SECRET }, () => makeInviteToken(5, { showName: true, timeKnown: true }, NOW)!);
-  assert.equal(withEnv({ REPORT_LINK_SECRET: SECRET }, () => checkInviteToken(a, NOW).ok), true);
-  assert.deepEqual(withEnv({ REPORT_LINK_SECRET: SECRET + 'x' }, () => checkInviteToken(a, NOW)), { ok: false, reason: 'invalid' });
+test('only the invite secret makes links, and a token made with one secret fails under another', () => {
+  assert.equal(withEnv({ REPORT_LINK_SECRET: SECRET, STRIPE_WEBHOOK_SECRET: SECRET }, () => makeInviteToken(5, { showName: true, timeKnown: true }, NOW)), null);
+  const a = withEnv({ INVITE_LINK_SECRET: SECRET }, () => makeInviteToken(5, { showName: true, timeKnown: true }, NOW)!);
+  assert.equal(withEnv({ INVITE_LINK_SECRET: SECRET }, () => checkInviteToken(a, NOW).ok), true);
+  assert.deepEqual(withEnv({ INVITE_LINK_SECRET: SECRET + 'x' }, () => checkInviteToken(a, NOW)), { ok: false, reason: 'invalid' });
 });

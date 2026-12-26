@@ -6,12 +6,12 @@
  * the server knows, so a link can not be guessed, edited to point at another order,
  * or used after it expires.
  *
- * Secret: REPORT_LINK_SECRET (recommended). If it is missing, a key is derived from
- * STRIPE_WEBHOOK_SECRET so downloads keep working. If neither exists, links can not
+ * Secret: REPORT_LINK_SECRET only (see signingSecrets.ts). Without it, links can not
  * be made or checked, and downloads are refused.
  */
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { ownKey } from '@/server/signingSecrets';
 
 /** Emailed links stay valid for 30 days. */
 export const EMAILED_LINK_SECONDS = 30 * 24 * 60 * 60;
@@ -19,13 +19,7 @@ export const EMAILED_LINK_SECONDS = 30 * 24 * 60 * 60;
 export const PAGE_LINK_SECONDS = 15 * 60;
 
 function key(): Buffer | null {
-  const direct = process.env.REPORT_LINK_SECRET;
-  if (direct && direct.length >= 16) return Buffer.from(direct, 'utf8');
-  const fallback = process.env.STRIPE_WEBHOOK_SECRET;
-  if (fallback && fallback.length >= 16) {
-    return createHmac('sha256', fallback).update('t3d:report-links:v1').digest();
-  }
-  return null;
+  return ownKey('REPORT_LINK_SECRET');
 }
 
 function sign(orderId: number, expiry: number, k: Buffer): string {

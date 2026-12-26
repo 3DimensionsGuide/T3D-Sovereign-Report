@@ -10,11 +10,13 @@
  * A link can not be guessed or edited, stops working after it expires, and stops working at once if the
  * sender deletes their data (the lead is gone). Nothing about an invite is written to the database.
  *
- * Secret: INVITE_LINK_SECRET if set, otherwise derived from REPORT_LINK_SECRET or STRIPE_WEBHOOK_SECRET
- * (the same fallbacks report links use). With none of them, invites can not be made or checked.
+ * Secret: INVITE_LINK_SECRET only (see signingSecrets.ts). Links emailed before it existed were signed with a
+ * key derived from REPORT_LINK_SECRET; those are still accepted until LEGACY_LINKS_UNTIL_MS, never made.
+ * Without INVITE_LINK_SECRET, links can not be made or checked.
  */
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { legacyLinkKey, ownKey } from '@/server/signingSecrets';
 
 export const INVITE_LINK_SECONDS = 30 * 24 * 60 * 60;
 
@@ -22,13 +24,7 @@ export const FLAG_NAME = 1;
 export const FLAG_TIME_KNOWN = 2;
 
 function key(): Buffer | null {
-  const direct = process.env.INVITE_LINK_SECRET;
-  if (direct && direct.length >= 16) return Buffer.from(direct, 'utf8');
-  for (const name of ['REPORT_LINK_SECRET', 'STRIPE_WEBHOOK_SECRET']) {
-    const v = process.env[name];
-    if (v && v.length >= 16) return createHmac('sha256', v).update('t3d:invite-links:v1').digest();
-  }
-  return null;
+  return ownKey('INVITE_LINK_SECRET');
 }
 
 function sign(leadId: number, flags: number, expiry: number, k: Buffer): string {
@@ -65,8 +61,12 @@ export function checkInviteToken(token: unknown, nowMs: number = Date.now()): In
   const flags = Number(m[2]);
   const expiry = Number(m[3]);
   const given = Buffer.from(m[4], 'hex');
-  const wanted = Buffer.from(sign(leadId, flags, expiry, k), 'hex');
-  if (leadId < 1 || given.length !== wanted.length || !timingSafeEqual(given, wanted)) return { ok: false, reason: 'invalid' };
+  const matches = (key: Buffer | null): boolean => {
+    if (!key) return false;
+    const wanted = Buffer.from(sign(leadId, flags, expiry, key), 'hex');
+    return given.length === wanted.length && timingSafeEqual(given, wanted);
+  };
+  if (leadId < 1 || !(matches(k) || matches(legacyLinkKey('t3d:invite-links:v1', nowMs)))) return { ok: false, reason: 'invalid' };
   if (expiry < Math.floor(nowMs / 1000)) return { ok: false, reason: 'expired' };
   return { ok: true, leadId, choices: { showName: (flags & FLAG_NAME) !== 0, timeKnown: (flags & FLAG_TIME_KNOWN) !== 0 } };
 }
