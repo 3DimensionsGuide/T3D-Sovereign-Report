@@ -497,12 +497,12 @@ export default function Onboarding() {
         {step === 0 ? (
           <>
             <Field shakeSignal={shake} label="First name" value={firstName} onChangeText={setFirstName} error={errors.firstName}
-              autoCapitalize="words" autoComplete="given-name" textContentType="givenName" returnKeyType="next" />
+              autoCapitalize="words" autoComplete="given-name" textContentType="givenName" autoCorrect={false} spellCheck={false} returnKeyType="next" />
             <Field shakeSignal={shake} label="Middle name (if you have one)" value={middleName} onChangeText={setMiddleName}
-              autoCapitalize="words" autoComplete="additional-name" textContentType="middleName" returnKeyType="next"
+              autoCapitalize="words" autoComplete="additional-name" textContentType="middleName" autoCorrect={false} spellCheck={false} returnKeyType="next"
               placeholder="As written on your birth certificate" />
             <Field shakeSignal={shake} label="Last name" value={lastName} onChangeText={setLastName} error={errors.lastName}
-              autoCapitalize="words" autoComplete="family-name" textContentType="familyName" returnKeyType="done" />
+              autoCapitalize="words" autoComplete="family-name" textContentType="familyName" autoCorrect={false} spellCheck={false} returnKeyType="done" />
           </>
         ) : null}
 

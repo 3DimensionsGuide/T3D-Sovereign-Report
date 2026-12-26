@@ -134,7 +134,7 @@ function PartnerForm({ member, onDone, onCancel }: { member?: TribeMember; onDon
       </Text>
       <Text style={styles.pickerLabel}>How do you know them?</Text>
       <Segmented options={RELATION_OPTIONS} value={relation} onChange={setRelation} compact />
-      <Field label="Name or nickname" value={label} onChangeText={setLabel} maxLength={24} autoCapitalize="words" returnKeyType="next" />
+      <Field label="Name or nickname" value={label} onChangeText={setLabel} maxLength={24} autoCapitalize="words" autoCorrect={false} spellCheck={false} returnKeyType="next" />
       <View style={styles.pickerRow}>
         <Text style={styles.pickerLabel}>Their birth date</Text>
         <Pressable
@@ -462,7 +462,7 @@ export function TogetherReading({ data, partnerLabel, relation }: { data: Decide
             <View key={a.forLabel} style={{ gap: 6 }}>
               <Text style={styles.personTitle}>For {a.forLabel === 'You' ? 'you' : a.forLabel}</Text>
               <Text style={styles.body}>{a.howToAsk}</Text>
-              {a.theirPart ? <Text style={styles.small}>{a.forLabel === 'You' ? 'Your part' : 'Their part'}: {a.theirPart}</Text> : null}
+              {a.theirPart ? <Text style={styles.small}>{a.forLabel === 'You' ? 'Your part' : `${a.forLabel}'s part`}: {a.theirPart}</Text> : null}
             </View>
           ))}
         </View>

@@ -8,7 +8,7 @@ import { useLocalDate } from '@/lib/useLocalDate';
 export function useTriadToday(leadId: number | undefined) {
   const day = useLocalDate();
   return useCachedLoad<TriadToday>({
-    key: leadId ? `triad-share|${leadId}|${day}` : null,
+    key: leadId ? `triad-share|v2|${leadId}|${day}` : null,
     fetcher: () => requestTriadToday(localDateString()),
     maxAgeMs: FOREVER,
   });

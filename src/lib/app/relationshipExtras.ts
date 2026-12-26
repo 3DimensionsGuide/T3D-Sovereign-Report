@@ -292,18 +292,22 @@ export function wholeSignHouseOf(longitude: number, ascendant: number): number {
 }
 
 function planetEffect(body: OverlayBody, mover: string, receiver: string, receiverIsYou: boolean): string {
+  // "You" only stays capitalised at the start of a sentence, and takes "tend".
+  const isYou = (name: string) => name.toLowerCase() === 'you';
+  const mid = (name: string) => (isYou(name) ? 'you' : name);
+  const moverTend = isYou(mover) ? 'tend' : 'tends';
   const tend = receiverIsYou ? 'tend' : 'tends';
   switch (body) {
     case 'sun':
-      return `${mover} tends to light up this area for ${receiver}, bringing attention and energy to it.`;
+      return `${mover} ${moverTend} to light up this area for ${mid(receiver)}, bringing attention and energy to it.`;
     case 'moon':
-      return `${receiver} ${tend} to feel emotionally at home in this area around ${mover}, and moods can show up here.`;
+      return `${receiver} ${tend} to feel emotionally at home in this area around ${mid(mover)}, and moods can show up here.`;
     case 'venus':
-      return `This area tends to feel warmer and easier for ${receiver} with ${mover}.`;
+      return `This area tends to feel warmer and easier for ${mid(receiver)} with ${mid(mover)}.`;
     case 'mars':
-      return `${mover} tends to stir this area up for ${receiver}, bringing energy and drive, and sometimes friction.`;
+      return `${mover} ${moverTend} to stir this area up for ${mid(receiver)}, bringing energy and drive, and sometimes friction.`;
     case 'jupiter':
-      return `${mover} tends to encourage ${receiver} here and help this area open up.`;
+      return `${mover} ${moverTend} to encourage ${mid(receiver)} here and help this area open up.`;
     case 'saturn':
       return 'This area tends to be taken seriously between you: steady and lasting, and sometimes heavy.';
   }

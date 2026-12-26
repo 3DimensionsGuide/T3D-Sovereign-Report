@@ -146,6 +146,40 @@ function tempoNote(a: { label: string; pace: Pace }, b: { label: string; pace: P
   };
 }
 
+/**
+ * The Strategy practice for the "Bringing a decision to each other" card.
+ * Your own line speaks to you; the other person's is written about them, so it
+ * reads correctly under their name. The PDF keeps its own wording.
+ */
+const PRACTICE: Record<string, { you: string; them: string }> = {
+  'Manifesting Generator': {
+    you: 'Before committing, wait for something to respond to. Then move, and skip the steps your gut says are unnecessary.',
+    them: 'Waits for something to respond to before committing, then moves and skips the steps the gut says are unnecessary.',
+  },
+  Generator: {
+    you: 'Wait for life to offer something to respond to, like a question or an opportunity. Then check your gut before you answer.',
+    them: 'Waits for life to offer something to respond to, like a question or an opportunity, then checks with the gut before answering.',
+  },
+  Projector: {
+    you: 'Wait for someone to recognize you and invite your input. Then give it fully, without managing how it is received.',
+    them: 'Waits to be recognized and invited to give input, then gives it fully.',
+  },
+  Manifestor: {
+    you: 'Before starting something, tell the people it will affect. Then move freely.',
+    them: 'Before starting something, tells the people it will affect, then moves freely.',
+  },
+  Reflector: {
+    you: 'Give big decisions time, ideally a full lunar cycle, and a week or two for smaller ones.',
+    them: 'Gives big decisions time, ideally a full lunar cycle, and a week or two for smaller ones.',
+  },
+};
+
+export function practiceFor(typeKey: string | null, isYou: boolean): string {
+  const entry = typeKey ? PRACTICE[typeKey] : undefined;
+  if (!entry) return '';
+  return isYou ? entry.you : entry.them;
+}
+
 export function buildDecideTogether(
   you: TogetherPersonInput,
   partner: TogetherPersonInput,
@@ -182,12 +216,12 @@ export function buildDecideTogether(
         {
           forLabel: partner.label,
           howToAsk: howToAsk(partner.label, false, pickTypeKey(partner.type)),
-          theirPart: pickTypeContent(partner.type)?.strategyPractice ?? '',
+          theirPart: practiceFor(pickTypeKey(partner.type), false),
         },
         {
           forLabel: you.label,
           howToAsk: howToAsk(you.label, true, pickTypeKey(you.type)),
-          theirPart: pickTypeContent(you.type)?.strategyPractice ?? '',
+          theirPart: practiceFor(pickTypeKey(you.type), true),
         },
       ]
     : null;
@@ -197,7 +231,7 @@ export function buildDecideTogether(
     roadLine =
       road.youNumber === road.partnerNumber
         ? `Today you are both in a Personal Day ${road.youNumber}, so the Road is pointing you the same way.`
-        : `Today ${road.youLabel} is in a Personal Day ${road.youNumber} and ${road.partnerLabel} is in a Personal Day ${road.partnerNumber}. These are different kinds of day, so one of you may be more ready than the other.`;
+        : `Today ${road.youLabel} ${road.youLabel.toLowerCase() === 'you' ? 'are' : 'is'} in a Personal Day ${road.youNumber} and ${road.partnerLabel} is in a Personal Day ${road.partnerNumber}. These are different kinds of day, so one of you may be more ready than the other.`;
   }
 
   const note = sure
