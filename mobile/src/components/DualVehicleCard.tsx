@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { BodygraphData, DualVehicleGuide } from '@/charts/chartTypes';
 import type { VehicleSide } from '@/components/ChartPanels';
 import { Disclosure } from '@/components/Disclosure';
@@ -6,6 +6,7 @@ import { Term } from '@/components/Explain';
 import { Merkabah } from '@/components/Merkabah';
 import { Pressable } from '@/components/Pressable';
 import { select } from '@/lib/haptics';
+import { vehiclesFitSideBySide } from '@/lib/merkabah';
 import { colors, fonts, guidance, labelStyle, radius, space } from '@/theme/tokens';
 
 const authorityName = (a: string) => (/authority/i.test(a) ? a : `${a} Authority`);
@@ -23,12 +24,14 @@ export function DualVehicleCard({ earthly, cosmic, guide, birthTimeKnown, onOpen
   birthTimeKnown: boolean;
   onOpen: (side: VehicleSide) => void;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = !vehiclesFitSideBySide(width, fontScale);
   const column = (side: VehicleSide, hd: BodygraphData) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${SIDES[side].name} Vehicle, for ${SIDES[side].covers.toLowerCase()}. ${hd.type}. Strategy: ${hd.strategy}. ${authorityName(hd.authority)}. ${hd.profile} Profile. Opens its bodygraph.`}
       onPress={() => { select(); onOpen(side); }}
-      style={({ pressed }) => [styles.column, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.column, !stacked && styles.half, pressed && { opacity: 0.7 }]}
     >
       <View style={styles.sideHead}>
         <Merkabah size={18} only={side} />
@@ -55,7 +58,7 @@ export function DualVehicleCard({ earthly, cosmic, guide, birthTimeKnown, onOpen
           <Text style={styles.caption}><Term id="hd:merkabah">Merkabah</Term></Text>
         </View>
       </View>
-      <View style={styles.columns}>
+      <View style={[styles.columns, stacked && styles.stacked]}>
         {column('earthly', earthly)}
         {column('cosmic', cosmic)}
       </View>
@@ -79,10 +82,12 @@ const styles = StyleSheet.create({
   star: { alignItems: 'center', gap: 2 },
   caption: { fontFamily: fonts.body, fontSize: 12, color: colors.parchmentMuted },
   columns: { flexDirection: 'row', gap: space.sm },
-  column: { flex: 1, gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised },
+  stacked: { flexDirection: 'column' },
+  half: { flex: 1 },
+  column: { gap: 6, paddingVertical: space.md, paddingHorizontal: 12, borderRadius: radius.md, backgroundColor: colors.surfaceRaised },
   sideHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sideName: { ...labelStyle, color: colors.parchment },
-  type: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
+  type: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 23, color: colors.parchment },
   fact: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchment },
   covers: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   link: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment, marginTop: 'auto', paddingTop: space.sm },

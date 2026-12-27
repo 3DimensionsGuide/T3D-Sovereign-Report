@@ -12,7 +12,7 @@ import { buildChartDrawingData } from '../../src/server/engines/chartData';
 import { longitudeToGate } from '../../src/server/engines/mandala';
 import { dualVehicleGuide } from '../../src/lib/app/dualVehicle';
 import { buildEntry } from '../../src/lib/app/glossary';
-import { merkabahPoints } from '../../mobile/src/lib/merkabah';
+import { merkabahPoints, vehiclesFitSideBySide } from '../../mobile/src/lib/merkabah';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const birth = { birthDate: '1990-03-03', birthTime: '02:01', latitude: 40.71, longitude: -74, timezone: 'America/New_York' };
@@ -91,4 +91,12 @@ test('the Merkabah is two equal triangles, Earthly down and Cosmic up', () => {
   const ys = (s: string) => s.split(' ').map((q) => Number(q.split(',')[1]));
   assert.equal(Math.max(...ys(p.earthly)), 98);
   assert.equal(Math.min(...ys(p.cosmic)), 2);
+});
+
+test('a Type name never breaks mid-word: the vehicles stack when the text is larger or the phone narrower', () => {
+  assert.equal(vehiclesFitSideBySide(393, 1), true);
+  assert.equal(vehiclesFitSideBySide(393, 1.12), true); // the text size where "Manifesting" first split
+  assert.equal(vehiclesFitSideBySide(393, 1.35), false);
+  assert.equal(vehiclesFitSideBySide(320, 1), false);
+  assert.match(read('mobile/src/components/DualVehicleCard.tsx'), /stacked && styles\.stacked/);
 });
