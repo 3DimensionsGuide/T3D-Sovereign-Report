@@ -8,7 +8,7 @@
 export interface Rgb { r: number; g: number; b: number }
 
 /** The graphite card colour, as numbers. */
-export const GLASS_BASE: Rgb = { r: 23, g: 22, b: 26 };
+export const GLASS_BASE: Rgb = { r: 27, g: 26, b: 31 };
 
 /** How solid the fill is. Low enough that the sky shows, high enough to keep text AAA. */
 export const GLASS_ALPHA = 0.86;

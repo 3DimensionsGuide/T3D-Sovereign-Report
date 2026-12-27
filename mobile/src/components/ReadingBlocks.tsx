@@ -128,7 +128,7 @@ export function ReadingContents() {
   if (entries.length < 3) return null;
   return (
     <View style={styles.contents}>
-      <Text style={[styles.contentsLabel, { color: LENS_TEXT[lens] }]}>In this reading</Text>
+      <Text style={styles.contentsLabel}>In this reading</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.contentsStrip} contentContainerStyle={styles.contentsRow}>
         {entries.map((e) => (
           <Pressable
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   eyebrow: { ...labelStyle },
   contents: { gap: 6 },
-  contentsLabel: { fontFamily: fonts.bodyBold, fontSize: 13 },
+  contentsLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
   // Runs to both edges of the screen, so a chip slides off the page instead of being cut at the margin.
   contentsStrip: { marginHorizontal: -space.lg },
   contentsRow: { gap: 8, paddingHorizontal: space.lg },
@@ -435,21 +435,21 @@ const styles = StyleSheet.create({
     // From the very top of the phone, so the clock sits on the same colour as the bar.
     position: 'absolute', top: 0, left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md,
-    backgroundColor: T.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
+    backgroundColor: T.surface,
   },
   pinnedVisual: { minWidth: 40, height: 48, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   pinnedStrip: { flex: 1, alignSelf: 'stretch', justifyContent: 'center' },
   // The first chip starts clear of the fade at this end.
   pinnedRow: { gap: space.sm, paddingLeft: 20, paddingRight: space.lg, alignItems: 'center' },
   pinnedChip: { minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 24, backgroundColor: T.raised },
-  pinnedChipOn: { backgroundColor: colors.gold },
+  pinnedChipOn: { backgroundColor: colors.picked },
   pinnedChipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
-  pinnedChipTextOn: { color: colors.obsidian },
+  pinnedChipTextOn: { fontFamily: fonts.bodyBold },
   /** The key sentence of a long passage, set apart in the guidance voice. */
   lead: { fontFamily: fonts.displayItalic, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 26, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   readMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  readMoreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
+  readMoreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   center: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger, textAlign: 'center' },
   sectionHead: { gap: 6, marginTop: space.lg },
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   blockLabel: { ...labelStyle },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
   bulletRow: { flexDirection: 'row', gap: 8 },
-  bulletDot: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.gold },
+  bulletDot: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchmentMuted },
   bulletText: { flex: 1 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {

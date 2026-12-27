@@ -84,7 +84,7 @@ export function BackupCard() {
   }
 
   return (
-    <AccentView style={[styles.card, { borderLeftColor: colors.gold }]}>
+    <AccentView style={[styles.card, { borderLeftColor: colors.parchmentMuted }]}>
       <Text accessibilityRole="header" style={styles.title}>Back up your data</Text>
       <Text style={styles.body}>
         Your check-ins, decisions and My Tribe live only on this phone. Make a backup to keep them if you change phones. It is a
@@ -115,7 +115,7 @@ export function BackupCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.charcoal, borderRadius: 22, borderWidth: 1, borderColor: colors.goldEdge, padding: space.lg, gap: space.md },
+  card: { backgroundColor: colors.surface, borderRadius: 22, padding: space.lg, gap: space.md },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },

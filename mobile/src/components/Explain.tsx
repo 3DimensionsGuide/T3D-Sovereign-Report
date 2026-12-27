@@ -23,7 +23,7 @@ export const GROUP_ACCENT: Record<GlossaryGroup, string> = {
   'Human Design': colors.vehicle,
   Astrology: colors.stoplight,
   Numerology: colors.road,
-  Timing: colors.gold,
+  Timing: colors.parchment,
 };
 
 const GROUP_GLYPH: Record<GlossaryGroup, string> = {
@@ -103,7 +103,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
   }, [currentId, leadId, premium]);
 
   const value = useMemo(() => ({ open }), [open]);
-  const accent = entry ? GROUP_ACCENT[entry.group] : colors.gold;
+  const accent = entry ? GROUP_ACCENT[entry.group] : colors.parchment;
 
   return (
     <ExplainContext.Provider value={value}>
@@ -296,9 +296,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: colors.goldEdge,
     paddingTop: space.sm,
   },
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
@@ -316,8 +313,6 @@ const styles = StyleSheet.create({
   picture: {
     borderRadius: radius.md,
     backgroundColor: colors.obsidian,
-    borderWidth: 1,
-    borderColor: colors.hairline,
     padding: space.sm,
   },
   yours: {
@@ -329,9 +324,9 @@ const styles = StyleSheet.create({
   },
   locked: {
     flexDirection: 'row', alignItems: 'center', gap: 10, padding: space.md, borderRadius: radius.md,
-    borderWidth: 1, borderColor: colors.gold, borderStyle: 'dashed',
+    backgroundColor: colors.quiet,
   },
-  lockedText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.gold },
+  lockedText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
   yoursLabel: { ...labelStyle, color: colors.parchmentMuted },
   related: { gap: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -341,8 +336,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: radius.sm,
     backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: colors.line,
   },
   chipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   browse: {
@@ -350,15 +343,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
     marginTop: space.sm,
+    backgroundColor: colors.quiet,
   },
   browseText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchment },
   term: {
     textDecorationLine: 'underline',
     textDecorationStyle: 'dotted',
-    textDecorationColor: colors.gold,
+    textDecorationColor: colors.parchment,
   },
   pressed: { opacity: 0.7 },
 });

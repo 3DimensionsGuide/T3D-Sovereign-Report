@@ -111,9 +111,8 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
   }
 
   const step = steps[stepIndex];
-  const accent = LENS_COLOR[step.key];
   return (
-    <View style={[styles.card, { borderColor: accent }]}>
+    <View style={styles.card}>
       <CheckLamps steps={steps} answers={answers} current={stepIndex} />
       <Text style={styles.progress}>{`Check ${stepIndex + 1} of ${steps.length}`}</Text>
       <LensLabel lens={step.key}>{step.system}</LensLabel>
@@ -146,7 +145,7 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
                 select();
                 setAnswers((a) => ({ ...a, [step.key]: c.id }));
               }}
-              style={[styles.choice, selected && { borderColor: colors.gold, backgroundColor: T.raised }]}
+              style={[styles.choice, selected && { backgroundColor: colors.picked }]}
             >
               <Text style={styles.choiceMark}>{selected ? '●' : '○'}</Text>
               <Text style={styles.choiceText}>{c.label}</Text>
@@ -171,7 +170,7 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 14 },
+  card: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 14 },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   progress: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
@@ -182,8 +181,8 @@ const styles = StyleSheet.create({
   hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted, textAlign: 'center', marginTop: -6 },
   signal: { fontFamily: fonts.body, fontSize: 15, lineHeight: 24, color: colors.parchmentMuted },
   choices: { gap: 8 },
-  choice: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, borderColor: T.edge },
-  choiceMark: { fontSize: 17, color: colors.gold },
+  choice: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.md, backgroundColor: T.raised },
+  choiceMark: { fontSize: 17, color: colors.parchment },
   choiceLamp: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   choiceLampText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
   choiceText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },

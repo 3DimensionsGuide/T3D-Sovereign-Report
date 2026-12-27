@@ -1,14 +1,15 @@
 import type { MutableRefObject, ReactNode, RefObject } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useSegments } from 'expo-router';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glow } from '@/components/Glow';
 import { RoomArtLayer, SkySun } from '@/components/RoomArt';
 import { ParallaxLayer } from '@/components/ParallaxLayer';
 import { TopFade } from '@/components/TopFade';
 import { useReduceMotion } from '@/lib/motion';
 import { PARALLAX } from '@/lib/parallax';
+import { tabBarRoom } from '@/lib/tabBar';
 import { useSkyLook } from '@/lib/useSkyLook';
 import { ROOMS, type RoomName } from '@/theme/rooms';
 import { colors, space, themes } from '@/theme/tokens';
@@ -50,8 +51,9 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
   const focused = useIsFocused();
   const scrollY = useSharedValue(0);
   const reduce = useReduceMotion();
-  // On a tab, the tab bar already covers the space around the home indicator. Adding it again here cut the page
-  // off early and left a dead black strip above the bar.
+  // On a tab the page runs to the very bottom of the phone, behind the floating tab bar, and leaves room at its
+  // end so the last button can be scrolled above the bar.
+  const insetBottom = useSafeAreaInsets().bottom;
   const inTabs = (useSegments() as string[])[0] === '(tabs)';
   const heroMove = useAnimatedStyle(() => {
     const y = scrollY.value;
@@ -91,13 +93,13 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
             if (scrollOffset) scrollOffset.current = y;
             onScrollY?.(y);
           }}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, inTabs && { paddingBottom: tabBarRoom(insetBottom, Platform.OS === 'ios') }]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           showsVerticalScrollIndicator={false}
           refreshControl={
             onRefresh ? (
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.gold} />
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.parchment} />
             ) : undefined
           }
         >

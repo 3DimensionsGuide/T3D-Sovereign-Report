@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   zoomBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: TOUCH },
   zoomTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   close: { minHeight: TOUCH, minWidth: TOUCH, alignItems: 'flex-end', justifyContent: 'center' },
-  closeText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.gold },
+  closeText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   zoomScroll: { flex: 1 },
   zoomContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   zoomHint: { ...labelStyle, color: colors.parchmentMuted, textAlign: 'center', paddingVertical: space.md },

@@ -38,8 +38,6 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center', gap: space.md,
     paddingVertical: 6, paddingHorizontal: space.md, minHeight: TOUCH,
-    // Full width with only a bottom line: rounded corners and side borders ran off the screen edges.
-    borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
     backgroundColor: T.surface,
   },
   // The text column is as tall as the Jump button, so the bar keeps one height whether or not the button shows.
@@ -48,7 +46,8 @@ const styles = StyleSheet.create({
   detail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   jump: {
     minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.md,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.gold,
+    borderRadius: radius.md,
+    backgroundColor: colors.picked,
   },
-  jumpText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
+  jumpText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
 });

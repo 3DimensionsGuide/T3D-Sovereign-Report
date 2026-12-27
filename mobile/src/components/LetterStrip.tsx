@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', top: 0, bottom: 0, right: 2, flexDirection: 'row', alignItems: 'center' },
   strip: { width: 30, paddingVertical: STRIP_PAD, borderRadius: radius.md, backgroundColor: 'rgba(18,18,20,0.72)' },
   item: { height: ITEM, alignItems: 'center', justifyContent: 'center' },
-  letter: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold },
+  letter: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchment },
   letterOn: { color: colors.parchment },
   bubble: {
     width: 64,
@@ -94,8 +94,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.gold,
   },
-  bubbleText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 34, color: colors.gold },
+  bubbleText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 34, color: colors.parchment },
 });

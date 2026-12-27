@@ -40,7 +40,7 @@ export function Glass({ children, hero = false, raised = false, style }: GlassPr
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    borderRadius: radius.lg,
     padding: space.lg, gap: space.md,
   },
   sheen: {

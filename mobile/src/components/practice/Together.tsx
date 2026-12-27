@@ -110,7 +110,7 @@ function PartnerForm({ member, onDone, onCancel }: { member?: TribeMember; onDon
             accessibilityState={{ selected: i === chosen }}
             accessibilityLabel={`${c.label}, time zone ${c.timezone}`}
             onPress={() => setChosen(i)}
-            style={[styles.placeRow, i === chosen && { borderColor: colors.gold }]}
+            style={[styles.placeRow, i === chosen && { backgroundColor: colors.picked }]}
           >
             <Text style={styles.mark}>{i === chosen ? '◉' : '○'}</Text>
             <View style={{ flex: 1, gap: 2 }}>
@@ -309,11 +309,11 @@ function HousesSection({ h }: { h: HouseOverlays }) {
         <View key={g.title} style={{ gap: space.md }}>
           <Text accessibilityRole="header" style={styles.personTitle}>{g.title}</Text>
           {g.items.map((i) => (
-            <View key={i.line} style={[styles.person, { borderLeftColor: colors.stoplight }]}>
+            <AccentView key={i.line} style={[styles.person, { borderLeftColor: colors.stoplight }]}>
               <Text style={styles.personTitle}>{i.line}</Text>
               <Text style={styles.small}>{i.theme}</Text>
               <Text style={styles.body}>{i.text}</Text>
-            </View>
+            </AccentView>
           ))}
         </View>
       ))}
@@ -363,7 +363,7 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
         </View>
       ) : null}
       {connectionGroups(c).map((g) => (
-        <View key={g.key} style={[styles.person, { borderLeftColor: colors.vehicle }]}>
+        <AccentView key={g.key} style={[styles.person, { borderLeftColor: colors.vehicle }]}>
           <LensLabel lens="vehicle">{`${g.title} · ${g.mark}`}</LensLabel>
           <Text style={styles.small}>{g.what}</Text>
           <Text style={styles.body}>{g.feels}</Text>
@@ -377,7 +377,7 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
             </View>
           ))}
           <Text style={styles.small}>Worth noticing: {g.watch}</Text>
-        </View>
+        </AccentView>
       ))}
       {e ? <CentersSection e={e} /> : <Text style={styles.small}>{c.closing}</Text>}
     </View>
@@ -387,11 +387,11 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
 function NumbersView({ n }: { n: NumberPair | null }) {
   if (!n) return <Unavailable what="the number reading" />;
   const Block = ({ b }: { b: NumberPair['lifePath'] }) => (
-    <View style={[styles.person, { borderLeftColor: colors.road }]}>
+    <AccentView style={[styles.person, { borderLeftColor: colors.road }]}>
       <Text style={styles.personTitle}>{b.title}</Text>
       <Text style={styles.body}>{b.text}</Text>
       {b.bring.map((x) => <Text key={x.who} style={styles.small}>•  {x.text}</Text>)}
-    </View>
+    </AccentView>
   );
   return (
     <View style={{ gap: space.md }}>
@@ -423,13 +423,13 @@ function SkyView({ s, h }: { s: Synastry | null; h: HouseOverlays | null }) {
         </View>
       ) : null}
       {s.items.map((i) => (
-        <View key={i.line} style={[styles.person, { borderLeftColor: colors.stoplight }]}>
+        <AccentView key={i.line} style={[styles.person, { borderLeftColor: colors.stoplight }]}>
           <Text style={styles.personTitle}>{i.line}</Text>
           <Text style={styles.small}>
             {i.aspect[0].toUpperCase() + i.aspect.slice(1)}, {i.orb.toFixed(1)}° from exact · {i.theme}
           </Text>
           <Text style={styles.body}>{i.text}</Text>
-        </View>
+        </AccentView>
       ))}
       <Text style={styles.small}>{s.closing}</Text>
       {h ? <HousesSection h={h} /> : null}
@@ -463,11 +463,11 @@ export function TogetherReading({ data, partnerLabel, relation }: { data: Decide
       {data.note ? <View style={styles.noteBox}><Text style={styles.body}>{data.note}</Text></View> : null}
 
       {data.tempo ? (
-        <View style={[styles.person, { borderLeftColor: colors.vehicle }]}>
+        <AccentView style={[styles.person, { borderLeftColor: colors.vehicle }]}>
           <LensLabel lens="vehicle">{sc("YOUR TEMPO")}</LensLabel>
           <Text style={styles.personTitle}>{data.tempo.title}</Text>
           <Text style={styles.body}>{data.tempo.text}</Text>
-        </View>
+        </AccentView>
       ) : null}
 
       {data.approach ? (
@@ -592,9 +592,9 @@ export function Together() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 12 },
-  person: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, borderLeftWidth: 4, padding: space.lg, gap: 8 },
-  noteBox: { padding: space.md, borderRadius: radius.md, backgroundColor: T.raised, borderWidth: 1, borderColor: colors.gold },
+  card: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 12 },
+  person: { backgroundColor: T.surface, borderRadius: radius.lg, borderLeftWidth: 4, padding: space.lg, gap: 8 },
+  noteBox: { padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   personTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
@@ -603,17 +603,17 @@ const styles = StyleSheet.create({
   error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
   center: { alignItems: 'center', gap: space.sm, paddingVertical: space.xl },
   pickerRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
-  chooseBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: colors.gold, backgroundColor: T.raised },
+  chooseBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: T.raised },
   chooseText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   pickerLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment, flexShrink: 1 },
-  placeRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: T.edge },
-  mark: { fontSize: 20, color: colors.gold },
+  placeRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
+  mark: { fontSize: 20, color: colors.parchment },
   placeLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   rowBox: { gap: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.hairline },
-  pair: { flexDirection: 'row', gap: space.md, backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg },
+  pair: { flexDirection: 'row', gap: space.md, backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg },
   pairCell: { flex: 1, alignItems: 'center', gap: 4 },
   pairName: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   pairType: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted, textAlign: 'center' },
   stepRow: { flexDirection: 'row', gap: 10 },
-  stepNum: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 23, color: colors.gold, width: 16 },
+  stepNum: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted, width: 16 },
 });

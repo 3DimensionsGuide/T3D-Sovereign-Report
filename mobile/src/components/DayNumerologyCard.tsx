@@ -120,13 +120,13 @@ export function DayNumerologyCard({ data }: { data: DayNumerology }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.hairline, borderLeftWidth: 4, borderLeftColor: colors.road,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    borderLeftWidth: 4, borderLeftColor: colors.road,
     padding: space.lg, gap: 14,
   },
   summary: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
   dials: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
-  chevron: { fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 26, color: colors.gold },
+  chevron: { fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 26, color: colors.parchmentMuted },
   cardEyebrow: { ...labelStyle, color: colors.parchmentMuted },
   block: { gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },

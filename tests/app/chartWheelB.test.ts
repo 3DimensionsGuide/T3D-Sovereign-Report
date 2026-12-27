@@ -15,7 +15,7 @@ const explain = read('mobile/src/components/Explain.tsx');
 test('the zodiac and sky options are quiet chips, not gold segmented bars', () => {
   assert.doesNotMatch(panels, /<Segmented /);
   assert.equal((panels.match(/<OptionChips /g) ?? []).length, 2);
-  assert.match(panels, /optionChipOn: \{ borderColor: colors\.gold/);
+  assert.match(panels, /optionChipOn: \{ backgroundColor: colors\.picked \}/);
   assert.match(panels, /label: 'Birth \+ today'/);
 });
 

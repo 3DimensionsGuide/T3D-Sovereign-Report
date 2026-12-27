@@ -41,7 +41,7 @@ import { TransitMiniWheel } from '@/components/TransitMiniWheel';
 import { NumberBadge } from '@/components/NumberBadge';
 import { hasWheelPositions, MAX_WHEEL_CHORDS } from '@/lib/transitWheel';
 import { select } from '@/lib/haptics';
-import { SIGNAL_COLOR, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
+import { TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
 import type { TriadToday } from '@/lib/triadTypes';
 import { TransitSheet } from '@/components/TransitSheet';
 import { PremiumGate } from '@/components/PremiumGate';
@@ -92,7 +92,7 @@ function TransitRow({
       accessibilityRole="button"
       accessibilityLabel={`${number ? `Number ${number}. ` : ''}${phrase}. ${TIMING_LABEL[NATURE_KIND[hit.nature]]}. ${detail}. Opens the full meaning.`}
       onPress={() => onSelect(hit)}
-      style={({ pressed }) => [styles.transitRow, hit.nature === 'friction' && styles.transitFriction, focused && styles.transitFocused, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [styles.transitRow, focused && styles.transitFocused, pressed && { opacity: 0.8 }]}
     >
       <View style={styles.transitHead}>
         {number ? <NumberBadge n={number} nature={hit.nature} /> : null}
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
   stepBtn: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontFamily: fonts.bodyMedium, fontSize: 28, lineHeight: 32, color: colors.parchment },
   pickBtn: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
-  pickText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.gold },
+  pickText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.parchment },
   soloBar: { paddingTop: space.lg },
   pullHint: { textAlign: 'center' },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
@@ -578,8 +578,8 @@ const styles = StyleSheet.create({
   errorBox: { gap: space.md },
   errorText: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.hairline, borderLeftWidth: 4, padding: space.lg, gap: 10,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   cardEyebrow: { ...labelStyle, color: colors.parchmentMuted },
   cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
@@ -591,17 +591,16 @@ const styles = StyleSheet.create({
   nestedTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   transitList: { gap: 10 },
   showAll: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  showAllText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
+  showAllText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   transitRow: {
-    backgroundColor: colors.charcoal, borderRadius: radius.md, borderWidth: 1,
-    borderColor: colors.hairline, padding: space.md, gap: 4,
+    backgroundColor: colors.surface, borderRadius: radius.md,
+    padding: space.md, gap: 4,
   },
-  transitFocused: { borderColor: colors.gold, borderWidth: 2.5 },
-  transitFriction: { borderColor: SIGNAL_COLOR.friction },
+  transitFocused: { backgroundColor: colors.picked },
   transitNatureRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   transitHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   transitPhrase: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   transitDetail: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
-  transitChevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.gold },
+  transitChevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.parchmentMuted },
   transitNature: { ...labelStyle, color: colors.parchment },
 });

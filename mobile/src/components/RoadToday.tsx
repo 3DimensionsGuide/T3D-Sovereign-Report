@@ -58,8 +58,8 @@ export function RoadToday({ day, dayLabel }: { day: RoadDay; dayLabel?: string |
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: {
-    backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: T.edge, borderLeftWidth: 4, borderLeftColor: colors.road,
+    backgroundColor: T.surface, borderRadius: radius.lg,
+    borderLeftWidth: 4, borderLeftColor: colors.road,
     padding: space.lg, gap: 12,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },

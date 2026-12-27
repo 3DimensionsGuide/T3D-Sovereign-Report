@@ -20,7 +20,7 @@ function SegmentLabel({ text, selected }: { text: string; selected: boolean }) {
   useEffect(() => {
     on.value = isReduceMotion() ? (selected ? 1 : 0) : withTiming(selected ? 1 : 0, { duration: DURATION.open, easing: EASE });
   }, [selected, on]);
-  const animated = useAnimatedStyle(() => ({ color: interpolateColor(on.value, [0, 1], [colors.parchmentMuted, colors.obsidian]) }));
+  const animated = useAnimatedStyle(() => ({ color: interpolateColor(on.value, [0, 1], [colors.parchmentMuted, colors.parchment]) }));
   return (
     <Animated.Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15} style={[styles.label, selected && styles.labelSelected, animated]}>
       {text}
@@ -30,7 +30,7 @@ function SegmentLabel({ text, selected }: { text: string; selected: boolean }) {
 
 /**
  * A row of mutually exclusive choices (like iOS segmented control), 52pt tall.
- * The gold highlight slides from the old choice to the new one, so the eye follows the change.
+ * The soft white highlight slides from the old choice to the new one, so the eye follows the change.
  */
 export function Segmented<T extends string>({
   options,
@@ -107,13 +107,13 @@ export function Segmented<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  // The border sits on this outer frame so the highlight and the items share one coordinate space.
+  // The fill sits on this outer frame so the highlight and the items share one coordinate space.
   frame: {
     borderRadius: TOUCH / 2 + 2,
     backgroundColor: colors.charcoal,
   },
   row: { flexDirection: 'row', gap: 6, padding: 4 },
-  pill: { position: 'absolute', top: 4, bottom: 4, left: 0, borderRadius: TOUCH / 2 - 2, backgroundColor: colors.gold },
+  pill: { position: 'absolute', top: 4, bottom: 4, left: 0, borderRadius: TOUCH / 2 - 2, backgroundColor: colors.picked },
   item: {
     flex: 1,
     minWidth: 0,
@@ -130,5 +130,5 @@ const styles = StyleSheet.create({
   inner: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
   pressed: { backgroundColor: colors.surface },
   label: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
-  labelSelected: { fontFamily: fonts.bodyBold, color: colors.obsidian },
+  labelSelected: { fontFamily: fonts.bodyBold, color: colors.parchment },
 });

@@ -16,7 +16,7 @@ const BEHIND: Record<string, Rgb> = {
 test('the glass is see-through but mostly solid', () => {
   assert.ok(GLASS_ALPHA < 1 && GLASS_ALPHA >= 0.8);
   assert.ok(GLASS_RAISED_ALPHA > GLASS_ALPHA && GLASS_RAISED_ALPHA < 1);
-  assert.equal(glassFill(), 'rgba(23,22,26,0.86)');
+  assert.equal(glassFill(), 'rgba(27,26,31,0.86)');
 });
 
 for (const [name, behind] of Object.entries(BEHIND)) {

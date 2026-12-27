@@ -67,8 +67,8 @@ export function Fold({ id, lens, title, hint, children }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
-    backgroundColor: colors.charcoal, paddingHorizontal: space.lg, paddingVertical: space.sm,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface, paddingHorizontal: space.lg, paddingVertical: space.sm,
   },
   // Open: no outer box, so the cards inside keep their full width and are not boxed twice.
   openWrap: { gap: space.sm },

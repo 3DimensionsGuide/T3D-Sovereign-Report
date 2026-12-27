@@ -68,7 +68,7 @@ export default function YearAheadScreen() {
               <Text style={guidance}>
                 Your year runs from {dayLabel(y.startsOn)} to {dayLabel(y.endsOn)}. You are {y.age}.
               </Text>
-              <AccentView style={[styles.card, styles.heroCard, { borderLeftColor: colors.gold }]}>
+              <AccentView style={[styles.card, styles.heroCard, { borderLeftColor: colors.parchmentMuted }]}>
                 <Text style={styles.cardEyebrow}>The short version</Text>
                 <Text style={styles.body}>{y.summary}</Text>
               </AccentView>
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   lede: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   heroCard: { ...heroCard },

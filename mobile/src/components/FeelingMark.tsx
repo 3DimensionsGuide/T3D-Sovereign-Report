@@ -6,7 +6,7 @@ import { colors } from '@/theme/tokens';
  * The shape for a day's check-in, drawn rather than typed so all three are the same size: an empty ring for
  * Clear, a half-filled ring for Mixed and a full disc for Heavy. Decorative: the word is always next to it.
  */
-export function FeelingMark({ feeling, size = 22, color = colors.gold }: { feeling: Feeling; size?: number; color?: string }) {
+export function FeelingMark({ feeling, size = 22, color = colors.parchment }: { feeling: Feeling; size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {feeling === 'heavy' ? (

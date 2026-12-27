@@ -9,7 +9,9 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 export function BarFade({ color, height = 14 }: { color: string; height?: number }) {
   const id = `barfade${useId().replace(/\W/g, '')}`;
   return (
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.fade, { height }]}>
+    // Hung from the bar's bottom edge. `top: '100%'` looked the same in a browser, but an iPhone measures that
+    // percentage without the bar's own top padding, so the fade landed on the chips as a dark smudge.
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.fade, { height, bottom: -height }]}>
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
@@ -24,7 +26,7 @@ export function BarFade({ color, height = 14 }: { color: string; height?: number
 }
 
 const styles = StyleSheet.create({
-  fade: { position: 'absolute', top: '100%', left: 0, right: 0 },
+  fade: { position: 'absolute', left: 0, right: 0 },
 });
 
 /**

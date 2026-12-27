@@ -50,12 +50,12 @@ export function MeetTriadCard() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: glassFill(), borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: glassFill(), borderRadius: radius.lg,
     padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64,
   },
   shapes: { flexDirection: 'row', gap: 4 },
   text: { flex: 1, gap: 2 },
-  title: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold },
+  title: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   line: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchment },
-  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.gold },
+  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.parchmentMuted },
 });

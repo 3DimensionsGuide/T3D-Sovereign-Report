@@ -97,17 +97,15 @@ export function TriadCard({ accent, glyph, metaphor, system, rows, moreRows, mor
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.charcoal,
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.hairline,
     borderLeftWidth: 4,
     padding: space.lg,
     gap: space.md,
   },
   flex: { flex: 1 },
   link: { minHeight: 48, justifyContent: 'center' },
-  linkText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
+  linkText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   glyph: { fontSize: 24 },
   metaphor: { ...labelStyle, color: colors.parchmentMuted },

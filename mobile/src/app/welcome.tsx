@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger, marginTop: space.sm },
   results: { gap: space.md, marginTop: space.md },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   cardEyebrow: { ...labelStyle },

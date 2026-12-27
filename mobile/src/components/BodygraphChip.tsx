@@ -121,7 +121,7 @@ export function BodygraphChip({ today }: { today?: TodayResult | null }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.charcoal, borderRadius: 22, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: 22,
     padding: space.lg, gap: space.md, minHeight: 48,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
@@ -137,5 +137,5 @@ const styles = StyleSheet.create({
   sunSwatch: { backgroundColor: colors.gold },
   moonSwatch: { borderWidth: 2, borderColor: colors.parchment },
   definedSwatch: { backgroundColor: colors.vehicle, borderRadius: 2 },
-  open: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold, minHeight: 20 },
+  open: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment, minHeight: 20 },
 });

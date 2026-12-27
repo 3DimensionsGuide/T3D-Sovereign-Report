@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   sign: { fontFamily: fonts.body, fontSize: 17, color: colors.parchment },
   signRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.parchment },
   summary: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: colors.parchment, opacity: 0.85, marginTop: 4 },
   track: { flex: 1, height: 10, borderRadius: 5, backgroundColor: T.raised, overflow: 'hidden' },
   fill: { height: 10, backgroundColor: colors.stoplight },

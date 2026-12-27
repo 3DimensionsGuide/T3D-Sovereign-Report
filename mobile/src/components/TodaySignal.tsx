@@ -82,7 +82,7 @@ export function TodaySignal({ today, triad, isToday }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
     padding: space.lg, gap: space.md,
   },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },

@@ -43,7 +43,7 @@ const SECTIONS: Section[] = [
   },
   {
     glyph: '●',
-    accent: colors.gold,
+    accent: colors.parchmentMuted,
     title: 'Where your information lives',
     paragraphs: [
       'On our server: your name, email, birth date, time and place, and your calculated chart, so your readings load each time.',
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 20 },

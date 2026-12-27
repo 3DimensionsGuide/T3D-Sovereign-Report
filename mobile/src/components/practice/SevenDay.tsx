@@ -93,7 +93,7 @@ function Today({ data, date, day }: { data: PracticeData; date: string; day: num
         const index = i as 0 | 1 | 2;
         const done = entry?.done[index] ?? false;
         return (
-          <View key={c.when} style={[styles.checkin, done && { borderColor: colors.gold }]}>
+          <View key={c.when} style={[styles.checkin, done && { backgroundColor: T.raised }]}>
             <Text style={styles.when}>{`${c.when} check-in`}</Text>
             <Text style={styles.body}>{c.question}</Text>
             <Field
@@ -208,7 +208,7 @@ export function SevenDay({ data }: { data: PracticeData }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 14 },
+  card: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 14 },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
@@ -219,12 +219,12 @@ const styles = StyleSheet.create({
   moveText: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.parchment },
   strip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pathLine: { position: 'absolute', left: 20, right: 20, top: 19, height: 2, backgroundColor: colors.hairline },
-  dot: { width: 40, height: 40, borderRadius: 20, backgroundColor: T.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: T.edge },
-  dotDone: { backgroundColor: colors.gold, borderColor: colors.gold },
-  dotToday: { borderColor: colors.gold, borderWidth: 2 },
+  dot: { width: 40, height: 40, borderRadius: 20, backgroundColor: T.surface, alignItems: 'center', justifyContent: 'center' },
+  dotDone: { backgroundColor: colors.parchment },
+  dotToday: { borderColor: colors.parchment, borderWidth: 2 },
   dotText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
-  checkin: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 12 },
-  complete: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: space.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.gold, backgroundColor: T.raised },
+  checkin: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 12 },
+  complete: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: space.lg, borderRadius: radius.lg, backgroundColor: T.raised },
   completeTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
-  when: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold },
+  when: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
 });

@@ -51,8 +51,8 @@ export function SkeletonCards({ count = 3, label }: { count?: number; label: str
 const styles = StyleSheet.create({
   wrap: { gap: space.md },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.hairline, padding: space.lg, gap: 12,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    padding: space.lg, gap: 12,
   },
   bar: { borderRadius: 6, backgroundColor: colors.hairline },
   caption: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, textAlign: 'center', marginTop: 2 },

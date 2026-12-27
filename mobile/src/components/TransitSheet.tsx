@@ -85,7 +85,7 @@ export function TransitSheet({ hit, onClose }: { hit: DailyTransitHit | null; on
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.barButton}>
               <Text style={styles.barButtonText}>Close ✕</Text>
             </Pressable>
-            {scrolled ? <BarFade color={colors.charcoal} height={20} /> : null}
+            {scrolled ? <BarFade color={colors.surface} height={20} /> : null}
           </View>
           <ScrollView
             contentContainerStyle={styles.content}
@@ -155,12 +155,9 @@ const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: {
     maxHeight: '88%',
-    backgroundColor: colors.charcoal,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: colors.hairline,
     paddingTop: space.sm,
   },
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
@@ -184,7 +181,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderLeftWidth: 4,
     borderLeftColor: colors.vehicle,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceRaised,
   },
   meetLabel: { ...labelStyle, color: LENS_TEXT.vehicle },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -193,9 +190,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
+    backgroundColor: colors.surfaceRaised,
   },
   chipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
 });

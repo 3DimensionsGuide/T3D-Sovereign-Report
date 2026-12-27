@@ -27,7 +27,7 @@ export function ResultLamp({ state, title, text, extra }: { state: LampState; ti
     };
   }, [fade]);
   return (
-    <Animated.View style={[styles.card, { opacity: fade, borderColor: COLOR[state] }]} accessibilityLiveRegion="polite">
+    <Animated.View style={[styles.card, { opacity: fade }]} accessibilityLiveRegion="polite">
       <View style={styles.top}>
         <Housing state={state} />
         <View style={styles.words}>
@@ -42,7 +42,7 @@ export function ResultLamp({ state, title, text, extra }: { state: LampState; ti
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 10, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised, borderWidth: 1 },
+  card: { gap: 10, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   words: { flex: 1, gap: 2 },
   word: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 40, lineHeight: 46 },

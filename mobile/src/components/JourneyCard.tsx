@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   card: { paddingVertical: space.sm, paddingHorizontal: space.lg, gap: space.xs },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   top: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
-  gold: { fontFamily: fonts.bodyBold, color: colors.gold },
+  gold: { fontFamily: fonts.bodyBold, color: colors.parchment },
   close: { width: 52, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
   closeText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchmentMuted },
   hint: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
@@ -116,8 +116,8 @@ const styles = StyleSheet.create({
   pills: { flexDirection: 'row', gap: space.sm },
   pillHit: { flex: 1, height: 48, justifyContent: 'center' },
   pill: { height: 26, borderRadius: 13, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  // Lit: gold with a tick, for every day up to the one you are on. Dim: an outline with the number, for the days ahead.
-  pillLit: { backgroundColor: colors.gold, borderColor: colors.gold },
+  // Lit: soft white with a tick, for every day up to the one you are on. Dim: an outline with the number, for the days ahead.
+  pillLit: { backgroundColor: colors.picked, borderColor: 'transparent' },
   pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
-  pillTextLit: { color: colors.obsidian },
+  pillTextLit: { color: colors.parchment },
 });

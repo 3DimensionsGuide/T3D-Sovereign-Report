@@ -88,8 +88,8 @@ export function SkyTodayCard({ today, onSelectTransit }: { today: TodayResult; o
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: 22, borderWidth: 1,
-    borderColor: colors.hairline, borderLeftWidth: 4, padding: space.lg, gap: 10,
+    backgroundColor: colors.surface, borderRadius: 22,
+    borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   moonHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },

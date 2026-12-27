@@ -269,7 +269,7 @@ export default function MeetYourTriad() {
       {STOPS.map((stop, i) => {
         const status = statuses[i]!;
         const open = openDay === stop.day;
-        const accent = stop.lens === 'triad' ? colors.gold : stop.lens === 'vehicle' ? colors.vehicle : stop.lens === 'road' ? colors.road : colors.stoplight;
+        const accent = stop.lens === 'triad' ? colors.parchment : stop.lens === 'vehicle' ? colors.vehicle : stop.lens === 'road' ? colors.road : colors.stoplight;
         return (
           <FadeIn key={stop.day} delay={40 * i}>
             <View ref={(node) => { cardRefs.current[stop.day] = node; }} collapsable={false}>
@@ -287,7 +287,7 @@ export default function MeetYourTriad() {
               >
                 <LensGlyph lens={stop.lens} />
                 <View style={styles.flex}>
-                  <Text style={[styles.dayLabel, { color: stop.lens === 'triad' ? colors.gold : LENS_TEXT[stop.lens] }]}>
+                  <Text style={[styles.dayLabel, { color: stop.lens === 'triad' ? colors.parchment : LENS_TEXT[stop.lens] }]}>
                     Day {stop.day}{stop.day === now ? ' · today' : ''}
                   </Text>
                   <Text style={styles.stopTitle}>{stop.title}</Text>
@@ -325,15 +325,15 @@ export default function MeetYourTriad() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   back: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.3, color: colors.gold },
+  backText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.3, color: colors.parchment },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment, marginTop: 4 },
   sub: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted, marginTop: 6 },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
     padding: space.lg, gap: space.md,
   },
-  cardNow: { borderColor: colors.gold },
+  cardNow: { backgroundColor: colors.surfaceRaised },
   cardLocked: { opacity: 0.92 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
   glyph: { width: 30, alignItems: 'center' },
@@ -346,14 +346,14 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchment },
   strong: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 26, color: colors.parchment },
   tryBox: { gap: 4, borderTopWidth: 1, borderTopColor: colors.hairline, paddingTop: space.md },
-  tryLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
+  tryLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   preview: { opacity: 0.45 },
   premiumNote: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  premiumText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.gold },
+  premiumText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
   checks: { gap: space.sm },
   check: { gap: 4, borderLeftWidth: 2, borderLeftColor: colors.hairline, paddingLeft: space.md },
   checkHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  checkStep: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold, width: 14 },
+  checkStep: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted, width: 14 },
   checkLens: { ...labelStyle },
   checkWord: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 'auto' },
   checkWordText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },

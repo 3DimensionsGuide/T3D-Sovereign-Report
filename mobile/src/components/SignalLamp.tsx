@@ -179,7 +179,6 @@ export function SignalLamp({ signal, isToday, frame, details, footer }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    borderColor: colors.hairline,
     padding: space.lg, gap: space.md,
   },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
@@ -203,7 +202,7 @@ const styles = StyleSheet.create({
   lensName: { ...labelStyle },
   rowWord: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 'auto' },
   rowWordText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
-  chevron: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 22, color: colors.gold, marginLeft: 2 },
+  chevron: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 22, color: colors.parchmentMuted, marginLeft: 2 },
   rowText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   frame: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 26, color: colors.parchment },
   rowOpen: { paddingBottom: space.sm },

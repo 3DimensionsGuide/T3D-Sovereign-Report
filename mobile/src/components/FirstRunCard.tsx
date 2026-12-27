@@ -33,7 +33,6 @@ export function FirstRunCard() {
 
 const styles = StyleSheet.create({
   card: {
-    borderColor: colors.goldEdge,
     padding: space.lg, gap: space.md,
   },
   lead: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },

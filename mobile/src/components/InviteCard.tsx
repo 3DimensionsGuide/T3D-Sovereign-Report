@@ -62,8 +62,8 @@ export function InviteCard({ secondary = false }: { secondary?: boolean } = {}) 
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.goldEdge, padding: space.lg, gap: space.md,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    padding: space.lg, gap: space.md,
   },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },

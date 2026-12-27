@@ -38,7 +38,7 @@ export function LoadingState({ label }: { label: string }) {
 const styles = StyleSheet.create({
   errorBox: {
     gap: space.md, padding: space.lg, borderRadius: radius.md,
-    borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.charcoal,
+    backgroundColor: colors.surface,
   },
   errorText: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.danger },
   loading: { alignItems: 'center', gap: space.sm, paddingVertical: space.lg },

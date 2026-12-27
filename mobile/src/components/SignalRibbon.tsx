@@ -126,19 +126,18 @@ const styles = StyleSheet.create({
   ribbon: { gap: 6, paddingVertical: space.sm, paddingRight: space.md },
   cell: {
     width: CELL_W, minHeight: 88, alignItems: 'center', justifyContent: 'center', gap: 3,
-    borderRadius: radius.md, borderWidth: 1, borderColor: T.edge, backgroundColor: T.surface,
+    borderRadius: radius.md, backgroundColor: T.surface,
   },
-  cellOn: { borderColor: colors.gold, backgroundColor: T.wash },
+  cellOn: { borderColor: colors.parchment, backgroundColor: T.wash },
   weekday: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.parchmentMuted },
   /** "Today" did not fit a 48-point cell, so today keeps its weekday letter and takes the gold instead. */
-  weekdayToday: { fontFamily: fonts.bodyBold, color: colors.gold },
+  weekdayToday: { fontFamily: fonts.bodyBold, color: colors.parchment },
   dayNum: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.parchment, ...tabular },
   markerSlot: { height: 18, alignItems: 'center', justifyContent: 'center' },
   quiet: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.hairline },
   pd: { fontFamily: fonts.body, fontSize: 12, color: colors.parchmentMuted, ...tabular },
   detail: {
     gap: 8, padding: space.md, borderRadius: radius.md, backgroundColor: T.surface,
-    borderWidth: 1, borderColor: T.edge,
   },
   detailTitle: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   eventLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },

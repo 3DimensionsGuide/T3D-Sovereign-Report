@@ -99,7 +99,7 @@ export function PlanetSheet({
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.barButton}>
               <Text style={styles.barButtonText}>Close ✕</Text>
             </Pressable>
-            {scrolled && mark ? <BarFade color={colors.charcoal} height={20} /> : null}
+            {scrolled && mark ? <BarFade color={colors.surface} height={20} /> : null}
           </View>
           {mark ? (
             <ScrollView
@@ -214,8 +214,8 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: {
-    maxHeight: '88%', backgroundColor: colors.charcoal, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,
-    borderWidth: 1, borderBottomWidth: 0, borderColor: colors.hairline, paddingTop: space.sm,
+    maxHeight: '88%', backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,
+    paddingTop: space.sm,
   },
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.md, zIndex: 1 },
@@ -229,16 +229,15 @@ const styles = StyleSheet.create({
   label: { ...labelStyle, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
   strong: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 26, color: colors.parchment },
-  link: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold },
+  link: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   linkRow: { minHeight: TOUCH, justifyContent: 'center' },
   contact: {
-    minHeight: 56, gap: 4, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface,
-    borderWidth: 1, borderColor: colors.hairline,
+    minHeight: 56, gap: 4, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised,
   },
   contactText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   nature: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   contactHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.gold },
+  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.parchmentMuted },
   flex: { flex: 1 },
   birth: { gap: 6, marginTop: space.sm },
 });

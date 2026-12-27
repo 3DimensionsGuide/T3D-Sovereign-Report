@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   list: { gap: 2 },
   hint: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted, textAlign: 'center' },
   rowBtn: { minHeight: 48, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  chev: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.gold },
+  chev: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.parchmentMuted },
   row: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   glyph: { fontFamily: fonts.bodyBold, color: colors.parchment },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },

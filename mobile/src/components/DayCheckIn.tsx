@@ -40,7 +40,7 @@ export function DayCheckIn({ date, ctx }: { date: string; ctx: DayContext }) {
               onPress={() => choose(f)}
               style={({ pressed }) => [styles.choice, on && styles.choiceOn, pressed && { opacity: 0.8 }]}
             >
-              <FeelingMark feeling={f} color={on ? colors.obsidian : colors.gold} />
+              <FeelingMark feeling={f} color={colors.parchment} />
               <Text style={[styles.word, on && styles.onText]}>{FEELING_WORD[f]}</Text>
             </Pressable>
           );
@@ -62,19 +62,18 @@ export function DayCheckIn({ date, ctx }: { date: string; ctx: DayContext }) {
 
 const styles = StyleSheet.create({
   card: {
-    borderColor: colors.hairline,
     padding: space.lg, gap: space.sm,
   },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   row: { flexDirection: 'row', gap: 8, marginTop: 4 },
   choice: {
-    flex: 1, minHeight: 64, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.hairline,
-    alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.obsidian,
+    flex: 1, minHeight: 64, borderRadius: radius.md,
+    alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.quiet,
   },
-  choiceOn: { backgroundColor: colors.gold, borderColor: colors.gold },
+  choiceOn: { backgroundColor: colors.picked },
   word: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
-  onText: { color: colors.obsidian },
+  onText: { fontFamily: fonts.bodyBold },
   link: { minHeight: TOUCH, justifyContent: 'center' },
-  linkText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
+  linkText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
 });

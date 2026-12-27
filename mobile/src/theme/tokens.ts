@@ -21,13 +21,20 @@ export const colors = {
   /** Smoked bronze: the soft warm glow behind each screen (was royal purple). */
   purple: '#2A2315',
   /** Graphite: same as `surface`, kept so older references keep working (was amethyst). */
-  amethyst: '#17161A',
+  amethyst: '#1B1A1F',
 
   /** Smoked graphite: the luxury surface for cards, tabs and sheets. Neutral, so gold and the Triad colors carry the color. */
-  surface: '#17161A',
+  surface: '#1B1A1F',
   /** One step lighter, for a card sitting on a card. */
-  surfaceRaised: '#232127',
-  /** A faint gold wash for the selected state of a tab or chip. */
+  surfaceRaised: '#28262D',
+  /**
+   * The chosen tab, chip, day or answer: a soft white fill with bold ivory text. Gold is kept for the one main
+   * button on a screen, so a choice never competes with it.
+   */
+  picked: 'rgba(245,245,243,0.18)',
+  /** The fill of a quiet button, or a row you can choose, on a card. */
+  quiet: 'rgba(245,245,243,0.08)',
+  /** A faint gold wash. */
   goldWash: 'rgba(212,175,55,0.12)',
   /** A clearly visible neutral outline for chips and buttons on a dark surface. */
   line: 'rgba(245,245,243,0.22)',
@@ -125,21 +132,20 @@ export const radius = { sm: 8, md: 14, lg: 22 } as const;
 export const TOUCH = 52;
 
 /**
- * The raised look for the one or two hero cards on a screen: a faint light edge along the top
- * and a soft gold glow underneath. Ordinary cards stay flat so the hero cards stand out.
+ * The raised look for something that floats over the page: a soft dark shadow, no outline and no glow.
+ * Ordinary cards stay flat.
  */
 export const heroCard = {
-  borderTopColor: 'rgba(245,245,243,0.42)',
-  shadowColor: '#D4AF37',
-  shadowOpacity: 0.32,
-  shadowRadius: 32,
+  shadowColor: '#000000',
+  shadowOpacity: 0.5,
+  shadowRadius: 28,
   shadowOffset: { width: 0, height: 10 },
 } as const;
 
 /**
  * One card, table and tab palette per tab, so each room feels like its own place.
- * Every palette is a near-black tinted toward one hue, with a fine edge in that hue.
- * Selected states keep the brand gold on every tab.
+ * Every palette is a near-black tinted toward one hue. Cards have no outline, so each surface is light enough to
+ * stand off the obsidian page by itself. Selected states are the same soft white on every tab.
  *  Today     : graphite and gold (the original luxury look)
  *  Timeline  : evergreen. Green reads as growth and progress, the road ahead.
  *  Readings  : deep midnight blue, bluer than My Chart so the two neighbours read apart. Deep blue reads as study, depth and trust.
@@ -152,7 +158,7 @@ export interface RoomTheme {
   surface: string;
   /** A card on a card, and unselected chips. */
   raised: string;
-  /** Outline of a card. */
+  /** Hairline between rows on the open page. Cards themselves have no outline. */
   edge: string;
   /** Outline of a chip or button. */
   line: string;
@@ -163,11 +169,11 @@ export interface RoomTheme {
 }
 
 export const themes = {
-  today: { surface: '#17161A', raised: '#232127', edge: 'rgba(212,175,55,0.30)', line: 'rgba(245,245,243,0.22)', rule: 'rgba(212,175,55,0.17)', wash: 'rgba(212,175,55,0.12)' },
-  timeline: { surface: '#101A15', raised: '#182620', edge: 'rgba(96,200,150,0.30)', line: 'rgba(205,238,220,0.22)', rule: 'rgba(96,200,150,0.18)', wash: 'rgba(212,175,55,0.13)' },
-  readings: { surface: '#0E1626', raised: '#172237', edge: 'rgba(128,166,232,0.34)', line: 'rgba(205,218,245,0.22)', rule: 'rgba(128,166,232,0.18)', wash: 'rgba(212,175,55,0.13)' },
-  practice: { surface: '#1A1310', raised: '#281D17', edge: 'rgba(216,134,88,0.32)', line: 'rgba(246,226,212,0.22)', rule: 'rgba(216,134,88,0.20)', wash: 'rgba(212,175,55,0.13)' },
-  chart: { surface: '#1D2128', raised: '#232731', edge: 'rgba(205,212,226,0.42)', line: 'rgba(236,239,246,0.26)', rule: 'rgba(205,212,226,0.24)', wash: 'rgba(212,175,55,0.13)' },
+  today: { surface: '#1B1A1F', raised: '#28262D', edge: 'rgba(212,175,55,0.30)', line: 'rgba(245,245,243,0.22)', rule: 'rgba(212,175,55,0.17)', wash: 'rgba(245,245,243,0.18)' },
+  timeline: { surface: '#14201A', raised: '#1B2A23', edge: 'rgba(96,200,150,0.30)', line: 'rgba(205,238,220,0.22)', rule: 'rgba(96,200,150,0.18)', wash: 'rgba(245,245,243,0.18)' },
+  readings: { surface: '#121C30', raised: '#1B2840', edge: 'rgba(128,166,232,0.34)', line: 'rgba(205,218,245,0.22)', rule: 'rgba(128,166,232,0.18)', wash: 'rgba(245,245,243,0.18)' },
+  practice: { surface: '#211814', raised: '#2E221B', edge: 'rgba(216,134,88,0.32)', line: 'rgba(246,226,212,0.22)', rule: 'rgba(216,134,88,0.20)', wash: 'rgba(245,245,243,0.18)' },
+  chart: { surface: '#20252D', raised: '#232832', edge: 'rgba(205,212,226,0.42)', line: 'rgba(236,239,246,0.26)', rule: 'rgba(205,212,226,0.24)', wash: 'rgba(245,245,243,0.18)' },
 } as const satisfies Record<string, RoomTheme>;
 
 export type ThemeName = keyof typeof themes;

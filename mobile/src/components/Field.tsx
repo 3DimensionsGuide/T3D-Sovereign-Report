@@ -27,7 +27,7 @@ export function Field({ label, error, why, shakeSignal = 0, ...inputProps }: Pro
         accessibilityLabel={label}
         accessibilityHint={why}
         placeholderTextColor="rgba(245,245,243,0.45)"
-        selectionColor={colors.gold}
+        selectionColor={colors.parchment}
         keyboardAppearance="dark"
         {...inputProps}
         onFocus={(event) => {
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: colors.parchment,
   },
-  focused: { borderColor: colors.gold },
+  focused: { borderColor: colors.parchment },
   errored: { borderColor: colors.danger },
   error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
   why: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },

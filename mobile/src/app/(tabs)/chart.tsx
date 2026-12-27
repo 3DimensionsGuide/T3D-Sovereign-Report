@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   moreStack: { gap: space.md },
   sigilCard: {
     alignItems: 'center', gap: space.md, padding: space.lg, marginTop: space.md,
-    borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, backgroundColor: T.surface, overflow: 'hidden',
+    borderRadius: radius.lg, backgroundColor: T.surface, overflow: 'hidden',
   },
   sigilTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 30, color: colors.parchment, alignSelf: 'flex-start' },
   sigilNote: { alignSelf: 'stretch' },

@@ -51,7 +51,7 @@ function Pick<T extends string>({ options, value, onChange }: {
             accessibilityState={{ selected }}
             accessibilityLabel={o.label}
             onPress={() => onChange(o.id)}
-            style={[styles.pick, selected && { borderColor: colors.gold, backgroundColor: T.raised }]}
+            style={[styles.pick, selected && { backgroundColor: colors.picked }]}
           >
             <Text style={styles.pickText}>{selected ? '● ' : '○ '}{o.label}</Text>
           </Pressable>
@@ -90,7 +90,7 @@ function DecisionCard({ decision, verdicts }: { decision: Decision; verdicts: Pr
   const verdict = verdicts[decision.verdict as VerdictKey];
 
   return (
-    <View style={[styles.card, due && { borderColor: colors.gold }]}>
+    <View style={[styles.card, due && { backgroundColor: T.raised }]}>
       <View style={styles.cardTop}>
         <Text style={styles.date}>{formatDate(decision.createdAt)}</Text>
         <Text style={styles.status}>{decision.closed ? 'Closed' : due ? 'Time to look again' : ''}</Text>
@@ -198,8 +198,8 @@ export function DecisionLog({ data, onDecide }: { data: PracticeData; onDecide: 
 
 const styles = StyleSheet.create({
   showMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  showMoreText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.gold },
-  card: { backgroundColor: T.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge, padding: space.lg, gap: 12 },
+  showMoreText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.parchment },
+  card: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 12 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between' },
   date: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   status: { ...labelStyle, color: colors.parchmentMuted },
@@ -212,9 +212,9 @@ const styles = StyleSheet.create({
   closer: { gap: 12 },
   closerLabel: { ...labelStyle, color: colors.parchmentMuted },
   pickRow: { gap: 8 },
-  pick: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: T.edge },
+  pick: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: T.raised },
   pickText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   delete: { minHeight: TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
   deleteText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted, textDecorationLine: 'underline' },
-  pattern: { gap: 8, padding: space.lg, borderRadius: radius.lg, backgroundColor: T.raised, borderWidth: 1, borderColor: colors.gold },
+  pattern: { gap: 8, padding: space.lg, borderRadius: radius.lg, backgroundColor: T.raised },
 });

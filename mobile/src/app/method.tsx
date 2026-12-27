@@ -15,7 +15,7 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     glyph: '◷',
-    accent: colors.gold,
+    accent: colors.parchmentMuted,
     title: 'From your birth details to a chart',
     paragraphs: [
       'Everything starts with three facts: your birth date, your birth time and your birth place. Your place becomes map coordinates and a time zone.',
@@ -58,7 +58,7 @@ const SECTIONS: Section[] = [
   },
   {
     glyph: '◇',
-    accent: colors.gold,
+    accent: colors.parchmentMuted,
     title: 'What depends on your birth time',
     paragraphs: [
       'Depends on it: your Rising sign, your houses, your Time Lord and Lord of the Year, and all of Human Design.',
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   lede: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted },
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 20 },

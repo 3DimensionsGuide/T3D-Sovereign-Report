@@ -60,9 +60,9 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm, maxWidth: 520,
     minHeight: 48, paddingVertical: 10, paddingHorizontal: space.md,
-    borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.charcoal,
+    borderRadius: radius.lg, backgroundColor: colors.surface,
     ...heroCard,
   },
-  pillError: { borderColor: colors.danger },
+  pillError: { borderWidth: 1, borderColor: colors.danger },
   text: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 21, color: colors.parchment },
 });

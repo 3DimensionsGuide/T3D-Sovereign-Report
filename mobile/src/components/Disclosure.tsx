@@ -43,7 +43,7 @@ export function Disclosure({ label, children, defaultOpen = false }: Props) {
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH },
-  label: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.gold },
-  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.gold },
+  label: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
+  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.parchmentMuted },
   body: { gap: space.sm },
 });

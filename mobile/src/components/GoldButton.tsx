@@ -8,7 +8,7 @@ interface Props {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  /** "ghost" is the quiet outlined version for secondary actions. */
+  /** "ghost" is the quiet soft-white version for secondary actions. */
   variant?: 'gold' | 'ghost';
   /**
    * For a button in a narrow column (two side by side). Keeps the word on one line, shrinking it a little
@@ -73,8 +73,8 @@ const styles = StyleSheet.create({
   },
   fit: { paddingHorizontal: 12 },
   gold: { backgroundColor: colors.gold },
-  ghost: { borderWidth: 1, borderColor: colors.hairline, backgroundColor: 'transparent' },
-  resting: { backgroundColor: colors.amethyst, borderWidth: 1, borderColor: colors.hairline },
+  ghost: { backgroundColor: colors.quiet },
+  resting: { backgroundColor: colors.quiet },
   restingLabel: { color: colors.parchmentMuted },
   inactive: { opacity: 0.55 },
   label: { fontFamily: fonts.bodyBold, fontSize: 17, letterSpacing: 0.3, color: colors.obsidian, textAlign: 'center' },

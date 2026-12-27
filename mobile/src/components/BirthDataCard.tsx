@@ -54,7 +54,7 @@ export function BirthDataCard({ profile }: { profile: BirthProfile }) {
           This chart was made before places were confirmed. Edit your birth details to confirm the exact place used.
         </Text>
       )}
-      <View style={[styles.badge, known ? styles.badgeOk : styles.badgeWarn]}>
+      <View style={styles.badge}>
         <Text style={styles.badgeText}>
           {known
             ? '✓  Birth time entered: full accuracy'
@@ -69,16 +69,14 @@ export function BirthDataCard({ profile }: { profile: BirthProfile }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.hairline, padding: space.lg, gap: 10,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    padding: space.lg, gap: 10,
   },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   rowLabel: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, flexShrink: 0 },
   rowValue: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment, textAlign: 'right', flexShrink: 1 },
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  badge: { padding: space.md, borderRadius: radius.md, borderWidth: 1 },
-  badgeOk: { borderColor: colors.road },
-  badgeWarn: { borderColor: colors.gold },
+  badge: { padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised },
   badgeText: { ...labelStyle, lineHeight: 19, color: colors.parchment },
 });

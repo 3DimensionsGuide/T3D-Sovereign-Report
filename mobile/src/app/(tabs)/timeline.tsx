@@ -51,9 +51,9 @@ type TimelineLens = 'all' | 'vehicle' | 'road' | 'stoplight';
 
 const LENS_OPTIONS = [
   { value: 'all', label: 'All' },
-  { value: 'vehicle', label: 'Vehicle', icon: (on: boolean) => <LensIcon lens="vehicle" size={13} color={on ? colors.obsidian : undefined} /> },
-  { value: 'road', label: 'Road', icon: (on: boolean) => <LensIcon lens="road" size={13} color={on ? colors.obsidian : undefined} /> },
-  { value: 'stoplight', label: 'Stoplight', icon: (on: boolean) => <LensIcon lens="stoplight" size={13} color={on ? colors.obsidian : undefined} /> },
+  { value: 'vehicle', label: 'Vehicle', icon: <LensIcon lens="vehicle" size={13} /> },
+  { value: 'road', label: 'Road', icon: <LensIcon lens="road" size={13} /> },
+  { value: 'stoplight', label: 'Stoplight', icon: <LensIcon lens="stoplight" size={13} /> },
 ] as const;
 
 const KIND_LABEL: Record<TimelineKind, string> = {
@@ -667,14 +667,14 @@ const styles = StyleSheet.create({
   monthHead: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
   monthBtn: {
     minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.sm,
-    paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: 1,
-    borderColor: T.edge, backgroundColor: T.surface,
+    paddingHorizontal: space.md, borderRadius: radius.md,
+    backgroundColor: T.surface,
   },
   monthName: { flex: 1, fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, color: colors.parchment },
   monthCount: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
-  monthChevron: { fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 26, color: colors.gold },
+  monthChevron: { fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 26, color: colors.parchmentMuted },
   showMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  showMoreText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.gold },
+  showMoreText: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   center: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger, textAlign: 'center' },
@@ -683,8 +683,6 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     backgroundColor: T.surface,
-    borderWidth: 1,
-    borderColor: T.edge,
   },
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   panelLabel: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
@@ -701,11 +699,11 @@ const styles = StyleSheet.create({
   dayTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, color: colors.parchment },
   personalRow: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   personalRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  personalChevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.gold },
+  personalChevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.parchmentMuted },
   personalDate: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   dayBadge: { fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   /** One card per day; its events are rows inside it, split by a fine rule. */
-  dayCard: { borderRadius: radius.md, backgroundColor: T.surface, borderWidth: 1, borderColor: T.edge, overflow: 'hidden' },
+  dayCard: { borderRadius: radius.md, backgroundColor: T.surface, overflow: 'hidden' },
   event: { gap: 6, minHeight: TOUCH, paddingVertical: 12, paddingHorizontal: space.md },
   eventDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
   eventPressed: { backgroundColor: T.raised },
@@ -718,9 +716,9 @@ const styles = StyleSheet.create({
   lockWrap: { width: 24, alignItems: 'center', justifyContent: 'center' },
   lockedBox: {
     flexDirection: 'row', alignItems: 'center', gap: 10, padding: space.md, borderRadius: radius.md,
-    borderWidth: 1, borderColor: colors.gold, borderStyle: 'dashed',
+    backgroundColor: T.raised,
   },
-  lockedText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.gold },
+  lockedText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
   chevron: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.parchmentMuted, width: 24, textAlign: 'center' },
   eventNature: { fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   eventFlags: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.gold },

@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     minHeight: 48, minWidth: 120, paddingHorizontal: space.md, justifyContent: 'center', alignItems: 'center',
     borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceRaised,
   },
-  pillOpen: { borderColor: colors.gold },
+  pillOpen: { borderColor: colors.parchment },
   pressed: { opacity: 0.8 },
   pillText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   placeholder: { color: colors.parchmentMuted },

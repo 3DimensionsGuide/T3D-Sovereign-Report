@@ -124,7 +124,7 @@ export function HowToUseToday({ data }: { data: TriadToday }) {
 
 const styles = StyleSheet.create({
   card: {
-    borderColor: colors.hairline, padding: space.lg, gap: 14,
+    padding: space.lg, gap: 14,
   },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   steps: { gap: 10, padding: space.md, borderRadius: radius.md, backgroundColor: colors.amethyst },
   stepsLabel: { ...labelStyle, color: colors.parchmentMuted },
   stepRow: { flexDirection: 'row', gap: 10 },
-  stepNum: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 23, color: colors.gold, width: 16 },
+  stepNum: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted, width: 16 },
   stepText: { flex: 1 },
   closing: { fontFamily: fonts.body, fontSize: 15, lineHeight: 24, color: colors.parchmentMuted },
 });

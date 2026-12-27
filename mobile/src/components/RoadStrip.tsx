@@ -120,7 +120,7 @@ export function RoadStrip({ date, personalYear }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
     padding: space.lg, gap: space.sm,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -149,5 +149,5 @@ const styles = StyleSheet.create({
   marker: { position: 'absolute', top: 0, marginLeft: -8 },
   sentence: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 24, color: colors.parchment },
   match: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: LENS_TEXT.road },
-  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.gold, marginLeft: 'auto' },
+  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.parchmentMuted, marginLeft: 'auto' },
 });

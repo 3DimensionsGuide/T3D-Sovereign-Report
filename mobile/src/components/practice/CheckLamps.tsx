@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { COLOR, SHAPE, WORD } from '@/components/SignalLamp';
-import { LENS_COLOR, LENS_TEXT, LensIcon, SignalMarker } from '@/components/Lens';
+import { LENS_TEXT, LensIcon, SignalMarker } from '@/components/Lens';
 import { lampForChoice, spokenChecks, type CheckKey } from '@/lib/practiceLamps';
 import type { PracticeStep } from '@/lib/practiceTypes';
 import { colors, fonts, radius, themes } from '@/theme/tokens';
@@ -30,7 +30,7 @@ export function CheckLamps({
         const lamp = lampForChoice(s.key, answers[s.key]);
         const isNow = i === current;
         return (
-          <View key={s.key} style={[styles.lamp, isNow && { borderColor: LENS_COLOR[s.key] }]}>
+          <View key={s.key} style={[styles.lamp, isNow && { backgroundColor: colors.picked }]}>
             <LensIcon lens={s.key} size={18} />
             <Text style={[styles.name, { color: LENS_TEXT[s.key] }]}>{NAME[s.key]}</Text>
             {lamp ? (
@@ -52,7 +52,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   lamp: {
     flex: 1, minHeight: 78, alignItems: 'center', justifyContent: 'center', gap: 4,
-    paddingVertical: 8, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
+    paddingVertical: 8, borderRadius: radius.md,
+    backgroundColor: T.raised,
   },
   name: { fontFamily: fonts.bodyMedium, fontSize: 13 },
   stepText: { color: colors.parchmentMuted },

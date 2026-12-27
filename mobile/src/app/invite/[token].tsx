@@ -212,7 +212,7 @@ export default function InviteScreen() {
                   accessibilityState={{ selected: i === chosen }}
                   accessibilityLabel={`${c.label}, time zone ${c.timezone}`}
                   onPress={() => setChosen(i)}
-                  style={[styles.placeRow, i === chosen && { borderColor: colors.gold }]}
+                  style={[styles.placeRow, i === chosen && { backgroundColor: colors.picked }]}
                 >
                   <Text style={styles.mark}>{i === chosen ? '◉' : '○'}</Text>
                   <View style={{ flex: 1, gap: 2 }}>
@@ -275,7 +275,7 @@ function Teaser({ accent, lens, label, value }: { accent: string; lens: 'vehicle
 const styles = StyleSheet.create({
   head: { alignItems: 'center', gap: space.md, paddingTop: space.lg, paddingBottom: space.md },
   heading: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 36, color: colors.parchment, textAlign: 'center' },
-  card: { backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline, padding: space.lg, gap: space.md },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   teaser: { gap: 2, paddingVertical: 4 },
   teaserValue: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31 },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
@@ -287,9 +287,9 @@ const styles = StyleSheet.create({
   actions: { gap: space.sm },
   pickerRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   pickerLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment, flexShrink: 1 },
-  chooseBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.surfaceRaised },
+  chooseBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.surfaceRaised },
   chooseText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
-  placeRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.hairline },
-  mark: { fontSize: 20, color: colors.gold },
+  placeRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised },
+  mark: { fontSize: 20, color: colors.parchment },
   placeLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
 });

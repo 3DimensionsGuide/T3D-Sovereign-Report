@@ -107,16 +107,16 @@ export function DayDetail({ data, index, dayKey, todayKey, premium, events, sign
 }
 
 const styles = StyleSheet.create({
-  detail: { gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: T.surface, borderWidth: 1, borderColor: T.edge },
+  detail: { gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: T.surface },
   title: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment, marginBottom: 2 },
   row: { minHeight: 48, justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchment },
-  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.gold, width: 24 },
+  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.parchmentMuted, width: 24 },
   noMarker: { width: 15, height: 15 },
   quiet: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   body: { gap: 6, paddingBottom: space.sm },
   bodyText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   label: { ...labelStyle, color: colors.parchment, marginTop: 4 },
-  lockNote: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.gold, paddingBottom: space.sm },
+  lockNote: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment, paddingBottom: space.sm },
 });

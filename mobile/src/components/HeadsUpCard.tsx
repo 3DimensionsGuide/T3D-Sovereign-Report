@@ -68,8 +68,8 @@ export function HeadsUpCard() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.charcoal, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.hairline, padding: space.lg, gap: space.md,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    padding: space.lg, gap: space.md,
   },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },

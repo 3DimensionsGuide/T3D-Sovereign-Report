@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   head: { alignItems: 'center', gap: space.sm, paddingBottom: space.xs },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 32, color: colors.parchment, textAlign: 'center' },
   card: {
-    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.hairline,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
     paddingVertical: space.md, paddingHorizontal: space.lg, gap: 2,
   },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

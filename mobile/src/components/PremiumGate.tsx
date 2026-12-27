@@ -28,9 +28,9 @@ const styles = StyleSheet.create({
   wrap: { gap: space.md },
   box: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: space.md, borderRadius: radius.md,
-    borderWidth: 1, borderColor: colors.gold, borderStyle: 'dashed',
+    backgroundColor: colors.quiet,
   },
   text: { flex: 1, gap: 6 },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.gold },
+  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   detail: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchment },
 });

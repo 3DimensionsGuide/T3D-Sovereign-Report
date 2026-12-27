@@ -19,8 +19,8 @@ export function OfflineNote({ savedAt }: { savedAt: number | null }) {
 
 const styles = StyleSheet.create({
   box: {
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.hairline,
-    backgroundColor: colors.charcoal, padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface, padding: space.md,
   },
   text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
 });
