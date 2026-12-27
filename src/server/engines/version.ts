@@ -30,7 +30,7 @@
  * Bumped by hand when a stored number could change. Dated, so the age of a chart's engine is
  * legible without looking anything up.
  */
-export const ENGINE_VERSION = '2026.12.26';
+export const ENGINE_VERSION = '2026.12.27';
 
 /**
  * The files whose contents can change a stored chart.
@@ -52,6 +52,8 @@ export const ENGINE_SOURCES: readonly string[] = [
   'src/server/engines/mandala.ts',
   'src/server/engines/numerology.ts',
   'src/server/localInstant.ts',
+  // Which ephemeris the positions come from. Moving to the full data files moved the Nodes and some Variable arrows.
+  'src/server/ephemeris.ts',
 ];
 
 /**
@@ -59,7 +61,7 @@ export const ENGINE_SOURCES: readonly string[] = [
  * they change. Not a security measure — a tripwire, so an engine cannot be edited without somebody
  * deciding whether the version should move.
  */
-export const ENGINE_FINGERPRINT = 'b2c0098b8c539f26';
+export const ENGINE_FINGERPRINT = 'd89fa322dd7d73e5';
 
 /**
  * True when this chart was calculated by the engines running now.

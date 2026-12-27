@@ -27,7 +27,7 @@ cd mobile && npm install && npx expo start
 | `DATABASE_URL` | Postgres. Local development points at a local database, not production. |
 | `APP_SESSION_SECRET` | Signs the app's session tokens. Falls back to `REPORT_LINK_SECRET` or `STRIPE_WEBHOOK_SECRET`. |
 | `GEONAMES_USERNAME` | Place and time-zone lookup. Without it, place checks fail loudly rather than guessing. |
-| `EPHE_PATH` | Swiss Ephemeris data files. |
+| `EPHE_PATH` | Optional. The astronomy data files ship with the `swisseph` package; set this only to use another copy. |
 
 Then, as each feature needs them: `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`,
 `RESEND_API_KEY` and `RESEND_FROM_EMAIL`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`,

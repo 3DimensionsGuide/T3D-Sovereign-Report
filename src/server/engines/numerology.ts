@@ -55,6 +55,22 @@ function digitReduceMaster(n: number): number {
   return n;
 }
 
+/** Letters that do not split into a base letter plus an accent, spelled out the way they are on English documents. */
+const SPELLED_OUT: Record<string, string> = {
+  ß: 'SS', ẞ: 'SS', Æ: 'AE', Œ: 'OE', Ø: 'O', Ł: 'L', Đ: 'D', Ð: 'D', Þ: 'TH', Ħ: 'H', Ŧ: 'T', Ŋ: 'N', ı: 'I',
+};
+
+/**
+ * Every letter as A to Z: é counts as E, ñ as N, ö as O, ł as L. An accented letter used to be dropped, so José
+ * was counted as "Jos" and most of his name numbers came out wrong.
+ */
+function plainLetters(name: string): string {
+  return name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^\x00-\x7F]/gu, (c) => SPELLED_OUT[c] ?? SPELLED_OUT[c.toUpperCase()] ?? c);
+}
+
 /**
  * Determine whether a character is a vowel in the context of its surrounding letters.
  * Y is treated as a vowel when it is not at the start of a word AND not adjacent to
@@ -90,16 +106,29 @@ function reduceNameSegment(letters: number[]): number {
   return digitReduceMaster(sum);
 }
 
+interface NameLetter {
+  char: string;
+  vowel: boolean;
+}
+
 /**
- * Parse a full name into words, returning only alphabetic characters per word.
+ * The first, middle and last name as letters, each marked as a vowel or a consonant.
+ *
+ * One box can hold several names ("Mary Ann", "Kelly-Ann"). They still reduce together, as one part of the full
+ * name, but whether a Y is a vowel depends only on its neighbours inside its own name: the Y that ends "Mary"
+ * is a vowel however the next name begins.
  */
-function parseNameWords(
+function parseNameParts(
   firstName: string,
   middleName: string | undefined,
   lastName: string,
-): string[] {
-  return [firstName, ...(middleName ? [middleName] : []), lastName]
-    .map((part) => part.trim().replace(/[^a-zA-Z]/g, ''));
+): NameLetter[][] {
+  return [firstName, ...(middleName ? [middleName] : []), lastName].map((part) =>
+    plainLetters(part)
+      .split(/[\s\-\u2010-\u2015]+/)
+      .map((name) => name.replace(/[^a-zA-Z]/g, ''))
+      .flatMap((name) => name.split('').map((char, i) => ({ char, vowel: isVowel(char, name, i) }))),
+  );
 }
 
 // ─── CORE NUMBERS ─────────────────────────────────────────────────────────────
@@ -140,12 +169,8 @@ function calculateDestiny(
   middleName: string | undefined,
   lastName: string,
 ): number {
-  const words = parseNameWords(firstName, middleName, lastName);
-
-  const partTotals = words.map((word) => {
-    const values = word.split('').map((c) => letterValue(c));
-    return reduceNameSegment(values);
-  });
+  const partTotals = parseNameParts(firstName, middleName, lastName)
+    .map((letters) => reduceNameSegment(letters.map((l) => letterValue(l.char))));
 
   return digitReduceMaster(partTotals.reduce((a, b) => a + b, 0));
 }
@@ -161,15 +186,8 @@ function calculatePersonality(
   middleName: string | undefined,
   lastName: string,
 ): number {
-  const words = parseNameWords(firstName, middleName, lastName);
-
-  const partTotals = words.map((word) => {
-    const consonantValues = word
-      .split('')
-      .filter((c, i) => !isVowel(c, word, i))
-      .map((c) => letterValue(c));
-    return reduceNameSegment(consonantValues);
-  });
+  const partTotals = parseNameParts(firstName, middleName, lastName)
+    .map((letters) => reduceNameSegment(letters.filter((l) => !l.vowel).map((l) => letterValue(l.char))));
 
   return digitReduceMaster(partTotals.reduce((a, b) => a + b, 0));
 }
@@ -185,15 +203,8 @@ function calculateSoulUrge(
   middleName: string | undefined,
   lastName: string,
 ): number {
-  const words = parseNameWords(firstName, middleName, lastName);
-
-  const partTotals = words.map((word) => {
-    const vowelValues = word
-      .split('')
-      .filter((c, i) => isVowel(c, word, i))
-      .map((c) => letterValue(c));
-    return reduceNameSegment(vowelValues);
-  });
+  const partTotals = parseNameParts(firstName, middleName, lastName)
+    .map((letters) => reduceNameSegment(letters.filter((l) => l.vowel).map((l) => letterValue(l.char))));
 
   return digitReduceMaster(partTotals.reduce((a, b) => a + b, 0));
 }
@@ -216,11 +227,11 @@ function calculateHiddenPassion(
   middleName: string | undefined,
   lastName: string,
 ): number {
-  const words = parseNameWords(firstName, middleName, lastName);
+  const parts = parseNameParts(firstName, middleName, lastName);
   const freq: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
 
-  for (const word of words) {
-    for (const char of word) {
+  for (const part of parts) {
+    for (const { char } of part) {
       const val = letterValue(char);
       if (val >= 1 && val <= 9) freq[val]++;
     }
@@ -245,11 +256,11 @@ function calculateKarmicLessons(
   middleName: string | undefined,
   lastName: string,
 ): number[] {
-  const words = parseNameWords(firstName, middleName, lastName);
+  const parts = parseNameParts(firstName, middleName, lastName);
   const present = new Set<number>();
 
-  for (const word of words) {
-    for (const char of word) {
+  for (const part of parts) {
+    for (const { char } of part) {
       const val = letterValue(char);
       if (val >= 1 && val <= 9) present.add(val);
     }
@@ -279,8 +290,8 @@ function calculateNameColumns(
   lastName: string,
 ): NameColumn[] {
   const columns: NameColumn[] = Array.from({ length: 9 }, (_, i) => ({ number: i + 1, letters: [], count: 0 }));
-  for (const word of parseNameWords(firstName, middleName, lastName)) {
-    for (const char of word) {
+  for (const part of parseNameParts(firstName, middleName, lastName)) {
+    for (const { char } of part) {
       const val = letterValue(char);
       if (val >= 1 && val <= 9) {
         const col = columns[val - 1]!;
@@ -295,14 +306,24 @@ function calculateNameColumns(
 // ─── PINNACLES & CHALLENGES ───────────────────────────────────────────────────
 
 /**
+ * The age the first Pinnacle and the first Challenge end: 36 minus the Life Path, with a Master Number timed on its
+ * root (11 as 2, 22 as 4, 33 as 6). The T3D knowledge base states this for both cycles ("THE PINNACLE CYCLE" and
+ * "Introduction to the CHALLENGE CYCLE"). Subtracting the Master Number itself ended a 22's first Pinnacle at 14
+ * instead of 32. Only the timing uses the root: the Pinnacle numbers themselves stay 11, 22 or 33.
+ */
+function firstCycleEnds(lifePath: number): number {
+  return 36 - digitReduceRaw(lifePath);
+}
+
+/**
  * Calculate the four Life Pinnacles.
  *
  * M = reduced birth month, D = reduced birth day, Y = reduced birth year.
  *
- *  1st Pinnacle: M + D   — birth to age (36 − LP)
+ *  1st Pinnacle: M + D   — birth to age (36 − LP root)
  *  2nd Pinnacle: D + Y   — next 9 years
  *  3rd Pinnacle: 1st + 2nd — next 9 years
- *  4th Pinnacle: M + Y   — age (54 − LP) to death
+ *  4th Pinnacle: M + Y   — age (54 − LP root) to death
  */
 function calculatePinnacles(
   M: number,
@@ -311,7 +332,7 @@ function calculatePinnacles(
   lifePath: number,
 ): NumerologyCycle[] {
   // Transition ages
-  const t1 = 36 - lifePath;
+  const t1 = firstCycleEnds(lifePath);
   const t2 = t1 + 9;
   const t3 = t2 + 9;
 
@@ -349,7 +370,7 @@ function calculateChallenges(
   Y: number,
   lifePath: number,
 ): NumerologyCycle[] {
-  const t1 = 36 - lifePath;
+  const t1 = firstCycleEnds(lifePath);
   const t2 = t1 + 9;
   const t3 = t2 + 9;
 

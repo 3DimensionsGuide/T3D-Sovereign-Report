@@ -305,9 +305,24 @@ describe('numerology anchors', () => {
 
   // Decision (Tyler): master numbers are NOT reduced for pinnacle ages. A 22 life path
   // uses 36 − 22 = 14. This test locks that choice in.
-  test('master-number life paths keep the unreduced number for pinnacle ages', () => {
-    const n = calculateNumerology({ firstName: 'Yvonne', lastName: 'Kim-Lopez', birthDate: '1968-09-16' });
-    assert.equal(n.pinnacles[0].endAge, 14);
+  test('a master Life Path times its Pinnacles and Challenges on its root: 11 as 2, 22 as 4, 33 as 6', () => {
+    // T3D knowledge base, "THE PINNACLE CYCLE" and "Introduction to the CHALLENGE CYCLE".
+    const cases = [['2005-10-30', 11, 34], ['1979-09-23', 22, 32], ['1990-05-15', 3, 33]] as const;
+    for (const [birthDate, lifePath, ends] of cases) {
+      const n = calculateNumerology({ firstName: 'Omar', lastName: 'Henry', birthDate });
+      assert.equal(n.lifePath, lifePath, birthDate);
+      for (const cycle of [n.pinnacles, n.challenges]) {
+        assert.deepEqual(cycle.map((c) => c.endAge), [ends, ends + 9, ends + 18, null], birthDate);
+      }
+    }
+  });
+
+  test('no first Pinnacle ends outside 27 to 35, for any birth date', () => {
+    for (let day = Date.UTC(1930, 0, 1); day < Date.UTC(2021, 0, 1); day += 86_400_000) {
+      const birthDate = new Date(day).toISOString().slice(0, 10);
+      const ends = calculateNumerology({ firstName: 'A', lastName: 'B', birthDate }).pinnacles[0]!.endAge!;
+      assert.ok(ends >= 27 && ends <= 35, `${birthDate} ends at ${ends}`);
+    }
   });
 });
 

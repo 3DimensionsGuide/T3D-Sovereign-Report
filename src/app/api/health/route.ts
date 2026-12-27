@@ -3,14 +3,14 @@
  * Says whether the live site can still calculate correctly and reach its database.
  * Safe to call from an uptime monitor. It returns no personal data and no secrets.
  *
- *   200  { ok: true,  engine: 'ok',       database: 'ok', signing: 'ok' }
+ *   200  { ok: true,  engine: 'ok', ephemeris: 'full', database: 'ok', signing: 'ok' }
  *   503  { ok: false, ..., signing: 'missing' }              (a token secret is not set; see signingSecrets.ts)
  *   503  { ok: false, engine: 'mismatch', database: 'ok' }  (numbers differ from the reference charts)
  */
 
 import { NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
-import { checkEngine } from '@/server/healthCheck';
+import { checkEngine, ephemerisStatus } from '@/server/healthCheck';
 import { limitRequest } from '@/server/rateLimit';
 import { missingSigningSecrets } from '@/server/signingSecrets';
 
@@ -44,6 +44,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     {
       ok,
       engine: engine.status,
+      ephemeris: ephemerisStatus(),
       database,
       signing,
       version: (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7),

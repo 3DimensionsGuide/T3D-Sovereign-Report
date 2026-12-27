@@ -47,8 +47,12 @@
  *   {"id":8}                                      dry run by lead id
  *   {"email":"someone@example.com","apply":true}  overwrite results.humanDesign where it differs
  *                                                 (never touches astrology or numerology)
- *   {"scan":true}                                 read-only: list every lead whose meaningful
- *                                                 Human Design fields differ from the engine
+ *   {"scan":true}                                 read-only: every saved chart that would read differently
+ *                                                 if it were calculated today, in all three systems
+ *   {"refresh":true}                              the same check, before refreshing
+ *   {"refresh":true,"apply":true}                 recalculate every saved chart that is out of date and
+ *                                                 save all three results. "reportPurchased" marks people
+ *                                                 whose PDF was made from the old numbers
  *   {"id":2,"relocate":true}                      re-geocode the stored city/country and show
  *                                                 what would change, writes nothing
  *   {"id":2,"relocate":true,"apply":true}         write the corrected birthData.place plus fresh
@@ -68,6 +72,8 @@ import type { Lead } from '@/server/db/schema';
 import { eq } from 'drizzle-orm';
 import { calculateHumanDesign } from '@/server/engines/human_design';
 import { calculateAstrology } from '@/server/engines/astrology';
+import { ENGINE_VERSION, isCurrentEngine } from '@/server/engines/version';
+import { recalculate, stableStringify, visibleChanges } from '@/server/chartRefresh';
 import { resolveGeoAndTimezone } from '@/server/geocoding';
 import { limitRequest } from '@/server/rateLimit';
 import { isBlankedLead } from '@/server/dataDeletion';
@@ -84,23 +90,6 @@ type HumanDesignResults = {
   numerology: Record<string, unknown>;
   humanDesign: Record<string, unknown>;
 };
-
-// Plain JSON.stringify compares by key INSERTION order, not value --
-// {a:1,b:2} and {b:2,a:1} stringify to different text despite being the
-// same object, and that's exactly the shape stored.results.humanDesign
-// vs. a freshly recomputed one take (different code paths built the same
-// gate/channel objects with their keys in different order). Sort keys
-// recursively before comparing so this only flags an actual value
-// difference, not key order.
-function stableStringify(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
-  if (value && typeof value === 'object') {
-    const obj = value as Record<string, unknown>;
-    const keys = Object.keys(obj).sort();
-    return `{${keys.map(k => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
 
 function diffFields(oldObj: Record<string, unknown>, newObj: Record<string, unknown>): string[] {
   const keys = new Set([...Object.keys(oldObj ?? {}), ...Object.keys(newObj ?? {})]);
@@ -265,7 +254,7 @@ export async function GET(): Promise<NextResponse> {
   );
 }
 
-type AdminBody = { email?: unknown; id?: unknown; apply?: unknown; relocate?: unknown; scan?: unknown };
+type AdminBody = { email?: unknown; id?: unknown; apply?: unknown; relocate?: unknown; scan?: unknown; refresh?: unknown };
 
 export async function POST(request: Request): Promise<NextResponse> {
   const limited = await limitRequest(request, 'admin');
@@ -282,42 +271,47 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: 'Send a JSON body, for example {"email":"someone@example.com"}.' }, { status: 400 });
   }
 
-  if (body.scan === true) {
+  if (body.scan === true || body.refresh === true) {
+    const write = body.refresh === true && body.apply === true;
     const all = await db.select().from(leads);
-    const MEANINGFUL = ['type', 'authority', 'profile', 'strategy', 'notSelf', 'incarnationCross', 'definedCenters', 'undefinedCenters', 'activeChannels'];
     const affected: Record<string, unknown>[] = [];
     let errors = 0;
     let blanked = 0;
+    let outdated = 0;
+    let updated = 0;
     for (const row of all) {
       // A deleted record still holds placeholder birth data, which the engines will cheerfully
       // turn into a chart. Comparing that against the empty result stored reports a difference
       // for every field, every time, for every deleted row — noise that buries a real finding.
       if (isBlankedLead(row)) { blanked++; continue; }
-      const bd = row.birthData as BirthData;
-      const stored = ((row.results ?? {}) as HumanDesignResults).humanDesign ?? {};
-      if (!bd?.date || !bd?.time || !bd?.place) { errors++; continue; }
       try {
-        const fresh = calculateHumanDesign({
-          birthDate: bd.date, birthTime: bd.time,
-          latitude: bd.place.latitude, longitude: bd.place.longitude, timezone: bd.place.timezone,
-        }) as unknown as Record<string, unknown>;
-        const changed = MEANINGFUL.filter(k => stableStringify(stored[k]) !== stableStringify(fresh[k]));
-        if (changed.length > 0) {
-          affected.push({
-            leadId: row.id, name: `${row.firstName} ${row.lastName}`, email: row.email,
-            changed,
-            storedType: stored['type'], freshType: fresh['type'],
-            storedAuthority: stored['authority'], freshAuthority: fresh['authority'],
-          });
+        const fresh = recalculate(row);
+        if (!fresh) { errors++; continue; }
+        const changed = visibleChanges(row.results, fresh);
+        const current = isCurrentEngine(row.engineVersion);
+        if (!current) outdated++;
+        // Ids only: the reply is meant to be read in a Terminal and pasted, so it names nobody.
+        if (changed.length > 0) affected.push({ leadId: row.id, changed, reportPurchased: row.reportPurchased });
+        if (write && (!current || changed.length > 0)) {
+          await db.update(leads)
+            .set({ results: fresh, engineVersion: ENGINE_VERSION, updatedAt: new Date() })
+            .where(eq(leads.id, row.id));
+          updated++;
         }
-      } catch { errors++; }
+      } catch (error: unknown) {
+        console.error(`[Admin] Could not recalculate lead ${row.id}:`, error instanceof Error ? error.message : 'unknown');
+        errors++;
+      }
     }
     return NextResponse.json({
-      mode: 'scan',
+      mode: write ? 'refresh/apply' : body.refresh === true ? 'refresh/dry-run' : 'scan',
+      engineVersion: ENGINE_VERSION,
       totalLeads: all.length,
       checked: all.length - blanked,
       blanked,
+      outdated,
       affectedCount: affected.length,
+      updated,
       errors,
       affected,
     });

@@ -19,8 +19,11 @@
 import { calculateAstrology } from '@/server/engines/astrology';
 import { calculateHumanDesign } from '@/server/engines/human_design';
 import { calculateNumerology } from '@/server/engines/numerology';
+import { ephemerisPath } from '@/server/ephemeris';
 
 const TOLERANCE = 0.002; // degrees, the same as the golden tests
+/** Tighter for the Node, because it is what drifts when the data files are missing (3 to 19 arc-seconds on these charts). */
+const NODE_TOLERANCE = 0.0006;
 
 interface Reference {
   id: string;
@@ -46,13 +49,13 @@ export const REFERENCES: readonly Reference[] = [
   {
     id: 'la-1990', birthDate: '1990-11-12', birthTime: '15:42', latitude: 34.0522, longitude: -118.2437,
     timezone: 'America/Los_Angeles', firstName: 'Alex', middleName: 'Jordan', lastName: 'Smith',
-    sun: 230.331, moon: 181.333, ascendant: 28.677, northNode: 301.134,
+    sun: 230.331, moon: 181.333, ascendant: 28.677, northNode: 301.132,
     type: 'Projector', authority: 'Mental', profile: '2/4', lifePath: 6,
   },
   {
     id: 'london-newyear-1975', birthDate: '1975-01-01', birthTime: '00:00', latitude: 51.5074, longitude: -0.1278,
     timezone: 'Europe/London', firstName: 'John', lastName: 'Henry',
-    sun: 279.935, moon: 139.188, ascendant: 186.98, northNode: 249.959,
+    sun: 279.935, moon: 139.188, ascendant: 186.98, northNode: 249.953,
     type: 'Manifestor', authority: 'Splenic', profile: '1/3', lifePath: 6,
   },
   {
@@ -66,14 +69,14 @@ export const REFERENCES: readonly Reference[] = [
   {
     id: 'sydney-leapday-2000', birthDate: '2000-02-29', birthTime: '12:00', latitude: -33.8688, longitude: 151.2093,
     timezone: 'Australia/Sydney', firstName: 'Zoe', middleName: 'Ray', lastName: 'Yoder',
-    sun: 339.746, moon: 270.122, ascendant: 45.401, northNode: 123.187,
+    sun: 339.746, moon: 270.122, ascendant: 45.401, northNode: 123.184,
     type: 'Generator', authority: 'Emotional', profile: '5/1', lifePath: 6,
   },
 ];
 
-function near(want: number, got: number): boolean {
+function near(want: number, got: number, tolerance = TOLERANCE): boolean {
   const d = Math.abs(want - got) % 360;
-  return Math.min(d, 360 - d) <= TOLERANCE;
+  return Math.min(d, 360 - d) <= tolerance;
 }
 
 /** Names of the checks that did not match. Empty means every number agrees. */
@@ -93,12 +96,17 @@ export function compareReference(ref: Reference): string[] {
   if (!near(ref.sun, t.sun.longitude)) misses.push('sun');
   if (!near(ref.moon, t.moon.longitude)) misses.push('moon');
   if (!near(ref.ascendant, asc)) misses.push('ascendant');
-  if (!near(ref.northNode, t.northNode.longitude)) misses.push('northNode');
+  if (!near(ref.northNode, t.northNode.longitude, NODE_TOLERANCE)) misses.push('northNode');
   if (hd.type !== ref.type) misses.push('type');
   if (hd.authority !== ref.authority) misses.push('authority');
   if (hd.profile !== ref.profile) misses.push('profile');
   if (num.lifePath !== ref.lifePath) misses.push('lifePath');
   return misses;
+}
+
+/** Whether the full astronomy data files reached this server. 'approximate' means the Nodes are slightly off. */
+export function ephemerisStatus(): 'full' | 'approximate' {
+  return ephemerisPath() ? 'full' : 'approximate';
 }
 
 export type EngineStatus = 'ok' | 'mismatch' | 'error';

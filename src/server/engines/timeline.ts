@@ -29,7 +29,7 @@
  */
 
 import { closestPass, orbWindow } from './orbWindow';
-import fs from 'fs';
+import { ephemerisPath } from '../ephemeris';
 import type { NumerologyCycle, ZodiacSign } from './types';
 import type {
   AspectNature,
@@ -194,17 +194,9 @@ let useMoshier = false;
 
 function initEphemeris(): void {
   if (ephemerisReady) return;
-  const ephePath = process.env.EPHE_PATH ?? '';
-  if (ephePath) {
-    sweph.set_ephe_path(ephePath);
-    try {
-      if (!fs.readdirSync(ephePath).some((f) => f.endsWith('.se1'))) useMoshier = true;
-    } catch {
-      useMoshier = true;
-    }
-  } else {
-    useMoshier = true;
-  }
+  const dir = ephemerisPath();
+  if (dir) sweph.set_ephe_path(dir);
+  else useMoshier = true;
   ephemerisReady = true;
 }
 

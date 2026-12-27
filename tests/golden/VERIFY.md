@@ -21,7 +21,7 @@ Why this chart: Everyday case: US Pacific standard time, afternoon birth.
 | Jupiter | 13°06' Leo |
 | Saturn | 20°45' Capricorn |
 | Uranus / Neptune / Pluto | 7°01' Capricorn / 12°28' Capricorn / 17°48' Scorpio |
-| True Node | 1°08' Aquarius R |
+| True Node | 1°07' Aquarius R |
 | Ascendant | 28°40' Aries |
 | Midheaven | 17°37' Capricorn |
 | Sidereal (Lahiri) Sun / Moon / Asc | 26°35' Libra / 7°36' Virgo / 4°56' Aries |
@@ -211,7 +211,7 @@ Why this chart: Half-hour offset (UTC+5:30) near the equinox.
 | Jupiter | 2°13' Capricorn |
 | Saturn | 17°17' Capricorn |
 | Uranus / Neptune / Pluto | 17°26' Leo R / 8°42' Scorpio R / 4°16' Virgo R |
-| True Node | 24°37' Virgo |
+| True Node | 24°38' Virgo |
 | Ascendant | 5°50' Aries |
 | Midheaven | 4°02' Capricorn |
 | Sidereal (Lahiri) Sun / Moon / Asc | 7°06' Pisces / 16°54' Sagittarius / 12°32' Pisces |
@@ -401,7 +401,7 @@ Why this chart: Historical Soviet time zone rules.
 | Jupiter | 3°21' Pisces |
 | Saturn | 12°39' Virgo R |
 | Uranus / Neptune / Pluto | 2°17' Cancer / 15°13' Libra R / 15°46' Leo |
-| True Node | 6°50' Aries R |
+| True Node | 6°49' Aries R |
 | Ascendant | 18°36' Libra |
 | Midheaven | 26°00' Cancer |
 | Sidereal (Lahiri) Sun / Moon / Asc | 21°21' Aries / 8°52' Sagittarius / 25°26' Virgo |
@@ -439,7 +439,7 @@ Why this chart: This local time did not exist (clocks jumped from 2:00 to 3:00).
 | Jupiter | 10°06' Libra R |
 | Saturn | 26°12' Aquarius |
 | Uranus / Neptune / Pluto | 21°49' Capricorn / 20°58' Capricorn / 25°16' Scorpio R |
-| True Node | 14°20' Sagittarius R |
+| True Node | 14°21' Sagittarius R |
 | Ascendant | 6°40' Capricorn |
 | Midheaven | 13°50' Scorpio |
 | Sidereal (Lahiri) Sun / Moon / Asc | 13°37' Pisces / 6°35' Taurus / 12°54' Sagittarius |

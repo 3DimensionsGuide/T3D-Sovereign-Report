@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-09T05:18:50.723Z",
+  "generatedAt": "2026-12-27T02:17:23.042Z",
   "note": "Regenerate only when you know the new numbers are right.",
   "charts": {
     "la-1990": {
@@ -58,7 +58,7 @@
           },
           "northNode": {
             "sign": "Aquarius",
-            "longitude": 301.134,
+            "longitude": 301.132,
             "retrograde": true
           }
         },
@@ -90,7 +90,7 @@
           },
           "mars": {
             "sign": "Taurus",
-            "longitude": 46.979,
+            "longitude": 46.978,
             "retrograde": true
           },
           "jupiter": {
@@ -120,7 +120,7 @@
           },
           "northNode": {
             "sign": "Capricorn",
-            "longitude": 277.401,
+            "longitude": 277.399,
             "retrograde": true
           }
         },
@@ -203,7 +203,7 @@
           },
           "moon": {
             "sign": "Aquarius",
-            "longitude": 308.318,
+            "longitude": 308.319,
             "retrograde": false
           },
           "mercury": {
@@ -248,7 +248,7 @@
           },
           "northNode": {
             "sign": "Taurus",
-            "longitude": 46.646,
+            "longitude": 46.647,
             "retrograde": true
           }
         },
@@ -446,7 +446,7 @@
           },
           "northNode": {
             "sign": "Sagittarius",
-            "longitude": 249.959,
+            "longitude": 249.953,
             "retrograde": true
           }
         },
@@ -508,7 +508,7 @@
           },
           "northNode": {
             "sign": "Scorpio",
-            "longitude": 226.446,
+            "longitude": 226.441,
             "retrograde": true
           }
         },
@@ -643,7 +643,7 @@
           },
           "northNode": {
             "sign": "Leo",
-            "longitude": 123.187,
+            "longitude": 123.184,
             "retrograde": false
           }
         },
@@ -705,7 +705,7 @@
           },
           "northNode": {
             "sign": "Cancer",
-            "longitude": 99.332,
+            "longitude": 99.329,
             "retrograde": false
           }
         },
@@ -837,7 +837,7 @@
           },
           "northNode": {
             "sign": "Pisces",
-            "longitude": 352.476,
+            "longitude": 352.477,
             "retrograde": false
           }
         },
@@ -879,12 +879,12 @@
           },
           "saturn": {
             "sign": "Aries",
-            "longitude": 14.666,
+            "longitude": 14.665,
             "retrograde": false
           },
           "uranus": {
             "sign": "Virgo",
-            "longitude": 157.257,
+            "longitude": 157.258,
             "retrograde": false
           },
           "neptune": {
@@ -899,7 +899,7 @@
           },
           "northNode": {
             "sign": "Aquarius",
-            "longitude": 329.043,
+            "longitude": 329.044,
             "retrograde": false
           }
         },
@@ -1030,7 +1030,7 @@
           },
           "northNode": {
             "sign": "Virgo",
-            "longitude": 174.632,
+            "longitude": 174.637,
             "retrograde": false
           }
         },
@@ -1092,7 +1092,7 @@
           },
           "northNode": {
             "sign": "Virgo",
-            "longitude": 151.331,
+            "longitude": 151.336,
             "retrograde": false
           }
         },
@@ -1234,7 +1234,7 @@
           },
           "northNode": {
             "sign": "Pisces",
-            "longitude": 336.62,
+            "longitude": 336.618,
             "retrograde": true
           }
         },
@@ -1296,7 +1296,7 @@
           },
           "northNode": {
             "sign": "Aquarius",
-            "longitude": 312.915,
+            "longitude": 312.912,
             "retrograde": true
           }
         },
@@ -1401,7 +1401,7 @@
           },
           "mars": {
             "sign": "Libra",
-            "longitude": 206.222,
+            "longitude": 206.223,
             "retrograde": false
           },
           "jupiter": {
@@ -1431,7 +1431,7 @@
           },
           "northNode": {
             "sign": "Leo",
-            "longitude": 133.993,
+            "longitude": 133.988,
             "retrograde": true
           }
         },
@@ -1478,7 +1478,7 @@
           },
           "uranus": {
             "sign": "Capricorn",
-            "longitude": 292.59,
+            "longitude": 292.589,
             "retrograde": true
           },
           "neptune": {
@@ -1493,7 +1493,7 @@
           },
           "northNode": {
             "sign": "Cancer",
-            "longitude": 110.146,
+            "longitude": 110.141,
             "retrograde": true
           }
         },
@@ -1578,7 +1578,7 @@
           },
           "moon": {
             "sign": "Libra",
-            "longitude": 204.459,
+            "longitude": 204.46,
             "retrograde": false
           },
           "mercury": {
@@ -1824,7 +1824,7 @@
           },
           "northNode": {
             "sign": "Scorpio",
-            "longitude": 235.601,
+            "longitude": 235.603,
             "retrograde": false
           }
         },
@@ -1886,7 +1886,7 @@
           },
           "northNode": {
             "sign": "Scorpio",
-            "longitude": 211.558,
+            "longitude": 211.561,
             "retrograde": false
           }
         },
@@ -2005,7 +2005,7 @@
           },
           "uranus": {
             "sign": "Cancer",
-            "longitude": 92.293,
+            "longitude": 92.294,
             "retrograde": false
           },
           "neptune": {
@@ -2020,7 +2020,7 @@
           },
           "northNode": {
             "sign": "Aries",
-            "longitude": 6.841,
+            "longitude": 6.832,
             "retrograde": true
           }
         },
@@ -2052,7 +2052,7 @@
           },
           "mars": {
             "sign": "Leo",
-            "longitude": 148.867,
+            "longitude": 148.866,
             "retrograde": false
           },
           "jupiter": {
@@ -2082,7 +2082,7 @@
           },
           "northNode": {
             "sign": "Pisces",
-            "longitude": 343.679,
+            "longitude": 343.67,
             "retrograde": true
           }
         },
@@ -2218,7 +2218,7 @@
           },
           "northNode": {
             "sign": "Sagittarius",
-            "longitude": 254.349,
+            "longitude": 254.35,
             "retrograde": true
           }
         },
@@ -2235,7 +2235,7 @@
           },
           "moon": {
             "sign": "Taurus",
-            "longitude": 36.598,
+            "longitude": 36.597,
             "retrograde": false
           },
           "mercury": {
@@ -2280,7 +2280,7 @@
           },
           "northNode": {
             "sign": "Scorpio",
-            "longitude": 230.582,
+            "longitude": 230.583,
             "retrograde": true
           }
         },
@@ -2612,7 +2612,7 @@
           },
           "northNode": {
             "sign": "Scorpio",
-            "longitude": 233.896,
+            "longitude": 233.895,
             "retrograde": false
           }
         },
@@ -2755,7 +2755,7 @@
           },
           "moon": {
             "sign": "Leo",
-            "longitude": 123.816,
+            "longitude": 123.815,
             "retrograde": false
           },
           "mercury": {
@@ -2800,7 +2800,7 @@
           },
           "northNode": {
             "sign": "Aries",
-            "longitude": 15.723,
+            "longitude": 15.726,
             "retrograde": true
           }
         },
@@ -2817,7 +2817,7 @@
           },
           "moon": {
             "sign": "Cancer",
-            "longitude": 99.622,
+            "longitude": 99.621,
             "retrograde": false
           },
           "mercury": {
@@ -2837,7 +2837,7 @@
           },
           "jupiter": {
             "sign": "Aries",
-            "longitude": 20.692,
+            "longitude": 20.691,
             "retrograde": false
           },
           "saturn": {
@@ -2857,12 +2857,12 @@
           },
           "pluto": {
             "sign": "Capricorn",
-            "longitude": 277.466,
+            "longitude": 277.467,
             "retrograde": false
           },
           "northNode": {
             "sign": "Pisces",
-            "longitude": 351.529,
+            "longitude": 351.531,
             "retrograde": true
           }
         },
@@ -2998,7 +2998,7 @@
           },
           "northNode": {
             "sign": "Libra",
-            "longitude": 188.771,
+            "longitude": 188.773,
             "retrograde": true
           }
         },
@@ -3060,7 +3060,7 @@
           },
           "northNode": {
             "sign": "Virgo",
-            "longitude": 164.96,
+            "longitude": 164.962,
             "retrograde": true
           }
         },
@@ -3195,7 +3195,7 @@
           },
           "northNode": {
             "sign": "Leo",
-            "longitude": 149.327,
+            "longitude": 149.328,
             "retrograde": true
           }
         },
@@ -3257,7 +3257,7 @@
           },
           "northNode": {
             "sign": "Leo",
-            "longitude": 125.75,
+            "longitude": 125.751,
             "retrograde": true
           }
         },
@@ -3350,7 +3350,7 @@
           },
           "moon": {
             "sign": "Sagittarius",
-            "longitude": 241.014,
+            "longitude": 241.015,
             "retrograde": false
           },
           "mercury": {
@@ -3390,7 +3390,7 @@
           },
           "pluto": {
             "sign": "Aquarius",
-            "longitude": 300.246,
+            "longitude": 300.247,
             "retrograde": false
           },
           "northNode": {
@@ -3457,7 +3457,7 @@
           },
           "northNode": {
             "sign": "Aries",
-            "longitude": 9.846,
+            "longitude": 9.845,
             "retrograde": false
           }
         },
@@ -3583,7 +3583,7 @@
           },
           "uranus": {
             "sign": "Virgo",
-            "longitude": 173.242,
+            "longitude": 173.243,
             "retrograde": false
           },
           "neptune": {
@@ -3598,7 +3598,7 @@
           },
           "northNode": {
             "sign": "Taurus",
-            "longitude": 46.193,
+            "longitude": 46.188,
             "retrograde": false
           }
         },
@@ -3615,7 +3615,7 @@
           },
           "moon": {
             "sign": "Virgo",
-            "longitude": 155.451,
+            "longitude": 155.45,
             "retrograde": false
           },
           "mercury": {
@@ -3660,7 +3660,7 @@
           },
           "northNode": {
             "sign": "Aries",
-            "longitude": 22.803,
+            "longitude": 22.797,
             "retrograde": false
           }
         },
@@ -3748,7 +3748,7 @@
           },
           "moon": {
             "sign": "Virgo",
-            "longitude": 152.876,
+            "longitude": 152.875,
             "retrograde": false
           },
           "mercury": {
@@ -3793,7 +3793,7 @@
           },
           "northNode": {
             "sign": "Sagittarius",
-            "longitude": 240.739,
+            "longitude": 240.737,
             "retrograde": true
           }
         },
@@ -3855,7 +3855,7 @@
           },
           "northNode": {
             "sign": "Scorpio",
-            "longitude": 217.221,
+            "longitude": 217.219,
             "retrograde": true
           }
         },

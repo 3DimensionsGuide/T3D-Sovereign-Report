@@ -1,48 +1,48 @@
 {
   "la-1990": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Projector, Sounding Board, 2/4, Single definition, Right Angle Cross of Explanation, all channels, and every gate, line, color, tone and Variable arrow match, using 1990-11-12 23:42 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "nyc-1985": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Manifesting Generator, Sacral, 4/6, Split definition, Right Angle Cross of Tension, all channels, and every gate, line, color, tone and Variable arrow match, using 1985-07-04 12:15 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "london-newyear-1975": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Manifestor, Splenic, 1/3, Split definition, Right Angle Cross of Tension, all channels, and every gate, line, color, tone and Variable arrow match, using 1975-01-01 00:00 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "sydney-leapday-2000": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Generator, Solar Plexus, 5/1, Split definition, Left Angle Cross of Migration, all channels, and every gate, line, color, tone and Variable arrow match, using 2000-02-29 01:00 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "houston-1969": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Generator, Sacral, 2/4, Single definition, Right Angle Cross of Laws, all channels, and every gate, line, color, tone and Variable arrow match, using 1969-07-20 20:17 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "kolkata-1960": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Generator, Solar Plexus, 3/5, Split definition, Right Angle Cross of The Vessel of Love, all channels, and every gate, line, color, tone and Variable arrow match, using 1960-03-21 00:30 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "tokyo-nye-1988": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Manifestor, Solar Plexus, 1/3, Single definition, Right Angle Cross of Tension, all channels, and every gate, line, color, tone and Variable arrow match, using 1988-12-31 14:59 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "reykjavik-1999": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Projector, Self Projected, 2/4, Single definition, Right Angle Cross of The Vessel of Love, all channels, and every gate, line, color, tone and Variable arrow match, using 1999-06-21 04:00 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "saopaulo-1979": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Manifesting Generator, Solar Plexus, 2/4, Split definition, Right Angle Cross of The Vessel of Love, all channels, and every gate, line, color, tone and Variable arrow match, using 1979-09-23 15:00 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "kathmandu-2012": {
     "astroCom": "match",
@@ -71,28 +71,28 @@
   },
   "london-equinox-2024": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Projector, Splenic, 2/4, Split definition, Right Angle Cross of The Vessel of Love, all channels, and every gate, line, color, tone and Variable arrow match, using 2024-03-20 03:06 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "auckland-1996": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Generator, Sacral, 4/6, Split definition, Right Angle Cross of Explanation, all channels, and every gate, line, color, tone and Variable arrow match, using 1996-08-15 00:00 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "anchorage-1980": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Generator, Solar Plexus, 3/5, Split definition, Right Angle Cross of Explanation, all channels, and every gate, line, color, tone and Variable arrow match, using 1980-02-10 22:00 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "dubai-2023": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Generator, Solar Plexus, 5/1, Triple Split definition, Left Angle Cross of The Clarion, all channels, and every gate, line, color, tone and Variable arrow match, using 2023-04-09 14:45 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "mexicocity-1966": {
     "astroCom": "unchecked",
-    "jovian": "unchecked",
-    "notes": ""
+    "jovian": "match",
+    "notes": "Jovian Archive (checked 2026-12-26): Projector, Self Projected, 4/6, Single definition, Right Angle Cross of The Sphinx, all channels, and every gate, line, color, tone and Variable arrow match, using 1966-11-09 03:00 UTC, same as ours. Planets, Nodes, Ascendant and Midheaven also match an independent calculation that does not use Swiss Ephemeris, and the Nodes match NASA JPL DE421 to half an arc-second. Astro.com not used: it runs on the same library as we do."
   },
   "singapore-1975": {
     "astroCom": "match",
