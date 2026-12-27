@@ -9,6 +9,7 @@ import { CENTER_SHAPES, CURVED_CHANNELS, GATE_ANCHORS } from '../../mobile/src/c
 import {
   channelPath, glassPoint, LIFE_PATH_NAME, lifePathLabel, LIGHT_ORDER, LIT_CENTER, OPENER_H, OPENER_W, openerLayout, SIGN_LINE, titleSize, TYPE_LINE,
 } from '../../mobile/src/lib/opener';
+import { TYPE_CONTENT } from '../../src/lib/report/section3/hd-content';
 import { LIFE_PATH_CONTENT } from '../../src/lib/report/section4/road-content';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -115,4 +116,9 @@ test('the pinned chips light with the heading being read, and a tapped chip land
   assert.match(b, /pinnedRow: \{ gap: space\.sm, paddingLeft: 20,/);
   assert.match(b, /contentsStrip: \{ marginHorizontal: -space\.lg \}/);
   assert.match(b, /height: PINNED_SECTIONS_HEIGHT \+ top, paddingTop: top/);
+});
+
+test('the Manifesting Generator reading says the same thing as its opener', () => {
+  const plain = TYPE_CONTENT['Manifesting Generator']!.plain;
+  assert.ok(plain.endsWith(TYPE_LINE['Manifesting Generator']!), plain);
 });

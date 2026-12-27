@@ -39,7 +39,7 @@ export const TYPE_CONTENT: Record<string, TypeContent> = {
     strategy:  'To Respond — then initiate',
     signature: 'Satisfaction',
     notSelf:   'Frustration and anger',
-    plain:     'You carry the Manifestor\'s capacity to initiate and the Generator\'s capacity to sustain. Your energy is abundant, multidirectional, and built to move fast when your gut confirms. You are not built to wait passively — but the sequence matters. Gut first. Then move.',
+    plain:     'You carry the Manifestor\'s capacity to initiate and the Generator\'s capacity to sustain. Your energy is abundant, multidirectional, and built to move fast when your gut confirms. You are not built to wait passively — but the sequence matters. Respond first. Move once it\'s clear.',
     recognize: [
       'You find yourself interested in several things at once — and progressing in all of them',
       'Work that lights you up leaves you with more energy than you started with',

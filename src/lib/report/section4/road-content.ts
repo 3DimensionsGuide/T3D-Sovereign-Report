@@ -184,7 +184,7 @@ export const LIFE_PATH_CONTENT: Record<number, LifePathContent> = {
     tryThis:   'Notice one thing you\'ve been thinking about for a long time without sharing. Decide whether it\'s unready — or whether you\'re protecting yourself.',
     gifts:     ['Analysis', 'Intuition', 'Wisdom through depth', 'The ability to see what others miss'],
     shadow:    'Isolation, cynicism, emotional distance, using analysis as a defense against intimacy.',
-    overreach: 'Withholding to maintain the position of observer. Never committing to a direction because something might still be ununderstood.',
+    overreach: 'Withholding to maintain the position of observer. Never committing to a direction because there might still be something you don\'t understand.',
     underexpression: 'Hiding depth to appear more accessible. Suppressing the need for solitude out of guilt.',
     borrowed:  'Performing sociability and availability while internally counting the minutes until you can be alone.',
     reset: {
