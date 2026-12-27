@@ -307,17 +307,19 @@ export function computeChallenges(birthDate: string): number[] {
   ];
 }
 
-/** Get current Pinnacle index from birth date and pinnacle age ranges */
+/**
+ * Which Pinnacle is running now. A Pinnacle that ends at 32 hands over on the 32nd birthday, the same as in the app
+ * (/api/app/numerology and the Timeline). This used to wait until the 33rd, so for a year the PDF and the app
+ * named different chapters.
+ */
 export function computePinnacleIndex(
   pinnacles: { startAge: number; endAge: number | null }[],
-  birthDate: string
+  birthDate: string,
+  today: string = todayIso(),
 ): number {
-  const currentAge = ageOn(birthDate, todayIso());
-  for (let i = 0; i < pinnacles.length; i++) {
-    const p = pinnacles[i]!;
-    if (p.endAge === null || currentAge <= p.endAge) return i;
-  }
-  return pinnacles.length - 1;
+  const currentAge = ageOn(birthDate, today);
+  const index = pinnacles.findIndex((p) => p.endAge === null || currentAge < p.endAge);
+  return index === -1 ? pinnacles.length - 1 : index;
 }
 
 /** Normalize a number value with fallback */

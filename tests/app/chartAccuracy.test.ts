@@ -12,6 +12,7 @@ import { EPHEMERIS_FILES, ephemerisPath } from '../../src/server/ephemeris';
 import { ephemerisStatus } from '../../src/server/healthCheck';
 import { recalculate, visibleChanges, type ChartResults } from '../../src/server/chartRefresh';
 import { calculateVariables } from '../../src/lib/report/tokens';
+import { computePinnacleIndex } from '../../src/lib/report/schema/normalize';
 
 const num = (firstName: string, lastName: string, middleName?: string) => {
   const n = calculateNumerology({ firstName, middleName, lastName, birthDate: '1990-03-03' });
@@ -113,4 +114,21 @@ test('refreshing writes only when asked twice, saves the version, and names nobo
   assert.match(route, /set\(\{ results: fresh, engineVersion: ENGINE_VERSION/);
   const scan = route.slice(route.indexOf('if (body.scan === true || body.refresh'), route.indexOf('const emailParam'));
   assert.doesNotMatch(scan, /email|firstName|lastName/);
+});
+
+test('the PDF moves to the next Pinnacle on the birthday, the same day as the app', () => {
+  const { pinnacles } = calculateNumerology({ firstName: 'Lucia', lastName: 'Garcia', birthDate: '1979-09-23' });
+  assert.deepEqual(pinnacles.map((p) => p.endAge), [32, 41, 50, null]);
+  const on = (day: string) => computePinnacleIndex(pinnacles, '1979-09-23', day);
+  assert.deepEqual([on('2011-09-22'), on('2011-09-23')], [0, 1], '32nd birthday');
+  assert.deepEqual([on('2020-09-22'), on('2020-09-23')], [1, 2], '41st birthday');
+  assert.deepEqual([on('2029-09-22'), on('2029-09-23'), on('2070-01-01')], [2, 3, 3], '50th birthday');
+  // The app's rule, at every age a person can be.
+  for (let age = 0; age <= 100; age += 1) {
+    const app = pinnacles.findIndex((c) => age >= c.startAge && (c.endAge == null || age < c.endAge));
+    assert.equal(on(`${1979 + age}-12-31`), app, `age ${age}`);
+  }
+  for (const f of ['src/app/api/app/numerology/route.ts', 'src/server/engines/timeline.ts']) {
+    assert.match(readFileSync(f, 'utf8'), /age >= c\.startAge && \(c\.endAge == null \|\| age < c\.endAge\)/, f);
+  }
 });

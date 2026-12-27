@@ -3,7 +3,7 @@
  * Updated for Section 4: Road numerology fields
  */
 
-import { ageOn, personalYearNumber, todayIso } from '../numerology/personalYear';
+import { personalYearNumber, todayIso } from '../numerology/personalYear';
 
 // DataQualityReport is imported from schema/dataIntegrity
 // and added to ReportData below
@@ -188,20 +188,6 @@ export function calculateAttitude(birthDate: string): { number: number; display:
   const reduced  = reduce(compound);
   const display  = (compound !== reduced && compound > 9) ? `${compound}/${reduced}` : String(reduced);
   return { number: reduced, display };
-}
-
-// ─── CURRENT PINNACLE INDEX ───────────────────────────────────────────────────
-export function getCurrentPinnacleIndex(
-  pinnacles: { startAge: number; endAge: number | null }[],
-  birthDate: string
-): number {
-  const currentAge = ageOn(birthDate, todayIso());
-
-  for (let i = 0; i < pinnacles.length; i++) {
-    const p = pinnacles[i]!;
-    if (p.endAge === null || currentAge <= p.endAge) return i;
-  }
-  return pinnacles.length - 1;
 }
 
 // ─── CHALLENGES ───────────────────────────────────────────────────────────────
