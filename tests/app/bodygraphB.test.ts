@@ -16,7 +16,7 @@ test('centers are listed once: no Defined or Open centers cards under the chip r
 });
 
 test('one Gates table, planet named once, in Human Design order', () => {
-  assert.match(panels, /<GateTable gates=\{hd\.gates\} \/>/);
+  assert.match(panels, /<GateTable gates=\{hd\.gates\} idFor=\{idFor\} \/>/);
   assert.match(panels, /const GATE_ORDER = \['sun', 'earth', 'northNode', 'southNode', 'moon', 'mercury'/);
   assert.doesNotMatch(panels, /<GateColumn /);
   assert.match(panels, /18\.4 means Gate 18, line 4\./);

@@ -24,7 +24,8 @@ import { InviteCard } from '@/components/InviteCard';
 import { Sigil } from '@/components/Sigil';
 import { TriadCard } from '@/components/TriadCard';
 import { TriadPortrait } from '@/components/TriadPortrait';
-import { BodygraphPanel, WheelPanel } from '@/components/ChartPanels';
+import { BodygraphPanel, WheelPanel, type VehicleSide } from '@/components/ChartPanels';
+import { DualVehicleCard } from '@/components/DualVehicleCard';
 import { useSkyNow } from '@/lib/useSkyNow';
 import { OfflineNote } from '@/components/OfflineNote';
 import { Segmented } from '@/components/Segmented';
@@ -58,6 +59,8 @@ export default function Chart() {
   const chart = useT3DStore((state) => state.chart);
   const profile = useT3DStore((state) => state.profile);
   const [view, setView] = useState<'overview' | 'wheel' | 'bodygraph'>('overview');
+  /** Which of the two bodygraphs is showing. */
+  const [side, setSide] = useState<VehicleSide>('earthly');
   const { width, height } = useWindowDimensions();
   const [replay, setReplay] = useState(0);
   const scrollRef = useRef<ScrollView | null>(null);
@@ -149,6 +152,18 @@ export default function Chart() {
           openLabel="Read your Vehicle reading"
         />
       </FadeIn>
+
+      {drawing.data?.cosmic ? (
+        <FadeIn delay={150}>
+          <DualVehicleCard
+            earthly={drawing.data.humanDesign}
+            cosmic={drawing.data.cosmic.vehicle}
+            guide={drawing.data.cosmic.guide}
+            birthTimeKnown={profile.birthTimeKnown}
+            onOpen={(next) => { setSide(next); showView('bodygraph'); }}
+          />
+        </FadeIn>
+      ) : null}
 
       <FadeIn delay={200}>
         <TriadCard
@@ -242,7 +257,7 @@ export default function Chart() {
             view === 'wheel' ? (
               <WheelPanel tropical={drawing.data.tropical} sidereal={drawing.data.sidereal} sky={skyNow.positions} birthTimeKnown={profile.birthTimeKnown} />
             ) : (
-              <BodygraphPanel hd={drawing.data.humanDesign} />
+              <BodygraphPanel earthly={drawing.data.humanDesign} cosmic={drawing.data.cosmic?.vehicle} side={side} onSide={setSide} />
             )
           ) : drawing.error ? (
             <ErrorState message={drawing.error} onRetry={drawing.retry} />

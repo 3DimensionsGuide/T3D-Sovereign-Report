@@ -1,5 +1,8 @@
 /** Maps what the app already shows (names, keys, numbers) to glossary ids. */
 
+/** In front of an id, asks for the personal line from the Cosmic Vehicle instead of the Earthly one. */
+export const COSMIC = 'cosmic:';
+
 export const planetId = (key: string): string => `astro:planet:${key}`;
 export const aspectId = (key: string): string => `astro:aspect:${key}`;
 export const houseId = (n: number): string => `astro:house:${n}`;

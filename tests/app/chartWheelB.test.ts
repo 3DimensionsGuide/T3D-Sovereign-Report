@@ -14,7 +14,7 @@ const explain = read('mobile/src/components/Explain.tsx');
 
 test('the zodiac and sky options are quiet chips, not gold segmented bars', () => {
   assert.doesNotMatch(panels, /<Segmented /);
-  assert.equal((panels.match(/<OptionChips /g) ?? []).length, 2);
+  assert.equal((panels.match(/<OptionChips /g) ?? []).length, 3); // zodiac, sky, and Earthly or Cosmic
   assert.match(panels, /optionChipOn: \{ backgroundColor: colors\.picked \}/);
   assert.match(panels, /label: 'Birth \+ today'/);
 });
@@ -40,7 +40,7 @@ test('the key is grouped by meaning: Flow, Friction, Neutral', () => {
 });
 
 test('a term sheet shows "In your chart" before the general explanation, with one accent', () => {
-  const yours = explain.indexOf('<Text style={styles.yoursLabel}>In your chart</Text>');
+  const yours = explain.indexOf("'In your Cosmic Vehicle' : 'In your chart'}</Text>");
   assert.ok(yours > explain.indexOf('<Text style={styles.summary}>'));
   assert.ok(yours < explain.indexOf('<TermPicture '));
   assert.ok(yours < explain.indexOf('{entry.body.map('));

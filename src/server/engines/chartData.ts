@@ -10,6 +10,7 @@
  * = peak, up to 3 degrees = active), the same orbs the Today screen uses.
  */
 
+import { dualVehicleGuide, type DualVehicleGuide } from '@/lib/app/dualVehicle';
 import type { AstrologyResult, ChartData, HumanDesignResult } from './types';
 import { strategyFor } from '@/lib/app/strategy';
 
@@ -72,7 +73,10 @@ export interface BodygraphData {
 export interface ChartDrawingData {
   tropical: WheelChart;
   sidereal: WheelChart;
+  /** The Earthly Vehicle: standard Human Design, from the tropical zodiac. */
   humanDesign: BodygraphData;
+  /** The Cosmic Vehicle and how the two are driven together. Null for a saved chart without its two moments. */
+  cosmic: { vehicle: BodygraphData; guide: DualVehicleGuide } | null;
 }
 
 const WHEEL_BODIES: readonly WheelBody[] = [
@@ -144,36 +148,44 @@ function buildWheel(chart: ChartData): WheelChart {
   return { planets, ascendant, midheaven, aspects };
 }
 
+type Bodygraph = Omit<HumanDesignResult, 'personalityEpoch' | 'designEpoch'>;
+
+function buildBodygraph(humanDesign: Bodygraph): BodygraphData {
+  return {
+    type: humanDesign.type,
+    authority: humanDesign.authority,
+    profile: humanDesign.profile,
+    strategy: strategyFor(humanDesign.type, humanDesign.strategy) ?? humanDesign.strategy,
+    notSelf: humanDesign.notSelf,
+    incarnationCross: humanDesign.incarnationCross,
+    definedCenters: humanDesign.definedCenters,
+    undefinedCenters: humanDesign.undefinedCenters,
+    channels: humanDesign.activeChannels.map((channel) => ({
+      gates: channel.gates,
+      name: channel.name,
+      fromCenter: channel.fromCenter,
+      toCenter: channel.toCenter,
+      activatedBy: channel.activatedBy,
+    })),
+    gates: humanDesign.activeGates.map((gate) => ({
+      gate: gate.gate,
+      line: gate.line,
+      epoch: gate.epoch,
+      planet: gate.planet,
+      center: gate.center,
+    })),
+  };
+}
+
 export function buildChartDrawingData(
   astrology: AstrologyResult,
   humanDesign: HumanDesignResult,
+  cosmic: Bodygraph | null = null,
 ): ChartDrawingData {
   return {
     tropical: buildWheel(astrology.tropical),
     sidereal: buildWheel(astrology.sidereal),
-    humanDesign: {
-      type: humanDesign.type,
-      authority: humanDesign.authority,
-      profile: humanDesign.profile,
-      strategy: strategyFor(humanDesign.type, humanDesign.strategy) ?? humanDesign.strategy,
-      notSelf: humanDesign.notSelf,
-      incarnationCross: humanDesign.incarnationCross,
-      definedCenters: humanDesign.definedCenters,
-      undefinedCenters: humanDesign.undefinedCenters,
-      channels: humanDesign.activeChannels.map((channel) => ({
-        gates: channel.gates,
-        name: channel.name,
-        fromCenter: channel.fromCenter,
-        toCenter: channel.toCenter,
-        activatedBy: channel.activatedBy,
-      })),
-      gates: humanDesign.activeGates.map((gate) => ({
-        gate: gate.gate,
-        line: gate.line,
-        epoch: gate.epoch,
-        planet: gate.planet,
-        center: gate.center,
-      })),
-    },
+    humanDesign: buildBodygraph(humanDesign),
+    cosmic: cosmic ? { vehicle: buildBodygraph(cosmic), guide: dualVehicleGuide(humanDesign, cosmic) } : null,
   };
 }

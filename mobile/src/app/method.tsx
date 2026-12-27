@@ -42,6 +42,7 @@ const SECTIONS: Section[] = [
     paragraphs: [
       'Human Design uses two moments. The Personality side is calculated for your birth moment. The Design side is calculated for the earlier moment when the Sun stood 88° before its birth position, which is about three months before you were born.',
       'At each moment, every planet falls on one of 64 gates and one of six lines around the zodiac wheel. Together these give your active gates, channels, defined Centers, Type, Authority, Profile and Incarnation Cross.',
+      'That chart is your Earthly Vehicle. Your Cosmic Vehicle uses the same two moments and the same rules, with the planets measured in the sidereal zodiac (Lahiri). Pairing the two is a T3D teaching.',
       'Because lines can change within hours, an accurate birth time matters most for Human Design.',
     ],
   },
@@ -71,7 +72,7 @@ const SECTIONS: Section[] = [
     accent: colors.road,
     title: 'Double-check us',
     paragraphs: [
-      'You are welcome to compare your chart with other software. Astro.com is a good reference for astrology and Jovian Archive for Human Design.',
+      'You are welcome to compare your chart with other software. Astro.com is a good reference for astrology and Jovian Archive for Human Design. Jovian Archive will match your Earthly Vehicle, not your Cosmic one.',
       'If something differs, the usual causes are the birth time, the birth place, or a different choice of zodiac or house system. Tell us if a difference remains after checking those three.',
     ],
   },

@@ -4,6 +4,7 @@
  *
  * Body: { id: string, premium?: boolean }
  *   id examples: "astro:planet:saturn", "hd:gate:41", "num:7"
+ *   "cosmic:hd:gate:41" explains the same term, with the personal line read from the Cosmic Vehicle.
  *
  * Auth: an Authorization: Bearer header carrying the app's session token. See
  * src/server/appAuth.ts — there is no email address in any app request any more.
@@ -11,6 +12,8 @@
 
 import { NextResponse } from 'next/server';
 import { buildEntry, gateEntry, type ChartContext } from '@/lib/app/glossary';
+import { cosmicVehicle } from '@/server/engines/cosmicVehicle';
+import type { HumanDesignResult } from '@/server/engines/types';
 import { limitRequest } from '@/server/rateLimit';
 import { authenticateApp } from '@/server/appAuth';
 
@@ -20,6 +23,7 @@ interface ExplainRequest {
   premium?: unknown;
 }
 
+const COSMIC_PREFIX = 'cosmic:';
 const ID_PATTERN = /^[A-Za-z0-9:_\-/ .]{1,64}$/;
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -37,7 +41,9 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ success: false, error: 'Invalid JSON in request body' }, { status: 400 });
     }
 
-    const id = typeof body.id === 'string' ? body.id : '';
+    const asked = typeof body.id === 'string' ? body.id : '';
+    const cosmic = asked.startsWith(COSMIC_PREFIX);
+    const id = cosmic ? asked.slice(COSMIC_PREFIX.length) : asked;
     if (!ID_PATTERN.test(id)) {
       return NextResponse.json({ success: false, error: 'An id is required' }, { status: 400 });
     }
@@ -48,7 +54,9 @@ export async function POST(request: Request): Promise<NextResponse> {
       numerology?: ChartContext['numerology'];
     } | null;
     const ctx: ChartContext = {
-      hd: results?.humanDesign ?? null,
+      hd: cosmic
+        ? (cosmicVehicle(results?.humanDesign as Partial<HumanDesignResult> | undefined) as ChartContext['hd'])
+        : (results?.humanDesign ?? null),
       tropical: results?.astrology?.tropical ?? null,
       numerology: results?.numerology ?? null,
     };

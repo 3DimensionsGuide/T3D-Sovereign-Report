@@ -61,7 +61,7 @@ export const ENGINE_SOURCES: readonly string[] = [
  * they change. Not a security measure — a tripwire, so an engine cannot be edited without somebody
  * deciding whether the version should move.
  */
-export const ENGINE_FINGERPRINT = 'd89fa322dd7d73e5';
+export const ENGINE_FINGERPRINT = 'b9a872898d7bbf93';
 
 /**
  * True when this chart was calculated by the engines running now.

@@ -290,6 +290,17 @@ add('hd:bodygraph', 'Human Design', 'Bodygraph', 'The map of your design.', [
   'In T3D terms it maps the Vehicle: the machinery you are driving, where it generates its own power and where it runs on what it picks up from outside.',
   'It is not a personality test. It describes mechanics — how energy moves through a body — rather than traits, and it does not sort people into kinds of person.',
 ], ['hd:defined', 'hd:open', 'hd:channel']);
+add('hd:dualvehicle', 'Human Design', 'Earthly and Cosmic Vehicles', 'The two charts you drive at once.', [
+  'In T3D you drive two vehicles down one road. Your Earthly Vehicle is standard Human Design, read from the tropical zodiac. It covers your body, your work and practical life. Your Cosmic Vehicle is the same birth read from the sidereal zodiac, which follows the stars. It covers your purpose and your creative and spiritual callings.',
+  'Each has its own Type, Strategy, Authority and Profile, and they often differ. Steer by the Earthly one for practical matters and by the Cosmic one for your calling. When a choice touches both, wait until both Authorities say yes.',
+  'Neither one leads. Drive only the Cosmic and you lose touch with the ground. Drive only the Earthly and you stay caught in conditioning. The aim is balance.',
+  'Most Human Design software shows one chart, the tropical one, so expect other sites to match your Earthly Vehicle.',
+], ['hd:merkabah', 'astro:sidereal', 'hd:strategy']);
+add('hd:merkabah', 'Human Design', 'Merkabah', 'Your two vehicles as one star.', [
+  'The Merkabah is a star made of two triangles, one pointing down and one pointing up. The word comes from the Hebrew for chariot, which is why it fits a vehicle.',
+  'In T3D the downward triangle is your Earthly Vehicle and the upward one is your Cosmic Vehicle. The star is what you get when both are driven together, down one path.',
+  'It is a picture of balance. You are not meant to leave one vehicle for the other. The practice is to notice which part of life a choice belongs to, and steer with the right one.',
+], ['hd:dualvehicle']);
 add('hd:defined', 'Human Design', 'Defined Center', 'A Center that works the same way all the time.', [
   'A Center is defined when a complete channel reaches it — both gates at either end of a connecting line active, closing the circuit. Define a channel and you define both Centers it touches.',
   'It then runs the same way all the time, regardless of who you are with. It is reliable in you and, because an aura broadcasts, other people feel it coming off you consistently.',

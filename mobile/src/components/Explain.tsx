@@ -19,6 +19,8 @@ import { BarFade } from '@/components/BarFade';
 import { chipTitle } from '@/lib/copyText';
 import { SceneView } from '@/components/SceneView';
 import { termDrawing } from '@/charts/termDrawings';
+import { COSMIC } from '@/lib/termIds';
+
 export const GROUP_ACCENT: Record<GlossaryGroup, string> = {
   'Human Design': colors.vehicle,
   Astrology: colors.stoplight,
@@ -167,7 +169,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
                   {/* Your own placement comes before the general explanation. */}
                   {entry.yours ? (
                     <AccentView style={[styles.yours, { borderLeftColor: accent }]}>
-                      <Text style={styles.yoursLabel}>In your chart</Text>
+                      <Text style={styles.yoursLabel}>{currentId?.startsWith(COSMIC) ? 'In your Cosmic Vehicle' : 'In your chart'}</Text>
                       <Text style={styles.body}>{entry.yours}</Text>
                     </AccentView>
                   ) : null}

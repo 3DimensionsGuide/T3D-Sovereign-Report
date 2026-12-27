@@ -60,8 +60,18 @@ export interface BodygraphData {
   gates: BodygraphGate[];
 }
 
+/** How the Earthly and Cosmic Vehicles are driven together (mirrors the server's dualVehicle.ts). */
+export interface DualVehicleGuide {
+  steps: string[];
+  balance: string;
+  about: string;
+}
+
 export interface ChartDrawingData {
   tropical: WheelChart;
   sidereal: WheelChart;
+  /** The Earthly Vehicle: standard Human Design. */
   humanDesign: BodygraphData;
+  /** The Cosmic Vehicle: the same birth read from the sidereal zodiac. Missing in copies saved before it existed. */
+  cosmic?: { vehicle: BodygraphData; guide: DualVehicleGuide } | null;
 }

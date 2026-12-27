@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { TermPressable, useExplain } from '@/components/Explain';
 import { LENS_TEXT, LensIcon, SIGNAL_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
-import { aspectId, centerId, channelId, gateId, natalId } from '@/lib/termIds';
+import { COSMIC, aspectId, centerId, channelId, gateId, natalId } from '@/lib/termIds';
 import { buildBodygraphScene } from '@/charts/bodygraph';
 import { CENTER_SHAPES } from '@/charts/bodygraphLayout';
 import { centerFocusInfo, centerFullName, centerLabel, focusHeading, focusSentence } from '@/lib/bodygraphFocus';
@@ -346,7 +346,30 @@ const CENTER_NAMES: Record<string, string> = {
 
 const EPOCH_LABEL = { personality: 'Personality', design: 'Design', both: 'Personality + Design' } as const;
 
-export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
+export type VehicleSide = 'earthly' | 'cosmic';
+
+const VEHICLE_OPTIONS = [
+  { value: 'earthly', label: 'Earthly' },
+  { value: 'cosmic', label: 'Cosmic' },
+] as const;
+
+/** One line under the headline, so it is always clear which of the two bodygraphs is on screen. */
+const VEHICLE_NOTE: Record<VehicleSide, string> = {
+  earthly: 'Your Earthly Vehicle: standard Human Design, for work and practical life.',
+  cosmic: 'Your Cosmic Vehicle: the same birth read from the stars, for creative and spiritual callings.',
+};
+
+/** The bodygraph, for the Earthly Vehicle or, when there is one, the Cosmic. */
+export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSide }: {
+  earthly: BodygraphData;
+  cosmic?: BodygraphData | null;
+  side?: VehicleSide;
+  onSide?: (next: VehicleSide) => void;
+}) {
+  const shown: VehicleSide = cosmic && side === 'cosmic' ? 'cosmic' : 'earthly';
+  const hd = shown === 'cosmic' && cosmic ? cosmic : earthly;
+  /** Sheets opened from the Cosmic bodygraph give the Cosmic Vehicle's own line. */
+  const idFor = (id: string) => (shown === 'cosmic' ? `${COSMIC}${id}` : id);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const scene = useMemo(() => buildBodygraphScene(hd, focusId), [hd, focusId]);
@@ -359,14 +382,18 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
     setFocusId((cur) => (cur === id ? null : id));
   };
   const label =
-    `Human Design bodygraph. ${hd.type}, ${authorityLabel(hd.authority)}, ${hd.profile} Profile. ` +
+    `${cosmic ? (shown === 'cosmic' ? 'Cosmic Vehicle' : 'Earthly Vehicle') : 'Human Design'} bodygraph. ${hd.type}, ${authorityLabel(hd.authority)}, ${hd.profile} Profile. ` +
     `Defined centers: ${hd.definedCenters.map((c) => CENTER_NAMES[c] ?? c).join(', ') || 'none'}.`;
 
   return (
     <View style={styles.panel}>
+      {cosmic && onSide ? (
+        <OptionChips label="Vehicle" options={VEHICLE_OPTIONS} value={shown} onChange={(next) => { setFocusId(null); setTouched(true); onSide(next); }} />
+      ) : null}
       <View style={styles.headline}>
         <Text style={styles.headType}>{hd.type}</Text>
         <Text style={styles.headMeta}>{authorityLabel(hd.authority)} · {hd.profile} Profile</Text>
+        {cosmic ? <Text style={styles.headNote}>{VEHICLE_NOTE[shown]}</Text> : null}
       </View>
 
       <View style={styles.figure} onLayout={(e) => setFigureWidth(e.nativeEvent.layout.width)}>
@@ -407,14 +434,14 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
             <Text accessibilityRole="header" style={styles.focusLine}>{focusHeading(info)}</Text>
             <Text style={styles.note}>{focusSentence(info)}</Text>
             {info.channels.map((ch, i) => (
-              <TermPressable key={ch.gates.join('-')} id={channelId(Math.min(...ch.gates), Math.max(...ch.gates))} style={[styles.row, i === info.channels.length - 1 && styles.rowLast]}>
+              <TermPressable key={ch.gates.join('-')} id={idFor(channelId(Math.min(...ch.gates), Math.max(...ch.gates)))} style={[styles.row, i === info.channels.length - 1 && styles.rowLast]}>
                 <PlacementText name={ch.name} placement={`${channelSpan(ch.gates)} · to ${centerLabel(ch.other)}`} />
               </TermPressable>
             ))}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`More about the ${centerFullName(info.name)}`}
-              onPress={() => open(centerId(info.id))}
+              onPress={() => open(idFor(centerId(info.id)))}
               style={styles.learnBtn}
             >
               <Text style={styles.learnText}>{`More about the ${centerFullName(info.name)} ›`}</Text>
@@ -443,7 +470,7 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
           <Text style={styles.note}>No complete channels. All gates are hanging.</Text>
         ) : (
           hd.channels.map((ch, i) => (
-            <TermPressable key={ch.gates.join('-')} id={channelId(Math.min(...ch.gates), Math.max(...ch.gates))} style={[styles.row, i === hd.channels.length - 1 && styles.rowLast]}
+            <TermPressable key={ch.gates.join('-')} id={idFor(channelId(Math.min(...ch.gates), Math.max(...ch.gates)))} style={[styles.row, i === hd.channels.length - 1 && styles.rowLast]}
               label={`${ch.name}, gates ${channelSpan(ch.gates)}, ${EPOCH_LABEL[ch.activatedBy]}`}>
               <PlacementText name={ch.name} placement={`${channelSpan(ch.gates)} · ${EPOCH_LABEL[ch.activatedBy]}`} />
             </TermPressable>
@@ -452,7 +479,7 @@ export function BodygraphPanel({ hd }: { hd: BodygraphData }) {
       </Section>
 
       <Section title="Gates" lens="vehicle">
-        <GateTable gates={hd.gates} />
+        <GateTable gates={hd.gates} idFor={idFor} />
         <Text style={styles.note}>18.4 means Gate 18, line 4.</Text>
       </Section>
     </View>
@@ -469,14 +496,14 @@ const PLANET_LABEL: Record<string, string> = {
 const GATE_ORDER = ['sun', 'earth', 'northNode', 'southNode', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 
 /** One row per planet, its Personality and Design gates side by side, so each planet is named once. */
-function GateTable({ gates }: { gates: BodygraphData['gates'] }) {
+function GateTable({ gates, idFor }: { gates: BodygraphData['gates']; idFor: (id: string) => string }) {
   const planets = [...GATE_ORDER, ...gates.map((g) => g.planet).filter((p) => !GATE_ORDER.includes(p))]
     .filter((p, i, all) => all.indexOf(p) === i && gates.some((g) => g.planet === p));
   const cell = (planet: string, epoch: 'personality' | 'design') => {
     const g = gates.find((x) => x.planet === planet && x.epoch === epoch);
     if (!g) return <View style={styles.gateCell} />;
     return (
-      <TermPressable id={gateId(g.gate)} style={styles.gateCell}
+      <TermPressable id={idFor(gateId(g.gate))} style={styles.gateCell}
         label={`${epoch === 'personality' ? 'Personality' : 'Design'} ${PLANET_LABEL[planet] ?? planet}, gate ${g.gate} line ${g.line}`}>
         <Text style={styles.gateNum}>{g.gate}.{g.line}</Text>
       </TermPressable>
@@ -561,6 +588,7 @@ const styles = StyleSheet.create({
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   headline: { gap: 2 },
   headType: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, color: colors.parchment },
+  headNote: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted, marginTop: space.xs },
   headMeta: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
   section: { gap: space.sm, marginTop: space.sm, padding: space.md, borderRadius: radius.lg, backgroundColor: T.surface, overflow: 'hidden' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },

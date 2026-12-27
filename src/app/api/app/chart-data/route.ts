@@ -7,11 +7,13 @@
  * Auth: an Authorization: Bearer header carrying the app's session token. See
  * src/server/appAuth.ts — there is no email address in any app request any more.
  *
- * Nothing is recalculated — this reads the chart already stored on the lead.
+ * The wheel and the Earthly Vehicle are read from the chart stored on the lead. The Cosmic Vehicle is worked out from
+ * the two moments saved with that chart, so no saved record had to change for it.
  */
 
 import { NextResponse } from 'next/server';
 import { buildChartDrawingData } from '@/server/engines/chartData';
+import { cosmicVehicle } from '@/server/engines/cosmicVehicle';
 import type { AstrologyResult, HumanDesignResult } from '@/server/engines/types';
 import { limitRequest } from '@/server/rateLimit';
 import { authenticateApp } from '@/server/appAuth';
@@ -41,7 +43,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const data = buildChartDrawingData(results.astrology, results.humanDesign);
+    const data = buildChartDrawingData(results.astrology, results.humanDesign, cosmicVehicle(results.humanDesign));
     return NextResponse.json({ success: true, data }, { status: 200, headers: { 'Cache-Control': 'no-store' } });
   } catch (error: unknown) {
     console.error('[T3D Chart Data Error]', error);

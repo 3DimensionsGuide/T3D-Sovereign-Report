@@ -14,6 +14,7 @@
  */
 
 import type {
+  ChartData,
   HumanDesignInput,
   HumanDesignResult,
   HDCenter,
@@ -562,6 +563,27 @@ export function calculateHumanDesign(input: HumanDesignInput): HumanDesignResult
   );
   const designPositions = getPlanetPositionsAtJD(designJD, latitude, longitude, false);
 
+  return {
+    ...readBodygraph(personalityPositions, designPositions),
+    personalityEpoch: {
+      julianDay: personalityJD,
+      solarLongitude: personalityPositions.sun.longitude,
+    },
+    designEpoch: {
+      julianDay: designJD,
+      solarLongitude: designPositions.sun.longitude,
+    },
+  };
+}
+
+/**
+ * Everything the bodygraph says, from the planets at its two moments. Shared by the Human Design chart above
+ * (tropical positions) and the Cosmic Vehicle in ./cosmicVehicle (sidereal positions), so both follow the same rules.
+ */
+export function readBodygraph(
+  personalityPositions: ChartData,
+  designPositions: ChartData,
+): Omit<HumanDesignResult, 'personalityEpoch' | 'designEpoch'> {
   // ── Extract gate activations for both epochs ──────────────────────────────
   const personalityActivations = extractGateActivations(personalityPositions, 'personality');
   const designActivations      = extractGateActivations(designPositions,      'design');
@@ -609,14 +631,6 @@ export function calculateHumanDesign(input: HumanDesignInput): HumanDesignResult
     undefinedCenters,
     activeChannels,
     activeGates: allActivations,
-    personalityEpoch: {
-      julianDay: personalityJD,
-      solarLongitude: personalityPositions.sun.longitude,
-    },
-    designEpoch: {
-      julianDay: designJD,
-      solarLongitude: designPositions.sun.longitude,
-    },
   };
 }
 
