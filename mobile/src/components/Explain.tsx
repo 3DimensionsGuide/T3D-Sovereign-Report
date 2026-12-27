@@ -19,7 +19,7 @@ import { BarFade } from '@/components/BarFade';
 import { chipTitle } from '@/lib/copyText';
 import { SceneView } from '@/components/SceneView';
 import { termDrawing } from '@/charts/termDrawings';
-import { COSMIC } from '@/lib/termIds';
+import { COSMIC, sameVehicle } from '@/lib/termIds';
 
 export const GROUP_ACCENT: Record<GlossaryGroup, string> = {
   'Human Design': colors.vehicle,
@@ -205,7 +205,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
                             key={r.id}
                             accessibilityRole="button"
                             accessibilityLabel={`Explain ${r.title}`}
-                            onPress={() => goTo(r.id)}
+                            onPress={() => goTo(sameVehicle(currentId, r.id))}
                             style={styles.chip}
                           >
                             <Text style={styles.chipText}>{chipTitle(r.id, r.title)}</Text>

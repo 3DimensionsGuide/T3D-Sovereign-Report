@@ -12,6 +12,7 @@ import { buildChartDrawingData } from '../../src/server/engines/chartData';
 import { longitudeToGate } from '../../src/server/engines/mandala';
 import { dualVehicleGuide } from '../../src/lib/app/dualVehicle';
 import { buildEntry } from '../../src/lib/app/glossary';
+import { sameVehicle } from '../../mobile/src/lib/termIds';
 import { merkabahPoints, vehiclesFitSideBySide } from '../../mobile/src/lib/merkabah';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -99,4 +100,12 @@ test('a Type name never breaks mid-word: the vehicles stack when the text is lar
   assert.equal(vehiclesFitSideBySide(393, 1.35), false);
   assert.equal(vehiclesFitSideBySide(320, 1), false);
   assert.match(read('mobile/src/components/DualVehicleCard.tsx'), /stacked && styles\.stacked/);
+});
+
+test('Related terms stay with the vehicle they were opened from', () => {
+  assert.equal(sameVehicle('cosmic:hd:gate:35', 'hd:center:throat'), 'cosmic:hd:center:throat');
+  assert.equal(sameVehicle('hd:gate:35', 'hd:center:throat'), 'hd:center:throat');
+  assert.equal(sameVehicle('cosmic:hd:dualvehicle', 'astro:sidereal'), 'astro:sidereal');
+  assert.equal(sameVehicle(null, 'hd:gate:1'), 'hd:gate:1');
+  assert.match(read('mobile/src/components/Explain.tsx'), /sameVehicle\(currentId, r\.id\)/);
 });
