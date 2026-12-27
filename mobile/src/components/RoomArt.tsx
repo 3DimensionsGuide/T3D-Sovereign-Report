@@ -113,9 +113,6 @@ export function RoomArtLayer({
               />
             ))
           : null}
-        {kind === 'diamonds' ? <Diamonds color={color} width={width} /> : null}
-        {kind === 'triangles' ? <Triangles color={color} width={width} /> : null}
-        {kind === 'orbits' ? <Orbits color={color} width={width} /> : null}
         {kind === 'sunpath' ? <SunPath color={color} width={width} /> : null}
       </Svg>
     </Animated.View>
@@ -173,73 +170,6 @@ export function SkySun({ color, width, sun }: { color: string; width: number; su
         </G>
       </Svg>
     </Animated.View>
-  );
-}
-
-/** Readings, Vehicle: nested diamonds like the centers of a bodygraph, with a channel of light running through them. */
-function Diamonds({ color, width }: { color: string; width: number }) {
-  const cx = width * 0.84;
-  const cy = 96;
-  return (
-    <>
-      <Line x1={cx} y1={0} x2={cx} y2={cy + 190} stroke={color} strokeWidth={0.8} opacity={0.12} />
-      {[38, 66, 98, 134, 176].map((r, i) => (
-        <Polygon
-          key={r}
-          points={`${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`}
-          fill="none"
-          stroke={color}
-          strokeWidth={0.9}
-          strokeLinejoin="round"
-          opacity={0.26 - i * 0.04}
-        />
-      ))}
-      {[38, 98].map((r) => (
-        <Circle key={r} cx={cx} cy={cy - r} r={2.6} fill={color} opacity={0.5} />
-      ))}
-    </>
-  );
-}
-
-/** Readings, Road: triangles stacked on one base, a climb in steps. */
-function Triangles({ color, width }: { color: string; width: number }) {
-  const cx = width * 0.82;
-  const base = 200;
-  return (
-    <>
-      {[54, 92, 132, 176, 224].map((h, i) => (
-        <Polygon
-          key={h}
-          points={`${cx},${base - h} ${cx + h * 0.58},${base} ${cx - h * 0.58},${base}`}
-          fill="none"
-          stroke={color}
-          strokeWidth={0.9}
-          strokeLinejoin="round"
-          opacity={0.28 - i * 0.045}
-        />
-      ))}
-      <Line x1={cx - 150} y1={base} x2={cx + 150} y2={base} stroke={color} strokeWidth={0.8} opacity={0.14} />
-    </>
-  );
-}
-
-/** Readings, Stoplight: orbits with a planet on each. */
-function Orbits({ color, width }: { color: string; width: number }) {
-  const cx = width * 0.82;
-  const cy = 90;
-  const planets = [
-    { r: 44, a: 35, s: 3.2 }, { r: 80, a: 150, s: 2.4 }, { r: 118, a: 262, s: 4.4 }, { r: 160, a: 328, s: 2.8 }, { r: 206, a: 84, s: 3.4 },
-  ];
-  return (
-    <>
-      {planets.map((p, i) => (
-        <Circle key={p.r} cx={cx} cy={cy} r={p.r} fill="none" stroke={color} strokeWidth={0.8} opacity={0.2 - i * 0.025} />
-      ))}
-      {planets.map((p) => {
-        const rad = (p.a * Math.PI) / 180;
-        return <Circle key={`d${p.r}`} cx={cx + Math.cos(rad) * p.r} cy={cy + Math.sin(rad) * p.r} r={p.s} fill={color} opacity={0.5} />;
-      })}
-    </>
   );
 }
 

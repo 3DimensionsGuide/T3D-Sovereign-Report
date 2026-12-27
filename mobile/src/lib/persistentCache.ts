@@ -20,8 +20,19 @@ export function readMemory<T>(key: string): CacheEntry<T> | null {
   return (memory.get(key) as CacheEntry<T> | undefined) ?? null;
 }
 
+const listeners = new Map<string, Set<(entry: CacheEntry<unknown>) => void>>();
+
 export function writeMemory<T>(key: string, entry: CacheEntry<T>): void {
   memory.set(key, entry);
+  listeners.get(key)?.forEach((tell) => tell(entry));
+}
+
+/** Hears every new copy of one reading, so two parts of a screen that show it stay in step. Returns the way to stop. */
+export function onSaved<T>(key: string, tell: (entry: CacheEntry<T>) => void): () => void {
+  const set = listeners.get(key) ?? new Set();
+  listeners.set(key, set);
+  set.add(tell as (entry: CacheEntry<unknown>) => void);
+  return () => { set.delete(tell as (entry: CacheEntry<unknown>) => void); };
 }
 
 export async function getCached<T>(key: string): Promise<CacheEntry<T> | null> {

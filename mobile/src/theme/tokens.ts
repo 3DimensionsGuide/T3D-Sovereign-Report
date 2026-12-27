@@ -112,7 +112,7 @@ export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
  * on fixed canvases and keep their own sizes). Line heights follow the size.
  * `signal` is the one huge word on Today.
  */
-export const TYPE = { caption: 12, label: 13, body: 15, bodyLg: 17, title: 20, subhead: 22, heading: 24, headingLg: 28, headline: 32, display: 34, hero: 40, signal: 116 } as const;
+export const TYPE = { caption: 12, label: 13, body: 15, bodyLg: 17, title: 20, subhead: 22, heading: 24, headingLg: 28, headline: 32, display: 34, hero: 40, opener: 46, openerLg: 60, openerXl: 72, signal: 116 } as const;
 export const TYPE_STEPS: readonly number[] = Object.values(TYPE);
 
 /** The four letter-spacings: normal text, small labels, eyebrows, and the wordmark. */

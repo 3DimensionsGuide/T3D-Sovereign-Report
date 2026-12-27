@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { BigThreeLens } from '@/lib/stoplightTypes';
 import { compareSummary } from '@/lib/compareSummary';
 import { LENS_TEXT } from '@/components/Lens';
-import { colors, fonts, radius, space, themes } from '@/theme/tokens';
+import { colors, fonts, space, themes } from '@/theme/tokens';
 
 const T = themes.readings;
 
@@ -61,8 +61,7 @@ export function ElementBalance({ lens }: { lens: BigThreeLens }) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge,
-    backgroundColor: colors.obsidian, padding: space.md, gap: space.sm,
+    paddingVertical: space.xs, gap: space.sm,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   label: { width: 64 },
@@ -73,7 +72,7 @@ const styles = StyleSheet.create({
   signRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold },
   summary: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: colors.parchment, opacity: 0.85, marginTop: 4 },
-  track: { flex: 1, height: 10, borderRadius: 5, backgroundColor: T.surface, overflow: 'hidden' },
+  track: { flex: 1, height: 10, borderRadius: 5, backgroundColor: T.raised, overflow: 'hidden' },
   fill: { height: 10, backgroundColor: colors.stoplight },
   count: { width: 48, textAlign: 'right', fontFamily: fonts.body, fontSize: 13, color: colors.parchment },
 });

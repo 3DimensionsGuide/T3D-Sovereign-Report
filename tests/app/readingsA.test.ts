@@ -36,5 +36,5 @@ test('italic text uses lining numerals', () => {
 });
 
 test('a card that opens in place points down when closed and up when open', () => {
-  assert.match(read('mobile/src/components/Chevron.tsx'), /rotate: `\$\{90 \+ turn\.value \* 180\}deg`/);
+  assert.match(read('mobile/src/components/Chevron.tsx'), /rotate: `\$\{turn\.value \* 180\}deg`/);
 });

@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
 import { LENS_TEXT, LensIcon } from '@/components/Lens';
 import { buildTimeLordBar } from '@/lib/timeLordBar';
-import { colors, fonts, space, themes } from '@/theme/tokens';
+import { colors, fonts, space } from '@/theme/tokens';
 
-const T = themes.readings;
+
+const DOT = 14;
 
 interface Props {
   planet: string;
@@ -21,6 +22,7 @@ interface Props {
 export function TimeLordBar({ planet, startYear, endYear, yearsRemaining, next }: Props) {
   const model = buildTimeLordBar(planet, startYear, endYear, yearsRemaining, next);
   const [width, setWidth] = useState(0);
+  const [mark, setMark] = useState(0);
   const grow = useRef(new Animated.Value(0)).current;
   const fraction = model?.fraction ?? 0;
 
@@ -43,14 +45,16 @@ export function TimeLordBar({ planet, startYear, endYear, yearsRemaining, next }
 
   if (!model) return null;
   const fillX = grow.interpolate({ inputRange: [0, 1], outputRange: [-width, -width * (1 - model.fraction)] });
-  const markX = grow.interpolate({ inputRange: [0, 1], outputRange: [0, width * model.fraction] });
+  // Late in the period the label sits to the left of its dot, so it never runs off the page.
+  const late = model.fraction > 0.6;
+  const markX = grow.interpolate({ inputRange: [0, 1], outputRange: [0, width * model.fraction - (late ? Math.max(0, mark - DOT) : 0)] });
 
   return (
     <View style={styles.card} accessible accessibilityRole="image" accessibilityLabel={model.spoken}>
       <Text style={styles.title}>{`${planet}: about ${model.yearsIn} of ${model.total} years in`}</Text>
       <View style={styles.markerRow} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        <Animated.View style={[styles.marker, { transform: [{ translateX: markX }] }]}>
-          <LensIcon lens="stoplight" size={14} color={LENS_TEXT.stoplight} />
+        <Animated.View onLayout={(e) => setMark(e.nativeEvent.layout.width)} style={[styles.marker, late && styles.markerLate, { transform: [{ translateX: markX }] }]}>
+          <LensIcon lens="stoplight" size={DOT} color={LENS_TEXT.stoplight} />
           <Text style={styles.here}>You are here</Text>
         </Animated.View>
       </View>
@@ -67,12 +71,12 @@ export function TimeLordBar({ planet, startYear, endYear, yearsRemaining, next }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: T.surface, borderRadius: 22, borderWidth: 1, borderColor: T.edge,
-    padding: space.md, gap: 8,
+    paddingVertical: space.xs, gap: 8,
   },
   title: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   markerRow: { height: 20 },
   marker: { position: 'absolute', left: -7, top: 0, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  markerLate: { flexDirection: 'row-reverse' },
   here: { fontFamily: fonts.bodyBold, fontSize: 13, color: LENS_TEXT.stoplight },
   track: { height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: colors.stoplight, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.stoplight },

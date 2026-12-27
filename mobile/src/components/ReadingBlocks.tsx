@@ -51,6 +51,8 @@ const JumpContext = createContext<JumpContextValue>({ entries: [], register: () 
 
 /** How far below the top of the reading a heading counts as "being read": the pinned bar's height plus a little. */
 export const PINNED_SECTIONS_HEIGHT = 64;
+/** A heading this far below the bar already counts, so the lit chip matches the heading at the top of the page. */
+const READING_LINE = 72;
 
 /** Keeps the list of sections on screen and scrolls to one when asked. */
 export function ReadingJumpProvider({
@@ -70,15 +72,20 @@ export function ReadingJumpProvider({
   const unregister = useCallback((id: string) => {
     setEntries((list) => list.filter((e) => e.id !== id));
   }, []);
+  const holdUntil = useRef(0);
   const jumpTo = useCallback((id: string) => {
     const entry = entries.find((e) => e.id === id);
     const scroller = scrollRef.current;
     if (!entry?.ref.current || !scroller) return;
+    // Light the chosen chip at once and hold it while the page travels there. The last sections are too short to
+    // reach the top of the page, so without this the chip that was tapped would never light.
+    setCurrentId(id);
+    holdUntil.current = Date.now() + 900;
     const host = scroller as unknown as { measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void };
     if (typeof host.measureInWindow !== 'function') return;
     host.measureInWindow((_sx, scrollerTop) => {
       entry.ref.current?.measureInWindow((_x, top) => {
-        const target = scrollOffset.current + (top - scrollerTop) - 12;
+        const target = scrollOffset.current + (top - scrollerTop) - PINNED_SECTIONS_HEIGHT - 16;
         scroller.scrollTo({ y: Math.max(0, target), animated: true });
       });
     });
@@ -87,7 +94,7 @@ export function ReadingJumpProvider({
   const lastTrack = useRef(0);
   const track = useCallback(() => {
     const now = Date.now();
-    if (now - lastTrack.current < 120) return;
+    if (now < holdUntil.current || now - lastTrack.current < 120) return;
     lastTrack.current = now;
     const host = scrollRef.current as unknown as { measureInWindow?: (cb: (x: number, y: number) => void) => void } | null;
     if (!host?.measureInWindow || entries.length === 0) return;
@@ -101,7 +108,7 @@ export function ReadingJumpProvider({
           left -= 1;
           if (left > 0) return;
           let id: string | null = null;
-          tops.forEach((t, j) => { if (t !== null && t <= PINNED_SECTIONS_HEIGHT + 24) id = entries[j]!.id; });
+          tops.forEach((t, j) => { if (t !== null && t <= PINNED_SECTIONS_HEIGHT + READING_LINE) id = entries[j]!.id; });
           setCurrentId((cur) => (cur === id ? cur : id));
         });
       });
@@ -122,14 +129,14 @@ export function ReadingContents() {
   return (
     <View style={styles.contents}>
       <Text style={[styles.contentsLabel, { color: LENS_TEXT[lens] }]}>In this reading</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.contentsRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.contentsStrip} contentContainerStyle={styles.contentsRow}>
         {entries.map((e) => (
           <Pressable
             key={e.id}
             accessibilityRole="button"
             accessibilityLabel={`Jump to ${e.title}`}
             onPress={() => jumpTo(e.id)}
-            style={({ pressed }) => [styles.contentsChip, { borderColor: LENS_COLOR[lens] }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.contentsChip, pressed && styles.pressed]}
           >
             <Text numberOfLines={1} style={styles.contentsChipText}>{e.title}</Text>
           </Pressable>
@@ -156,7 +163,7 @@ export function PinnedSections({ visual }: { visual: ReactNode }) {
   }, [currentId]);
   if (entries.length < 3) return null;
   return (
-    <View style={[styles.pinned, { top }]}>
+    <View style={[styles.pinned, { height: PINNED_SECTIONS_HEIGHT + top, paddingTop: top }]}>
       <View style={styles.pinnedVisual} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{visual}</View>
       <View style={styles.pinnedStrip}>
       <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pinnedRow}>
@@ -165,12 +172,17 @@ export function PinnedSections({ visual }: { visual: ReactNode }) {
           return (
             <Pressable
               key={e.id}
-              onLayout={(ev) => xs.current.set(e.id, ev.nativeEvent.layout.x)}
+              onLayout={(ev) => {
+                const x = ev.nativeEvent.layout.x;
+                xs.current.set(e.id, x);
+                // The bar can appear in the middle of a jump, when the lit chip is already chosen.
+                if (on) strip.current?.scrollTo({ x: Math.max(0, x - space.lg), animated: false });
+              }}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
               accessibilityLabel={`Jump to ${e.title}${on ? ', reading now' : ''}`}
               onPress={() => jumpTo(e.id)}
-              style={({ pressed }) => [styles.pinnedChip, { borderColor: on ? colors.gold : LENS_COLOR[lens] }, on && styles.pinnedChipOn, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.pinnedChip, on && styles.pinnedChipOn, pressed && styles.pressed]}
             >
               <Text numberOfLines={1} style={[styles.pinnedChipText, on && styles.pinnedChipTextOn]}>{e.title}</Text>
             </Pressable>
@@ -280,13 +292,12 @@ function ReadMoreNote({ text }: { text: string }) {
   );
 }
 
-/** A plain card with a short paragraph. */
+/** A short paragraph set in from the edge, with the lens's colour beside it. */
 export function NoteCard({ text }: { text: string }) {
+  const lens = useReadingLens();
   return (
-    <View style={styles.card}>
-      <View style={styles.cardBody}>
-        <Text style={[styles.body, styles.noteText]}>{text}</Text>
-      </View>
+    <View style={[styles.note, { borderLeftColor: LENS_COLOR[lens] }]}>
+      <Text style={styles.body}>{text}</Text>
     </View>
   );
 }
@@ -322,8 +333,8 @@ export function Accordion({
   useEffect(() => { if (defaultOpen) reportOpen(title, true, true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (children == null) {
     return (
-      <View style={[styles.card, now && { borderColor: accent, borderWidth: 2 }]} accessible accessibilityLabel={`${title}. ${srNote ? `${srNote} ` : ''}${subtitle ?? ''}`}>
-        <View style={styles.cardHead}>
+      <View style={[styles.card, now && styles.cardNow]} accessible accessibilityLabel={`${title}. ${srNote ? `${srNote} ` : ''}${subtitle ?? ''}`}>
+        <View style={[styles.cardHead, now && styles.cardHeadNow]}>
           <View style={[styles.badge, badgeShape === 'square' && styles.badgeSquare, { borderColor: badgeColor ?? accent }]}>
             {typeof badge === 'string' ? (
               <Text style={[styles.badgeText, [...badge].length >= 3 && styles.badgeTextLong]} numberOfLines={1} adjustsFontSizeToFit>{badge}</Text>
@@ -339,13 +350,13 @@ export function Accordion({
     );
   }
   return (
-    <View style={[styles.card, now && { borderColor: accent, borderWidth: 2 }]}>
+    <View style={[styles.card, now && styles.cardNow]}>
       <Pressable
         onPress={() => { animateLayout(); setOpen(!open); reportOpen(title, !open); onOpenChange?.(!open); }}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         accessibilityLabel={`${title}. ${srNote ? `${srNote} ` : ''}${subtitle ?? ''}${now ? ' Active now.' : ''} ${open ? 'Expanded.' : 'Double tap to read.'}`}
-        style={({ pressed }) => [styles.cardHead, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.cardHead, now && styles.cardHeadNow, pressed && styles.pressed]}
       >
         <View style={[styles.badge, badgeShape === 'square' && styles.badgeSquare, { borderColor: badgeColor ?? accent }]}>
           {typeof badge === 'string' ? (
@@ -415,18 +426,22 @@ const styles = StyleSheet.create({
   eyebrow: { ...labelStyle },
   contents: { gap: 6 },
   contentsLabel: { fontFamily: fonts.bodyBold, fontSize: 13 },
-  contentsRow: { gap: 8, paddingRight: space.md },
-  contentsChip: { minHeight: TOUCH, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, backgroundColor: T.surface },
+  // Runs to both edges of the screen, so a chip slides off the page instead of being cut at the margin.
+  contentsStrip: { marginHorizontal: -space.lg },
+  contentsRow: { gap: 8, paddingHorizontal: space.lg },
+  contentsChip: { minHeight: TOUCH, paddingHorizontal: 14, justifyContent: 'center', borderRadius: TOUCH / 2, backgroundColor: T.raised },
   contentsChipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   pinned: {
-    position: 'absolute', left: 0, right: 0, height: PINNED_SECTIONS_HEIGHT,
+    // From the very top of the phone, so the clock sits on the same colour as the bar.
+    position: 'absolute', top: 0, left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md,
     backgroundColor: T.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge,
   },
   pinnedVisual: { minWidth: 40, height: 48, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   pinnedStrip: { flex: 1, alignSelf: 'stretch', justifyContent: 'center' },
-  pinnedRow: { gap: space.sm, paddingLeft: space.sm, paddingRight: space.lg, alignItems: 'center' },
-  pinnedChip: { minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, backgroundColor: T.surface },
+  // The first chip starts clear of the fade at this end.
+  pinnedRow: { gap: space.sm, paddingLeft: 20, paddingRight: space.lg, alignItems: 'center' },
+  pinnedChip: { minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 24, backgroundColor: T.raised },
   pinnedChipOn: { backgroundColor: colors.gold },
   pinnedChipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   pinnedChipTextOn: { color: colors.obsidian },
@@ -440,15 +455,13 @@ const styles = StyleSheet.create({
   sectionHead: { gap: 6, marginTop: space.lg },
   sectionTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 30, color: colors.parchment },
   footnote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
-  card: {
-    borderRadius: radius.lg,
-    backgroundColor: T.surface,
-    borderWidth: 1,
-    borderColor: T.edge,
-    overflow: 'hidden',
-  },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64 },
-  pressed: { backgroundColor: T.surface },
+  /** A row on the page, not a box: a hairline underneath is all that parts one from the next. */
+  card: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: T.edge },
+  /** The one active now keeps a soft panel, so it is found at a glance. */
+  cardNow: { borderRadius: radius.lg, borderBottomWidth: 0, backgroundColor: T.surface, paddingHorizontal: space.md, overflow: 'hidden' },
+  cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingTop: space.xs, paddingBottom: space.md, minHeight: 68 },
+  cardHeadNow: { paddingTop: space.md },
+  pressed: { opacity: 0.7 },
   badge: {
     minWidth: 48,
     height: 48,
@@ -467,9 +480,9 @@ const styles = StyleSheet.create({
   nowTag: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.gold },
   cardTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 23, color: colors.parchment },
   cardSub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
-  chevron: { fontFamily: fonts.bodyBold, fontSize: 22, color: colors.parchmentMuted, width: 24, textAlign: 'center' },
-  cardBody: { gap: space.md, paddingHorizontal: space.md, paddingBottom: space.md },
-  noteText: { paddingTop: space.md },
+  chevron: { fontSize: 22, color: colors.parchmentMuted, width: 24, marginTop: 2 },
+  cardBody: { gap: space.md, paddingBottom: space.lg },
+  note: { borderLeftWidth: 2, paddingLeft: space.md },
   block: { gap: 4 },
   blockLabel: { ...labelStyle },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
@@ -481,9 +494,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: radius.sm,
-    backgroundColor: T.surface,
-    borderWidth: 1,
-    borderColor: T.edge,
+    backgroundColor: T.raised,
   },
   chipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
 });

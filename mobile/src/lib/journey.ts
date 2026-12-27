@@ -78,7 +78,8 @@ export function journeyView(i: JourneyInput): JourneyView {
   const doneCount = all.filter((s) => s.done).length;
   const day = dayNumber(i.startedOn, i.today);
   const allDone = doneCount === all.length;
-  const show = !i.dismissed && day <= JOURNEY_DAYS;
+  // Finished steps leave nothing to do, so the card goes with the last one.
+  const show = !i.dismissed && !allDone && day <= JOURNEY_DAYS;
   // Next steps first (up to three), so the card is never a long list; finished steps follow only when nothing is left.
   const next = all.filter((s) => !s.done).slice(0, SHOWN);
   const firstOpen = Math.max(0, all.findIndex((s) => !s.done));

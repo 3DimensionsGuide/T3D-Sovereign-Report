@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Pressable } from '@/components/Pressable';
 import { DURATION, EASE, isReduceMotion } from '@/lib/motion';
-import { colors, fonts, radius, TOUCH } from '@/theme/tokens';
+import { colors, fonts, TOUCH } from '@/theme/tokens';
 import { select } from '@/lib/haptics';
 import { useRoomTheme } from '@/theme/RoomTheme';
 
@@ -69,7 +69,7 @@ export function Segmented<T extends string>({
 
   const th = useRoomTheme();
   return (
-    <View style={[styles.frame, { backgroundColor: th.surface, borderColor: th.edge }]}>
+    <View style={[styles.frame, { backgroundColor: th.raised }]}>
       <View style={styles.row} accessibilityRole="tablist">
         <Animated.View pointerEvents="none" style={[styles.pill, pill]} />
         {options.map((opt) => {
@@ -92,7 +92,7 @@ export function Segmented<T extends string>({
                 if (!selected) select();
                 onChange(opt.value);
               }}
-              style={({ pressed }) => [styles.item, compact && styles.compact, fitLabels && styles.fit, pressed && !selected && { backgroundColor: th.raised }]}
+              style={({ pressed }) => [styles.item, compact && styles.compact, fitLabels && styles.fit, pressed && !selected && { opacity: 0.7 }]}
             >
               <View style={styles.inner}>
                 {typeof opt.icon === 'function' ? opt.icon(selected) : opt.icon}
@@ -109,13 +109,11 @@ export function Segmented<T extends string>({
 const styles = StyleSheet.create({
   // The border sits on this outer frame so the highlight and the items share one coordinate space.
   frame: {
-    borderRadius: radius.md,
+    borderRadius: TOUCH / 2 + 2,
     backgroundColor: colors.charcoal,
-    borderWidth: 1,
-    borderColor: colors.hairline,
   },
   row: { flexDirection: 'row', gap: 6, padding: 4 },
-  pill: { position: 'absolute', top: 4, bottom: 4, left: 0, borderRadius: radius.sm + 2, backgroundColor: colors.gold },
+  pill: { position: 'absolute', top: 4, bottom: 4, left: 0, borderRadius: TOUCH / 2 - 2, backgroundColor: colors.gold },
   item: {
     flex: 1,
     minWidth: 0,
@@ -123,7 +121,7 @@ const styles = StyleSheet.create({
     minHeight: TOUCH - 8,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.sm + 2,
+    borderRadius: TOUCH / 2 - 2,
   },
   compact: { minHeight: 48 },
   // Width follows the label, so the spare room goes to the longest word and it no longer has to shrink.

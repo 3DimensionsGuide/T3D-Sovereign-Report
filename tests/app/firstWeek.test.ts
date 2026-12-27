@@ -36,9 +36,10 @@ test('steps tick off from what the person really did', () => {
   assert.deepEqual(v.steps.map((s) => s.key), ['readings', 'timeline']);
 });
 
-test('when everything is done the card lists every step, each marked done', () => {
+test('when everything is done there is nothing left to do, so the card goes', () => {
   const v = journeyView({ ...base, visited: { chart: true, readings: true, timeline: true } });
   assert.equal(v.allDone, true);
+  assert.equal(v.show, false);
   assert.equal(v.steps.length, 3);
   assert.ok(v.all.every((s) => s.done));
 });

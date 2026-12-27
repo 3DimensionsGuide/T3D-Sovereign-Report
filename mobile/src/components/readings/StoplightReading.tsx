@@ -15,6 +15,7 @@ import { PremiumGate } from '@/components/PremiumGate';
 import { usePremium } from '@/lib/usePremium';
 import { useStoplight } from '@/lib/useStoplight';
 import { yearQuote } from '@/lib/skyText';
+import { countOf } from '@/lib/copyText';
 import { useT3DStore } from '@/store/useT3DStore';
 import { colors, space } from '@/theme/tokens';
 
@@ -236,7 +237,7 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
       <Accordion
         badge={planetBadge(data.timeLord.planet)}
         title={`Time Lord: ${data.timeLord.planet}`}
-        subtitle={`${data.timeLord.startYear} to ${data.timeLord.endYear} · about ${data.timeLord.yearsRemaining} years left`}
+        subtitle={`${data.timeLord.startYear} to ${data.timeLord.endYear} · about ${countOf(data.timeLord.yearsRemaining, 'year', 'years')} left`}
       >
         <Block label="THE THEME OF THIS PERIOD" text={data.timeLord.tagline} />
         {data.timeLord.paragraphs.map((t, i) => (

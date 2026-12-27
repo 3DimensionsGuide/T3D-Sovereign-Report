@@ -8,7 +8,7 @@ import { LENS_TEXT } from '@/components/Lens';
 import { tap } from '@/lib/haptics';
 import { useChartData } from '@/lib/useChartData';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, labelStyle, radius, space, themes, TOUCH } from '@/theme/tokens';
+import { colors, fonts, labelStyle, space, themes, TOUCH } from '@/theme/tokens';
 
 const T = themes.readings;
 
@@ -106,9 +106,7 @@ function BodygraphZoom({ visible, onClose, scene, label }: { visible: boolean; o
 
 const styles = StyleSheet.create({
   card: {
-    gap: space.sm, alignItems: 'center',
-    borderRadius: radius.lg, borderWidth: 1, borderColor: T.edge,
-    backgroundColor: colors.obsidian, padding: space.md,
+    gap: space.sm, alignItems: 'center', paddingVertical: space.sm,
   },
   figure: { width: '100%', maxWidth: FIGURE_MAX },
   hint: { ...labelStyle, color: colors.parchmentMuted },

@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChartRequestError } from '@/lib/api';
-import { getCached, readMemory, setCached, writeMemory } from '@/lib/persistentCache';
+import { getCached, onSaved, readMemory, setCached, writeMemory } from '@/lib/persistentCache';
 
 export const FOREVER = Number.POSITIVE_INFINITY;
 export const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Requests on their way, by reading. Two parts of a screen asking for the same one share a single request. */
+const onTheWay = new Map<string, Promise<unknown>>();
+
+function fetchOnce<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  const waiting = onTheWay.get(key) as Promise<T> | undefined;
+  if (waiting) return waiting;
+  const request = fetcher().finally(() => { onTheWay.delete(key); });
+  onTheWay.set(key, request);
+  return request;
+}
 
 interface Options<T> {
   /** Names this reading (chart and day). Null means there is nothing to load yet. */
@@ -64,7 +75,7 @@ export function useCachedLoad<T>({ key, fetcher, maxAgeMs }: Options<T>) {
     if (asRefresh) setRefreshing(true);
     else if (!have) setLoading(true);
     try {
-      const result = await fetcherRef.current();
+      const result = await fetchOnce(key, fetcherRef.current);
       if (!current()) return;
       const entry = { value: result, savedAt: Date.now() };
       writeMemory(key, entry);
@@ -91,6 +102,15 @@ export function useCachedLoad<T>({ key, fetcher, maxAgeMs }: Options<T>) {
     };
   }, [run]);
 
+  // Another part of the screen may load or refresh the same reading; take its copy too.
+  useEffect(() => (key ? onSaved<T>(key, (entry) => {
+    setData(entry.value);
+    setSavedAt(entry.savedAt);
+    setError(null);
+    setOffline(false);
+    setLoading(false);
+  }) : undefined), [key]);
+
   const retry = useCallback(async () => {
     setLoading(true);
     await run(true, false);
@@ -104,4 +124,4 @@ export function useCachedLoad<T>({ key, fetcher, maxAgeMs }: Options<T>) {
  * Raise this whenever the server's reading text changes (wording, order, new sections). It is part of the saved
  * readings' keys, so the app fetches fresh copies at once instead of showing the old text for up to a day.
  */
-export const READING_CONTENT_VERSION = 11;
+export const READING_CONTENT_VERSION = 12;

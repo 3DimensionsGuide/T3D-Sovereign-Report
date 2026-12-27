@@ -2,9 +2,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { LENS_COLOR, LENS_TEXT } from '@/components/Lens';
 import type { ChallengeCard, PinnacleCard } from '@/lib/numerologyTypes';
-import { colors, fonts, space, themes } from '@/theme/tokens';
+import { colors, fonts, space } from '@/theme/tokens';
 
-const T = themes.readings;
 
 const W = 340;
 const H = 176;
@@ -36,9 +35,6 @@ export function RoadPath({ pinnacles, challenges }: { pinnacles: PinnacleCard[];
         <Line x1={16} y1={ROAD_Y} x2={W - 16} y2={ROAD_Y} stroke={LENS_COLOR.road} strokeWidth={3} strokeLinecap="round" opacity={0.55} />
         <Line x1={16} y1={ROAD_Y} x2={W - 16} y2={ROAD_Y} stroke={colors.parchment} strokeWidth={1} strokeDasharray="6 8" opacity={0.5} />
         {pinnacles.map((p, i) => (
-          <Line key={`l${i}`} x1={x(i)} y1={ROAD_Y + 18} x2={x(i)} y2={CHALLENGE_Y - 16} stroke={colors.parchment} strokeWidth={1} strokeDasharray="2 4" opacity={0.25} />
-        ))}
-        {pinnacles.map((p, i) => (
           <Circle key={`c${i}`} cx={x(i)} cy={ROAD_Y} r={p.current ? 19 : 16} fill={p.current ? LENS_COLOR.road : colors.amethyst} stroke={p.current ? colors.gold : LENS_COLOR.road} strokeWidth={p.current ? 3 : 2} />
         ))}
         {pinnacles.map((p, i) => (
@@ -66,6 +62,6 @@ export function RoadPath({ pinnacles, challenges }: { pinnacles: PinnacleCard[];
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.xs, padding: space.md, borderRadius: 22, borderWidth: 1, borderColor: T.edge, backgroundColor: T.surface },
+  wrap: { gap: space.xs, paddingVertical: space.sm },
   caption: { fontFamily: fonts.bodyBold, fontSize: 13 },
 });

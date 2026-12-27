@@ -9,7 +9,7 @@ export type RoomName =
   | 'sky' | 'road' | 'ritual' | 'observatory'
   | 'readingVehicle' | 'readingRoad' | 'readingStoplight';
 
-export type RoomArt = 'stars' | 'road' | 'rings' | 'diamonds' | 'triangles' | 'orbits' | 'sunpath' | 'none';
+export type RoomArt = 'stars' | 'road' | 'rings' | 'sunpath' | 'none';
 
 export interface Room {
   /** Soft pools of light, drawn from the top edge. Later layers sit on top of earlier ones. */
@@ -28,23 +28,24 @@ export const ROOMS: Record<RoomName, Room> = {
     art: 'road',
     artColor: colors.road,
   },
-  // Readings: the room follows the lens you are reading. Each lens has its own light and its own geometry.
-  // Vehicle: amber lamplight and nested diamonds, like the centers of a bodygraph.
+  // Readings: the room follows the lens you are reading. Each lens has its own light. Its geometry is in the glass
+  // picture at the top (OpenerArt), so none is drawn behind the text.
+  // Vehicle: amber lamplight.
   readingVehicle: {
     glows: [{ color: '#16213A', opacity: 0.7, cx: 35 }, { color: colors.vehicle, opacity: 0.2, cx: 80 }],
-    art: 'diamonds',
+    art: 'none',
     artColor: colors.vehicle,
   },
-  // Road: emerald light and rising triangles, a climb in steps.
+  // Road: emerald light.
   readingRoad: {
     glows: [{ color: '#16213A', opacity: 0.7, cx: 35 }, { color: colors.road, opacity: 0.2, cx: 80 }],
-    art: 'triangles',
+    art: 'none',
     artColor: colors.road,
   },
-  // Stoplight: crimson light and planets on their orbits.
+  // Stoplight: crimson light.
   readingStoplight: {
     glows: [{ color: '#16213A', opacity: 0.7, cx: 35 }, { color: colors.stoplight, opacity: 0.18, cx: 80 }],
-    art: 'orbits',
+    art: 'none',
     artColor: colors.stoplight,
   },
   // Practice: dusk, and the path of the sun over one day with a marker for each of the three daily check-ins.

@@ -42,8 +42,7 @@ export function NameColumns({ columns }: { columns: readonly NameColumn[] }) {
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: T.surface,
-    borderWidth: 1, borderColor: T.edge,
+    gap: space.sm, paddingVertical: space.xs,
   },
   row: { flexDirection: 'row', gap: 3, alignItems: 'stretch' },
   col: {

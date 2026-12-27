@@ -40,7 +40,8 @@ test('the guidance voice is loaded and used under page titles; changing digits u
   assert.match(read('mobile/src/app/_layout.tsx'), /PlayfairDisplay_400Regular_Italic,/);
   assert.doesNotMatch(read('mobile/src/app/_layout.tsx'), /Cormorant/);
   assert.match(read('mobile/src/components/RoadHero.tsx'), /style=\{guidance\}/, 'the Timeline line sits over the road');
-  for (const f of ['(tabs)/readings', '(tabs)/practice', 'glossary', 'year', 'method', 'meet-triad']) {
+  assert.match(read('mobile/src/components/ReadingOpener.tsx'), /line: \{ \.\.\.guidance/, 'the Readings line sits under the glass');
+  for (const f of ['(tabs)/practice', 'glossary', 'year', 'method', 'meet-triad']) {
     assert.match(read(`mobile/src/app/${f}.tsx`), /style=\{guidance\}/, `${f} uses the guidance voice`);
   }
   assert.match(read('mobile/src/components/SignalRibbon.tsx'), /\.\.\.tabular/);
