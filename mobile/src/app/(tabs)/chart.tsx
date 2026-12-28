@@ -70,6 +70,9 @@ export default function Chart() {
   const [seen, setSeen] = useState(focused);
   if (focused && !seen) setSeen(true);
   const scrollRef = useRef<ScrollView | null>(null);
+  /** Set by the star while it waits to be seen. It is asked again as the page scrolls. */
+  const checkStar = useRef<(() => void) | null>(null);
+  const onScrollY = useCallback(() => checkStar.current?.(), []);
   /** Where the Overview, Wheel and Bodygraph switch sits on the page. */
   const switchY = useRef(0);
   /** Where the Wheel or Bodygraph starts on the page. */
@@ -129,7 +132,7 @@ export default function Chart() {
     : 'Profile uses 12:00 noon because no birth time was entered, so it is not settled. Your Vehicle reading says which it could be.';
 
   return (
-    <Screen room="observatory" refreshing={drawing.refreshing} onRefresh={drawing.refresh} scrollRef={scrollRef}>
+    <Screen room="observatory" refreshing={drawing.refreshing} onRefresh={drawing.refresh} scrollRef={scrollRef} onScrollY={onScrollY}>
       <View style={styles.hero}>
         <Pressable
           accessibilityRole="imagebutton"
@@ -188,6 +191,8 @@ export default function Chart() {
             guide={drawing.data.cosmic.guide}
             birthTimeKnown={profile.birthTimeKnown}
             onOpen={(next) => { setSide(next); showView('bodygraph'); }}
+            seen={seen}
+            checkSeen={checkStar}
           />
         </FadeIn>
       ) : null}

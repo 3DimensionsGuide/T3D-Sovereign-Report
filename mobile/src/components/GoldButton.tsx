@@ -70,6 +70,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
+    // Room above and below when a long label or large text takes two lines.
+    paddingVertical: 12,
   },
   fit: { paddingHorizontal: 12 },
   gold: { backgroundColor: colors.gold },
