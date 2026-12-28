@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SignalMarker, TIMING_LABEL, type SignalKind } from '@/components/Lens';
 import { Pressable } from '@/components/Pressable';
-import { TransitLink } from '@/components/TransitLink';
+import { DecideLink, TransitLink } from '@/components/TransitLink';
 import { select } from '@/lib/haptics';
 import { useRoadPick } from '@/store/useRoadPick';
 import { chosenTrail, ROAD_CARD_TOP, ROAD_WIDTH, type Trail } from '@/lib/roadHero';
@@ -84,7 +84,8 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
               </View>
             </Pressable>
             <View style={styles.links}>
-              <TransitLink body={s.body} natal={s.natal} aspect={s.aspect} windowStart={s.windowStart} windowEnd={s.windowEnd} />
+              <TransitLink body={s.body} natal={s.natal} aspect={s.aspect} windowStart={s.windowStart} windowEnd={s.windowEnd} small />
+              <DecideLink transit={s} />
             </View>
             </View>
           ) : (
@@ -109,8 +110,11 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 28, backgroundColor: 'rgba(22,24,24,0.86)', borderTopWidth: 1, borderTopColor: 'rgba(245,245,243,0.2)',
   },
-  /** Lined up under the transit's name, past its marker. */
-  links: { marginLeft: 20 + 28 + space.md, marginRight: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(245,245,243,0.16)' },
+  /** One row on most phones. On a narrow phone, or with larger text, the second link moves below the first. */
+  links: {
+    marginHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: space.md,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(245,245,243,0.16)',
+  },
   cardText: { flex: 1, gap: 1 },
   cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   star: { fontFamily: fonts.body, fontSize: 17, color: colors.gold },

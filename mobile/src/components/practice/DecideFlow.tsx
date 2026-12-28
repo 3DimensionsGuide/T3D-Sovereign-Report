@@ -10,6 +10,7 @@ import { BreathRing } from '@/components/practice/BreathRing';
 import { CheckLamps } from '@/components/practice/CheckLamps';
 import { ResultLamp } from '@/components/practice/ResultLamp';
 import { COLOR, SHAPE, WORD } from '@/components/SignalLamp';
+import type { CameFrom } from '@/lib/decideLink';
 import { lampForChoice, VERDICT_LAMP, verdictFor } from '@/lib/practiceLamps';
 import type { LightChoice, PracticeData } from '@/lib/practiceTypes';
 import { localDateString } from '@/lib/useTimeline';
@@ -22,7 +23,12 @@ const ORDER = ['vehicle', 'road', 'stoplight'] as const;
 
 const LIGHT_WORD: Record<LightChoice, string> = { green: 'Green', yellow: 'Yellow', red: 'Red' };
 
-export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () => void }) {
+export function DecideFlow({ data, from = null, onSaved }: {
+  data: PracticeData;
+  /** The Timeline transit someone came from. Shown at the Stoplight check as information; it never picks the answer. */
+  from?: CameFrom | null;
+  onSaved: () => void;
+}) {
   const addDecision = usePracticeStore((s) => s.addDecision);
   const [text, setText] = useState('');
   const [stepIndex, setStepIndex] = useState(-1); // -1 = describe the decision
@@ -129,6 +135,15 @@ export function DecideFlow({ data, onSaved }: { data: PracticeData; onSaved: () 
           <Text style={styles.todayHint}>Picked for you from today’s sky. Change it if this decision is for another day.</Text>
         </View>
       ) : null}
+      {step.key === 'stoplight' && from ? (
+        <View style={styles.today} accessible accessibilityLabel={`${from.title}. ${from.line}`}>
+          <View style={styles.todayRow}>
+            <SignalMarker kind={from.kind} size={18} />
+            <Text style={[styles.todayTitle, styles.fromTitle]}>{from.title}</Text>
+          </View>
+          <Text style={styles.body}>{from.line}</Text>
+        </View>
+      ) : null}
       <Text style={styles.body}>{step.instruction}</Text>
       {step.key === 'vehicle' && /sacral/i.test(data.authority ?? '') ? <BreathRing /> : null}
       <Text style={styles.signal}>{step.signal}</Text>
@@ -190,6 +205,8 @@ const styles = StyleSheet.create({
   today: { gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
   todayRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 23, color: colors.parchment },
+  /** Smaller than today's signal, which is the one that counts. */
+  fromTitle: { flex: 1, fontSize: 15, lineHeight: 21 },
   todayHint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   recapLabel: { ...labelStyle },
 });

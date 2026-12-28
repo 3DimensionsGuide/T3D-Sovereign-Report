@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View, type ScrollView } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
 import { ReadingStatus } from '@/components/ReadingBlocks';
@@ -8,6 +9,8 @@ import { DecisionLog } from '@/components/practice/DecisionLog';
 import { SevenDay } from '@/components/practice/SevenDay';
 import { Together } from '@/components/practice/Together';
 import { PremiumGate } from '@/components/PremiumGate';
+import { cameFrom, readTransit, type DecideParams, type Transit } from '@/lib/decideLink';
+import { localDateString } from '@/lib/localDate';
 import { usePractice } from '@/lib/usePractice';
 import { usePremium } from '@/lib/usePremium';
 import { useT3DStore } from '@/store/useT3DStore';
@@ -28,9 +31,22 @@ export default function Practice() {
   const { data, error, loading, retry, offline, savedAt, refresh, refreshing } = usePractice(chart?.leadId);
   const [mode, setMode] = useState<Mode>('week');
   const premium = usePremium();
+  const scrollRef = useRef<ScrollView | null>(null);
+  /** The transit someone came from, until they save the decision or leave Decide. */
+  const [from, setFrom] = useState<Transit | null>(null);
+  const { transit, natal, aspect, nature, until, t } = useLocalSearchParams<DecideParams>();
+  // Timeline's "Weigh a decision" opens this tab on Decide. A decision already under way keeps its answers.
+  useEffect(() => {
+    const next = readTransit({ transit, natal, aspect, nature, until });
+    if (!next) return;
+    setFrom(next);
+    setMode('decide');
+    requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: 0, animated: false }));
+  }, [transit, natal, aspect, nature, until, t]);
+  const pick = (next: Mode) => { setFrom(null); setMode(next); };
 
   return (
-    <Screen room="ritual" refreshing={refreshing} onRefresh={refresh}>
+    <Screen room="ritual" scrollRef={scrollRef} refreshing={refreshing} onRefresh={refresh}>
       <View style={styles.head}>
         <Text style={styles.eyebrow}>Put it to work</Text>
         <Text accessibilityRole="header" style={styles.title}>Practice</Text>
@@ -40,14 +56,14 @@ export default function Practice() {
       {!premium ? (
         <PremiumGate title="The Practice tab" detail="Daily practices that put your Strategy and timing to work: a seven-day experiment, a three-check decision flow, your history, and deciding together." />
       ) : null}
-      {premium ? <Segmented options={OPTIONS} value={mode} onChange={setMode} /> : null}
+      {premium ? <Segmented options={OPTIONS} value={mode} onChange={pick} /> : null}
       {/* No line under the tabs: each view's own card says what it is. */}
       {premium && mode === 'together' ? <Together /> : null}
       {premium && mode !== 'together' ? (
       <ReadingStatus loading={loading} error={error} hasData={!!data} loadingText="Loading your practice…" onRetry={retry} offline={offline} savedAt={savedAt}>
         {data ? (
           mode === 'decide' ? (
-            <DecideFlow data={data} onSaved={() => setMode('log')} />
+            <DecideFlow data={data} from={from ? cameFrom(from, localDateString()) : null} onSaved={() => pick('log')} />
           ) : mode === 'log' ? (
             <DecisionLog data={data} onDecide={() => setMode('decide')} />
           ) : (
