@@ -41,9 +41,9 @@ test('it looks for names that start with the letters, then anywhere, and never g
   }) as unknown as typeof fetch;
   try {
     reply = [{ geonames: HARBOR }];
-    assert.equal((await searchPlaces('Harbor City, Cal')).length, 2);
+    assert.deepEqual((await searchPlaces('Harbor City, Cal')).map((p) => p.label), ['Harbor City, California, United States']);
     assert.equal(asked[0]!.get('name_startsWith'), 'Harbor City');
-    assert.equal(asked[0]!.get('q'), 'Harbor City Cal');
+    assert.equal(asked[0]!.get('q'), null, 'the state is matched here, so half a word is enough');
     assert.equal(asked[0]!.get('orderby'), 'population');
     await searchPlaces('harbor city, cal');
     assert.equal(asked.length, 1, 'the same letters are asked once');
@@ -75,4 +75,23 @@ test('the first look also says which degree the Sun was in, so its stone lands i
   const { buildBirthPreview } = await import('../../src/lib/app/preview');
   assert.equal(buildBirthPreview(7, 342.7)?.sun.degree, 12);
   assert.equal(buildBirthPreview(7, 342.7)?.sun.sign, 'Pisces');
+});
+
+test('the town that was typed comes first, even when it is small and others are known by that name too', async () => {
+  const { rankPlaces, matchesRest } = await load();
+  const at = (name: string, toponymName: string, adminName1 = '', countryName = 'United States', adminCode1 = '', countryCode = 'US') =>
+    ({ ...row(name, adminName1, countryName, '1', '1', 'UTC'), toponymName, adminCode1, countryCode });
+  // Seen on the live site: Harbor City, California was pushed off the list by larger towns.
+  const harbor = [at('Harbor City', 'Anacortes', 'Washington'), at('Egg Harbor City', 'Egg Harbor City', 'New Jersey'), at('Harbor City', 'Harbor City', 'California', 'United States', 'CA')];
+  assert.equal(rankPlaces(harbor, 'Harbor City')[0]!.toponymName, 'Harbor City');
+  assert.equal(rankPlaces(harbor, 'harbor ci')[0]!.toponymName, 'Harbor City');
+  const fresh = [at('New York Van Java', 'Jakarta'), at('New Delhi', 'New Delhi'), at('New York', 'New York City')];
+  assert.deepEqual(rankPlaces(fresh, 'New').map((g) => g.name), ['New Delhi', 'New York', 'New York Van Java']);
+  assert.equal(rankPlaces(fresh, 'New York')[0]!.name, 'New York');
+  assert.equal(rankPlaces([at('Saint Louis Park', 'Saint Louis Park'), at('St. Louis', 'St. Louis')], 'st louis')[0]!.name, 'St. Louis');
+  assert.equal(rankPlaces([at('Bombay', 'Mumbai'), at('Bombay Beach', 'Bombay Beach')], 'Bombay')[0]!.name, 'Bombay', 'an old name still finds its city');
+  const california = harbor[2]!;
+  for (const typed of ['', 'Cal', 'CA', 'california usa', 'U.S.A.', 'united']) assert.ok(matchesRest(california, typed), typed);
+  assert.ok(!matchesRest(california, 'Maine'));
+  assert.ok(matchesRest(at('S\u00e3o Paulo', 'S\u00e3o Paulo', 'S\u00e3o Paulo', 'Brazil'), 'sao'));
 });

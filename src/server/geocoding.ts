@@ -84,8 +84,14 @@ interface GeoNamesPlace {
   lat: string;
   lng: string;
   name: string;
+  /** The place's own main name. `name` can be an old or foreign name that happened to match the letters typed. */
+  toponymName?: string;
   adminName1?: string;
+  /** Two-letter codes, such as CA and US, so "Harbor City, CA" works. */
+  adminCode1?: string;
+  adminCodes1?: { ISO3166_2?: string };
   countryName?: string;
+  countryCode?: string;
   timezone?: { timeZoneId?: string };
 }
 
@@ -317,6 +323,35 @@ export function splitPlaceQuery(text: string): { name: string; rest: string } {
   return { name: tidy.slice(0, comma).trim(), rest: tidy.slice(comma + 1).replace(/,/g, ' ').replace(/\s+/g, ' ').trim() };
 }
 
+/** Lower case, without accents, dots or hyphens, so "St. Louis", "st louis" and "S\u00e3o" / "Sao" compare as equal. */
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f.]/g, '').replace(/-/g, ' ').toLowerCase().trim();
+const SHORT_NAME: Record<string, string> = { usa: 'us', uk: 'gb', uae: 'ae' };
+
+/** True when every word typed after the comma begins the state, region or country, or is its short code. */
+export function matchesRest(row: GeoNamesPlace, rest: string): boolean {
+  const words = fold(rest).split(' ').filter(Boolean);
+  if (!words.length) return true;
+  const codes = [row.countryCode, row.adminCode1, row.adminCodes1?.ISO3166_2].filter(Boolean).map((c) => (c as string).toLowerCase());
+  const names = fold([row.adminName1, row.countryName].filter(Boolean).join(' ')).split(' ');
+  return words.every((w) => codes.includes(SHORT_NAME[w] ?? w) || names.some((n) => n.startsWith(w)));
+}
+
+/**
+ * Best first: the exact name, then names that begin with what was typed, then places known by another name that does.
+ * Within each, the largest come first, which is the order GeoNames sends them in.
+ */
+export function rankPlaces<T extends GeoNamesPlace>(rows: readonly T[], typed: string): T[] {
+  const want = fold(typed);
+  const tier = (g: T) => {
+    const own = fold(g.toponymName ?? g.name);
+    const shown = fold(g.name);
+    if (own === want || (shown === want && own.startsWith(want))) return 0;
+    if (own.startsWith(want)) return 1;
+    return shown === want ? 1 : shown.startsWith(want) ? 2 : 3;
+  };
+  return rows.map((g, i) => ({ g, i, t: tier(g) })).sort((a, b) => a.t - b.t || a.i - b.i).map((x) => x.g);
+}
+
 /** Turns GeoNames rows into suggestions: complete ones only, no two that read the same. */
 export function toSuggestions(rows: readonly GeoNamesPlace[]): PlaceSuggestion[] {
   const out: PlaceSuggestion[] = [];
@@ -340,7 +375,7 @@ async function askGeoNames(params: Record<string, string>): Promise<GeoNamesPlac
   const username = process.env.GEONAMES_USERNAME;
   if (!username) throw new Error(PLACE_LOOKUP_UNAVAILABLE);
   const url = new URL('https://secure.geonames.org/searchJSON');
-  for (const [key, value] of Object.entries({ ...params, maxRows: '12', featureClass: 'P', style: 'FULL', username })) {
+  for (const [key, value] of Object.entries({ ...params, maxRows: '80', featureClass: 'P', style: 'FULL', username })) {
     url.searchParams.set(key, value);
   }
   const controller = new AbortController();
@@ -366,7 +401,7 @@ const recent = new Map<string, PlaceSuggestion[]>();
 const RECENT_MAX = 400;
 
 /**
- * Towns whose name starts with what was typed, the largest first. "Harbor City, Cal" narrows by state or country.
+ * Towns whose name starts with what was typed. "Harbor City, Cal" narrows by state or country, even half typed.
  * If nothing starts that way (another spelling, or words in a different order), it looks for all the words anywhere.
  */
 export async function searchPlaces(text: string): Promise<PlaceSuggestion[]> {
@@ -375,10 +410,9 @@ export async function searchPlaces(text: string): Promise<PlaceSuggestion[]> {
   const key = `${name}|${rest}`.toLowerCase();
   const kept = recent.get(key);
   if (kept) return kept;
-  const starts: Record<string, string> = { name_startsWith: name, orderby: 'population' };
-  if (rest) starts.q = `${name} ${rest}`;
-  let found = toSuggestions(await askGeoNames(starts));
-  if (found.length === 0) found = toSuggestions(await askGeoNames({ q: `${name} ${rest}`.trim() }));
+  const starts = await askGeoNames({ name_startsWith: name, orderby: 'population', lang: 'en' });
+  let found = toSuggestions(rankPlaces(starts.filter((g) => matchesRest(g, rest)), name));
+  if (found.length === 0) found = toSuggestions(rankPlaces(await askGeoNames({ q: `${name} ${rest}`.trim(), lang: 'en' }), name));
   if (recent.size >= RECENT_MAX) recent.delete(recent.keys().next().value as string);
   recent.set(key, found);
   return found;
