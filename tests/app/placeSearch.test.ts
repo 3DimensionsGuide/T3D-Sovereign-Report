@@ -100,7 +100,7 @@ test('towns that only share an old name, or no longer exist, stay off the list w
   const { rankPlaces } = await load();
   const at = (name: string, population: number, fcode = 'PPL') => ({ ...row(name, '', 'United States', '1', '1', 'UTC'), toponymName: name, population, fcode });
   const names = (rows: ReturnType<typeof at>[], typed: string) => rankPlaces(rows, typed).map((g) => g.name);
-  assert.deepEqual(names([at('Anacortes', 16_000), at('Harbor City (historical)', 0, 'PPLH'), at('Harbor City', 0)], 'Harbor City'), ['Harbor City']);
+  assert.deepEqual(names([at('Anacortes', 16_000), at('Harbor City (historical)', 0), at('Harbor City Old', 0, 'PPLH'), at('Harbor City', 0)], 'Harbor City'), ['Harbor City']);
   assert.deepEqual(names([at('Mumbai', 12_000_000), at('Bombay', 500)], 'Bombay'), ['Bombay', 'Mumbai']);
   assert.deepEqual(names([at('Anacortes', 16_000)], 'Ship Harbor'), ['Anacortes'], 'with no other match it is still offered');
 });

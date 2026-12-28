@@ -74,7 +74,7 @@ export default function KeepChart() {
   });
 
   return (
-    <Screen quietArt>
+    <Screen room="observatory" quietArt>
       <FadeIn key={coding ? 'code' : 'email'}>
         <View style={styles.head}>
           <Text accessibilityRole="header" style={styles.title}>{coding ? 'Check your email' : 'Keep your chart'}</Text>

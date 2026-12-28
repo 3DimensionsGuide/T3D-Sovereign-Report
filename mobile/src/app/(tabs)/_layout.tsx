@@ -4,6 +4,8 @@ import { Redirect, Tabs, useSegments } from 'expo-router';
 import { useStoreHydrated, useT3DStore } from '@/store/useT3DStore';
 import { colors } from '@/theme/tokens';
 import { GlassTabBar } from '@/components/GlassTabBar';
+import { RoomOpening } from '@/components/RoomOpening';
+import { TabPreparer } from '@/components/TabPreparer';
 import { TabIcon, type TabName } from '@/components/TabIcons';
 import { select } from '@/lib/haptics';
 import { AlertSync } from '@/components/AlertSync';
@@ -29,7 +31,14 @@ export default function TabsLayout() {
     <Tabs
       screenListeners={{ tabPress: () => select() }}
       // The bar floats over the page, so every tab page leaves room at its end (see Screen).
-      tabBar={(props) => <GlassTabBar {...props} />}
+      // The opening is drawn here because this is told about a new tab in the same moment as the page appears.
+      tabBar={(props) => (
+        <>
+          <RoomOpening tab={props.state.routes[props.state.index].name} />
+          <GlassTabBar {...props} />
+          <TabPreparer state={props.state} navigation={props.navigation} />
+        </>
+      )}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.obsidian },

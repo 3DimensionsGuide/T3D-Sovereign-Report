@@ -67,7 +67,7 @@ test('the floating bar clears the home indicator and Android buttons, and every 
   assert.equal(tabBarBottom(48, false), 60);
   for (const inset of [0, 34]) assert.ok(tabBarRoom(inset, true) >= tabBarBottom(inset, true) + TAB_BAR.height + 24);
   assert.match(read('components/Screen.tsx'), /inTabs && \{ paddingBottom: tabBarRoom\(/);
-  assert.match(read('app/(tabs)/_layout.tsx'), /tabBar=\{\(props\) => <GlassTabBar \{\.\.\.props\} \/>\}/);
+  assert.match(read('app/(tabs)/_layout.tsx'), /<GlassTabBar \{\.\.\.props\} \/>/);
 });
 
 test('the bar speaks as tabs, still sends the tab press, and only uses Apple glass after checking for it', () => {

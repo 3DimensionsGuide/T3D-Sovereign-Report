@@ -354,7 +354,7 @@ export function rankPlaces<T extends GeoNamesPlace>(rows: readonly T[], typed: s
     if (own === want || shown === want) return 0;
     return own.startsWith(want) ? 1 : shown.startsWith(want) ? 2 : 3;
   };
-  const ranked = rows.map((g, i) => ({ g, i, t: tier(g) + (g.fcode === 'PPLH' ? 4 : 0) })).sort((a, b) => a.t - b.t || a.i - b.i);
+  const ranked = rows.map((g, i) => ({ g, i, t: tier(g) + (g.fcode === 'PPLH' || /\(historical\)/i.test(g.name) ? 4 : 0) })).sort((a, b) => a.t - b.t || a.i - b.i);
   // With a real match on the list, a small town that only once had this name is noise. A large city stays: Bombay is Mumbai.
   const matched = ranked.some((x) => x.t < 3);
   return ranked.filter((x) => !matched || x.t < 3 || (x.t === 3 && (x.g.population ?? 0) >= OLD_NAME_POPULATION)).map((x) => x.g);

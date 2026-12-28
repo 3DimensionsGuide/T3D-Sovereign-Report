@@ -17,6 +17,8 @@ interface Props {
   size?: number;
   /** The parts settle into place one after another: Vehicle, then Road, then Stoplight. Keep false inside share images. */
   animate?: boolean;
+  /** Holds the arrival until the page is on screen. */
+  wait?: boolean;
   /** Change this to play the arrival again. */
   replay?: number;
 }
@@ -28,7 +30,7 @@ const ARRIVE_MS = 2300;
  * it is drawn from the person's own chart by lib/sigil.ts, so no two are alike.
  * Decorative: it has one description for screen readers, and every fact in it is also written elsewhere on screen.
  */
-export function Sigil({ chart, birthTimeKnown, size = 240, animate = false, replay = 0 }: Props) {
+export function Sigil({ chart, birthTimeKnown, size = 240, animate = false, wait = false, replay = 0 }: Props) {
   const g = sigilGeometry(chart, birthTimeKnown);
   const reduce = useReduceMotion();
   const play = animate && !reduce;
@@ -38,8 +40,9 @@ export function Sigil({ chart, birthTimeKnown, size = 240, animate = false, repl
   useEffect(() => {
     if (!play) { arrive.value = 1; return; }
     arrive.value = 0;
+    if (wait) return;
     arrive.value = withDelay(200, withTiming(1, { duration: ARRIVE_MS, easing: Easing.linear }));
-  }, [play, replay, arrive]);
+  }, [play, wait, replay, arrive]);
 
   const vehicleIn = useAnimatedStyle(() => {
     const t = Easing.out(Easing.cubic)(interpolate(arrive.value, [0, 0.35], [0, 1], 'clamp'));

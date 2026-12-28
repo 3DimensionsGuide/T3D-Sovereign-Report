@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Pressable } from '@/components/Pressable';
 import { tap } from '@/lib/haptics';
 import { isReduceMotion } from '@/lib/motion';
-import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
+import { Redirect, router, useIsFocused, useLocalSearchParams, type Href } from 'expo-router';
 import { clockTime } from '@/lib/copyText';
 import { Screen } from '@/components/Screen';
 import { FadeIn } from '@/components/FadeIn';
@@ -64,6 +64,10 @@ export default function Chart() {
   const [side, setSide] = useState<VehicleSide>('earthly');
   const { width, height } = useWindowDimensions();
   const [replay, setReplay] = useState(0);
+  // The page may be built before it is opened. The dial comes together the first time it is seen.
+  const focused = useIsFocused();
+  const [seen, setSeen] = useState(focused);
+  if (focused && !seen) setSeen(true);
   const scrollRef = useRef<ScrollView | null>(null);
   /** Where the Overview, Wheel and Bodygraph switch sits on the page. */
   const switchY = useRef(0);
@@ -111,7 +115,7 @@ export default function Chart() {
           onPress={() => { tap(); setReplay((n) => n + 1); }}
           style={styles.dial}
         >
-          <Sigil chart={chart} birthTimeKnown={profile.birthTimeKnown} size={width} animate replay={replay} />
+          <Sigil chart={chart} birthTimeKnown={profile.birthTimeKnown} size={width} animate wait={!seen} replay={replay} />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Share your Sigil" onPress={shareSigil} style={styles.share}>
           <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
