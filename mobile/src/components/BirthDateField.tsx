@@ -6,7 +6,7 @@ import { animateLayout } from '@/lib/motion';
 import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 import { clockTime } from '@/lib/copyText';
 
-/** Where the wheels open when nothing has been chosen yet. Never shown as a value. */
+/** Where the wheels open when nothing has been chosen yet. Never shown as a value, and never saved unless a wheel is turned. */
 const WHEEL_START = new Date(1990, 0, 1, 12, 0);
 
 interface WheelProps {
@@ -21,8 +21,8 @@ interface WheelProps {
 
 /**
  * A row with a label and a button that shows the value or a placeholder. Tapping the button opens the
- * wheels under the row, and Done closes them, choosing what the wheels show. One look for the birth date and
- * the birth time, in place of the stock gray pills.
+ * wheels under the row, and Done closes them. Nothing is chosen until a wheel is turned, so opening and closing
+ * them can never save a date the person did not pick. One look for the birth date and the birth time.
  */
 function WheelField({ mode, label, placeholder, value, onChange, format, maximumDate }: WheelProps) {
   const [open, setOpen] = useState(false);
@@ -30,7 +30,6 @@ function WheelField({ mode, label, placeholder, value, onChange, format, maximum
 
   function toggle() {
     animateLayout();
-    if (open && !value) onChange(WHEEL_START);
     setOpen(!open);
   }
 
@@ -45,9 +44,10 @@ function WheelField({ mode, label, placeholder, value, onChange, format, maximum
           onPress={toggle}
           style={({ pressed }) => [styles.pill, open && styles.pillOpen, pressed && styles.pressed]}
         >
-          <Text style={[styles.pillText, !value && styles.placeholder]}>{open ? 'Done' : shown}</Text>
+          <Text style={[styles.pillText, !value && styles.placeholder]}>{open ? (value ? 'Done' : 'Close') : shown}</Text>
         </Pressable>
       </View>
+      {open && !value ? <Text style={styles.turn}>Turn the wheels to choose.</Text> : null}
       {open ? (
         <DateTimePicker
           value={value ?? WHEEL_START}
@@ -108,5 +108,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   pillText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   placeholder: { color: colors.parchmentMuted },
+  turn: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   wheels: { alignSelf: 'stretch' },
 });

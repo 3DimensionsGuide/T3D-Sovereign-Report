@@ -129,7 +129,7 @@ test('every step can be paged back to, and the card opens on the first step not 
   const card = readFileSync('mobile/src/components/JourneyCard.tsx', 'utf8');
 });
 
-test('"Show the welcome note again" brings the first-week card back too', () => {
+test('"Show the first-day hints again" brings the first-week card back too', () => {
   const s = readFileSync('mobile/src/app/your-data.tsx', 'utf8');
   assert.match(s, /useCoachStore\.getState\(\)\.replay\(\);\n\s+useJourneyStore\.getState\(\)\.clearAll\(\);/);
 });

@@ -21,8 +21,9 @@ import { useLocalDate } from '@/lib/useLocalDate';
 import { getCached, setCached } from '@/lib/persistentCache';
 import { OfflineNote } from '@/components/OfflineNote';
 import { ReminderPrompt } from '@/components/ReminderCard';
-import { FirstRunCard } from '@/components/FirstRunCard';
-import { JourneyCard } from '@/components/JourneyCard';
+import { JourneyCard, useJourneyOpen } from '@/components/JourneyCard';
+import { todayCards } from '@/lib/todayCards';
+import { useJourneyStore } from '@/store/useJourneyStore';
 import { DayCheckIn } from '@/components/DayCheckIn';
 import { useCoachStore } from '@/store/useCoachStore';
 import { aspectWord, bodyName, natalName } from '@/lib/skyText';
@@ -110,7 +111,11 @@ function TransitRow({
 }
 
 export default function Today() {
-  const coachSeen = useCoachStore((s) => s.seen);
+  /** The one hint a new person gets, gone once they open a lens. */
+  const showHint = useCoachStore((s) => s.hydrated && !s.seen);
+  const finishHint = useCoachStore((s) => s.finish);
+  const startedOn = useJourneyStore((s) => s.startedOn);
+  const journeyOpen = useJourneyOpen();
   const profile = useT3DStore((state) => state.profile);
   const chart = useT3DStore((state) => state.chart);
   const premium = usePremium();
@@ -138,6 +143,7 @@ export default function Today() {
   /** null means the live day; otherwise the day the person jumped to. */
   const [viewDate, setViewDate] = useState<Date | null>(null);
   const isToday = viewDate === null;
+  const cards = todayCards({ startedOn, today: liveDate, journeyOpen });
   /** Newest request wins, so quickly stepping through days never shows an older day's data. */
   const requestId = useRef(0);
 
@@ -439,6 +445,8 @@ export default function Today() {
                   ),
                 }}
                 footer={<HowToUseToday data={triad} />}
+                hint={showHint ? 'Tap a lens to see why.' : null}
+                onLensOpened={finishHint}
               />
             </FadeIn>
           ) : (
@@ -448,11 +456,10 @@ export default function Today() {
           )}
           {/* Notes sit under the signal, never between the lamp and its word. */}
           {offline ? <OfflineNote savedAt={savedCopyAt} /> : null}
-          <FirstRunCard />
           <TimeNote scope="sky" />
-          {coachSeen ? <ReminderPrompt /> : null}
-          {coachSeen && isToday ? <JourneyCard /> : null}
-          {isToday ? (
+          {cards.reminder ? <ReminderPrompt /> : null}
+          {isToday && cards.plan === 'journey' ? <JourneyCard /> : null}
+          {isToday && cards.checkIn ? (
             <DayCheckIn
               date={liveDate}
               ctx={{
@@ -462,7 +469,7 @@ export default function Today() {
               }}
             />
           ) : null}
-          {isToday ? <MeetTriadCard /> : null}
+          {isToday && cards.plan === 'triad' ? <MeetTriadCard /> : null}
           {/* A saved copy from before the signal lamp has no lamp to open, so it keeps the frame card and the folds. */}
           {!triad?.signal ? (
             <>

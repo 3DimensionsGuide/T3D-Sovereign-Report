@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReveal, firstRunLine, signOfLongitude, type RevealChart } from '../../mobile/src/lib/reveal';
+import { buildReveal, signOfLongitude, type RevealChart } from '../../mobile/src/lib/reveal';
 
 const chart: RevealChart = {
   humanDesign: { type: 'Projector', authority: 'Splenic', strategy: 'Wait for the invitation' },
@@ -33,11 +33,4 @@ test('without a birth time the reveal never states a Moon or Rising sign', () =>
   const sky = buildReveal(chart, false)[2];
   assert.doesNotMatch(sky.line, /Pisces|Capricorn/);
   assert.match(sky.line, /birth time/);
-});
-
-test('the first-run line uses the person\'s own Type and Authority', () => {
-  const line = firstRunLine(chart);
-  assert.match(line, /Projector/);
-  assert.match(line, /Splenic/);
-  assert.match(line, /Wait for the invitation/);
 });

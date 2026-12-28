@@ -134,7 +134,7 @@ export default function YourData() {
           />
 
           <GoldButton
-            label="Show the welcome note again"
+            label="Show the first-day hints again"
             variant="ghost"
             onPress={() => {
               router.navigate('/today' as Href);

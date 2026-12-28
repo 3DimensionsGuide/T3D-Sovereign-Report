@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 
@@ -47,14 +47,13 @@ test('the guidance voice is loaded and used under page titles; changing digits u
   assert.match(read('mobile/src/components/SignalRibbon.tsx'), /\.\.\.tabular/);
 });
 
-test('the welcome note shows once on Today, uses the person\'s own Type, and can be shown again from About', () => {
-  const card = read('mobile/src/components/FirstRunCard.tsx');
-  assert.match(card, /label="Got it"/);
-  assert.match(card, /firstRunLine\(chart\)/);
+test('a new person gets one hint on Today, right under the lenses, gone once a lens is opened', () => {
+  assert.equal(existsSync('mobile/src/components/FirstRunCard.tsx'), false);
   assert.match(read('mobile/src/store/useCoachStore.ts'), /t3d-coach-v1/);
   assert.doesNotMatch(read('mobile/src/app/(tabs)/_layout.tsx'), /CoachTour/);
   const today = read('mobile/src/app/(tabs)/today.tsx');
-  assert.match(today, /<FirstRunCard \/>/);
-  assert.match(today, /coachSeen \? <ReminderPrompt \/>/);
-  assert.match(read('mobile/src/app/your-data.tsx'), /Show the welcome note again/);
+  assert.match(today, /hint=\{showHint \? 'Tap a lens to see why\.' : null\}/);
+  assert.match(today, /onLensOpened=\{finishHint\}/);
+  assert.match(read('mobile/src/components/SignalHero.tsx'), /if \(!isOpen\) onLensOpened\?\.\(\);/);
+  assert.match(read('mobile/src/app/your-data.tsx'), /Show the first-day hints again/);
 });

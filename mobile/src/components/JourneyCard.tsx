@@ -13,25 +13,37 @@ import { usePartnerStore } from '@/store/usePartnerStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { colors, fonts, space } from '@/theme/tokens';
 
+/** The first-week plan as it stands today. The card and Today both read it, so they always agree. */
+function useJourneyView() {
+  const { startedOn, visited, dismissed } = useJourneyStore();
+  const premium = usePremium();
+  const decisions = usePracticeStore((s) => s.decisions.length);
+  const people = usePartnerStore((s) => s.people.length);
+  const today = localDateString();
+  return journeyView({ startedOn: startedOn ?? today, today, dismissed, premium, visited, decisions, people });
+}
+
+/** True while "Your first week" has something to show. */
+export function useJourneyOpen(): boolean {
+  return useJourneyView().show;
+}
+
 /**
  * On Today, below the signal: one slim tile for a short guided plan, one step a day.
  * The whole tile opens the step. A row of numbered pills switches days and shows how far along you are: every day
  * up to the one you are on is lit with a tick, and the days ahead are dim. Gold stays small, so the signal is the page's one hero.
  */
 export function JourneyCard() {
-  const { startedOn, visited, dismissed, start, dismiss } = useJourneyStore();
-  const premium = usePremium();
-  const decisions = usePracticeStore((s) => s.decisions.length);
-  const people = usePartnerStore((s) => s.people.length);
+  const { start, dismiss } = useJourneyStore();
   const reduce = useReduceMotion();
   const today = localDateString();
+  const v = useJourneyView();
   const [picked, setPicked] = useState<number | null>(null);
   // Tapping the day you are already on steps the lit run back one, so even Day 1 can be switched off again.
   const [litBack, setLitBack] = useState(false);
 
   useEffect(() => { start(today); }, [start, today]);
 
-  const v = journeyView({ startedOn: startedOn ?? today, today, dismissed, premium, visited, decisions, people });
   if (!v.show) return null;
 
   // It opens on the first step not done yet; tapping a number shows that day's step.

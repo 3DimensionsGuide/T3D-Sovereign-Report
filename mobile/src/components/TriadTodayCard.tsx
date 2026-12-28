@@ -117,6 +117,7 @@ export function HowToUseToday({ data }: { data: TriadToday }) {
           </View>
         ))}
       </View>
+      <Text style={styles.body}>A word with a dotted underline explains itself when you tap it.</Text>
       <Text style={styles.closing}>{data.closing}</Text>
     </Disclosure>
   );

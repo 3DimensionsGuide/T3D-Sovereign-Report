@@ -89,7 +89,7 @@ test('the first three stops reuse the bodygraph chip, the Road dials and the sig
 
 test('Today shows the first-week card only for the live day', () => {
   const today = read('mobile/src/app/(tabs)/today.tsx');
-  assert.match(today, /isToday \? <MeetTriadCard \/> : null/);
+  assert.match(today, /isToday && cards\.plan === 'triad' \? <MeetTriadCard \/> : null/);
 });
 
 test('Day 6 checks always run Authority, then Road, then Stoplight, with today\u2019s lamp for each', () => {

@@ -6,7 +6,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { clockTime, curlyQuotes, zoneName } from '../../mobile/src/lib/copyText';
-import { firstRunLine, type RevealChart } from '../../mobile/src/lib/reveal';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -44,10 +43,4 @@ test('a birth time zone is named in words, not as its id', () => {
 
 test('straight quotes become typographer\'s quotes', () => {
   assert.equal(curlyQuotes('calling it "discernment" when it\'s protection'), 'calling it \u201cdiscernment\u201d when it\u2019s protection');
-});
-
-test('the welcome card greets by name and capitalises Strategy and Authority', () => {
-  const chart = { humanDesign: { type: 'Manifesting Generator', authority: 'Sacral', strategy: 'Wait to respond, then inform' } } as unknown as RevealChart;
-  assert.equal(firstRunLine(chart), 'You are a Manifesting Generator. Your Strategy: Wait to respond, then inform. Your Authority: Sacral.');
-  assert.match(read('mobile/src/components/FirstRunCard.tsx'), /`Welcome, \$\{firstName\}`/);
 });

@@ -24,13 +24,17 @@ interface Props {
   /** The day stepper, which sits between the lenses and the rest. */
   dayBar: ReactNode;
   footer?: ReactNode;
+  /** Shown under the lenses until the person opens one for the first time. */
+  hint?: string | null;
+  /** Called when a lens is opened. */
+  onLensOpened?: () => void;
 }
 
 /**
  * The words under the big glass lamp: one huge word, what it means, the reason that matters most, and the three
  * lenses. Tap a lens to read its whole day. These are conditions, never a decision: the words say so.
  */
-export function SignalHero({ signal, frame, details, dayBar, footer }: Props) {
+export function SignalHero({ signal, frame, details, dayBar, footer, hint, onLensOpened }: Props) {
   const [open, setOpen] = useState<LensName | null>(null);
 
   if (!signal) {
@@ -81,6 +85,7 @@ export function SignalHero({ signal, frame, details, dayBar, footer }: Props) {
                 lensTap(lens);
                 animateLayout();
                 setOpen(isOpen ? null : lens);
+                if (!isOpen) onLensOpened?.();
               }}
               style={({ pressed }) => [styles.lens, isOpen && styles.lensOpen, pressed && { opacity: 0.7 }]}
             >
@@ -94,6 +99,8 @@ export function SignalHero({ signal, frame, details, dayBar, footer }: Props) {
           );
         })}
       </View>
+
+      {hint && !open ? <Text maxFontSizeMultiplier={1.3} style={styles.hint}>{hint}</Text> : null}
 
       {open ? (
         <View style={styles.panel}>
@@ -138,6 +145,10 @@ const styles = StyleSheet.create({
   lensName: { ...labelStyle, color: colors.parchmentMuted },
   lensWord: { fontFamily: fonts.display, fontSize: 24, lineHeight: 32, color: colors.parchment },
   chevron: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 18, color: colors.parchmentMuted },
+  hint: {
+    alignSelf: 'center', overflow: 'hidden', paddingVertical: 10, paddingHorizontal: space.lg, borderRadius: radius.lg,
+    backgroundColor: colors.picked, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment,
+  },
   panel: { gap: space.md, paddingBottom: space.sm },
   panelText: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchment },
   panelNote: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
