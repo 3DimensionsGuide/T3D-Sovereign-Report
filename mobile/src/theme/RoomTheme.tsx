@@ -7,6 +7,7 @@ export const ROOM_THEME: Record<RoomName, ThemeName> = {
   sky: 'today',
   road: 'timeline',
   ritual: 'practice',
+  studio: 'practice',
   observatory: 'chart',
   readingVehicle: 'readings',
   readingRoad: 'readings',

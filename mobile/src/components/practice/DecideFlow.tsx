@@ -1,5 +1,4 @@
 import { toast } from '@/lib/toast';
-import { useState } from 'react';
 import { select } from '@/lib/haptics';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
@@ -7,49 +6,31 @@ import { Field } from '@/components/Field';
 import { GoldButton } from '@/components/GoldButton';
 import { LENS_COLOR, LensLabel, SignalMarker } from '@/components/Lens';
 import { BreathRing } from '@/components/practice/BreathRing';
-import { CheckLamps } from '@/components/practice/CheckLamps';
 import { ResultLamp } from '@/components/practice/ResultLamp';
 import { COLOR, SHAPE, WORD } from '@/components/SignalLamp';
 import type { CameFrom } from '@/lib/decideLink';
-import { lampForChoice, VERDICT_LAMP, verdictFor } from '@/lib/practiceLamps';
+import { lampForChoice, VERDICT_LAMP, verdictFor, waitReason } from '@/lib/practiceLamps';
 import type { LightChoice, PracticeData } from '@/lib/practiceTypes';
+import type { Decide } from '@/lib/useDecide';
 import { localDateString } from '@/lib/useTimeline';
 import { addDays, usePracticeStore } from '@/store/usePracticeStore';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.practice;
 
-const ORDER = ['vehicle', 'road', 'stoplight'] as const;
-
 const LIGHT_WORD: Record<LightChoice, string> = { green: 'Green', yellow: 'Yellow', red: 'Red' };
 
-export function DecideFlow({ data, from = null, onSaved }: {
+export function DecideFlow({ data, flow, from = null, onSaved }: {
   data: PracticeData;
+  flow: Decide;
   /** The Timeline transit someone came from. Shown at the Stoplight check as information; it never picks the answer. */
   from?: CameFrom | null;
   onSaved: () => void;
 }) {
   const addDecision = usePracticeStore((s) => s.addDecision);
-  const [text, setText] = useState('');
-  const [stepIndex, setStepIndex] = useState(-1); // -1 = describe the decision
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const steps = [...data.decide.steps].sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+  const { text, setText, stepIndex, answers, steps, today } = flow;
   const done = stepIndex >= steps.length;
-  const today = data.decide.todaySignal ?? null;
-
-  /** Moving onto the Stoplight check picks today's real signal, unless the person already chose one. */
-  const goTo = (i: number) => {
-    if (steps[i]?.key === 'stoplight' && today && !answers.stoplight) {
-      setAnswers((a) => ({ ...a, stoplight: today.choice }));
-    }
-    setStepIndex(i);
-  };
-
-  const reset = () => {
-    setText('');
-    setStepIndex(-1);
-    setAnswers({});
-  };
+  const { goTo, reset } = flow;
 
   if (stepIndex === -1) {
     return (
@@ -57,8 +38,6 @@ export function DecideFlow({ data, from = null, onSaved }: {
         <Text accessibilityRole="header" style={styles.title}>What are you deciding?</Text>
         <Text style={styles.body}>{data.decide.intro}</Text>
         <Text style={styles.pace}>{data.decide.pace}</Text>
-        {/* The card above says "three checks in this order"; the numbered steps show it, so no label repeats it. */}
-        <CheckLamps steps={steps} answers={{}} current={-1} />
         <Field
           label="The decision"
           value={text}
@@ -80,19 +59,12 @@ export function DecideFlow({ data, from = null, onSaved }: {
     const revisit = hold && data.decide.revisitDays > 0 ? addDays(localDateString(), data.decide.revisitDays) : null;
     return (
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>Your three checks</Text>
         <Text style={styles.decisionText}>{text.trim()}</Text>
-        <CheckLamps steps={steps} answers={answers} current={steps.length} />
-        {steps.map((s) => (
-          <View key={s.key} style={[styles.recap, { borderLeftColor: LENS_COLOR[s.key] }]}>
-            <LensLabel lens={s.key}>{s.system}</LensLabel>
-            <Text style={styles.body}>{s.choices.find((c) => c.id === answers[s.key])?.label ?? ''}</Text>
-          </View>
-        ))}
+        {/* The three lit lamps are right above, so the answer they add up to comes first. */}
         <ResultLamp
           state={VERDICT_LAMP[verdict]}
           title={v.title}
-          text={v.text}
+          text={verdict === 'wait' ? data.decide.waitText?.[waitReason(answers.vehicle ?? '', answers.stoplight ?? '')] ?? v.text : v.text}
           extra={revisit ? `Suggested time to look again: ${revisit}.` : null}
         />
         <GoldButton
@@ -111,6 +83,13 @@ export function DecideFlow({ data, from = null, onSaved }: {
             toast.success('Saved to your log');
           }}
         />
+        <Text style={styles.eyebrow}>Your three checks</Text>
+        {steps.map((s) => (
+          <View key={s.key} style={[styles.recap, { borderLeftColor: LENS_COLOR[s.key] }]}>
+            <LensLabel lens={s.key}>{s.system}</LensLabel>
+            <Text style={styles.body}>{s.choices.find((c) => c.id === answers[s.key])?.label ?? ''}</Text>
+          </View>
+        ))}
         <GoldButton label="Start over" variant="ghost" onPress={reset} />
       </View>
     );
@@ -119,7 +98,6 @@ export function DecideFlow({ data, from = null, onSaved }: {
   const step = steps[stepIndex];
   return (
     <View style={styles.card}>
-      <CheckLamps steps={steps} answers={answers} current={stepIndex} />
       <Text style={styles.progress}>{`Check ${stepIndex + 1} of ${steps.length}`}</Text>
       <LensLabel lens={step.key}>{step.system}</LensLabel>
       <Text accessibilityRole="header" style={styles.title}>{step.title}</Text>
@@ -158,7 +136,7 @@ export function DecideFlow({ data, from = null, onSaved }: {
               accessibilityLabel={c.label}
               onPress={() => {
                 select();
-                setAnswers((a) => ({ ...a, [step.key]: c.id }));
+                flow.answer(step.key, c.id);
               }}
               style={[styles.choice, selected && { backgroundColor: colors.picked }]}
             >
@@ -179,7 +157,7 @@ export function DecideFlow({ data, from = null, onSaved }: {
         disabled={!answers[step.key]}
         onPress={() => goTo(stepIndex + 1)}
       />
-      <GoldButton label={stepIndex === 0 ? 'Back' : 'Previous check'} variant="ghost" onPress={() => setStepIndex(stepIndex - 1)} />
+      <GoldButton label={stepIndex === 0 ? 'Back' : 'Previous check'} variant="ghost" onPress={() => goTo(stepIndex - 1)} />
     </View>
   );
 }

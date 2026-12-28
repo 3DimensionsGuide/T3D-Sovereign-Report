@@ -22,6 +22,8 @@ interface Options<T> {
   fetcher: () => Promise<T>;
   /** A saved copy newer than this is used without asking the server. */
   maxAgeMs: number;
+  /** False for a saved copy from before the server learned something new: it still shows, while a fresh one loads. */
+  isCurrent?: (value: T) => boolean;
 }
 
 /**
@@ -30,9 +32,11 @@ interface Options<T> {
  *  - an old copy is shown while a fresh one loads,
  *  - if the server cannot be reached and a copy exists, the copy stays and `offline` is true.
  */
-export function useCachedLoad<T>({ key, fetcher, maxAgeMs }: Options<T>) {
+export function useCachedLoad<T>({ key, fetcher, maxAgeMs, isCurrent }: Options<T>) {
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
+  const isCurrentRef = useRef(isCurrent);
+  isCurrentRef.current = isCurrent;
 
   const initial = key ? readMemory<T>(key) : null;
   const [data, setData] = useState<T | null>(initial?.value ?? null);
@@ -62,7 +66,7 @@ export function useCachedLoad<T>({ key, fetcher, maxAgeMs }: Options<T>) {
     if (have) {
       setData(have.value);
       setSavedAt(have.savedAt);
-      if (!force && Date.now() - have.savedAt < maxAgeMs) {
+      if (!force && Date.now() - have.savedAt < maxAgeMs && (isCurrentRef.current?.(have.value) ?? true)) {
         setOffline(false);
         setLoading(false);
         return;

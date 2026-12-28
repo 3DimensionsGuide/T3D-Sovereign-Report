@@ -50,7 +50,7 @@ test('a clear yes with any Slow reads "Go carefully" on a Slow lamp', () => {
 
 test('the Stoplight check shows today\'s signal and pre-selects it without overriding a choice', () => {
   const flow = read('mobile/src/components/practice/DecideFlow.tsx');
-  assert.match(flow, /steps\[i\]\?\.key === 'stoplight' && today && !answers\.stoplight/);
+  assert.match(read('mobile/src/lib/useDecide.ts'), /steps\[i\]\?\.key === 'stoplight' && today && !answers\.stoplight/);
   assert.match(flow, /Today’s signal: \$\{LIGHT_WORD\[today\.choice\]\}/);
   assert.match(flow, /onPress=\{\(\) => goTo\(stepIndex \+ 1\)\}/);
   assert.match(read('mobile/src/lib/usePractice.ts'), /practice\|v[4-9]\|/);

@@ -49,5 +49,5 @@ test('phone: outlined Mark done, no Open tag, local look-again date, new header,
   assert.match(log, /Look again on \{formatDay\(decision\.revisitOn\)\}/);
   assert.match(log, /new Date\(y, m - 1, d\)/);
   assert.match(readFileSync('mobile/src/app/(tabs)/practice.tsx', 'utf8'), /Live your design, daily\./);
-  assert.match(readFileSync('mobile/src/lib/usePractice.ts', 'utf8'), /practice\|v5\|/);
+  assert.match(readFileSync('mobile/src/lib/usePractice.ts', 'utf8'), /practice\|v6\|/);
 });

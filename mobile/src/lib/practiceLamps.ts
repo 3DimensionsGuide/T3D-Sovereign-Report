@@ -1,4 +1,4 @@
-import type { VerdictKey } from './practiceTypes';
+import type { VerdictKey, WaitReason } from './practiceTypes';
 import type { LampState } from './triadTypes';
 
 /**
@@ -41,14 +41,10 @@ export const CHECK_NAME: Record<CheckKey, string> = {
   stoplight: 'The Stoplight',
 };
 
-/** One plain line for a screen reader: each check and its lamp, then the result. */
-export function spokenChecks(answers: Partial<Record<CheckKey, string>>): string {
-  const order: CheckKey[] = ['vehicle', 'road', 'stoplight'];
-  return order
-    .map((k) => {
-      const lamp = lampForChoice(k, answers[k]);
-      return `${CHECK_NAME[k]}: ${lamp ? LAMP_WORD[lamp] : 'not answered'}.`;
-    })
+/** One plain line for a screen reader: each check and the lamp that is lit. */
+export function spokenLamps(lamps: Record<CheckKey, LampState | null>): string {
+  return (['vehicle', 'road', 'stoplight'] as const)
+    .map((k) => `${CHECK_NAME[k]}: ${lamps[k] ? LAMP_WORD[lamps[k]] : 'not answered'}.`)
     .join(' ');
 }
 
@@ -63,4 +59,10 @@ export function verdictFor(vehicle: string, road: string, light: string): Verdic
   if (road === 'away') return 'reconsider';
   if (road === 'unsure' || light === 'yellow') return 'careful';
   return 'proceed';
+}
+
+/** Which check put a decision on hold, for an answer set whose verdict is `wait`. */
+export function waitReason(vehicle: string, light: string): WaitReason {
+  if (vehicle === 'yes') return 'timing';
+  return light === 'red' ? 'both' : 'authority';
 }

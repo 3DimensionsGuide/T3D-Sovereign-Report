@@ -31,11 +31,12 @@ test('a broken link carries nothing', () => {
 test('the transit never picks an answer: only today’s signal does', () => {
   const flow = read('components/practice/DecideFlow.tsx');
   assert.equal(flow.match(/\bfrom\b[^\n]*setAnswers|setAnswers[^\n]*\bfrom\b/g), null);
-  assert.match(flow, /stoplight: today\.choice/);
+  assert.match(read('lib/useDecide.ts'), /stoplight: today\.choice/);
+  assert.doesNotMatch(read('lib/useDecide.ts'), /from\b[^'"]*transit|cameFrom/);
   assert.ok(flow.indexOf('Picked for you from today’s sky') < flow.indexOf('{from.title}'), 'today’s signal comes first');
 });
 
-test('the link is on the road card, and changing tabs inside Practice lets go of the transit', () => {
+test('the link is on the road card, and leaving Decide lets go of the transit unless a decision is under way', () => {
   assert.match(read('components/RoadHero.tsx'), /<DecideLink transit=\{s\} \/>/);
-  assert.match(read('app/(tabs)/practice.tsx'), /const pick = \(next: Mode\) => \{ setFrom\(null\); setMode\(next\); \};/);
+  assert.match(read('app/(tabs)/practice.tsx'), /const pick = \(next: Mode\) => \{ if \(flow\.stepIndex < 0\) setFrom\(null\); setMode\(next\); \};/);
 });

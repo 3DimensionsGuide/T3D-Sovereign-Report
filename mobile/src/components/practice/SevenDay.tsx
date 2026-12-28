@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Keyboard, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { success } from '@/lib/haptics';
 import { Field } from '@/components/Field';
@@ -7,37 +7,11 @@ import { GoldButton } from '@/components/GoldButton';
 import type { PracticeData } from '@/lib/practiceTypes';
 import { localDateString } from '@/lib/useTimeline';
 import { addDays, daysBetween, usePracticeStore } from '@/store/usePracticeStore';
+import { DAYS } from '@/lib/weekGlass';
 import { firstSentence } from '@/lib/copyText';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.practice;
-
-const DAYS = 7;
-
-function DayStrip({ startedOn, todayIndex }: { startedOn: string; todayIndex: number }) {
-  const entries = usePracticeStore((s) => s.entries);
-  return (
-    <View style={styles.strip} accessibilityLabel={`Day ${Math.min(todayIndex + 1, DAYS)} of ${DAYS}`}>
-      <View style={styles.pathLine} />
-      {Array.from({ length: DAYS }, (_, i) => {
-        const entry = entries[addDays(startedOn, i)];
-        const count = entry ? entry.done.filter(Boolean).length : 0;
-        const state = count === 3 ? 'Complete' : count > 0 ? 'Partly done' : i > todayIndex ? 'Upcoming' : 'Not done';
-        const isToday = i === todayIndex;
-        return (
-          <View
-            key={i}
-            accessible
-            accessibilityLabel={`Day ${i + 1}: ${state}${isToday ? ', today' : ''}`}
-            style={[styles.dot, count === 3 && styles.dotDone, isToday && styles.dotToday]}
-          >
-            <Text style={[styles.dotText, count === 3 && { color: colors.obsidian }]}>{count === 3 ? '✓' : i + 1}</Text>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
 
 /**
  * The moment a day closes: a gold ring with a check draws in once, with a soft haptic, and says which day
@@ -75,7 +49,7 @@ function DayComplete({ day, play }: { day: number; play: boolean }) {
   );
 }
 
-function Today({ data, date, day }: { data: PracticeData; date: string; day: number }) {
+function Today({ data, date, day, onLight }: { data: PracticeData; date: string; day: number; onLight: () => void }) {
   const entry = usePracticeStore((s) => s.entries[date]);
   const toggleCheckin = usePracticeStore((s) => s.toggleCheckin);
   const setAnswer = usePracticeStore((s) => s.setAnswer);
@@ -107,7 +81,13 @@ function Today({ data, date, day }: { data: PracticeData; date: string; day: num
             <GoldButton
               label={done ? '✓  Done (tap to undo)' : 'Mark done'}
               variant={done ? 'gold' : 'ghost'}
-              onPress={() => toggleCheckin(date, index)}
+              onPress={() => {
+                toggleCheckin(date, index);
+                if (done) return;
+                // The note is finished, and the keyboard would cover half the page while the rod lights.
+                Keyboard.dismiss();
+                onLight();
+              }}
             />
           </View>
         );
@@ -170,7 +150,8 @@ function Premise({ text }: { text: string }) {
   );
 }
 
-export function SevenDay({ data }: { data: PracticeData }) {
+/** `onLight` is called when a check-in is marked done, so the page can show today's rod filling. */
+export function SevenDay({ data, onLight }: { data: PracticeData; onLight: () => void }) {
   const startedOn = usePracticeStore((s) => s.startedOn);
   const start = usePracticeStore((s) => s.startExperiment);
   const restart = usePracticeStore((s) => s.restartExperiment);
@@ -197,11 +178,10 @@ export function SevenDay({ data }: { data: PracticeData }) {
       <View style={styles.card}>
         <Text style={styles.eyebrow}>{data.experiment.title}</Text>
         <Text accessibilityRole="header" style={styles.title}>Day {dayIndex + 1} of {DAYS}</Text>
-        <DayStrip startedOn={startedOn} todayIndex={dayIndex} />
         {/* Mid-week, the reminder is the move itself; the idea was read on day 1. */}
         <Text style={styles.small}>{firstSentence(data.experiment.premise)[1] || data.experiment.premise}</Text>
       </View>
-      <Today data={data} date={addDays(startedOn, dayIndex)} day={dayIndex + 1} />
+      <Today data={data} date={addDays(startedOn, dayIndex)} day={dayIndex + 1} onLight={onLight} />
       <GoldButton label="Stop this experiment" variant="ghost" onPress={restart} />
     </View>
   );
@@ -217,12 +197,6 @@ const styles = StyleSheet.create({
   move: { gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
   moveLabel: { ...labelStyle, color: colors.parchmentMuted },
   moveText: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.parchment },
-  strip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pathLine: { position: 'absolute', left: 20, right: 20, top: 19, height: 2, backgroundColor: colors.hairline },
-  dot: { width: 40, height: 40, borderRadius: 20, backgroundColor: T.surface, alignItems: 'center', justifyContent: 'center' },
-  dotDone: { backgroundColor: colors.parchment },
-  dotToday: { borderColor: colors.parchment, borderWidth: 2 },
-  dotText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   checkin: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 12 },
   complete: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: space.lg, borderRadius: radius.lg, backgroundColor: T.raised },
   completeTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },

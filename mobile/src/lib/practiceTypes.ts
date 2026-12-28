@@ -15,6 +15,9 @@ export interface PracticeStep {
 
 export type VerdictKey = 'proceed' | 'careful' | 'reconsider' | 'wait' | 'decline';
 
+/** Which check asked to wait: the Stoplight, the Authority, or both. */
+export type WaitReason = 'timing' | 'authority' | 'both';
+
 export type LightChoice = 'green' | 'yellow' | 'red';
 
 export interface PracticeData {
@@ -29,6 +32,8 @@ export interface PracticeData {
     todaySignal?: { choice: LightChoice; reason: string } | null;
     steps: PracticeStep[];
     verdicts: Record<VerdictKey, { title: string; text: string }>;
+    /** Why a decision is on hold. Older replies may not have it. */
+    waitText?: Record<WaitReason, string>;
   };
   experiment: {
     title: string;

@@ -45,6 +45,8 @@ export interface PracticeData {
     todaySignal: TodayLight | null;
     steps: PracticeStep[];
     verdicts: Record<VerdictKey, { title: string; text: string }>;
+    /** Why a decision is on hold, by which check asked for it. Older apps show the `wait` verdict's own text. */
+    waitText: Record<'timing' | 'authority' | 'both', string>;
   };
   experiment: {
     title: string;
@@ -237,6 +239,11 @@ export function buildPractice(
           title: 'Your Authority says no',
           text: 'A clear no from your Authority is an answer. It does not need a justification to be valid.',
         },
+      },
+      waitText: {
+        timing: 'Your Authority gave a clear yes, but the timing is red. Waiting is part of the process, not a failure of it. Come back to it when the signal changes.',
+        authority: 'Your Authority is not clear yet. Waiting is part of the process, not a failure of it. Come back to it when your answer is clear.',
+        both: 'Your Authority is not clear yet, and the timing is red. Waiting is part of the process, not a failure of it. Come back to it when your answer is clear.',
       },
     },
     experiment: {

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { LAMP_WORD, VERDICT_LAMP, lampForChoice, spokenChecks, verdictFor } from '../../mobile/src/lib/practiceLamps';
+import { buildPractice } from '../../src/lib/app/practice';
+import { LAMP_WORD, VERDICT_LAMP, lampForChoice, spokenLamps, verdictFor, waitReason } from '../../mobile/src/lib/practiceLamps';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -32,9 +33,27 @@ test('the verdict lamp agrees with the decision rule for the same answers', () =
   assert.equal(VERDICT_LAMP[verdictFor('no', 'toward', 'green')], 'pause');
 });
 
+test('a decision on hold says which check asked for it', () => {
+  assert.equal(waitReason('yes', 'red'), 'timing');
+  assert.equal(waitReason('unclear', 'green'), 'authority');
+  assert.equal(waitReason('unclear', 'yellow'), 'authority');
+  assert.equal(waitReason('unclear', 'red'), 'both');
+  const { waitText, verdicts } = buildPractice({ type: 'Generator', authority: 'Sacral' }, {}).decide;
+  assert.equal(waitText.timing, 'Your Authority gave a clear yes, but the timing is red. Waiting is part of the process, not a failure of it. Come back to it when the signal changes.');
+  assert.match(waitText.authority, /^Your Authority is not clear yet\./);
+  assert.doesNotMatch(waitText.authority, /red|signal/);
+  assert.match(waitText.both, /not clear yet, and the timing is red/);
+  // Apps from before this still read the general sentence, and so does this one if the reply is older.
+  assert.match(verdicts.wait.text, /^Either your Authority/);
+  assert.match(read('mobile/src/components/practice/DecideFlow.tsx'), /waitText\?\.\[waitReason\([^\]]+\] \?\? v\.text/);
+  // A copy saved from an older server is fetched again, not kept for the rest of the day.
+  assert.match(read('mobile/src/lib/usePractice.ts'), /isCurrent: \(value\) => value\.decide\.waitText !== undefined/);
+  assert.match(read('mobile/src/lib/useCachedLoad.ts'), /< maxAgeMs && \(isCurrentRef\.current\?\.\(have\.value\) \?\? true\)/);
+});
+
 test('a screen reader hears each check and its lamp', () => {
   assert.equal(
-    spokenChecks({ vehicle: 'yes', road: 'unsure' }),
+    spokenLamps({ vehicle: 'go', road: 'slow', stoplight: null }),
     'Your Authority: Go. Your Road: Slow. The Stoplight: not answered.',
   );
 });
@@ -51,6 +70,6 @@ test('Practice opens on the week, each view\'s own card says what it does, and a
   const decide = read('mobile/src/components/practice/DecideFlow.tsx');
   // The numbered steps show the order, so no label says it again.
   assert.doesNotMatch(decide, /Three checks, in this order/);
-  assert.match(read('mobile/src/components/practice/CheckLamps.tsx'), /`Step \$\{i \+ 1\}`/);
+  assert.match(read('mobile/src/components/practice/CheckLabels.tsx'), /`Step \$\{i \+ 1\}`/);
   assert.match(decide, /VERDICT_LAMP\[verdict\]/);
 });

@@ -31,8 +31,8 @@ const PICTURE: Record<string, { x: number; y: number; belowClock?: boolean }> = 
   readings: { x: 0.5, y: 0.65 },
   // The light on the horizon, where the road begins.
   timeline: { x: 0.6, y: 0.5 },
-  // The path of the sun over the day.
-  practice: { x: 0.5, y: 0.2 },
+  // The three glass lamps, which sit under the clock and the title.
+  practice: { x: 0.5, y: 0.4, belowClock: true },
 };
 
 /** Where the opening is centered on a tab. */

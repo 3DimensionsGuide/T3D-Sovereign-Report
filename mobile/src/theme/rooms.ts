@@ -6,7 +6,7 @@ import { colors } from '@/theme/tokens';
  * Colours stay inside the palette; the art is faint enough to sit behind any text.
  */
 export type RoomName =
-  | 'sky' | 'road' | 'ritual' | 'observatory'
+  | 'sky' | 'road' | 'ritual' | 'studio' | 'observatory'
   | 'readingVehicle' | 'readingRoad' | 'readingStoplight';
 
 export type RoomArt = 'stars' | 'road' | 'rings' | 'sunpath' | 'none';
@@ -48,7 +48,9 @@ export const ROOMS: Record<RoomName, Room> = {
     art: 'none',
     artColor: colors.stoplight,
   },
-  // Practice: dusk, and the path of the sun over one day with a marker for each of the three daily check-ins.
+  // Practice: the same dusk, quieter, so the glass at the top is the only light.
+  studio: { glows: [{ color: '#38211A', opacity: 0.45, cx: 50 }], art: 'none', artColor: colors.parchment },
+  // Premium: dusk, and the path of the sun over one day with a marker for each of the three daily check-ins.
   ritual: {
     glows: [{ color: '#38211A', opacity: 0.7, cx: 60 }, { color: colors.stoplight, opacity: 0.2, cx: 20 }, { color: colors.vehicle, opacity: 0.1, cx: 85 }],
     art: 'sunpath',

@@ -8,10 +8,12 @@ import { useLocalDate } from '@/lib/useLocalDate';
 export function usePractice(leadId: number | undefined) {
   const day = useLocalDate();
   const result = useCachedLoad<PracticeData>({
-    // v4: today's Stoplight (v2), Go carefully (v2), trimmed check wording (v3), the Moon rule (v4).
-    key: leadId ? `practice|v5|${leadId}|${day}` : null,
+    // v4: today's Stoplight (v2), Go carefully (v2), trimmed check wording (v3), the Moon rule (v4), why a decision waits (v6).
+    key: leadId ? `practice|v6|${leadId}|${day}` : null,
     fetcher: () => requestPractice(localDateString()),
     maxAgeMs: FOREVER,
+    // A copy saved before the server could say why a decision waits is fetched again.
+    isCurrent: (value) => value.decide.waitText !== undefined,
   });
   return result;
 }
