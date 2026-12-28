@@ -39,9 +39,8 @@ test('no unused image files ship in assets', () => {
   }
 });
 
-test('the welcome logo draws the wordmark image and the animated lights, and describes itself once', () => {
-  const w = readFileSync(`${root}src/app/welcome.tsx`, 'utf8');
+test('the empty dial of the first screen carries the wordmark image and the animated lights', () => {
+  const w = readFileSync(`${root}src/components/intro/IntroDial.tsx`, 'utf8');
   assert.match(w, /logo-t3d-wordmark\.png/);
-  assert.match(w, /<LogoLights reduce=\{reduceMotion\}/);
-  assert.match(w, /accessibilityLabel="The 3 Dimensions logo: T3D with three lights, red, amber and green"/);
+  assert.match(w, /<LogoLights reduce=\{reduce\}/);
 });

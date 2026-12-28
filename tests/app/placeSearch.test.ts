@@ -82,16 +82,25 @@ test('the town that was typed comes first, even when it is small and others are 
   const at = (name: string, toponymName: string, adminName1 = '', countryName = 'United States', adminCode1 = '', countryCode = 'US') =>
     ({ ...row(name, adminName1, countryName, '1', '1', 'UTC'), toponymName, adminCode1, countryCode });
   // Seen on the live site: Harbor City, California was pushed off the list by larger towns.
-  const harbor = [at('Harbor City', 'Anacortes', 'Washington'), at('Egg Harbor City', 'Egg Harbor City', 'New Jersey'), at('Harbor City', 'Harbor City', 'California', 'United States', 'CA')];
+  const harbor = [at('Anacortes', 'Anacortes', 'Washington'), at('Egg Harbor City', 'Egg Harbor City', 'New Jersey'), at('Harbor City', 'Harbor City', 'California', 'United States', 'CA')];
   assert.equal(rankPlaces(harbor, 'Harbor City')[0]!.toponymName, 'Harbor City');
   assert.equal(rankPlaces(harbor, 'harbor ci')[0]!.toponymName, 'Harbor City');
   const fresh = [at('New York Van Java', 'Jakarta'), at('New Delhi', 'New Delhi'), at('New York', 'New York City')];
   assert.deepEqual(rankPlaces(fresh, 'New').map((g) => g.name), ['New Delhi', 'New York', 'New York Van Java']);
   assert.equal(rankPlaces(fresh, 'New York')[0]!.name, 'New York');
   assert.equal(rankPlaces([at('Saint Louis Park', 'Saint Louis Park'), at('St. Louis', 'St. Louis')], 'st louis')[0]!.name, 'St. Louis');
-  assert.equal(rankPlaces([at('Bombay', 'Mumbai'), at('Bombay Beach', 'Bombay Beach')], 'Bombay')[0]!.name, 'Bombay', 'an old name still finds its city');
+  assert.equal(rankPlaces([at('Bombay', 'Mumbai', 'Maharashtra', 'India'), at('Bombay', 'Bombay', 'New York')], 'Bombay')[0]!.countryName, 'India', 'an old name still finds its city');
   const california = harbor[2]!;
   for (const typed of ['', 'Cal', 'CA', 'california usa', 'U.S.A.', 'united']) assert.ok(matchesRest(california, typed), typed);
   assert.ok(!matchesRest(california, 'Maine'));
   assert.ok(matchesRest(at('S\u00e3o Paulo', 'S\u00e3o Paulo', 'S\u00e3o Paulo', 'Brazil'), 'sao'));
+});
+
+test('towns that only share an old name, or no longer exist, stay off the list when there is a real match', async () => {
+  const { rankPlaces } = await load();
+  const at = (name: string, population: number, fcode = 'PPL') => ({ ...row(name, '', 'United States', '1', '1', 'UTC'), toponymName: name, population, fcode });
+  const names = (rows: ReturnType<typeof at>[], typed: string) => rankPlaces(rows, typed).map((g) => g.name);
+  assert.deepEqual(names([at('Anacortes', 16_000), at('Harbor City (historical)', 0, 'PPLH'), at('Harbor City', 0)], 'Harbor City'), ['Harbor City']);
+  assert.deepEqual(names([at('Mumbai', 12_000_000), at('Bombay', 500)], 'Bombay'), ['Bombay', 'Mumbai']);
+  assert.deepEqual(names([at('Anacortes', 16_000)], 'Ship Harbor'), ['Anacortes'], 'with no other match it is still offered');
 });

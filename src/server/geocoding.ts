@@ -92,6 +92,9 @@ interface GeoNamesPlace {
   adminCodes1?: { ISO3166_2?: string };
   countryName?: string;
   countryCode?: string;
+  population?: number;
+  /** What kind of place it is. PPLH is a town that no longer exists. */
+  fcode?: string;
   timezone?: { timeZoneId?: string };
 }
 
@@ -325,6 +328,8 @@ export function splitPlaceQuery(text: string): { name: string; rest: string } {
 
 /** Lower case, without accents, dots or hyphens, so "St. Louis", "st louis" and "S\u00e3o" / "Sao" compare as equal. */
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f.]/g, '').replace(/-/g, ' ').toLowerCase().trim();
+/** How large a city must be to be offered for a name that is not the one it is shown by. */
+const OLD_NAME_POPULATION = 300_000;
 const SHORT_NAME: Record<string, string> = { usa: 'us', uk: 'gb', uae: 'ae' };
 
 /** True when every word typed after the comma begins the state, region or country, or is its short code. */
@@ -345,11 +350,14 @@ export function rankPlaces<T extends GeoNamesPlace>(rows: readonly T[], typed: s
   const tier = (g: T) => {
     const own = fold(g.toponymName ?? g.name);
     const shown = fold(g.name);
-    if (own === want || (shown === want && own.startsWith(want))) return 0;
-    if (own.startsWith(want)) return 1;
-    return shown === want ? 1 : shown.startsWith(want) ? 2 : 3;
+    // An old name counts as exact too: birth certificates say Bombay, Madras or Leningrad.
+    if (own === want || shown === want) return 0;
+    return own.startsWith(want) ? 1 : shown.startsWith(want) ? 2 : 3;
   };
-  return rows.map((g, i) => ({ g, i, t: tier(g) })).sort((a, b) => a.t - b.t || a.i - b.i).map((x) => x.g);
+  const ranked = rows.map((g, i) => ({ g, i, t: tier(g) + (g.fcode === 'PPLH' ? 4 : 0) })).sort((a, b) => a.t - b.t || a.i - b.i);
+  // With a real match on the list, a small town that only once had this name is noise. A large city stays: Bombay is Mumbai.
+  const matched = ranked.some((x) => x.t < 3);
+  return ranked.filter((x) => !matched || x.t < 3 || (x.t === 3 && (x.g.population ?? 0) >= OLD_NAME_POPULATION)).map((x) => x.g);
 }
 
 /** Turns GeoNames rows into suggestions: complete ones only, no two that read the same. */

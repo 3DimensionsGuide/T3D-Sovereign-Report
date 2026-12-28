@@ -5,6 +5,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { captureRef } from 'react-native-view-shot';
 import { Screen } from '@/components/Screen';
 import { GoldButton } from '@/components/GoldButton';
+import { KeepChartCard } from '@/components/KeepChartCard';
 import { ProfileShareCard } from '@/components/ProfileShareCard';
 import { ChartRequestError, requestInviteCreate } from '@/lib/api';
 import { cardInviteMessage } from '@/lib/invite';
@@ -77,6 +78,8 @@ export default function ShareCard() {
   const [withInvite, setWithInvite] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** After the first share, the offer to keep the chart by email appears: the moment it is worth something. */
+  const [shared, setShared] = useState(false);
 
   if (!chart || !profile) return <Redirect href="/onboarding" />;
 
@@ -102,6 +105,7 @@ export default function ShareCard() {
       const message = await messageFor(label, `${label} · ${LINKS[kind]}`);
       const result = await Share.share(Platform.OS === 'ios' ? { url: uri, message } : { message, url: uri });
       if (result.action === Share.sharedAction) success();
+      if (result.action === Share.sharedAction) setShared(true);
       if (result.action === Share.sharedAction && withInvite) trackAction('invite_sent');
     } catch (e) {
       setError(failure(e, 'We could not make the image. Please try again.'));
@@ -226,6 +230,7 @@ export default function ShareCard() {
         </>
       ) : null}
 
+      {shared ? <KeepChartCard /> : null}
       {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
       <GoldButton label={kind === 'carousel' ? `Share or save slide ${LENSES.indexOf(lens) + 1} of 3` : kind === 'wallpaper' ? 'Save wallpaper' : 'Share or save image'} onPress={onShare} loading={busy} disabled={(kind === 'today' && !triad.data) || (kind === 'carousel' && lens === 'road' && numerology.loading && birthNumber === null)} />
       <Text style={styles.small}>In the share sheet, choose “Save Image” to keep it in Photos.</Text>

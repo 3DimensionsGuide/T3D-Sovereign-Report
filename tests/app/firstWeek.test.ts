@@ -139,7 +139,7 @@ test('every first start-up brings back the welcome note and the first-week card'
   assert.equal(isFirstIntroduction(false, undefined), true); // brand new, or after Delete my data
   assert.equal(isFirstIntroduction(true, '1990-05-04'), true); // came through the welcome screen, including the preview
   assert.equal(isFirstIntroduction(true, undefined), false); // only editing birth details from My Chart
-  const onboarding = readFileSync('mobile/src/app/onboarding.tsx', 'utf8');
-  assert.match(onboarding, /isFirstIntroduction\(useT3DStore\.getState\(\)\.chart !== null, startDate\)/);
+  const onboarding = readFileSync('mobile/src/components/intro/IntroFlow.tsx', 'utf8');
+  assert.match(onboarding, /isFirstIntroduction\(useT3DStore\.getState\(\)\.chart !== null, saved \? undefined : profile\.birthDate\)/);
   assert.match(onboarding, /useCoachStore\.getState\(\)\.replay\(\);\s*useJourneyStore\.getState\(\)\.clearAll\(\);/);
 });

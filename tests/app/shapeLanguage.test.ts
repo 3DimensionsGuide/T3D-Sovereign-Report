@@ -22,8 +22,8 @@ test('the page glow fades out instead of ending in a hard edge', () => {
   assert.ok(!/borderRadius:\s*260/.test(screen), 'no hard-edged circle on the page');
 });
 
-test('onboarding lets people enter the emailed code or skip it', () => {
-  const onboarding = read('mobile/src/app/onboarding.tsx');
+test('Keep your chart lets people enter the emailed code or skip it', () => {
+  const onboarding = read('mobile/src/app/keep-chart.tsx');
   assert.match(onboarding, /confirmOptInCode/);
   assert.match(onboarding, /Skip for now/);
   assert.match(onboarding, /Send a new code/);
@@ -54,36 +54,6 @@ test('small lens-coloured text uses the lighter AAA tints', () => {
   const lens = read('mobile/src/components/Lens.tsx');
   assert.match(lens, /LENS_TEXT/);
   assert.match(read('mobile/src/components/TodaySignal.tsx'), /LENS_TEXT\[lens\]/);
-});
-
-test('onboarding asks one question at a time, shows the calculation, and the welcome screen has the T3D logo', () => {
-  const onboarding = read('mobile/src/app/onboarding.tsx');
-  // Three steps: name, birth date and time, birth place. The address is not one of them.
-  assert.match(onboarding, /Step \$\{step \+ 1\} of 3/);
-  // Three steps and no fourth. The distinct set, because step 0 is tested twice — once for
-  // its fields and once for the fine print that only shows on the first screen.
-  assert.deepEqual(
-    [...new Set((onboarding.match(/step === (\d)/g) ?? []))].sort(),
-    ['step === 0', 'step === 1', 'step === 2'],
-  );
-  // The ask for an address comes after the reveal, so it is made of something already seen.
-  // leaveReveal is the only thing that opens it, and it is reached from the reveal alone.
-  assert.match(onboarding, /function leaveReveal\(\)[\s\S]{0,400}setAskEmail\(true\)/);
-  assert.match(onboarding, /if \(askEmail\) \{/);
-  assert.match(onboarding, /attachEmail\(address, emailOptIn\)/);
-  // Skipping it has to stay possible: the chart is already saved either way.
-  assert.match(onboarding, /label="Skip for now"[\s\S]{0,160}router\.replace\('\/today'\)/);
-  assert.match(onboarding, /validateStep/);
-  assert.match(onboarding, /<CalculatingView /);
-  assert.match(onboarding, /Calculate my chart/);
-  // City and state are asked separately: a bare town name repeats across states.
-  assert.match(onboarding, /label="Birth city"/);
-  assert.match(onboarding, /label="State or province"/);
-  assert.match(onboarding, /label="Birth country"/);
-  // The escape hatch is labelled for the action, not for the state it is already in.
-  assert.match(onboarding, /don.{0,8}t know my birth time/);
-  assert.match(read('mobile/src/app/welcome.tsx'), /logo-t3d-wordmark\.png/);
-  assert.match(read('mobile/src/components/CalculatingView.tsx'), /isReduceMotionEnabled/);
 });
 
 test('Timeline: signal ribbon, road rail, shared markers and the copy fixes', () => {

@@ -148,8 +148,8 @@ export default function YourData() {
             onPress={() => router.push('/welcome' as Href)}
           />
           <Text style={styles.body}>
-            The welcome screen is what a new person sees first. Swipe right to come back. Do not press “Create my full chart” there
-            unless you want to start over.
+            The welcome screen is what a new person sees first. Tap the arrow at the top to come back.
+            Choosing a birth city there sets a new chart in place of yours, so stop before that unless you want to start over.
           </Text>
 
           <BackupCard />

@@ -15,22 +15,6 @@ test('the glass lamp takes the place of the small sun on Today', () => {
   assert.match(read('mobile/src/components/RoomArt.tsx'), /mask=\{`url\(#\$\{id\}m\)`\}/);
 });
 
-test('first-look bullets hang: the text lines up after the diamond', () => {
-  const welcome = read('mobile/src/app/welcome.tsx');
-  assert.match(welcome, /styles\.bulletMark/);
-  assert.doesNotMatch(welcome, /◇  \{line\}/);
-});
-
-test('the birth-time switch label has no fixed line height', () => {
-  assert.match(read('mobile/src/app/onboarding.tsx'), /switchLabel: \{ flex: 1 \}/);
-});
-
-test('once the chart is ready, the three lens lines are in the past tense', () => {
-  const calc = read('mobile/src/components/CalculatingView.tsx');
-  assert.match(calc, /done \? s\.doneLine : s\.line/);
-  assert.match(calc, /Placed the sky at the moment you were born/);
-});
-
 test('clock times read "9:51 PM" with an ordinary space', () => {
   assert.equal(clockTime(new Date(1993, 8, 30, 21, 51), 'en-US'), '9:51 PM');
 });
@@ -38,7 +22,7 @@ test('clock times read "9:51 PM" with an ordinary space', () => {
 test('a birth time zone is named in words, not as its id', () => {
   const name = zoneName('America/Los_Angeles', new Date(1993, 8, 30));
   assert.doesNotMatch(name, /_/);
-  assert.match(read('mobile/src/app/onboarding.tsx'), /\{zoneName\(c\.timezone\)\}/);
+  assert.match(read('mobile/src/components/intro/PlaceSearch.tsx'), /\{zoneName\(p\.timezone\)\}/);
 });
 
 test('straight quotes become typographer\'s quotes', () => {

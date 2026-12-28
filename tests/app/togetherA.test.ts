@@ -61,7 +61,7 @@ test('the practice heading names the person and name fields skip spell-check', (
   assert.doesNotMatch(together, /'Their part'/);
   assert.match(together, /`\$\{a\.forLabel\}'s part`/);
   assert.match(together, /label="Name or nickname"[^>]*autoCorrect=\{false\} spellCheck=\{false\}/);
-  const onboarding = readFileSync('mobile/src/app/onboarding.tsx', 'utf8');
+  const onboarding = readFileSync('mobile/src/components/intro/IntroFlow.tsx', 'utf8');
   assert.equal(onboarding.match(/textContentType="(givenName|middleName|familyName)" autoCorrect=\{false\} spellCheck=\{false\}/g)?.length, 3);
 });
 

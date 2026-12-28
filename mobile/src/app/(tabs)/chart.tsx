@@ -20,6 +20,7 @@ import type { LensName } from '@/components/Lens';
 import { BirthDataCard } from '@/components/BirthDataCard';
 import { ReminderCard } from '@/components/ReminderCard';
 import { HeadsUpCard } from '@/components/HeadsUpCard';
+import { KeepChartCard } from '@/components/KeepChartCard';
 import { InviteCard } from '@/components/InviteCard';
 import { Sigil } from '@/components/Sigil';
 import { TriadCard } from '@/components/TriadCard';
@@ -235,6 +236,8 @@ export default function Chart() {
           </View>
         </View>
       </FadeIn>
+
+      <FadeIn delay={350}><KeepChartCard /></FadeIn>
 
       <FadeIn delay={360}>
         <Disclosure label="Birth details, reminder and settings">

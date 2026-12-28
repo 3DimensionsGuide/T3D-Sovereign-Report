@@ -64,7 +64,7 @@ test('the counted moments match between the app and the server, and nothing pers
   assert.deepEqual(listed, [...ACTIONS]);
   for (const e of ACTION_EVENTS) assert.ok(isAppEvent(e));
   assert.ok(!isAppEvent('action_tribe_added; drop table'));
-  for (const f of ['mobile/src/components/RevealView.tsx', 'mobile/src/components/PremiumGate.tsx', 'mobile/src/components/InviteCard.tsx', 'mobile/src/components/practice/Together.tsx', 'mobile/src/components/BackupCard.tsx']) {
+  for (const f of ['mobile/src/components/intro/IntroFlow.tsx', 'mobile/src/components/PremiumGate.tsx', 'mobile/src/components/InviteCard.tsx', 'mobile/src/components/practice/Together.tsx', 'mobile/src/components/BackupCard.tsx']) {
     assert.match(readFileSync(f, 'utf8'), /trackAction\('/, f);
   }
 });

@@ -76,6 +76,23 @@ function centreFor(type: string): CentreMark {
   return 'tick'; // Projector
 }
 
+/** How far the Destiny number turns the Road, in degrees. */
+export const roadTurn = (destiny: number): number => digitRoot(destiny) * 40;
+
+/** The Road's nested triangles. The Life Path alone gives their number and size, so they can be drawn from a birth date. */
+export function roadBlades(lifePath: number, turn: number): SigilGeometry['triangles'] {
+  const steps = digitRoot(lifePath);
+  return Array.from({ length: steps }, (_, k) => ({
+    points: polygon(3, 24 + ((70 - 24) * (k + 1)) / steps, turn + (k * 120) / steps),
+    opacity: 0.85 - (k * 0.5) / steps,
+  }));
+}
+
+/** The Sun's stone at one ecliptic longitude. */
+export function sunStone(degrees: number): SigilGeometry['planets'][number] {
+  return { name: 'Sun', at: onCircle(degrees, RING_RADIUS), r: 5.2 };
+}
+
 export function sigilGeometry(chart: SigilChart, birthTimeKnown: boolean): SigilGeometry {
   const { astrology: astro, numerology: num, humanDesign: hd } = chart;
 
@@ -85,7 +102,7 @@ export function sigilGeometry(chart: SigilChart, birthTimeKnown: boolean): Sigil
   });
 
   const planets: SigilGeometry['planets'] = [
-    { name: 'Sun', at: onCircle(longitudeOf(astro.tropicalSun), RING_RADIUS), r: 5.2 },
+    sunStone(longitudeOf(astro.tropicalSun)),
     { name: 'Moon', at: onCircle(longitudeOf(astro.tropicalMoon), RING_RADIUS), r: 3.8 },
   ];
   if (birthTimeKnown) planets.push({ name: 'Rising', at: onCircle(astro.tropicalAscendant, RING_RADIUS), r: 3.2 });
@@ -94,12 +111,7 @@ export function sigilGeometry(chart: SigilChart, birthTimeKnown: boolean): Sigil
     for (let b = a + 1; b < planets.length; b += 1) chords.push({ from: planets[a].at, to: planets[b].at });
   }
 
-  const steps = digitRoot(num.lifePath);
-  const turn = digitRoot(num.destiny) * 40;
-  const triangles = Array.from({ length: steps }, (_, k) => ({
-    points: polygon(3, 24 + ((70 - 24) * (k + 1)) / steps, turn + (k * 120) / steps),
-    opacity: 0.85 - (k * 0.5) / steps,
-  }));
+  const triangles = roadBlades(num.lifePath, roadTurn(num.destiny));
 
   const lines = (hd.profile.match(/\d/g) ?? ['3', '3']).map(Number);
   const first = Math.min(6, Math.max(1, lines[0] ?? 3));

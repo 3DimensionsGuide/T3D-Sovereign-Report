@@ -13,23 +13,15 @@ const SYSTEM: Record<LensName, string> = {
   stoplight: 'The Stoplight, Astrology',
 };
 
-/**
- * The words under the glass: what this is, its name set very large, and one line. The glass itself is drawn
- * behind the page (OpenerArt); this keeps the room for it.
- */
-export function ReadingOpener({ lens }: { lens: LensName }) {
+/** What each reading is called for this person: a small line above, its name, and one sentence. */
+export function useOpenerWords(lens: LensName): { eyebrow: string; title: string; line: string } | null {
   const chart = useT3DStore((s) => s.chart);
-  const { width, height } = useWindowDimensions();
-  const top = useSafeAreaInsets().top;
   const road = useNumerology(chart?.leadId).data?.lifePath;
   if (!chart) return null;
-  const { textTop, textRoom, short } = openerLayout(width, height);
-  const room = width - space.lg * 2;
-
   const type = chart.humanDesign.type;
   const path = chart.numerology.lifePath;
   const sign = chart.astrology.tropicalSun.sign;
-  const words = {
+  return {
     vehicle: { eyebrow: 'Your Type', title: type, line: TYPE_LINE[type] ?? '' },
     road: {
       eyebrow: lifePathLabel(path, road?.display),
@@ -39,6 +31,19 @@ export function ReadingOpener({ lens }: { lens: LensName }) {
     },
     stoplight: { eyebrow: 'Your Sun sign', title: sign, line: SIGN_LINE[sign] ?? '' },
   }[lens];
+}
+
+/**
+ * The words under the glass: what this is, its name set very large, and one line. The glass itself is drawn
+ * behind the page (OpenerArt); this keeps the room for it.
+ */
+export function ReadingOpener({ lens }: { lens: LensName }) {
+  const words = useOpenerWords(lens);
+  const { width, height } = useWindowDimensions();
+  const top = useSafeAreaInsets().top;
+  if (!words) return null;
+  const { textTop, textRoom, short } = openerLayout(width, height);
+  const room = width - space.lg * 2;
   const size = titleSize(words.title, room, short);
 
   return (

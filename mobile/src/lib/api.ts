@@ -598,6 +598,22 @@ export async function requestPlaceCheck(
   return data.candidates;
 }
 
+/** One city while someone types. The parts are kept apart because the chart stores them separately. */
+export interface PlaceSuggestion extends PlaceCandidate {
+  city: string;
+  region: string | null;
+  country: string;
+}
+
+export async function requestPlaceSearch(query: string, birthDate: string): Promise<PlaceSuggestion[]> {
+  const data = await postPublic<{ places: PlaceSuggestion[] }>(
+    '/api/app/place-search',
+    { query, birthDate },
+    'City search is not working right now. Please try again.',
+  );
+  return data.places;
+}
+
 /** What an invite link may show: the sender's first name (only if they agreed), Type, Life Path and Sun sign. */
 export interface InvitePreview {
   firstName: string | null;

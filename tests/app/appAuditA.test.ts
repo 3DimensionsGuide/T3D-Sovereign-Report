@@ -31,16 +31,6 @@ test('Readings center cards drop the "(open)" and "(defined)" the heading alread
   assert.doesNotMatch(s, /'◀'|'▶'/, 'the text arrows render as blue emoji on iPhone');
 });
 
-test('the birth date starts empty on the welcome screen and in onboarding', () => {
-  const welcome = read('mobile/src/app/welcome.tsx');
-  assert.doesNotMatch(welcome, /new Date\(1990/);
-  assert.match(welcome, /useState<Date \| null>\(null\)/);
-  const onboarding = read('mobile/src/app/onboarding.tsx');
-  assert.match(onboarding, /<BirthDateField/);
-  assert.match(onboarding, /Please choose your birth date\./);
-  assert.doesNotMatch(onboarding, /label="BACK"/);
-});
-
 test('pages fade under the status bar and the pinned bars stay inside the screen edges', () => {
   assert.match(read('mobile/src/components/Screen.tsx'), /<TopFade /);
   assert.match(read('mobile/src/components/TopFade.tsx'), /styles\.strip, \{ top \}, shown/, 'the fade sits under the clock, not behind it');
