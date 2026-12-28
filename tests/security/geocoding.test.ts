@@ -147,10 +147,10 @@ test('geocoding: a search is restricted to populated places', () => {
 
 test('geocoding: a slow lookup gives up rather than holding a calculation open', () => {
   assert.match(geocoding, /const LOOKUP_TIMEOUT_MS = \d+/);
-  // Three places reach GeoNames: a name search, the candidates list, and a zone for a point.
+  // Four places reach GeoNames: a name search, the candidates list, city suggestions, and a zone for a point.
   // Every one of them has to be able to give up.
   const reaches = (geocoding.match(/await fetch\(/g) ?? []).length;
-  assert.equal(reaches, 3);
+  assert.equal(reaches, 4);
   for (const guard of [/new AbortController\(\)/g, /signal: controller\.signal/g, /clearTimeout\(timer\)/g]) {
     assert.equal((geocoding.match(guard) ?? []).length, reaches, String(guard));
   }

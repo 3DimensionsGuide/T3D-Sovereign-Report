@@ -15,7 +15,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(process.cwd(), 'src/app/api/app');
-const PUBLIC_ROUTES = new Set(['place-check', 'preview', 'event']); // take no lead id; rate limited only
+const PUBLIC_ROUTES = new Set(['place-check', 'place-search', 'preview', 'event']); // take no lead id; rate limited only
 const TOKEN_ROUTES = new Set(['invite']); // open with a signed invite token; checked by their own tests below
 const routes = readdirSync(ROOT, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(ROOT, d.name, 'route.ts')))
@@ -37,7 +37,7 @@ const STORES_AN_EMAIL = new Set(['email']);
 test('the app routes exist', () => assert.ok(routes.length >= 14));
 
 test('every app route is rate limited', () => {
-  for (const r of routes) assert.match(r.src, /limitRequest\(request, '(app|place|preview|event)'\)/, r.name);
+  for (const r of routes) assert.match(r.src, /limitRequest\(request, '(app|place|placeSearch|preview|event)'\)/, r.name);
 });
 
 test('every chart route checks the session token, and nothing else identifies the caller', () => {

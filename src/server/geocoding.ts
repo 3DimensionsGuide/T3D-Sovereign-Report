@@ -297,3 +297,89 @@ export async function lookupPlaceCandidates(city: string, country: string): Prom
   }
   return out;
 }
+
+// ─── CITY SUGGESTIONS (for the app's one-field birth place step) ──────────────
+
+/** One suggestion. The parts are kept apart because the chart stores city, region and country separately. */
+export interface PlaceSuggestion extends PlaceCandidate {
+  city:    string;
+  region:  string | null;
+  country: string;
+}
+
+export const PLACE_SUGGESTIONS = 5;
+
+/** What was typed, split at the first comma: the start of a town's name, and anything that narrows it down. */
+export function splitPlaceQuery(text: string): { name: string; rest: string } {
+  const tidy = text.normalize('NFC').replace(/\s+/g, ' ').trim();
+  const comma = tidy.indexOf(',');
+  if (comma < 0) return { name: tidy, rest: '' };
+  return { name: tidy.slice(0, comma).trim(), rest: tidy.slice(comma + 1).replace(/,/g, ' ').replace(/\s+/g, ' ').trim() };
+}
+
+/** Turns GeoNames rows into suggestions: complete ones only, no two that read the same. */
+export function toSuggestions(rows: readonly GeoNamesPlace[]): PlaceSuggestion[] {
+  const out: PlaceSuggestion[] = [];
+  const seen = new Set<string>();
+  for (const g of rows) {
+    const latitude = Number.parseFloat(g.lat);
+    const longitude = Number.parseFloat(g.lng);
+    const timezone = g.timezone?.timeZoneId;
+    if (!g.name || !g.countryName || !timezone || !Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+    const region = g.adminName1 && g.adminName1 !== g.name ? g.adminName1 : null;
+    const label = [g.name, region, g.countryName].filter(Boolean).join(', ');
+    if (seen.has(label)) continue;
+    seen.add(label);
+    out.push({ label, city: g.name, region, country: g.countryName, latitude, longitude, timezone });
+    if (out.length === PLACE_SUGGESTIONS) break;
+  }
+  return out;
+}
+
+async function askGeoNames(params: Record<string, string>): Promise<GeoNamesPlace[]> {
+  const username = process.env.GEONAMES_USERNAME;
+  if (!username) throw new Error(PLACE_LOOKUP_UNAVAILABLE);
+  const url = new URL('https://secure.geonames.org/searchJSON');
+  for (const [key, value] of Object.entries({ ...params, maxRows: '12', featureClass: 'P', style: 'FULL', username })) {
+    url.searchParams.set(key, value);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
+  let data: { geonames?: GeoNamesPlace[]; status?: { message: string } };
+  try {
+    const res = await fetch(url.toString(), { cache: 'no-store', signal: controller.signal });
+    data = await res.json() as typeof data;
+  } catch {
+    throw new Error(PLACE_LOOKUP_UNAVAILABLE);
+  } finally {
+    clearTimeout(timer);
+  }
+  if (data.status) {
+    console.error('[T3D Geocoding] GeoNames refused the search:', data.status.message);
+    throw new Error(PLACE_LOOKUP_UNAVAILABLE);
+  }
+  return data.geonames ?? [];
+}
+
+/** Recent answers, so the same few letters are not asked twice by one server. Places only, never who asked. */
+const recent = new Map<string, PlaceSuggestion[]>();
+const RECENT_MAX = 400;
+
+/**
+ * Towns whose name starts with what was typed, the largest first. "Harbor City, Cal" narrows by state or country.
+ * If nothing starts that way (another spelling, or words in a different order), it looks for all the words anywhere.
+ */
+export async function searchPlaces(text: string): Promise<PlaceSuggestion[]> {
+  const { name, rest } = splitPlaceQuery(text);
+  if (name.length < 2) return [];
+  const key = `${name}|${rest}`.toLowerCase();
+  const kept = recent.get(key);
+  if (kept) return kept;
+  const starts: Record<string, string> = { name_startsWith: name, orderby: 'population' };
+  if (rest) starts.q = `${name} ${rest}`;
+  let found = toSuggestions(await askGeoNames(starts));
+  if (found.length === 0) found = toSuggestions(await askGeoNames({ q: `${name} ${rest}`.trim() }));
+  if (recent.size >= RECENT_MAX) recent.delete(recent.keys().next().value as string);
+  recent.set(key, found);
+  return found;
+}

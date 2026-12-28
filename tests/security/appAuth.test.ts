@@ -27,6 +27,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   event: 'anonymous screen counts, no person attached',
   invite: 'the person opening an invite link has no chart of their own',
   'place-check': 'looking up a birth city happens during onboarding, before a chart exists',
+  'place-search': 'suggesting birth cities happens before a chart exists, and saves nothing',
   preview: 'the first-launch preview is built from a birth date and saves nothing',
 };
 

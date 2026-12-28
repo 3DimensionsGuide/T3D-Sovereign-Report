@@ -16,7 +16,11 @@ const SIGNS = [
 
 export interface BirthPreview {
   lifePath: { number: number; name: string; direction: string; plain: string };
-  sun: { sign: string; element: string; orientation: string; cusp: boolean };
+  sun: {
+    sign: string; element: string; orientation: string; cusp: boolean;
+    /** Where the Sun stood that noon, in whole degrees of its sign, so the app can set its stone on the dial. */
+    degree: number;
+  };
   /** The Human Design gate the Sun was in, which a birth date alone can show. Type, Strategy and Authority need the birth time. */
   vehicle: { gate: number; name: string; meaning: string; center: string; cusp: boolean } | null;
   /** What the full chart adds, so the visitor sees what is waiting. */
@@ -59,6 +63,7 @@ export function buildBirthPreview(lifePathNumber: number, sunLongitude: number, 
       orientation: content.orientation,
       // The Sun moves about one degree a day, and a date has no time of day.
       cusp: degree < 1 || degree > 29,
+      degree: Math.floor(degree),
     },
     vehicle: vehicleFor(sunGate),
     locked: PREVIEW_LOCKED,
