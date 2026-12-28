@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { buildBodygraphScene } from '@/charts/bodygraph';
 import { SceneView } from '@/components/SceneView';
 import { Pressable } from '@/components/Pressable';
@@ -70,9 +70,11 @@ export function VehicleSnapshot() {
  */
 function BodygraphZoom({ visible, onClose, scene, label }: { visible: boolean; onClose: () => void; scene: NonNullable<ReturnType<typeof buildBodygraphScene>>; label: string }) {
   const { width } = useWindowDimensions();
+  // Measured by the app. A full-screen window measures its own as zero, which put Close under the battery.
+  const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose}>
-      <SafeAreaView style={styles.zoomRoot} edges={['top', 'bottom']}>
+      <View style={[styles.zoomRoot, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         <View style={styles.zoomBar}>
           <Text accessibilityRole="header" style={styles.zoomTitle}>Your bodygraph</Text>
           <Pressable
@@ -99,7 +101,7 @@ function BodygraphZoom({ visible, onClose, scene, label }: { visible: boolean; o
           </View>
         </ScrollView>
         <Text style={styles.zoomHint}>Pinch to zoom. Drag to move around.</Text>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 }

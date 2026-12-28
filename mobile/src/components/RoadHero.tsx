@@ -3,13 +3,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SignalMarker, TIMING_LABEL, type SignalKind } from '@/components/Lens';
 import { Pressable } from '@/components/Pressable';
+import { TransitLink } from '@/components/TransitLink';
 import { select } from '@/lib/haptics';
 import { useRoadPick } from '@/store/useRoadPick';
 import { chosenTrail, ROAD_CARD_TOP, ROAD_WIDTH, type Trail } from '@/lib/roadHero';
 import { aspectVerb, bodyName, natalName } from '@/lib/skyText';
 import { datedNear, seasonReach } from '@/lib/timelineText';
 import type { ActiveSeason } from '@/lib/timelineTypes';
-import { colors, fonts, guidance, space } from '@/theme/tokens';
+import { colors, fonts, guidance, space, TOUCH } from '@/theme/tokens';
 
 const KIND: Record<ActiveSeason['nature'], SignalKind> = { flow: 'flow', friction: 'friction', neutral: 'neutral' };
 
@@ -41,7 +42,7 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
   const choose = (key: string) => { if (key !== current?.key) { select(); pick(key); } };
 
   return (
-    <View style={{ minHeight: ROAD_CARD_TOP * scale + up + (seasons ? 96 : 0) }}>
+    <View style={{ minHeight: ROAD_CARD_TOP * scale + up + (seasons ? 96 : 0) + (s ? TOUCH : 0) }}>
       <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={styles.title}>The next 60 days</Text>
       <Text maxFontSizeMultiplier={1.2} style={guidance}>Read against your own chart.</Text>
 
@@ -59,12 +60,13 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
       {seasons ? (
         <View style={[styles.cardWrap, { top: ROAD_CARD_TOP * scale + up }]}>
           {s ? (
+            <View style={styles.card}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${nameOf(s)}. ${TIMING_LABEL[KIND[s.nature]]}, until ${datedNear(s.windowEnd, now)}. ${seasonReach(s.exactAt, s.closest, now)}.${s.lord ? ' Lord of the Year.' : ''}${next ? ' Double tap for the next one.' : ''}`}
               disabled={!next}
               onPress={() => { if (next) choose(next.key); }}
-              style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
+              style={({ pressed }) => [styles.cardRow, pressed && { opacity: 0.8 }]}
             >
               <SignalMarker kind={KIND[s.nature]} size={28} />
               <View style={styles.cardText}>
@@ -81,8 +83,12 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
                 </View>
               </View>
             </Pressable>
+            <View style={styles.links}>
+              <TransitLink body={s.body} natal={s.natal} aspect={s.aspect} windowStart={s.windowStart} windowEnd={s.windowEnd} />
+            </View>
+            </View>
           ) : (
-            <View accessible style={styles.card}>
+            <View accessible style={[styles.card, styles.cardRow]}>
               <View style={styles.cardText}>
                 <Text maxFontSizeMultiplier={1.2} style={styles.cardTitle}>The road is clear</Text>
                 <Text maxFontSizeMultiplier={1.2} style={styles.cardLine}>No slow transits are touching your chart.</Text>
@@ -99,10 +105,12 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 40, lineHeight: 50, color: colors.parchment },
   touch: { position: 'absolute', width: 48, height: 96 },
   cardWrap: { position: 'absolute', left: 0, right: 0 },
+  cardRow: { minHeight: 96, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: 20, paddingVertical: 12 },
   card: {
-    minHeight: 96, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: 20, paddingVertical: 12,
     borderRadius: 28, backgroundColor: 'rgba(22,24,24,0.86)', borderTopWidth: 1, borderTopColor: 'rgba(245,245,243,0.2)',
   },
+  /** Lined up under the transit's name, past its marker. */
+  links: { marginLeft: 20 + 28 + space.md, marginRight: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(245,245,243,0.16)' },
   cardText: { flex: 1, gap: 1 },
   cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
   star: { fontFamily: fonts.body, fontSize: 17, color: colors.gold },

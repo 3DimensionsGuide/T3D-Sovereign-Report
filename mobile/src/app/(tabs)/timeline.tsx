@@ -11,6 +11,7 @@ import { datedRange, lunationGlyph, seasonReach } from '@/lib/timelineText';
 import { pinnedMonthAt, showJumpToday, type PinSection } from '@/lib/timelinePin';
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
+import { TransitLink } from '@/components/TransitLink';
 import { select } from '@/lib/haptics';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { Segmented } from '@/components/Segmented';
@@ -261,6 +262,7 @@ function EventRow({ e, open, onToggle, locked, future, first }: { e: TimelineEve
   const contact = e.kind === 'gate' ? contactNote(e.contact, e.channel) : null;
   const title = e.kind === 'gate' ? gateTitle(e.title) : e.title;
   return (
+    <View>
     <Pressable
       onPress={onToggle}
       accessibilityRole="button"
@@ -316,6 +318,13 @@ function EventRow({ e, open, onToggle, locked, future, first }: { e: TimelineEve
         </View>
       ) : null}
     </Pressable>
+    {/* Outside the row's own button, so VoiceOver finds it too. */}
+    {open && !locked ? (
+      <View style={styles.eventLink}>
+        <TransitLink body={e.body} natal={e.natal} aspect={e.aspect} windowStart={e.windowStart} windowEnd={e.windowEnd} />
+      </View>
+    ) : null}
+    </View>
   );
 }
 
@@ -723,6 +732,7 @@ const styles = StyleSheet.create({
   eventNature: { fontFamily: fonts.bodyMedium, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
   eventFlags: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.gold },
   eventBody: { gap: 6, paddingTop: 4 },
+  eventLink: { paddingHorizontal: space.md, marginTop: -6 },
   reminder: {
     fontFamily: fonts.displayRegular, fontVariant: ['lining-nums'],
     fontSize: 15,

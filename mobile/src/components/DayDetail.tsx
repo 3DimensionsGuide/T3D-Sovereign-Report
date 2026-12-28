@@ -4,6 +4,7 @@ import { Chevron } from '@/components/Chevron';
 import { LensIcon, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
 import { LockIcon } from '@/components/LockIcon';
 import { Pressable } from '@/components/Pressable';
+import { TransitLink } from '@/components/TransitLink';
 import { select } from '@/lib/haptics';
 import { animateLayout } from '@/lib/motion';
 import { gateReadingForDay } from '@/lib/gateDay';
@@ -95,6 +96,7 @@ export function DayDetail({ data, index, dayKey, todayKey, premium, events, sign
                         {e.peakStart && e.peakEnd ? `; within 1° from ${shortDay(e.peakStart)} to ${shortDay(e.peakEnd)}` : ''}.
                       </Text>
                     ) : null}
+                    <TransitLink body={e.body} natal={e.natal} aspect={e.aspect} windowStart={e.windowStart} windowEnd={e.windowEnd} />
                   </View>
                 )
               ) : null}

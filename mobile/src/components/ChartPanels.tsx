@@ -12,10 +12,12 @@ import type { BodygraphData, WheelAspect, WheelBody, WheelChart, WheelPoint } fr
 import { ASPECT_SYMBOLS, BODY_GLYPHS, BODY_NAMES, buildWheelScene, sameContact, sameFocus, type WheelFocus } from '@/charts/wheel';
 import { select } from '@/lib/haptics';
 import type { SkyPosition } from '@/lib/api';
-import { nowContacts, nowPlanets, nowRows, zodiacShift } from '@/lib/wheelNow';
+import { askedContact, nowContacts, nowPlanets, nowRows, zodiacShift } from '@/lib/wheelNow';
 import { SceneView } from '@/components/SceneView';
 import { ASPECT_VERB, channelSpan, placementLine, showRetro, wholeSignHouse } from '@/lib/copyText';
 import { formatLongitude } from '@/lib/api';
+import type { ChartAsk } from '@/lib/chartLinks';
+import { aspectVerb } from '@/lib/skyText';
 import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 
 const T = themes.chart;
@@ -124,11 +126,18 @@ const SKY_OPTIONS = [
   { value: 'now', label: 'Birth + today' },
 ] as const;
 
-export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = true }: { tropical: WheelChart; sidereal: WheelChart; sky?: SkyPosition[] | null; birthTimeKnown?: boolean }) {
-  const [zodiac, setZodiac] = useState<'tropical' | 'sidereal'>('tropical');
+/** `ask` is what a link from another tab wants lit. The panel starts with it, so give the panel a new key for each new ask. */
+export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = true, ask = null, onFigureTop }: {
+  tropical: WheelChart; sidereal: WheelChart; sky?: SkyPosition[] | null; birthTimeKnown?: boolean;
+  ask?: Extract<ChartAsk, { view: 'wheel'; point: WheelPoint }> | null;
+  /** Where the drawing starts inside this panel, so a link can bring it into view. */
+  onFigureTop?: (y: number) => void;
+}) {
+  const [zodiac, setZodiac] = useState<'tropical' | 'sidereal'>(ask?.zodiac ?? 'tropical');
   const chart = zodiac === 'tropical' ? tropical : sidereal;
   const [focus, setFocus] = useState<WheelFocus | null>(null);
-  const [skyMode, setSkyMode] = useState<'birth' | 'now'>('birth');
+  const [point, setPoint] = useState<WheelPoint | null>(ask?.point ?? null);
+  const [skyMode, setSkyMode] = useState<'birth' | 'now'>(ask?.contact ? 'now' : 'birth');
   const nowOn = sky !== null && skyMode === 'now';
   // Today's planets, shifted into the zodiac being shown.
   const today = useMemo(
@@ -136,10 +145,24 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
     [nowOn, sky, zodiac, tropical, sidereal],
   );
   const todayRows = useMemo(() => (today ? nowRows(chart, today) : []), [today, chart]);
-  const todayContacts = useMemo(() => (today ? nowContacts(chart, today) : []), [today, chart]);
-  const [nowFocus, setNowFocus] = useState<{ transit: WheelBody; natal: WheelPoint } | null>(null);
-  const scene = useMemo(() => buildWheelScene(chart, focus, today, todayContacts, nowFocus), [chart, focus, today, todayContacts, nowFocus]);
+  const wanted = ask?.contact;
+  const todayContacts = useMemo(() => {
+    if (!today) return [];
+    const list = nowContacts(chart, today);
+    const asked = wanted ? askedContact(chart, today, wanted) : null;
+    return asked && !list.some((c) => sameContact(asked, c)) ? [asked, ...list] : list;
+  }, [today, chart, wanted]);
+  const [nowFocus, setNowFocus] = useState<{ transit: WheelBody; natal: WheelPoint } | null>(wanted ?? null);
   const litContact = nowFocus ? todayContacts.find((c) => sameContact(nowFocus, c)) ?? null : null;
+  /** While a transit's line is lit, the planet it touches needs no light of its own. */
+  const litPoint = litContact ? null : point;
+  const scene = useMemo(
+    () => buildWheelScene(chart, focus, today, todayContacts, litContact ? nowFocus : null, litPoint),
+    [chart, focus, today, todayContacts, litContact, nowFocus, litPoint],
+  );
+  const pointHere = litPoint === 'ascendant' || litPoint === 'midheaven'
+    ? { formatted: formatLongitude(chart[litPoint]), house: wholeSignHouse(chart[litPoint], chart.ascendant) }
+    : chart.planets.find((p) => p.body === litPoint);
   const focused = focus ? chart.aspects.find((a) => sameFocus(focus, a)) ?? null : null;
   const { open } = useExplain();
   const [figureWidth, setFigureWidth] = useState(0);
@@ -154,10 +177,10 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
   return (
     <View style={styles.panel}>
       <View style={styles.optionRow}>
-        <OptionChips label="Zodiac" options={ZODIAC_OPTIONS} value={zodiac} onChange={(z) => { setZodiac(z); setFocus(null); setNowFocus(null); }} />
-        {sky ? <OptionChips label="Sky" options={SKY_OPTIONS} value={skyMode} onChange={(m) => { setSkyMode(m); setNowFocus(null); }} /> : null}
+        <OptionChips label="Zodiac" options={ZODIAC_OPTIONS} value={zodiac} onChange={(z) => { setZodiac(z); setFocus(null); setNowFocus(null); setPoint(null); }} />
+        {sky ? <OptionChips label="Sky" options={SKY_OPTIONS} value={skyMode} onChange={(m) => { setSkyMode(m); setNowFocus(null); setPoint(null); }} /> : null}
       </View>
-      <View style={styles.figure} onLayout={(e) => setFigureWidth(e.nativeEvent.layout.width)}>
+      <View style={styles.figure} onLayout={(e) => { setFigureWidth(e.nativeEvent.layout.width); onFigureTop?.(e.nativeEvent.layout.y); }}>
         <SceneView scene={scene} label={label} />
         {scale > 0 ? scene.hotspots?.map((h) => (
           <Pressable
@@ -169,6 +192,14 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
           />
         )) : null}
       </View>
+      {litPoint && pointHere ? (
+        <View accessibilityLiveRegion="polite" style={styles.askedRow}>
+          <Text style={[styles.focusLine, styles.askedText]}>{pointName(litPoint)} · {pointHere.formatted} · House {pointHere.house}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Show the whole wheel again" onPress={() => setPoint(null)} style={styles.askedClear}>
+            <Text style={styles.learnText}>Show all</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {today ? (
       <>
       {todayContacts.length > 0 ? (
@@ -182,8 +213,8 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
                   key={`${ct.transit}-${ct.natal}-${ct.aspect}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  accessibilityLabel={`Today's ${BODY_NAMES[ct.transit]} ${ASPECT_VERB[ct.aspect]} your ${pointName(ct.natal)}. ${SIGNAL_LABEL[ASPECT_SIGNAL[ct.aspect]]}. ${on ? 'Showing on the wheel. Double tap to clear.' : 'Double tap to show on the wheel.'}`}
-                  onPress={() => setNowFocus(on ? null : { transit: ct.transit, natal: ct.natal })}
+                  accessibilityLabel={`Today's ${BODY_NAMES[ct.transit]} ${aspectVerb(ct.aspect)} your ${pointName(ct.natal)}. ${SIGNAL_LABEL[ASPECT_SIGNAL[ct.aspect]]}. ${on ? 'Showing on the wheel. Double tap to clear.' : 'Double tap to show on the wheel.'}`}
+                  onPress={() => { setPoint(null); setNowFocus(on ? null : { transit: ct.transit, natal: ct.natal }); }}
                   style={[styles.aspectChip, on && styles.aspectChipOn]}
                 >
                   <SignalMarker kind={ASPECT_SIGNAL[ct.aspect]} size={14} />
@@ -197,7 +228,7 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
           <View accessibilityLiveRegion="polite">
             <Text style={litContact ? styles.focusLine : styles.note}>
               {litContact
-                ? `Today's ${BODY_NAMES[litContact.transit]} ${ASPECT_VERB[litContact.aspect]} your ${pointName(litContact.natal)} · ${SIGNAL_LABEL[ASPECT_SIGNAL[litContact.aspect]]} · ${litContact.orb.toFixed(1)}°${litContact.peak ? ' · peak' : ''}`
+                ? `Today's ${BODY_NAMES[litContact.transit]} ${aspectVerb(litContact.aspect)} your ${pointName(litContact.natal)} · ${SIGNAL_LABEL[ASPECT_SIGNAL[litContact.aspect]]} · ${litContact.orb.toFixed(1)}°${litContact.peak ? ' · peak' : ''}`
                 : 'Tap a contact to light its line. Each line joins a planet in today\'s sky to the part of your chart it touches. Closest first.'}
             </Text>
           </View>
@@ -219,7 +250,7 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={`${pointName(a.a)} ${ASPECT_VERB[a.aspect]} ${pointName(a.b)}. ${SIGNAL_LABEL[ASPECT_SIGNAL[a.aspect]]}. ${on ? 'Showing on the wheel. Double tap to clear.' : 'Double tap to show on the wheel.'}`}
-                  onPress={() => setFocus(on ? null : { a: a.a, b: a.b })}
+                  onPress={() => { setPoint(null); setFocus(on ? null : { a: a.a, b: a.b }); }}
                   style={[styles.aspectChip, on && styles.aspectChipOn]}
                 >
                   <SignalMarker kind={ASPECT_SIGNAL[a.aspect]} size={14} />
@@ -360,18 +391,22 @@ const VEHICLE_NOTE: Record<VehicleSide, string> = {
 };
 
 /** The bodygraph, for the Earthly Vehicle or, when there is one, the Cosmic. */
-export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSide }: {
+export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSide, center = null, onFigureTop }: {
   earthly: BodygraphData;
   cosmic?: BodygraphData | null;
   side?: VehicleSide;
   onSide?: (next: VehicleSide) => void;
+  /** The Center a link from another tab wants lit. The panel starts with it, so give it a new key for each new ask. */
+  center?: string | null;
+  /** Where the drawing starts inside this panel, so a link can bring it into view. */
+  onFigureTop?: (y: number) => void;
 }) {
   const shown: VehicleSide = cosmic && side === 'cosmic' ? 'cosmic' : 'earthly';
   const hd = shown === 'cosmic' && cosmic ? cosmic : earthly;
   /** Sheets opened from the Cosmic bodygraph give the Cosmic Vehicle's own line. */
   const idFor = (id: string) => (shown === 'cosmic' ? `${COSMIC}${id}` : id);
-  const [focusId, setFocusId] = useState<string | null>(null);
-  const [touched, setTouched] = useState(false);
+  const [focusId, setFocusId] = useState<string | null>(center);
+  const [touched, setTouched] = useState(center !== null);
   const scene = useMemo(() => buildBodygraphScene(hd, focusId), [hd, focusId]);
   const info = useMemo(() => (focusId ? centerFocusInfo(hd, focusId) : null), [hd, focusId]);
   const { open } = useExplain();
@@ -396,7 +431,7 @@ export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSid
         {cosmic ? <Text style={styles.headNote}>{VEHICLE_NOTE[shown]}</Text> : null}
       </View>
 
-      <View style={styles.figure} onLayout={(e) => setFigureWidth(e.nativeEvent.layout.width)}>
+      <View style={styles.figure} onLayout={(e) => { setFigureWidth(e.nativeEvent.layout.width); onFigureTop?.(e.nativeEvent.layout.y); }}>
         <SceneView scene={scene} label={label} reveal={!touched} />
         {scale > 0 ? scene.hotspots?.map((h) => (
           <Pressable
@@ -565,6 +600,9 @@ const styles = StyleSheet.create({
   aspectChipOn: { backgroundColor: colors.picked },
   aspectChipText: { fontSize: 17, color: colors.parchment },
   learnBtn: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
+  askedRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  askedText: { flex: 1 },
+  askedClear: { minHeight: TOUCH, justifyContent: 'center' },
   learnText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
   focusLine: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: colors.parchment },
   keyRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.sm },

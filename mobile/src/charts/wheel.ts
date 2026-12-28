@@ -139,6 +139,8 @@ export function buildWheelScene(
   now: readonly WheelNowPlanet[] | null = null,
   contacts: readonly WheelNowContact[] = [],
   nowFocus: { transit: WheelBody; natal: WheelPoint } | null = null,
+  /** One planet or angle to light, with every line it makes. */
+  point: WheelPoint | null = null,
 ): Scene {
   const k = now ? NOW_SCALE : 1;
   const rOut = R_OUT * k;
@@ -172,13 +174,17 @@ export function buildWheelScene(
   prims.push({ k: 'circle', cx: CX, cy: CY, r: rAspect, fill: c.obsidian, stroke: c.parchment, w: 0.8, op: 1 });
 
   // Axis lines (Ascendant–Descendant and MC–IC) just inside the ring.
-  const axis = (lon: number, col: string) => {
+  const axis = (lon: number, col: string, lit = false) => {
     const [x1, y1] = polar(lon, asc, rHouseIn);
     const [x2, y2] = polar(lon + 180, asc, rHouseIn);
     prims.push({ k: 'line', x1, y1, x2, y2, stroke: col, w: 0.9, op: 0.35, dash: '4 4' });
+    if (lit) {
+      prims.push({ k: 'line', x1: CX, y1: CY, x2: x1, y2: y1, stroke: col, w: 2.2, op: 1 });
+      prims.push({ k: 'circle', cx: x1, cy: y1, r: 4.5, fill: col, stroke: c.obsidian, w: 1 });
+    }
   };
-  axis(asc, c.gold);
-  axis(chart.midheaven, c.gold);
+  axis(asc, c.gold, point === 'ascendant');
+  axis(chart.midheaven, c.gold, point === 'midheaven');
 
   // Aspect lines between true positions.
   const positionOf = (p: WheelPoint): number | null => {
@@ -194,7 +200,8 @@ export function buildWheelScene(
     const [x1, y1] = polar(la, asc, rAspect);
     const [x2, y2] = polar(lb, asc, rAspect);
     const st = aspectStyle(asp.aspect, asp.peak);
-    if (focus && !sameFocus(focus, asp)) {
+    const touches = point !== null && (asp.a === point || asp.b === point);
+    if ((focus && !sameFocus(focus, asp)) || (point && !touches)) {
       prims.push({ k: 'line', x1, y1, x2, y2, stroke: st.stroke, w: st.w, dash: st.dash, op: 0.12 });
     } else if (focus) {
       prims.push({ k: 'line', x1, y1, x2, y2, stroke: st.stroke, w: st.w + 1.6, dash: st.dash, op: 1 });
@@ -218,7 +225,7 @@ export function buildWheelScene(
       const [cx1, cy1] = polar(spread[i], asc, rPlanet + 11);
       prims.push({ k: 'line', x1: t2x, y1: t2y, x2: cx1, y2: cy1, stroke: c.gold, w: 0.9, op: 0.7 });
     }
-    if (focus && (focus.a === pl.body || focus.b === pl.body)) {
+    if ((focus && (focus.a === pl.body || focus.b === pl.body)) || point === pl.body) {
       prims.push({ k: 'circle', cx: gx, cy: gy, r: 15, stroke: c.gold, w: 1.8 });
     }
     hotspots.push({ x: gx, y: gy, key: pl.body, label: `${BODY_NAMES[pl.body]} in ${pl.formatted}` });

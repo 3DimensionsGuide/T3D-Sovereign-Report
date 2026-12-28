@@ -11,6 +11,8 @@ import { AspectIcon, feelSignal } from '@/components/AspectIcon';
 import { SIGNAL_COLOR } from '@/components/Lens';
 import { houseLine } from '@/lib/houseNames';
 import { blendLabel, corePattern, degreesOnly, dropWatchFor, planetBadge } from '@/lib/stoplightLabels';
+import { RoomLink } from '@/components/RoomLink';
+import { isWheelPoint } from '@/lib/chartLinks';
 import { PremiumGate } from '@/components/PremiumGate';
 import { usePremium } from '@/lib/usePremium';
 import { useStoplight } from '@/lib/useStoplight';
@@ -39,7 +41,16 @@ const PLANET_GLYPH: Record<string, string> = {
   mercury: '☿', venus: '♀', mars: '♂', jupiter: '♃', saturn: '♄', uranus: '♅', neptune: '♆', pluto: '♇',
 };
 
+/** From an open planet's card to that planet, lit with its lines, on the wheel in My Chart. */
+function WheelLink({ point, name, zodiac = 'tropical' }: { point: string; name: string; zodiac?: 'tropical' | 'sidereal' }) {
+  if (!isWheelPoint(point)) return null;
+  return <RoomLink label={`See ${name} on your wheel`} to="/chart" params={{ view: 'wheel', point, zodiac }} />;
+}
+
 function BigThree({ lens, prefix }: { lens: BigThreeLens; prefix: string }) {
+  const zodiac = prefix === 'Sidereal' ? 'sidereal' : 'tropical';
+  // Without a birth time the Rising is only a guess from noon, so the wheel is not asked to point at it.
+  const timeKnown = useT3DStore((s) => s.profile?.birthTimeKnown !== false);
   return (
     <>
       <Accordion
@@ -52,6 +63,7 @@ function BigThree({ lens, prefix }: { lens: BigThreeLens; prefix: string }) {
         <Bullets label="YOU MAY RECOGNIZE THIS WHEN…" items={lens.sun.recognize} />
         <Block label="WATCH FOR" text={dropWatchFor(lens.sun.watchFor)} />
         <Block label={`Where it shines: ${houseLine(lens.sun.house)}`} text={lens.sun.arena} />
+        <WheelLink point="sun" name="your Sun" zodiac={zodiac} />
       </Accordion>
       <Accordion
         badge={SIGN_GLYPH[lens.moon.sign] ?? '☽'}
@@ -59,6 +71,7 @@ function BigThree({ lens, prefix }: { lens: BigThreeLens; prefix: string }) {
         subtitle={`${degreesOnly(lens.moon.formatted, lens.moon.sign)} · ${lens.moon.element}, ${lens.moon.modality}`}
       >
         <Block label="WHAT YOU NEED EMOTIONALLY" text={lens.moon.text} />
+        <WheelLink point="moon" name="your Moon" zodiac={zodiac} />
       </Accordion>
       <Accordion
         badge={SIGN_GLYPH[lens.rising.sign] ?? '↑'}
@@ -66,6 +79,7 @@ function BigThree({ lens, prefix }: { lens: BigThreeLens; prefix: string }) {
         subtitle={`${degreesOnly(lens.rising.formatted, lens.rising.sign)} · ${lens.rising.element}, ${lens.rising.modality}`}
       >
         <Block label="HOW OTHERS MEET YOU" text={lens.rising.text} />
+        {timeKnown ? <WheelLink point="ascendant" name="your Rising" zodiac={zodiac} /> : null}
       </Accordion>
     </>
   );
@@ -89,6 +103,7 @@ function NodesSection({ nodes }: { nodes: NodesReading }) {
       >
         <Block label="THE DIRECTION OF GROWTH" text={nodes.growth} />
         {nodes.houseGrowth ? <Block label={`Where it shows up: ${houseLine(nodes.north.house)}`} text={nodes.houseGrowth} /> : null}
+        <WheelLink point="northNode" name="your North Node" />
       </Accordion>
       <Accordion
         badge="☋"
@@ -155,6 +170,7 @@ function PlanetCard({ p }: { p: StoplightPlanet }) {
       <Block label="WHAT IT IS BUILT TO DO" text={p.theme} />
       <Block label="THE GIFT" text={p.gift} />
       <Block label="WHEN IT IS OUT OF BALANCE" text={p.friction} />
+      <WheelLink point={p.key} name={p.name} />
     </Accordion>
   );
 }

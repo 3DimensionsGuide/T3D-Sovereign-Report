@@ -8,8 +8,8 @@ import type { ActiveSeason } from './timelineTypes';
  */
 export const ROAD_WIDTH = 390;
 export const ROAD_HEIGHT = 735;
-/** Where the card naming the chosen trail starts. */
-export const ROAD_CARD_TOP = 640;
+/** Where the card naming the chosen trail starts. High enough that its link shows above the tab bar too. */
+export const ROAD_CARD_TOP = 594;
 /** The most trails drawn at once; more than this and they run into each other. */
 export const MAX_TRAILS = 5;
 /** Days ahead shown on the road. A transit that ends later runs on over the horizon. */
@@ -205,9 +205,9 @@ export function tipLabels(trails: readonly Trail[], chosen: number): TipLabel[] 
 
 export interface MonthLabel { text: string; x: number; y: number }
 
-/** Month names just inside the left edge of the road, left out when a trail's date is already printed there. */
+/** Month names just inside the left edge of the road, left out when a trail's date is already printed there or the card covers it. */
 export function monthLabels(months: readonly MonthMark[], tips: readonly TipLabel[]): MonthLabel[] {
   return months
     .map((m) => { const p = roadPoint(m.day, -0.93); return { text: m.label, x: p.x + 14, y: p.y - 19 }; })
-    .filter((m) => tips.every((t) => Math.abs(t.y - m.y) >= LABEL_HEIGHT || m.x + labelWidth(m.text) < t.x - labelWidth(t.text) / 2));
+    .filter((m) => m.y < ROAD_CARD_TOP - LABEL_HEIGHT && tips.every((t) => Math.abs(t.y - m.y) >= LABEL_HEIGHT || m.x + labelWidth(m.text) < t.x - labelWidth(t.text) / 2));
 }

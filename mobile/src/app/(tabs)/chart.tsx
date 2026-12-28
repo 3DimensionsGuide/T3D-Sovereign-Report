@@ -30,6 +30,7 @@ import { DualVehicleCard } from '@/components/DualVehicleCard';
 import { useSkyNow } from '@/lib/useSkyNow';
 import { OfflineNote } from '@/components/OfflineNote';
 import { Segmented } from '@/components/Segmented';
+import { readAsk, type ChartAsk } from '@/lib/chartLinks';
 import { useChartData } from '@/lib/useChartData';
 import { formatLongitude } from '@/lib/api';
 import { useT3DStore } from '@/store/useT3DStore';
@@ -71,17 +72,38 @@ export default function Chart() {
   const scrollRef = useRef<ScrollView | null>(null);
   /** Where the Overview, Wheel and Bodygraph switch sits on the page. */
   const switchY = useRef(0);
+  /** Where the Wheel or Bodygraph starts on the page. */
+  const areaY = useRef(0);
+  /** True from the moment a link asks for a drawing until the page has moved to it. */
+  const bringDrawing = useRef(false);
+  /** Stops at the drawing itself, so the lit part and the words under it are both clear of the tab bar. */
+  const onFigureTop = useCallback((y: number) => {
+    if (!bringDrawing.current) return;
+    bringDrawing.current = false;
+    requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: areaY.current + y - space.md, animated: false }));
+  }, []);
+  /** What a link from another tab asked to see. Changing the view by hand lets go of it. */
+  const [ask, setAsk] = useState<ChartAsk | null>(null);
   /** The dial stays above the switch in every view, so picking the Wheel or Bodygraph brings the switch to the top. */
   const showView = useCallback((next: typeof view) => {
+    setAsk(null);
+    bringDrawing.current = false;
     setView(next);
     const to = next === 'overview' ? 0 : Math.max(0, switchY.current - space.md);
     requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: to, animated: !isReduceMotion() }));
   }, []);
-  const { view: requestedView, t: requestedAt } = useLocalSearchParams<{ view?: string; t?: string }>();
-  // Today's bodygraph chip opens this tab straight on the bodygraph.
+  const { view: askView, center, point, zodiac, transit, aspect, t: askedAt } = useLocalSearchParams<Record<'view' | 'center' | 'point' | 'zodiac' | 'transit' | 'aspect' | 't', string>>();
+  // Links from Today, Readings and Timeline open this tab on one part of the chart. The page is already in place when
+  // the tab opens, so it moves there at once instead of scrolling past the dial.
   useEffect(() => {
-    if (requestedView === 'bodygraph' || requestedView === 'wheel') showView(requestedView);
-  }, [requestedView, requestedAt, showView]);
+    const next = readAsk({ view: askView, center, point, zodiac, transit, aspect, t: askedAt });
+    if (!next) return;
+    setView(next.view);
+    setAsk(next);
+    bringDrawing.current = 'center' in next || 'point' in next;
+    setSide('earthly');
+    requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: Math.max(0, switchY.current - space.md), animated: false }));
+  }, [askView, center, point, zodiac, transit, aspect, askedAt]);
   const drawing = useChartData(chart?.leadId);
   const skyNow = useSkyNow(chart?.leadId);
 
@@ -258,13 +280,13 @@ export default function Chart() {
         </>
       ) : (
         // Tall enough that the switch can reach the top of the screen while the drawing is still loading.
-        <View style={[styles.chartArea, { minHeight: height * 0.8 }]}>
+        <View onLayout={(e) => { areaY.current = e.nativeEvent.layout.y; }} style={[styles.chartArea, { minHeight: height * 0.8 }]}>
           {drawing.offline && drawing.data ? <OfflineNote savedAt={drawing.savedAt} /> : null}
           {drawing.data ? (
             view === 'wheel' ? (
-              <WheelPanel tropical={drawing.data.tropical} sidereal={drawing.data.sidereal} sky={skyNow.positions} birthTimeKnown={profile.birthTimeKnown} />
+              <WheelPanel onFigureTop={onFigureTop} key={ask?.t ?? 'wheel'} ask={ask?.view === 'wheel' && 'point' in ask ? ask : null} tropical={drawing.data.tropical} sidereal={drawing.data.sidereal} sky={skyNow.positions} birthTimeKnown={profile.birthTimeKnown} />
             ) : (
-              <BodygraphPanel earthly={drawing.data.humanDesign} cosmic={drawing.data.cosmic?.vehicle} side={side} onSide={setSide} />
+              <BodygraphPanel onFigureTop={onFigureTop} key={ask?.t ?? 'bodygraph'} center={ask?.view === 'bodygraph' && 'center' in ask ? ask.center : null} earthly={drawing.data.humanDesign} cosmic={drawing.data.cosmic?.vehicle} side={side} onSide={setSide} />
             )
           ) : drawing.error ? (
             <ErrorState message={drawing.error} onRetry={drawing.retry} />

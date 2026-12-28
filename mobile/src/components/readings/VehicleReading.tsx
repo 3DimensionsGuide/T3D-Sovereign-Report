@@ -8,6 +8,8 @@ import type { Bridge, VehicleDetail } from '@/lib/vehicleTypes';
 import { CenterIcon } from '@/components/CenterIcon';
 import { VehicleSnapshot } from '@/components/readings/VehicleSnapshot';
 import { TimeNote } from '@/components/TimeNote';
+import { RoomLink } from '@/components/RoomLink';
+import { isCenter } from '@/lib/chartLinks';
 import { useVehicle } from '@/lib/useVehicle';
 import { useT3DStore } from '@/store/useT3DStore';
 import { colors, space } from '@/theme/tokens';
@@ -82,6 +84,12 @@ function BridgeBlock({ b }: { b: Bridge }) {
       ))}
     </>
   );
+}
+
+/** From an open Center's card to that Center, lit, on the bodygraph in My Chart. */
+function CenterLink({ id, name }: { id: string; name: string }) {
+  if (!isCenter(id)) return null;
+  return <RoomLink label="See it on your bodygraph" spoken={`See your ${name} on your bodygraph`} to="/chart" params={{ view: 'bodygraph', center: id }} />;
 }
 
 function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCenter?: (id: string, open: boolean) => void }) {
@@ -176,6 +184,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         data.centers.defined.map((c) => (
           <Accordion key={c.id} badge={<CenterIcon id={c.id} defined />} title={c.name} srNote="Defined." subtitle={c.title} onOpenChange={(o) => onFocusCenter?.(c.id, o)}>
             <Block text={c.description} />
+            <CenterLink id={c.id} name={c.name} />
           </Accordion>
         ))
       )}
@@ -189,6 +198,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
             <Block label="WHAT GETS AMPLIFIED" text={c.sensitivity} />
             <Block label="THE WISDOM IT BUILDS" text={c.wisdom} />
             <Block label="A KINDER READ" text={c.notDefect} />
+            <CenterLink id={c.id} name={c.name} />
           </Accordion>
         ))
       )}

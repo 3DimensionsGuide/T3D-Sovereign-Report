@@ -84,8 +84,19 @@ test('months are marked on their first day, across a year end and daylight savin
 test('a month name gives way to a trail date printed in the same place', () => {
   const t = trailsFor(REAL, TODAY);
   const names = monthLabels(monthMarks(TODAY), tipLabels(t, 0)).map((m) => m.text);
-  assert.deepEqual(names, ['Jan'], 'Feb would sit on "Feb 3"');
-  assert.deepEqual(monthLabels(monthMarks(TODAY), []).map((m) => m.text), ['Jan', 'Feb']);
+  assert.deepEqual(names, [], 'Feb would sit on "Feb 3"');
+  assert.deepEqual(monthLabels(monthMarks(TODAY), []).map((m) => m.text), ['Feb']);
+});
+
+test('a month name is never printed behind the card', () => {
+  assert.deepEqual(monthLabels(monthMarks('2026-12-20'), []).map((m) => m.text), ['Jan', 'Feb']);
+  assert.deepEqual(monthLabels(monthMarks('2026-12-28'), []).map((m) => m.text), ['Feb'], 'Jan has come down behind it');
+});
+
+test('the full-screen bodygraph keeps Close clear of the clock and battery', () => {
+  const zoom = read('mobile/src/components/readings/VehicleSnapshot.tsx');
+  assert.match(zoom, /paddingTop: insets\.top/);
+  assert.doesNotMatch(zoom, /SafeAreaView/);
 });
 
 test('it opens on the tightest transit, and a pick that has gone falls back to it', () => {

@@ -84,6 +84,20 @@ function natalLongitude(chart: WheelChart, point: WheelPoint): number | null {
   return chart.planets.find((p) => p.body === point)?.longitude ?? null;
 }
 
+/** A transit a link asks for counts as Timeline counts it: from 3 degrees, with a little room for the hours since. */
+const ASKED_ORB = 3.5;
+
+/** One named contact, when that planet really is making it today. The wheel's own list only keeps slow planets within 1 degree. */
+export function askedContact(
+  chart: WheelChart, planets: readonly NowPlanet[], want: { transit: WheelBody; natal: WheelPoint; aspect: WheelAspect },
+): WheelNowContact | null {
+  const planet = planets.find((p) => p.body === want.transit);
+  const nl = natalLongitude(chart, want.natal);
+  if (!planet || nl === null) return null;
+  const orb = Math.abs(gap(planet.longitude, nl) - ASPECT_ANGLES[want.aspect]);
+  return orb <= ASKED_ORB ? { ...want, orb, peak: orb <= PEAK_ORB } : null;
+}
+
 /** Aspects between today's planets and your birth chart, closest first. */
 export function nowContacts(chart: WheelChart, planets: readonly NowPlanet[]): WheelNowContact[] {
   const out: WheelNowContact[] = [];
