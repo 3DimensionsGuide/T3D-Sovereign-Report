@@ -59,7 +59,7 @@ test('each pricing card shows real pages from its report, and the cards line up'
     assert.ok(existsSync(`public/report/tier-${slug}.webp`), slug);
   }
   assert.match(pricing, /alignItems: 'stretch'/);
-  assert.match(pricing, /position: 'absolute',\s*top: -11,/);
+  assert.match(pricing, /position: 'absolute',\s*top: -15,/);
 });
 
 test('the reports frame motif is carried onto the site cards, as decoration that never takes clicks', () => {
@@ -80,7 +80,7 @@ test('the two pinned sections are short enough that the calculator comes sooner'
 
 test('polish: phone headline centred, small labels a size up, Stoplight scene clear, nav marks the right section', () => {
   assert.match(css, /\.hero-h1 \{ font-size: clamp\(34px, 9\.6vw, 50px\); text-align: center; \}/);
-  assert.match(css, /\.t3d-label \{[^}]*font-size: 11px/);
+  assert.match(css, /\.t3d-label \{[^}]*font-size: 13px/);
   const story = read('src/components/home/TriadStory.tsx');
   assert.equal((story.match(/className="story-layer" style=\{\{ opacity: active === \d \? 1 : 0 \}\}/g) ?? []).length, 3, 'one scene at a time');
   const nav = read('src/components/navigation/Nav.tsx');

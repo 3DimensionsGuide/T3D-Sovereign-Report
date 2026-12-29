@@ -38,7 +38,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
     priceLabel: '$11',
     eyebrow:    'Where to start',
     tagline:    'Human Design, Numerology, and Astrology — woven into one navigation guide built from your exact birth data.',
-    ctaLabel:   'START WITH THE BASE REPORT',
+    ctaLabel:   'GET THE BASE REPORT',
     includes: [
       { label: 'Vehicle',    text: 'Your Type, Strategy, Authority, and Profile' },
       { label: 'Road',       text: 'Your Life Path, current Pinnacle, and Challenges' },
@@ -52,7 +52,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
     priceLabel: '$33',
     eyebrow:    'Go deeper',
     tagline:    'The same three systems, read at full depth instead of summary — every gate, every Pinnacle, every live transit.',
-    ctaLabel:   'GO DEEPER WITH THE ADVANCED REPORT',
+    ctaLabel:   'GET THE ADVANCED REPORT',
     includes: [
       { label: 'Vehicle',      text: 'Every gate, channel, bridge, and your full circuitry' },
       { label: 'Road',         text: 'All Four Pinnacles and Challenges across your whole life' },
@@ -66,7 +66,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
     priceLabel: '$44',
     eyebrow:    'The complete set',
     tagline:    'The Base Report and the Advanced Report together — nothing held back, nothing to unlock later.',
-    ctaLabel:   'GET THE COMPLETE SOVEREIGN REPORT',
+    ctaLabel:   'GET THE SOVEREIGN REPORT',
     includes: [
       { label: 'Base',      text: 'The full Base Report — all three systems, woven into one guide' },
       { label: 'Advanced',  text: 'The full Advanced Report — every gate, every Pinnacle, every transit' },

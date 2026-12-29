@@ -175,7 +175,7 @@ export default function ReportClient() {
             <ErrorText>{linkError}</ErrorText>
           )}
 
-          <p className="t3d-label" style={{ color: 'var(--parchment-40)', fontSize: 11 }}>
+          <p className="t3d-label" style={{ color: 'var(--parchment-40)' }}>
             Having trouble? Email support at{' '}
             <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--emerald)' }}>
               {SUPPORT_EMAIL}

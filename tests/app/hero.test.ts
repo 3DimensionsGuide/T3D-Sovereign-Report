@@ -58,7 +58,7 @@ test('the hero resolves inside one screen, with the headline and both calls to a
 test('the phone gets its own composition, not a shrunken desktop one', () => {
   const phone = css.slice(css.indexOf('@media (max-width: 900px)'));
   assert.match(phone, /\.hero-grid \{ grid-template-columns: 1fr/);
-  assert.match(phone, /\.hero-stage \{ max-width: min\(300px, 62vw\); order: -1/);
+  assert.match(phone, /\.hero-stage \{ max-width: min\(300px, 48vw\); order: -1/);
   // The near plane is pulled in so it cannot push the page sideways.
   assert.match(phone, /\.hero-plane--near \{ transform: translate3d\(calc\(var\(--sy\) \* -0\.2px\), 0, 0\) scale\(0\.98\); \}/);
 });

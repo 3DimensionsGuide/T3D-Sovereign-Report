@@ -82,7 +82,7 @@ export default async function PricingPage() {
         <div style={{
           maxWidth: 1200,
           margin: '0 auto',
-          padding: 'clamp(56px,9vh,120px) clamp(20px,4vw,48px) clamp(80px,10vh,140px)',
+          padding: 'clamp(56px,9vh,120px) clamp(20px,4vw,40px) clamp(80px,10vh,140px)',
         }}>
 
           <hr className="t3d-triad-rule" aria-hidden style={{ marginBottom: 'clamp(32px,5vh,48px)', maxWidth: 680 }} />
@@ -114,7 +114,7 @@ export default async function PricingPage() {
           {/* ── Tier cards ───────────────────────────────────────────────── */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
             gap: 'clamp(20px,3vw,28px)',
             alignItems: 'stretch',
           }}>
@@ -139,14 +139,14 @@ export default async function PricingPage() {
                 {display.featured && (
                   <span style={{
                     fontFamily: "'DM Sans', sans-serif",
-                    fontSize: 10,
+                    fontSize: 13,
                     fontWeight: 600,
-                    letterSpacing: '0.15em',
+                    letterSpacing: '0.06em',
                     textTransform: 'uppercase',
                     color: 'var(--base)',
                     background: 'var(--amber)',
                     position: 'absolute',
-                    top: -11,
+                    top: -15,
                     left: 'clamp(28px,3.5vw,36px)',
                     padding: '5px 12px',
                   }}>
@@ -195,7 +195,7 @@ export default async function PricingPage() {
                   </span>
                 </div>
 
-                <p className="t3d-body" style={{ fontSize: 14.5, marginBottom: 26 }}>
+                <p className="t3d-body" style={{ fontSize: 16, marginBottom: 26 }}>
                   {display.tagline}
                 </p>
 
@@ -208,10 +208,10 @@ export default async function PricingPage() {
                       padding: '11px 0',
                       borderBottom: i < display.includes.length - 1 ? '1px solid var(--card-border)' : 'none',
                     }}>
-                      <span className="t3d-label" style={{ color: 'var(--parchment-40)', flexShrink: 0, width: 84, fontSize: 10.5 }}>
+                      <span className="t3d-label" style={{ color: 'var(--parchment-40)', flexShrink: 0, width: 92, lineHeight: '24px' }}>
                         {item.label}
                       </span>
-                      <span className="t3d-body" style={{ fontSize: 13, margin: 0 }}>
+                      <span className="t3d-body" style={{ fontSize: 15, lineHeight: 1.6, margin: 0 }}>
                         {item.text}
                       </span>
                     </div>
@@ -224,7 +224,7 @@ export default async function PricingPage() {
                   style={{
                     marginTop: 'auto',
                     width: '100%',
-                    padding: '16px 20px',
+                    padding: '16px 12px',
                     ...(display.featured
                       ? { background: 'var(--amber)', borderColor: 'var(--amber)', color: 'var(--base)' }
                       : {}),

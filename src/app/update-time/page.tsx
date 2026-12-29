@@ -13,14 +13,8 @@ const S = {
   h1:    { fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(32px,5vw,48px)', fontWeight: 400, color: 'var(--parchment)', marginBottom: 20, lineHeight: 1.1 },
   p:     { fontFamily: "'DM Sans', sans-serif", fontSize: 16, lineHeight: 1.75, color: 'var(--parchment-70, rgba(245,245,243,0.75))', marginBottom: 20 },
   box:   { padding: 'clamp(24px,3vw,36px)', border: '1px solid var(--card-border, rgba(245,245,243,0.12))', marginTop: 36, marginBottom: 36 },
-  label: { fontFamily: "'DM Sans', sans-serif", fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase' as const, color: 'var(--parchment-40)', marginBottom: 12 },
+  label: { fontFamily: "'DM Sans', sans-serif", fontSize: 13, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'var(--parchment-40)', marginBottom: 12 },
   li:    { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.8, color: 'var(--parchment-70, rgba(245,245,243,0.75))', marginBottom: 8 },
-  cta:   {
-    display: 'inline-block', fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
-    fontSize: 13, letterSpacing: 1, textTransform: 'uppercase' as const,
-    color: 'var(--base)', background: 'var(--crimson)',
-    padding: '16px 32px', textDecoration: 'none', marginTop: 8,
-  },
 };
 
 export default function UpdateTimePage() {
@@ -58,7 +52,7 @@ export default function UpdateTimePage() {
             report directly to the email on file — there&apos;s no charge for this correction.
           </p>
 
-          <a href={`mailto:${SUPPORT_EMAIL}?subject=Birth%20Time%20Update%20Request`} style={S.cta}>
+          <a href={`mailto:${SUPPORT_EMAIL}?subject=Birth%20Time%20Update%20Request`} className="t3d-cta" style={{ width: 'auto', padding: '16px 32px' }}>
             Email Your Corrected Birth Time
           </a>
         </div>

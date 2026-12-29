@@ -6,7 +6,7 @@
  * UPGRADE 5 changes applied:
  *   — Step Indicator: thin 3-segment horizontal line, active = Amber Gold #E5A93C
  *   — Input Fields: underline-only (border-bottom), border-radius: 0
- *   — Primary CTA: crimson #991B1B → parchment hover, 11px DM Sans ALL CAPS
+ *   — Primary CTA: crimson #991B1B → parchment hover, DM Sans, all caps
  *   — All fonts: DM Sans
  *
  * No changes to calculation logic, API calls, or store.
@@ -213,7 +213,7 @@ function Field({ label, note, error, touched, children }: {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {label && <label htmlFor={id} className="t3d-label" style={{ color: 'var(--parchment-40)' }}>
         {label}
-        {note && <span style={{ color: 'var(--parchment-40)', textTransform: 'none', fontSize: 10, letterSpacing: '0.05em', marginLeft: 6 }}>{note}</span>}
+        {note && <span style={{ color: 'var(--parchment-40)', textTransform: 'none', letterSpacing: 0, marginLeft: 6 }}>{note}</span>}
       </label>}
       {children}
       {hasErr && <ErrorText id={id ? `${id}-err` : undefined}>{error}</ErrorText>}
@@ -610,13 +610,13 @@ export default function CalculatorForm() {
                 onChange={v => set('middleName',v)} onBlur={() => {}} />
             </Field>
 
-            <p className="t3d-body" style={{ color:'var(--parchment-40)', fontSize:13, lineHeight:1.6, maxWidth:'46ch', marginTop:-12 }}>
+            <p className="t3d-body" style={{ color:'var(--parchment-40)', fontSize:14, lineHeight:1.6, maxWidth:'46ch', marginTop:-12 }}>
               Not everyone has a middle name. If you do, enter it as written on your birth
               certificate — numerology reads every letter of the full name, so leaving it out
               changes your Destiny, Soul Urge and Personality numbers.
             </p>
 
-            {/* UPGRADE 5 — CTA: crimson, zero radius, 11px DM Sans ALL CAPS */}
+            {/* UPGRADE 5 — CTA: crimson, zero radius, DM Sans, all caps */}
             <button type="button" onClick={advance} className="t3d-cta" style={{ marginTop:8 }}>
               CONTINUE — BIRTH DATA
             </button>
@@ -662,7 +662,7 @@ export default function CalculatorForm() {
             {/* Birth Time */}
             <fieldset style={{ border:'none', padding:0, margin:0 }}>
               <legend className="t3d-label" style={{ marginBottom:10 }}>
-                BIRTH TIME <span style={{ color:'var(--parchment-40)', textTransform:'none', fontSize:10, letterSpacing:'0.05em' }}>optional</span>
+                BIRTH TIME <span style={{ color:'var(--parchment-40)', textTransform:'none', fontSize:13, letterSpacing:'0.05em' }}>optional</span>
               </legend>
               <div style={{ display:'flex', gap:16, alignItems:'flex-start' }}>
                 <div style={{ flex:'0 0 100px' }}>
@@ -682,7 +682,7 @@ export default function CalculatorForm() {
                       aria-pressed={data.birthPeriod === p}
                       style={{
                         width:52, height:48, border:'none', cursor:'pointer',
-                        fontFamily:"'DM Sans',sans-serif", fontSize:11, fontWeight:500, letterSpacing:'0.12em',
+                        fontFamily:"'DM Sans',sans-serif", fontSize:14, fontWeight:500, letterSpacing:'0.04em',
                         background: data.birthPeriod === p ? 'var(--crimson)' : 'transparent',
                         color: data.birthPeriod === p ? 'var(--parchment)' : 'var(--parchment-40)',
                         transition: 'background 0.18s var(--ease), color 0.18s var(--ease)',
@@ -716,7 +716,7 @@ export default function CalculatorForm() {
                 Google's list arrives with its coordinates and needs no confirming. */}
             <div aria-live="polite">
               {data.placeAt && !placeOptions ? (
-                <p style={{ margin:'4px 0 0', fontSize:13, lineHeight:1.5, color:'var(--parchment-70)' }}>
+                <p style={{ margin:'4px 0 0', fontSize:14, lineHeight:1.5, color:'var(--parchment-70)' }}>
                   <span aria-hidden="true" style={{ color:'var(--emerald)', marginRight:6 }}>✓</span>
                   Using the exact location of {[data.city, data.state, data.country].filter(Boolean).join(', ')}.
                 </p>
@@ -730,7 +730,7 @@ export default function CalculatorForm() {
                   <p id="place-pick-label" style={{ margin:'0 0 4px', fontSize:14, color:'var(--parchment)' }}>
                     {placeOptions.length === 1 ? 'Is this the right place?' : 'Which one were you born in?'}
                   </p>
-                  <p style={{ margin:'0 0 14px', fontSize:13, lineHeight:1.5, color:'var(--parchment-70)' }}>
+                  <p style={{ margin:'0 0 14px', fontSize:14, lineHeight:1.5, color:'var(--parchment-70)' }}>
                     The time zone decides your rising sign and your Human Design, so this has to be the right one.
                   </p>
                   <div role="group" aria-labelledby="place-pick-label" style={{ display:'grid', gap:8 }}>
@@ -751,7 +751,7 @@ export default function CalculatorForm() {
                       >
                         <span>{option.label}</span>
                         {option.utcOffset ? (
-                          <span style={{ fontSize:13, color:'var(--parchment-40)', whiteSpace:'nowrap' }}>
+                          <span style={{ fontSize:14, color:'var(--parchment-70)', whiteSpace:'nowrap' }}>
                             {option.utcOffset}
                           </span>
                         ) : null}
@@ -769,8 +769,8 @@ export default function CalculatorForm() {
                       cityRef.current?.focus();
                     }}
                     style={{
-                      marginTop:12, minHeight:44, padding:'8px 2px', background:'none', border:'none',
-                      color:'var(--parchment-70)', font:'inherit', fontSize:13,
+                      marginTop:12, minHeight:48, padding:'8px 2px', background:'none', border:'none',
+                      color:'var(--parchment-70)', font:'inherit', fontSize:14,
                       textDecoration:'underline', textUnderlineOffset:3, cursor:'pointer',
                     }}>
                     None of these — let me edit the city
@@ -821,7 +821,7 @@ export default function CalculatorForm() {
                 { k:'LOCATION', v:`${data.city}${data.state ? ', ' + data.state : ''}, ${data.country}` },
               ].map(row => (
                 <div key={row.k} style={{ display:'flex', gap:16, alignItems:'baseline' }}>
-                  <span className="t3d-label" style={{ color:'var(--parchment-40)', minWidth:72 }}>{row.k}</span>
+                  <span className="t3d-label" style={{ color:'var(--parchment-40)', minWidth:88 }}>{row.k}</span>
                   <span className="t3d-body" style={{ fontSize:14 }}>{row.v}</span>
                 </div>
               ))}

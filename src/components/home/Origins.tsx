@@ -110,6 +110,8 @@ const MARK = { year: -410, label: 'First surviving birth chart for one person, 4
 export default function Origins() {
   const ref = useRef<HTMLElement>(null);
   const [drawn, setDrawn] = useState(false);
+  /** The history opened on a phone. On a wide screen all three always show. */
+  const [open, setOpen] = useState<System['key'] | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -208,6 +210,12 @@ export default function Origins() {
             <h3 className="origins__system">{s.system}</h3>
             <p className="origins__what">{s.what}</p>
 
+            <button type="button" className="origins__more" aria-expanded={open === s.key} aria-controls={`origins-${s.key}`}
+              onClick={() => setOpen((was) => (was === s.key ? null : s.key))}>
+              Where it began, and why it fits
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+            </button>
+            <div id={`origins-${s.key}`} className={`origins__fold${open === s.key ? ' is-open' : ''}`}>
             <dl className="origins__facts">
               <dt>Where it began</dt>
               <dd>{s.origin}</dd>
@@ -218,6 +226,7 @@ export default function Origins() {
             </dl>
 
             <p className="origins__note">{s.note}</p>
+            </div>
           </article>
         ))}
       </div>

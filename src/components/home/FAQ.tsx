@@ -59,14 +59,15 @@ export default function FAQ() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      style={{ padding: 'clamp(56px,10vh,120px) clamp(20px,4vw,64px)', background: 'var(--base)', position: 'relative' }}
+      style={{ paddingBlock: 'clamp(56px,10vh,120px)', background: 'var(--base)', position: 'relative' }}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd()).replace(/</g, '\\u003c') }} />
-      <div style={{ maxWidth: 820, margin: '0 auto' }}>
-        <p className="t3d-label" style={{ marginBottom: 20 }}>Questions</p>
-        <h2 id="faq-heading" className="t3d-h2" style={{ marginBottom: 'clamp(28px,5vh,48px)' }}>
-          Before you begin
-        </h2>
+      <div className="wrap faq-grid">
+        <div>
+          <p className="t3d-label" style={{ marginBottom: 20 }}>Questions</p>
+          <h2 id="faq-heading" className="t3d-h2">Before you begin</h2>
+        </div>
+        <div>
         <div style={{ borderTop: '1px solid var(--grid-line)' }}>
           {FAQ_ITEMS.map((item) => (
             <details key={item.q} className="faq-item" style={{ borderBottom: '1px solid var(--grid-line)' }}>
@@ -86,6 +87,7 @@ export default function FAQ() {
           or email{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--parchment)', textDecoration: 'underline', textUnderlineOffset: 4 }}>{SUPPORT_EMAIL}</a>.
         </p>
+        </div>
       </div>
     </section>
   );

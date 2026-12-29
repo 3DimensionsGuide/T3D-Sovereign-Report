@@ -24,6 +24,7 @@
  * A link stops working when it expires or when the sender deletes their data.
  */
 
+import { sunSignOf } from '@/lib/app/sunSign';
 import { NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { DateTime } from 'luxon';
@@ -55,7 +56,6 @@ interface LeadView {
   results: {
     humanDesign?: { type?: string; authority?: string };
     numerology?: { lifePath?: number };
-    astrology?: { tropicalSun?: { sign?: string } };
   } | null;
 }
 
@@ -112,7 +112,7 @@ export async function POST(request: Request): Promise<NextResponse> {
             firstName: check.choices.showName ? cleanFirstName(sender.firstName) : null,
             type: sender.results?.humanDesign?.type ?? null,
             lifePath: sender.results?.numerology?.lifePath ?? null,
-            sunSign: sender.results?.astrology?.tropicalSun?.sign ?? null,
+            sunSign: sunSignOf(sender.results),
           },
         },
         { headers: noStore },

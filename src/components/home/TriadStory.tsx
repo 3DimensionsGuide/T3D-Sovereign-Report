@@ -84,7 +84,7 @@ function SceneText({ scene, index, compact = false }: { scene: Scene; index: num
       <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: compact ? 17 : 'clamp(20px,2vw,26px)', color: scene.textColor, marginBottom: compact ? 8 : 14 }}>
         {scene.system}
       </p>
-      <p className="t3d-body" style={{ maxWidth: 480, marginBottom: compact ? 10 : 14, ...(compact ? { fontSize: 13.5, lineHeight: 1.5 } : {}) }}>{scene.what}</p>
+      <p className="t3d-body" style={{ maxWidth: 480, marginBottom: compact ? 10 : 14, ...(compact ? { fontSize: 14, lineHeight: 1.5 } : {}) }}>{scene.what}</p>
       <p className="t3d-body" style={{ maxWidth: 480, color: 'var(--parchment)', ...(compact ? { fontSize: 14, lineHeight: 1.5 } : {}) }}>{scene.body}</p>
     </>
   );
@@ -93,7 +93,7 @@ function SceneText({ scene, index, compact = false }: { scene: Scene; index: num
 /** The section header. The framework cards used to say this, above a second explanation of the same three lenses. */
 function Header() {
   return (
-    <header style={{ maxWidth: 1180, margin: '0 auto', padding: 'clamp(56px,10vh,120px) clamp(20px,4vw,64px) clamp(28px,5vh,56px)' }}>
+    <header className="wrap" style={{ paddingTop: 'clamp(56px,10vh,120px)', paddingBottom: 'clamp(28px,5vh,56px)' }}>
       <p className="t3d-label" style={{ marginBottom: 20 }}>The framework</p>
       <h2 id="framework-heading" className="t3d-h2" style={{ maxWidth: '24ch', marginBottom: 24 }}>
         Three ways of reading you. One way of using them.
@@ -109,7 +109,7 @@ function Header() {
 /** The resolution: the three lenses read as one set, then the honest limits, then the ask. */
 function Close({ cta }: { cta: React.ReactNode }) {
   return (
-    <footer style={{ maxWidth: 1180, margin: '0 auto', padding: 'clamp(40px,7vh,80px) clamp(20px,4vw,64px) clamp(56px,10vh,120px)' }}>
+    <footer className="wrap" style={{ paddingTop: 'clamp(40px,7vh,80px)', paddingBottom: 'clamp(56px,10vh,120px)' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 'clamp(16px,3vw,48px)' }}>
         {SCENES.map((s) => (
           <p key={s.key} style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(20px,2vw,26px)', lineHeight: 1.3, color: 'var(--parchment)', margin: 0 }}>
@@ -178,7 +178,7 @@ export default function TriadStory() {
     return (
       <section id="framework" aria-labelledby="framework-heading" style={{ background: 'var(--base)', position: 'relative' }}>
         <Header />
-        <div id="system" style={{ maxWidth: 1180, margin: '0 auto', padding: '0 clamp(20px,4vw,64px)' }}>
+        <div id="system" className="wrap">
           {SCENES.map((scene, i) => (
             <article key={scene.key} className="t3d-card" style={{ padding: 'clamp(20px,4vw,32px)', marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>

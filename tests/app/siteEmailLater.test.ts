@@ -61,7 +61,7 @@ test('nobody can be charged before there is an address for the report', () => {
   assert.match(pay, /const email = lead\?\.email/, 'the address on file, not one sent by the browser');
   const page = read('src/app/checkout/page.tsx');
   assert.match(page, /Where should we send your report\?/);
-  assert.match(page, /if \(!email\) \{ setLoading\(false\); return; \}/);
+  assert.match(page, /if \(!leadId \|\| !email\) \{ setLoading\(false\); return; \}/);
   assert.match(page, /setClientSecret\(''\);\n    setOrderId\(null\);/, 'an old payment form is cleared first');
 });
 

@@ -102,7 +102,7 @@ export default function Nav() {
       >
         <div style={{
           maxWidth: 1200, margin: '0 auto',
-          padding: '0 clamp(16px,4vw,40px)',
+          padding: '0 clamp(20px,4vw,40px)',
           width: '100%', display: 'flex',
           alignItems: 'center', justifyContent: 'space-between',
         }}>
@@ -132,10 +132,10 @@ export default function Nav() {
                   aria-current={current ? (l.id === 'pricing' ? 'page' : 'location') : undefined}
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
-                    fontSize: '0.78rem', fontWeight: 500,
-                    letterSpacing: '0.12em', textTransform: 'uppercase',
+                    fontSize: 13, fontWeight: 500,
+                    letterSpacing: '0.08em', textTransform: 'uppercase',
                     color: current ? 'var(--parchment)' : 'var(--parchment-40)',
-                    padding: '8px 14px',
+                    padding: '0 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center',
                     textDecoration: 'none',
                     borderBottom: `1px solid ${current ? 'var(--crimson)' : 'transparent'}`,
                     transition: 'color 0.2s var(--ease), border-color 0.2s var(--ease)',
@@ -151,7 +151,7 @@ export default function Nav() {
               <Link
                 href="/#calculator"
                 className="t3d-cta"
-                style={{ marginLeft: 12, width: 'auto', padding: '10px 20px', minHeight: 40 }}
+                style={{ marginLeft: 12, width: 'auto', padding: '10px 20px', minHeight: 44 }}
               >
                 CALCULATE MY PROFILE
               </Link>
@@ -170,7 +170,7 @@ export default function Nav() {
                 cursor: 'pointer', padding: '10px',
                 display: 'flex', flexDirection: 'column',
                 justifyContent: 'center', gap: 5,
-                width: 44, height: 44,
+                width: 48, height: 48, marginRight: -12,
               }}
             >
               {/* Line 1 */}
@@ -208,6 +208,8 @@ export default function Nav() {
           role="dialog"
           aria-label="Mobile navigation menu"
           aria-modal="true"
+          // Closed, it is only invisible: without this a keyboard or a screen reader would still walk through it.
+          inert={!menuOpen}
           style={{
             position: 'fixed',
             top: 64, // below nav bar
@@ -275,7 +277,7 @@ export default function Nav() {
             </Link>
             <p style={{
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: '0.65rem', letterSpacing: '0.15em',
+              fontSize: 13, letterSpacing: '0.08em',
               textTransform: 'uppercase', color: 'var(--parchment-40)',
               textAlign: 'center',
             }}>

@@ -38,13 +38,18 @@ export default function HomePage() {
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  // The sticky phone button hides while the calculator is on screen, so it never sits on top of the form's own button.
+  // The sticky phone button hides while the calculator, or the same button on the page itself, is on screen:
+  // two of one button at once is one too many.
   const [calcInView, setCalcInView] = useState(false);
   useEffect(() => {
-    const el = document.getElementById('calculator');
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setCalcInView(e.isIntersecting), { rootMargin: '0px 0px -56px 0px' });
-    io.observe(el);
+    const els = document.querySelectorAll('#calculator, main a.t3d-cta[href="/#calculator"]');
+    if (!els.length || typeof IntersectionObserver === 'undefined') return;
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
+      setCalcInView(seen.size > 0);
+    }, { rootMargin: '0px 0px -56px 0px' });
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 

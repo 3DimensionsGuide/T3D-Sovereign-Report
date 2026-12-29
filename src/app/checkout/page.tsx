@@ -25,6 +25,7 @@ import {
   useStripe,
   useElements,
 } from '@stripe/react-stripe-js';
+import Image  from 'next/image';
 import Link   from 'next/link';
 import Nav    from '@/components/navigation/Nav';
 import Footer from '@/components/navigation/Footer';
@@ -185,7 +186,7 @@ function CheckoutForm({ email, leadId, orderId, productSlug, priceLabel }: { ema
         {AI_NOTE}
       </p>
 
-      <p className="t3d-body" style={{ textAlign: 'center', fontSize: 13, color: 'var(--parchment-40)', margin: 0 }}>
+      <p className="t3d-body" style={{ textAlign: 'center', fontSize: 14, color: 'var(--parchment-40)', margin: 0 }}>
         Your report is a digital product, sent to your email after payment. It is for
         reflection and entertainment, not advice. Questions? Email{' '}
         <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'inherit', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
@@ -250,7 +251,9 @@ function CheckoutPageInner() {
   const [askEmail, setAskEmail] = useState(!email);
 
   const searchParams = useSearchParams();
-  const initialProductSlug = searchParams.get('product') || 'sovereign-report';
+  // An old or mistyped link still lands on a real report.
+  const asked = searchParams.get('product') ?? '';
+  const initialProductSlug = PRODUCT_DISPLAY[asked] ? asked : 'sovereign-report';
 
   const [clientSecret, setClientSecret] = useState('');
   const [loading,      setLoading]      = useState(true);
@@ -290,17 +293,8 @@ function CheckoutPageInner() {
     setClientSecret('');
     setOrderId(null);
 
-    // No leadId at all means they never completed the calculator — that's
-    // a real, distinct case from a server/DB failure, and doesn't need a
-    // network round-trip to diagnose.
-    if (!leadId) {
-      setError('No calculator results found.');
-      setLoading(false);
-      return;
-    }
-
-    // Nobody is asked for a card before we know where the report goes.
-    if (!email) { setLoading(false); return; }
+    // Nobody is asked for a card before we know whose chart this is and where the report goes.
+    if (!leadId || !email) { setLoading(false); return; }
 
     try {
       const res = await fetch('/api/stripe/create-payment-intent', {
@@ -329,14 +323,38 @@ function CheckoutPageInner() {
     createIntent();
   }, [createIntent]);
 
+  // A report is made from a chart, so without one there is nothing to buy yet. Say that, instead of showing an order form.
+  if (!leadId) {
+    return (
+      <>
+        <Nav />
+        <main id="main" tabIndex={-1} className="lost">
+          <div>
+            <h1 className="lost__title">First, your birth details.</h1>
+            <p className="lost__body">
+              The {productName} is made from your own chart, so run the free calculator and you can come straight back here to buy it.
+              Results stay only while this page is open. If you refreshed or opened a new tab, please run it once more.
+            </p>
+            <div className="lost__acts">
+              <Link href={`/?product=${productSlug}#calculator`} className="t3d-cta">CALCULATE MY PROFILE</Link>
+              <Link href="/pricing" className="t3d-ghost">See the three reports</Link>
+            </div>
+          </div>
+          <Image src={`/report/tier-${productSlug}.webp`} alt={`Pages from the ${productName}`} width={900} height={651} sizes="(max-width: 860px) 92vw, 480px" style={{ width: '100%', height: 'auto' }} />
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
   return (
     <>
       <Nav />
       <main id="main" tabIndex={-1} style={{ position: 'relative', zIndex: 1 }}>
         <div style={{
-          maxWidth: 1100,
+          maxWidth: 1200,
           margin: '0 auto',
-          padding: 'clamp(48px,7vh,88px) clamp(20px,4vw,48px)',
+          padding: 'clamp(48px,7vh,88px) clamp(20px,4vw,40px)',
         }}>
 
           {/* Page header */}
@@ -352,15 +370,10 @@ function CheckoutPageInner() {
           <div className="t3d-divider" style={{ marginBottom: 'clamp(32px,5vh,52px)' }} />
 
           {/* Two-column layout */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: 'clamp(32px,5vw,64px)',
-            alignItems: 'start',
-          }}>
+          <div className="co-grid">
 
             {/* LEFT — Order summary */}
-            <div>
+            <div className="co-order">
               {/* Tier switcher — lets a visitor change which report
                   they're buying without leaving checkout or losing their
                   calculator results. Native radio inputs: full keyboard
@@ -369,7 +382,7 @@ function CheckoutPageInner() {
                   group and selection state without reinventing either. */}
               <fieldset style={{ border: 'none', padding: 0, margin: '0 0 32px' }}>
                 <legend className="t3d-label" style={{ color: 'var(--parchment-40)', marginBottom: 14, padding: 0 }}>
-                  [CHOOSE YOUR TIER]
+                  Choose your report
                 </legend>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {PRODUCT_ORDER.map((slug) => {
@@ -400,9 +413,9 @@ function CheckoutPageInner() {
                             checked={active}
                             onChange={() => handleSelectTier(slug)}
                             disabled={loading}
-                            style={{ accentColor: 'var(--amber)', width: 18, height: 18, flexShrink: 0, cursor: loading ? 'not-allowed' : 'pointer' }}
+                            style={{ accentColor: 'var(--amber)', width: 20, height: 20, flexShrink: 0, cursor: loading ? 'not-allowed' : 'pointer' }}
                           />
-                          <span className="t3d-body" style={{ fontSize: 13.5, color: active ? 'var(--parchment)' : 'var(--parchment-70)' }}>
+                          <span className="t3d-body" style={{ fontSize: 15, color: active ? 'var(--parchment)' : 'var(--parchment-70)' }}>
                             {display.name}
                           </span>
                         </span>
@@ -452,59 +465,10 @@ function CheckoutPageInner() {
                 </span>
               </div>
 
-              {/* Includes list */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                {(() => {
-                  const includes = INCLUDES_BY_SLUG[productSlug] ?? COMPLETE_INCLUDES;
-                  return includes.map((item, i) => (
-                  <div key={item.label} style={{
-                    display: 'flex',
-                    gap: 14,
-                    alignItems: 'flex-start',
-                    padding: '14px 0',
-                    borderBottom: i < includes.length - 1 ? '1px solid var(--card-border)' : 'none',
-                  }}>
-                    <span style={{
-                      flexShrink: 0, width: 20, height: 20,
-                      background: 'rgba(229,169,60,0.12)',
-                      border: '1px solid rgba(229,169,60,0.3)',
-                      display: 'grid', placeItems: 'center',
-                    }}>
-                      <svg viewBox="0 0 12 12" fill="none" width={10} height={10} aria-hidden>
-                        <path d="M2 6l3 3 5-5" stroke="var(--amber)" strokeWidth="1.5" strokeLinecap="round" />
-                      </svg>
-                    </span>
-                    <div>
-                      <p className="t3d-label" style={{ color: 'var(--amber)', marginBottom: 3 }}>
-                        {item.label}
-                      </p>
-                      <p className="t3d-body" style={{ fontSize: 13 }}>{item.text}</p>
-                    </div>
-                  </div>
-                  ));
-                })()}
-              </div>
-
-              {/* Back link */}
-              <div style={{ marginTop: 32 }}>
-                <Link href="/#calculator" style={{
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: '0.78rem',
-                  letterSpacing: '0.12em',
-                  color: 'var(--parchment-40)',
-                  textDecoration: 'none',
-                  textTransform: 'uppercase',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                }}>
-                  ← Back to calculator
-                </Link>
-              </div>
             </div>
 
             {/* RIGHT — Stripe payment form */}
-            <div>
+            <div className="co-pay">
               <p className="t3d-label" style={{ color: 'var(--parchment-40)', marginBottom: 20 }}>
                 Secure payment
               </p>
@@ -539,42 +503,16 @@ function CheckoutPageInner() {
                   </div>
                 )}
 
-                {/* Error state — two genuinely different causes, so two
-                    different messages. leadId present means the calculator
-                    *was* completed and this is a server/DB-side failure
-                    (nothing the visitor can fix by going back); leadId
-                    missing means they never got a lead record at all. */}
+                {/* Something failed on our side: the calculator was completed, so there is nothing for them to go back and fix. */}
                 {error && !loading && !(leadId && askEmail) && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                     <ErrorText>{error}</ErrorText>
-                    {leadId ? (
-                      <>
-                        <p className="t3d-body" style={{ fontSize: 13 }}>
-                          This is on our end, not something you did — please try again in a moment.
-                        </p>
-                        <button
-                          onClick={() => createIntent()}
-                          className="t3d-ghost"
-                          style={{ width: 'auto', padding: '12px 24px', marginTop: 8 }}
-                        >
-                          TRY AGAIN
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <p className="t3d-body" style={{ fontSize: 13 }}>
-                          We couldn&apos;t find your calculator results. Please complete
-                          the calculator first, then return here.
-                        </p>
-                        <Link
-                          href="/#calculator"
-                          className="t3d-ghost"
-                          style={{ width: 'auto', padding: '12px 24px', marginTop: 8 }}
-                        >
-                          ← BACK TO CALCULATOR
-                        </Link>
-                      </>
-                    )}
+                    <p className="t3d-body" style={{ fontSize: 15 }}>
+                      This is on our end, not something you did. Please try again in a moment.
+                    </p>
+                    <button onClick={() => createIntent()} className="t3d-ghost" style={{ width: 'auto', marginTop: 8 }}>
+                      TRY AGAIN
+                    </button>
                   </div>
                 )}
 
@@ -588,6 +526,58 @@ function CheckoutPageInner() {
                     <CheckoutForm email={email} leadId={leadId} orderId={orderId} productSlug={productSlug} priceLabel={priceLabel} />
                   </Elements>
                 )}
+              </div>
+            </div>
+
+            {/* What is in it. On a phone this comes after the payment box, so nobody scrolls past a list to pay. */}
+            <div className="co-more">
+              {/* Includes list */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                {(() => {
+                  const includes = INCLUDES_BY_SLUG[productSlug] ?? COMPLETE_INCLUDES;
+                  return includes.map((item, i) => (
+                  <div key={item.label} style={{
+                    display: 'flex',
+                    gap: 14,
+                    alignItems: 'flex-start',
+                    padding: '14px 0',
+                    borderBottom: i < includes.length - 1 ? '1px solid var(--card-border)' : 'none',
+                  }}>
+                    <span style={{
+                      flexShrink: 0, width: 20, height: 20,
+                      background: 'rgba(229,169,60,0.12)',
+                      border: '1px solid rgba(229,169,60,0.3)',
+                      display: 'grid', placeItems: 'center',
+                    }}>
+                      <svg viewBox="0 0 12 12" fill="none" width={10} height={10} aria-hidden>
+                        <path d="M2 6l3 3 5-5" stroke="var(--amber)" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </span>
+                    <div>
+                      <p className="t3d-label" style={{ color: 'var(--amber)', marginBottom: 3 }}>
+                        {item.label}
+                      </p>
+                      <p className="t3d-body" style={{ fontSize: 15, lineHeight: 1.6 }}>{item.text}</p>
+                    </div>
+                  </div>
+                  ));
+                })()}
+              </div>
+
+              {/* Back link */}
+              <div style={{ marginTop: 32 }}>
+                <Link href="/#calculator" style={{
+                  fontFamily: "'DM Sans', sans-serif",
+                  fontSize: 15,
+                  color: 'var(--parchment-70)',
+                  textDecoration: 'none',
+                  minHeight: 48,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}>
+                  ← Back to calculator
+                </Link>
               </div>
             </div>
 

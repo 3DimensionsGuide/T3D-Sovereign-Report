@@ -102,7 +102,7 @@ export default function WalkthroughOffer({ leadId }: { leadId: number }) {
           >
             {state === 'sending' ? 'ASKING…' : 'ASK FOR A WALKTHROUGH'}
           </button>
-          <p className="t3d-label" style={{ color: 'var(--parchment-40)', marginTop: 12, fontSize: 11 }}>
+          <p className="t3d-label" style={{ color: 'var(--parchment-40)', marginTop: 12 }}>
             Nothing is charged by asking.
           </p>
           {state === 'error' ? (

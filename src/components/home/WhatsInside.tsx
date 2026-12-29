@@ -154,7 +154,7 @@ export default function WhatsInside() {
   const active = Math.min(PAGES.length - 1, Math.round(progress * (PAGES.length - 1)));
 
   const header = (
-    <header style={{ maxWidth: 1180, margin: '0 auto', padding: 'clamp(56px,10vh,120px) clamp(20px,4vw,64px) clamp(24px,4vh,44px)' }}>
+    <header className="wrap" style={{ paddingTop: 'clamp(56px,10vh,120px)', paddingBottom: 'clamp(24px,4vh,44px)' }}>
       <p className="t3d-label" style={{ marginBottom: 20 }}>Inside your report</p>
       <h2 id="inside-heading" className="t3d-h2" style={{ maxWidth: '22ch', marginBottom: 24 }}>
         It is a book about one person, and that person is you.

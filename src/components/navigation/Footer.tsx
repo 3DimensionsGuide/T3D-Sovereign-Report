@@ -36,8 +36,8 @@ const linkStyle = {
 } as const;
 
 const headingStyle = {
-  fontFamily: "'DM Sans', sans-serif", fontSize: '0.75rem', fontWeight: 500,
-  letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--parchment-40)', marginBottom: 8,
+  fontFamily: "'DM Sans', sans-serif", fontSize: 13, fontWeight: 500,
+  letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--parchment-40)', marginBottom: 8,
 } as const;
 
 /**
@@ -80,7 +80,7 @@ export default function Footer() {
       <div style={{ borderTop: '1px solid var(--grid-line)' }}>
         <p style={{
           maxWidth: 1200, margin: '0 auto', padding: '20px clamp(20px,4vw,40px)',
-          fontFamily: "'DM Sans', sans-serif", fontSize: '0.8rem', color: 'var(--parchment-40)',
+          fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: 'var(--parchment-40)',
         }}>
           © {new Date().getFullYear()} T3D Studio. 3dimensions.guide
         </p>
