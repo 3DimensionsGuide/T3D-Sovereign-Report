@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Mark } from '@/components/Mark';
 import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { useRouter, type Href } from 'expo-router';
@@ -65,7 +66,7 @@ export function RoadStrip({ date, personalYear }: Props) {
       <View style={styles.head}>
         <MotionLensIcon lens="road" size={13} />
         <Text maxFontSizeMultiplier={1.3} accessibilityRole="header" style={[styles.lens, { color: LENS_TEXT.road }]}>Where you are on the Road</Text>
-        <Text maxFontSizeMultiplier={1.3} accessibilityElementsHidden style={styles.chevron}>›</Text>
+        <Mark name="next" style={styles.chevron} maxScale={1.3} />
       </View>
 
       <View style={styles.stripWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

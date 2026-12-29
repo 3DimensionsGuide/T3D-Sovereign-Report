@@ -1,4 +1,5 @@
 import { yearRangeLabel } from '@/lib/teaser';
+import { More } from '@/components/Mark';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { splitCurrentMonth, splitPersonalDays, splitWeek } from '@/lib/timelineMonths';
 import { SkeletonCards } from '@/components/Skeleton';
@@ -199,7 +200,7 @@ function YearCard({ data }: { data: TimelineResult }) {
           </Text>
           <Text style={styles.blockBody}>{cyclesLine(data.pinnacle.current, data.challenge.current)}</Text>
         </View>
-        <GoldButton label="Your year ahead ›" variant="ghost" onPress={() => router.push('/year' as Href)} />
+        <GoldButton label="Your year ahead" mark="next" variant="ghost" onPress={() => router.push('/year' as Href)} />
       </Panel>
     </FadeIn>
   );
@@ -509,7 +510,7 @@ export default function Timeline() {
               onPress={() => { select(); animateLayout(); setLens('stoplight'); }}
               style={({ pressed }) => [styles.showMore, pressed && { opacity: 0.7 }]}
             >
-              <Text style={styles.showMoreText}>See all {data.seasons.length} slow transits ›</Text>
+              <More style={styles.showMoreText}>See all {data.seasons.length} slow transits</More>
             </Pressable>
           ) : null}
 

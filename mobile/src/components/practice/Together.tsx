@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Mark } from '@/components/Mark';
 import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 import { ErrorLine } from '@/components/ErrorLine';
 import { Pressable } from '@/components/Pressable';
@@ -112,7 +113,7 @@ function PartnerForm({ member, onDone, onCancel }: { member?: TribeMember; onDon
             onPress={() => setChosen(i)}
             style={[styles.placeRow, i === chosen && { backgroundColor: colors.picked }]}
           >
-            <Text style={styles.mark}>{i === chosen ? '◉' : '○'}</Text>
+            <Mark name={i === chosen ? 'on' : 'off'} style={styles.mark} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.placeLabel}>{c.label}</Text>
               <Text style={styles.small}>{c.timezone}{c.utcOffset ? ` (${c.utcOffset} on that date)` : ''}</Text>

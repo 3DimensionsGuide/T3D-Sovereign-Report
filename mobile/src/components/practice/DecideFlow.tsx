@@ -1,4 +1,5 @@
 import { toast } from '@/lib/toast';
+import { Mark } from '@/components/Mark';
 import { select } from '@/lib/haptics';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
@@ -143,7 +144,7 @@ export function DecideFlow({ data, flow, from = null, onSaved }: {
               }}
               style={[styles.choice, selected && { backgroundColor: colors.picked }]}
             >
-              <Text style={styles.choiceMark}>{selected ? '●' : '○'}</Text>
+              <Mark name={selected ? 'on' : 'off'} style={styles.choiceMark} />
               <Text style={styles.choiceText}>{c.label}</Text>
               {lampForChoice(step.key, c.id) ? (
                 <View style={styles.choiceLamp}>

@@ -1,4 +1,5 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { More } from '@/components/Mark';
 import { router, type Href } from 'expo-router';
 import { Pressable } from '@/components/Pressable';
 import { select } from '@/lib/haptics';
@@ -24,7 +25,7 @@ export function RoomLink({ label, spoken, to, params, small = false }: {
       }}
       style={({ pressed }) => [styles.link, pressed && { opacity: 0.7 }]}
     >
-      <Text maxFontSizeMultiplier={small ? 1.3 : undefined} style={[styles.text, small && styles.small]}>{label} ›</Text>
+      <More maxFontSizeMultiplier={small ? 1.3 : undefined} style={[styles.text, small && styles.small]}>{label}</More>
     </Pressable>
   );
 }

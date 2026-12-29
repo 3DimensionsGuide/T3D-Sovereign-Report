@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Mark } from '@/components/Mark';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SignalMarker, TIMING_LABEL, type SignalKind } from '@/components/Lens';
@@ -79,7 +80,12 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
                 {/* The count shares the last line, so the transit's name always has the full width. */}
                 <View style={styles.cardFoot}>
                   <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={[styles.cardMuted, styles.flex]}>{seasonReach(s.exactAt, s.closest, now)}</Text>
-                  {next ? <Text allowFontScaling={false} style={styles.count}>{place + 1} of {trails.length}  ›</Text> : null}
+                  {next ? (
+                    <View style={styles.countRow}>
+                      <Text allowFontScaling={false} style={styles.count}>{place + 1} of {trails.length}</Text>
+                      <Mark name="next" style={styles.count} maxScale={1} />
+                    </View>
+                  ) : null}
                 </View>
               </View>
             </Pressable>
@@ -122,5 +128,6 @@ const styles = StyleSheet.create({
   cardMuted: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   cardFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   flex: { flex: 1 },
+  countRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   count: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
 });

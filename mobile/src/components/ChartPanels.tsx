@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { More } from '@/components/Mark';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { TermPressable, useExplain } from '@/components/Explain';
@@ -508,7 +509,7 @@ export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSid
               onPress={() => open(idFor(centerId(info.id)))}
               style={styles.learnBtn}
             >
-              <Text style={styles.learnText}>{`More about the ${centerFullName(info.name)} ›`}</Text>
+              <More style={styles.learnText}>{`More about the ${centerFullName(info.name)}`}</More>
             </Pressable>
           </>
         ) : (
@@ -522,7 +523,7 @@ export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSid
       </View>
 
       <Pressable accessibilityRole="button" accessibilityLabel="See the full map, with every gate" onPress={() => setMapOpen(true)} style={styles.learnBtn}>
-        <Text style={styles.learnText}>See the full map, with every gate ›</Text>
+        <More style={styles.learnText}>See the full map, with every gate</More>
       </Pressable>
       {map ? (
         <BodygraphZoom

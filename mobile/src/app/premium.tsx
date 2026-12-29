@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Mark } from '@/components/Mark';
 import { StyleSheet, Text, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -62,7 +63,7 @@ export default function PremiumScreen() {
         <View style={styles.free}>
           {FREE_FEATURES.map((t) => (
             <View key={t} style={styles.freeRow}>
-              <Text style={styles.tick} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">✓</Text>
+              <Mark name="check" style={styles.tick} />
               <Text style={styles.freeText}>{t}</Text>
             </View>
           ))}

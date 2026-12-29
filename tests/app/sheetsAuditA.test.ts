@@ -34,7 +34,7 @@ test('the transit sheet shows the same icon and word as the list, not Flow and a
 test('both sheets use sentence-case labels and fade text under the Close bar', () => {
   for (const sheet of [transitSheet, planetSheet]) {
     assert.doesNotMatch(sheet, /label=\{?["`][A-Z][A-Z ]{4,}/);
-    assert.match(sheet, /<BarFade /);
+    assert.match(sheet, /<Sheet /);
   }
   assert.match(transitSheet, /Meet it through your Strategy and Authority/);
 });
@@ -51,7 +51,7 @@ test('the sky card title and the bodygraph chip title sit on their own full-widt
   assert.ok(sky.indexOf('The sky today') < sky.indexOf('<View style={styles.moonHead}>'));
   const chip = read('mobile/src/components/BodygraphChip.tsx');
   assert.ok(chip.indexOf('Your Vehicle today') < chip.indexOf('<View style={styles.row}>'));
-  assert.match(chip, /Open your bodygraph ›/);
+  assert.match(chip, /Open your bodygraph<\/More>/);
 });
 
 test('names on the transit wheel are drawn after the lines, on a halo', () => {

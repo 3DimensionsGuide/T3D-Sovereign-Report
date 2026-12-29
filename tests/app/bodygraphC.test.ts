@@ -17,9 +17,9 @@ test('the header reads "Sacral Authority · 4/1 Profile"', () => {
   assert.match(panels, /\{authorityLabel\(hd\.authority\)\} · \{hd\.profile\} Profile/);
 });
 
-test('the center heading says its state once, and the link reads More about the … ›', () => {
+test('the center heading says its state once, and the link reads More about the …', () => {
   assert.match(panels, /\{focusHeading\(info\)\}/);
-  assert.match(panels, /`More about the \$\{centerFullName\(info\.name\)\} ›`/);
+  assert.match(panels, /`More about the \$\{centerFullName\(info\.name\)\}`\}<\/More>/);
   assert.doesNotMatch(panels, /What is the \$\{info\.name\} center\?/);
 });
 

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Mark } from '@/components/Mark';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
 import type { SkyPosition } from '@/lib/api';
@@ -70,7 +71,7 @@ export function SkyRing({ positions, onPick }: { positions: readonly SkyPosition
               <Text style={styles.strong}>{m.name}</Text>
               {` in ${m.sign}, ${m.degree}°${m.retrograde ? ' · retrograde ℞' : ''}`}
             </Text>
-            <Text style={styles.chev}>›</Text>
+            <Mark name="next" style={styles.chev} />
           </Pressable>
         ))}
       </View>

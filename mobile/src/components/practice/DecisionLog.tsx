@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Mark } from '@/components/Mark';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { Field } from '@/components/Field';
@@ -53,7 +54,8 @@ function Pick<T extends string>({ options, value, onChange }: {
             onPress={() => onChange(o.id)}
             style={[styles.pick, selected && { backgroundColor: colors.picked }]}
           >
-            <Text style={styles.pickText}>{selected ? '● ' : '○ '}{o.label}</Text>
+            <Mark name={selected ? 'on' : 'off'} style={styles.pickText} />
+            <Text style={[styles.pickText, styles.pickWords]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -212,7 +214,8 @@ const styles = StyleSheet.create({
   closer: { gap: 12 },
   closerLabel: { ...labelStyle, color: colors.parchmentMuted },
   pickRow: { gap: 8 },
-  pick: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: T.raised },
+  pick: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: T.raised },
+  pickWords: { flexShrink: 1 },
   pickText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   delete: { minHeight: TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
   deleteText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted, textDecorationLine: 'underline' },

@@ -98,6 +98,8 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
           }}
           contentContainerStyle={[styles.content, { paddingBottom: inTabs ? tabBarRoom(insetBottom, Platform.OS === 'ios') : space.xxl + insetBottom }]}
           keyboardShouldPersistTaps="handled"
+          // iPhone: makes room for the keyboard and brings the field being typed in into view.
+          automaticallyAdjustKeyboardInsets
           keyboardDismissMode="interactive"
           showsVerticalScrollIndicator={false}
           refreshControl={

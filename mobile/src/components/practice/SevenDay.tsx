@@ -79,7 +79,8 @@ function Today({ data, date, day, onLight }: { data: PracticeData; date: string;
               textAlignVertical="top"
             />
             <GoldButton
-              label={done ? '✓  Done (tap to undo)' : 'Mark done'}
+              label={done ? 'Done (tap to undo)' : 'Mark done'}
+              mark={done ? 'check' : undefined}
               variant={done ? 'main' : 'ghost'}
               onPress={() => {
                 toggleCheckin(date, index);

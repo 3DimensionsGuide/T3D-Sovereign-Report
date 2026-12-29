@@ -13,9 +13,11 @@ const panels = read('mobile/src/components/ChartPanels.tsx');
 const explain = read('mobile/src/components/Explain.tsx');
 
 test('the term sheet fades under its Close bar once scrolled, and its group label is not in capitals', () => {
-  assert.match(explain, /\{scrolled \? <BarFade color=\{colors\.surface\}/);
-  assert.match(explain, /onScroll=\{\(e\) => setScrolled\(e\.nativeEvent\.contentOffset\.y > 4\)\}/);
-  assert.match(explain, /useEffect\(\(\) => setScrolled\(false\), \[currentId\]\)/);
+  const sheet = read('mobile/src/components/Sheet.tsx');
+  assert.match(explain, /<Sheet visible=\{currentId !== null\}[^\n]*page=\{currentId\}/);
+  assert.match(sheet, /\{scrolled \? <BarFade color=\{colors\.surface\}/);
+  assert.match(sheet, /onScroll=\{\(e\) => setScrolled\(e\.nativeEvent\.contentOffset\.y > 4\)\}/);
+  assert.match(sheet, /setScrolled\(false\);\s*scroller\.current\?\.scrollTo\(\{ y: 0, animated: false \}\);\s*\}, \[page\]\)/);
   assert.doesNotMatch(explain, /toUpperCase\(\)/);
 });
 

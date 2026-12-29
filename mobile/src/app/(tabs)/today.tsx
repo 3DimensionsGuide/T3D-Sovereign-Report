@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Mark } from '@/components/Mark';
 import { SkeletonCards } from '@/components/Skeleton';
 import { AccessibilityInfo, AppState, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -99,7 +100,7 @@ function TransitRow({
         {number ? <NumberBadge n={number} nature={hit.nature} /> : null}
         {/* Plain words: the whole card opens the sheet, and the sheet has "Learn the terms" for each word. */}
         <Text style={[styles.transitPhrase, styles.flexText]}>{phrase}</Text>
-        <Text style={styles.transitChevron} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">›</Text>
+        <Mark name="next" style={styles.transitChevron} />
       </View>
       <Text style={styles.transitDetail}>{detail}</Text>
       <View style={styles.transitNatureRow}>
@@ -309,7 +310,7 @@ export default function Today() {
           onPress={() => step(-1)}
           style={({ pressed }) => [styles.stepBtn, pressed && { opacity: 0.7 }]}
         >
-          <Text style={styles.stepText}>‹</Text>
+          <Mark name="back" style={styles.stepText} maxScale={1.3} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -336,7 +337,7 @@ export default function Today() {
           onPress={() => step(1)}
           style={({ pressed }) => [styles.stepBtn, pressed && { opacity: 0.7 }]}
         >
-          <Text style={styles.stepText}>›</Text>
+          <Mark name="next" style={styles.stepText} maxScale={1.3} />
         </Pressable>
       </View>
       {picking ? (

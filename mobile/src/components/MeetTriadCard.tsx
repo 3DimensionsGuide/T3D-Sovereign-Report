@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Mark } from '@/components/Mark';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { router, type Href } from 'expo-router';
@@ -43,7 +44,7 @@ export function MeetTriadCard() {
         <Text style={styles.title}>Meet your Triad</Text>
         <Text style={styles.line}>{summary}</Text>
       </View>
-      <Text style={styles.chevron}>›</Text>
+      <Mark name="next" style={styles.chevron} />
     </Pressable>
   );
 }

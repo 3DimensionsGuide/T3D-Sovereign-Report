@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Chevron } from '@/components/Chevron';
-import { Term } from '@/components/Explain';
+import { TermPressable } from '@/components/Explain';
 import { LensIcon, type LensName } from '@/components/Lens';
 import { LensTile } from '@/components/OpenerArt';
+import { More } from '@/components/Mark';
 import { Pressable } from '@/components/Pressable';
 import { select } from '@/lib/haptics';
 import { animateLayout } from '@/lib/motion';
@@ -60,13 +61,7 @@ export function TriadCard({ lens, metaphor, system, rows, moreRows, moreLabel = 
           </View>
           <Text accessibilityRole="header" style={styles.system}>{system}</Text>
           {shown.map((row) => (
-            <View key={row.label} style={row.words ? styles.stack : styles.row}>
-              {/* One underline per row: the value is the tap target, explaining the value or, failing that, the label. */}
-              <Text style={styles.rowLabel}>{row.label}</Text>
-              <Text style={[styles.rowValue, row.words && styles.words]}>
-                {row.valueId ?? row.labelId ? <Term id={(row.valueId ?? row.labelId)!}>{row.value}</Term> : row.value}
-              </Text>
-            </View>
+            <Fact key={row.label} row={row} />
           ))}
         </View>
       </View>
@@ -75,7 +70,7 @@ export function TriadCard({ lens, metaphor, system, rows, moreRows, moreLabel = 
       ))}
       <View style={styles.links}>
         <Pressable accessibilityRole="button" accessibilityLabel={openLabel} onPress={onOpen} style={({ pressed }) => [styles.link, pressed && { opacity: 0.7 }]}>
-          <Text style={styles.linkText}>{openLabel} ›</Text>
+          <More style={styles.linkText}>{openLabel}</More>
         </Pressable>
         {moreRows?.length ? (
           <Pressable
@@ -98,18 +93,33 @@ export function TriadCard({ lens, metaphor, system, rows, moreRows, moreLabel = 
   );
 }
 
+/** One fact. When it has a meaning to read, the whole row is the button, not only the few letters of the value. */
+function Fact({ row }: { row: TriadRow }) {
+  const id = row.valueId ?? row.labelId;
+  const shape = row.words ? styles.stack : styles.row;
+  const words = (
+    <>
+      <Text style={styles.rowLabel}>{row.label}</Text>
+      <Text style={[styles.rowValue, row.words && styles.words, id !== undefined && styles.linked]}>{row.value}</Text>
+    </>
+  );
+  if (!id) return <View style={shape}>{words}</View>;
+  return <TermPressable id={id} label={`${row.label}: ${row.value}`} style={shape}>{words}</TermPressable>;
+}
+
 const styles = StyleSheet.create({
   card: { backgroundColor: themes.chart.surface, borderRadius: radius.lg, padding: space.md, paddingBottom: space.sm, gap: space.sm },
   top: { flexDirection: 'row', gap: space.md },
-  facts: { flex: 1, gap: 6, paddingRight: space.xs },
+  facts: { flex: 1, paddingRight: space.xs },
   metaphorRow: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingTop: 2 },
   metaphor: { ...labelStyle, color: colors.parchmentMuted },
-  system: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment, marginTop: -4, marginBottom: 2 },
+  system: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment, marginTop: 2, marginBottom: 2 },
   // A value too long for the line drops below its label whole, instead of breaking beside it.
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10 },
+  row: { minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', columnGap: 10 },
   rowLabel: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
   rowValue: { marginLeft: 'auto', fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchment, textAlign: 'right' },
-  stack: { gap: 1, paddingBottom: 2 },
+  stack: { minHeight: 48, justifyContent: 'center', gap: 1, paddingBottom: 4 },
+  linked: { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.parchment },
   words: { marginLeft: 0, textAlign: 'left' },
   note: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted, paddingHorizontal: space.xs },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: space.md, paddingHorizontal: space.xs },

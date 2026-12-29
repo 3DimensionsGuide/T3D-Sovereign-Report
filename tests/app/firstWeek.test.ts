@@ -81,12 +81,12 @@ test('the pills are a sequence: every day up to the one you are on is lit with a
   const card = readFileSync('mobile/src/components/JourneyCard.tsx', 'utf8');
   const block = (name: string) => new RegExp(`${name}: \\{([^}]*)\\}`).exec(card)![1]!;
   assert.match(card, /const lit = i <= litTo;/);
-  assert.match(card, /lit \? '✓' : String\(i \+ 1\)/);
+  assert.match(card, /\{lit \? <Mark name=\"check\"[^>]*\/> : <Text style=\{styles\.pillText\}>\{String\(i \+ 1\)\}<\/Text>\}/);
   assert.match(block('pillLit'), /backgroundColor: colors\.picked/);
   assert.doesNotMatch(block('pill'), /backgroundColor/);
-  assert.doesNotMatch(card, /pillCurrent|pillDone|s\.done \? '✓'/);
+  assert.doesNotMatch(card, /pillCurrent|pillDone|s\.done \? <Mark/);
   // A dim pill can never carry a tick: the tick and the fill come from the same condition.
-  assert.equal((card.match(/'✓'/g) ?? []).length, 1);
+  assert.equal((card.match(/lit \? <Mark/g) ?? []).length, 1);
   assert.equal(doneSuffix(0), '');
   assert.equal(doneSuffix(2), '  ·  2 done');
 });

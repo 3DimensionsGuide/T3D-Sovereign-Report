@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { Mark } from '@/components/Mark';
 import { GoldButton } from '@/components/GoldButton';
 import { InviteCard } from '@/components/InviteCard';
 import { LENS_TEXT, LensLabel } from '@/components/Lens';
@@ -73,7 +74,7 @@ export function TribeList({ people, onOpen, onAdd }: { people: TribeMember[]; on
                 <Text style={styles.memberName} numberOfLines={1}>{m.profile.label}</Text>
                 <Text style={styles.small}>{RELATION_LABEL[m.relation]} · {RELATION_LINE[m.relation]}</Text>
               </View>
-              <Text style={styles.chev}>›</Text>
+              <Mark name="next" style={styles.chev} />
             </Pressable>
           ))}
         </View>

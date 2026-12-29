@@ -37,7 +37,8 @@ test('Sun and Moon never get a retrograde note', () => {
 
 test('the planet sheet closes before opening another sheet, and rows and ring glyphs are tappable', () => {
   const sheet = readFileSync('mobile/src/components/PlanetSheet.tsx', 'utf8');
-  assert.match(sheet, /onClose\(\);\s*setTimeout\(\(\) => open\(id\), 400\)/);
+  assert.match(sheet, /leave\(\(\) => open\(planetId\(mark\.body\)\)\)/);
+  assert.match(readFileSync('mobile/src/components/Sheet.tsx', 'utf8'), /onClose\(\);[^}]*if \(then\) setTimeout\(then/);
   const ring = readFileSync('mobile/src/components/SkyRing.tsx', 'utf8');
   assert.match(ring, /onPress=\{\(\) => onPick\(m\)\}/);
   assert.match(ring, /onPress=\{\(\) => onPick\?\.\(m\)\}/);

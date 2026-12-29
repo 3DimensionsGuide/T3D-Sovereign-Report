@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Mark } from '@/components/Mark';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -214,7 +215,7 @@ export default function InviteScreen() {
                   onPress={() => setChosen(i)}
                   style={[styles.placeRow, i === chosen && { backgroundColor: colors.picked }]}
                 >
-                  <Text style={styles.mark}>{i === chosen ? '◉' : '○'}</Text>
+                  <Mark name={i === chosen ? 'on' : 'off'} style={styles.mark} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.placeLabel}>{c.label}</Text>
                     <Text style={styles.small}>{c.timezone}</Text>

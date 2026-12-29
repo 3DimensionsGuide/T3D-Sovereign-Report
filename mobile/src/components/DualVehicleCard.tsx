@@ -1,4 +1,5 @@
 import type { MutableRefObject } from 'react';
+import { More } from '@/components/Mark';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import type { BodygraphData, DualVehicleGuide } from '@/charts/chartTypes';
@@ -69,7 +70,7 @@ export function DualVehicleCard({ earthly, cosmic, guide, birthTimeKnown, onOpen
       <Text style={styles.fact}>{hd.strategy}</Text>
       <Text style={styles.fact}>{authorityName(hd.authority)}</Text>
       <Text style={styles.fact}>{hd.profile} Profile</Text>
-      <Text style={styles.link}>Bodygraph ›</Text>
+      <More style={styles.link}>Bodygraph</More>
     </Pressable>
   );
 

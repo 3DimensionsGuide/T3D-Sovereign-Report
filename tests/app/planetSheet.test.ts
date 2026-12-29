@@ -21,7 +21,7 @@ test('how long a planet stays is said once, under "How long it stays"', () => {
 
 test('the Sun and the Moon take "the" in a sentence', () => {
   assert.match(sheet, /`the \$\{name\}`/);
-  assert.match(sheet, /More about \$\{inSentence\(mark\.name\)\} ›/);
+  assert.match(sheet, /More about \$\{inSentence\(mark\.name\)\}`\}<\/More>/);
 });
 
 test('the birth chart line has its own label and reads "at" a degree', () => {

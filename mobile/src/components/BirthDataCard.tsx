@@ -1,4 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { PageIcon } from '@/components/PageIcon';
+import { Mark } from '@/components/Mark';
 import { router, type Href } from 'expo-router';
 import { GoldButton } from '@/components/GoldButton';
 import { zoneName } from '@/lib/copyText';
@@ -56,10 +58,9 @@ export function BirthDataCard({ profile }: { profile: BirthProfile }) {
         </Text>
       )}
       <View style={styles.badge}>
-        <Text style={styles.badgeText}>
-          {known
-            ? '✓  Birth time entered: full accuracy'
-            : '◇  No birth time: Rising, houses and Human Design are approximate'}
+        {known ? <Mark name="check" style={styles.badgeText} /> : <PageIcon name="info" size={18} />}
+        <Text style={[styles.badgeText, styles.badgeWords]}>
+          {known ? 'Birth time entered: full accuracy' : 'No birth time: Rising, houses and Human Design are approximate'}
         </Text>
       </View>
       <GoldButton label="How this is calculated" variant="ghost" onPress={() => router.push('/method' as Href)} />
@@ -78,6 +79,7 @@ const styles = StyleSheet.create({
   rowLabel: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, flexShrink: 0 },
   rowValue: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment, textAlign: 'right', flexShrink: 1 },
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  badge: { padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(245,245,243,0.07)' },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(245,245,243,0.07)' },
+  badgeWords: { flexShrink: 1 },
   badgeText: { ...labelStyle, lineHeight: 19, color: colors.parchment },
 });

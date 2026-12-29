@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Mark } from '@/components/Mark';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { router, type Href } from 'expo-router';
@@ -60,7 +61,7 @@ export function JourneyCard() {
           {`  ·  ${dayOf(index, total)}${doneSuffix(v.doneCount)}`}
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Hide the first week card" onPress={dismiss} style={styles.close} hitSlop={8}>
-          <Text style={styles.closeText}>✕</Text>
+          <Mark name="close" style={styles.closeText} />
         </Pressable>
       </View>
 
@@ -73,12 +74,13 @@ export function JourneyCard() {
         style={styles.tile}
       >
         <Animated.View key={step.key} entering={reduce ? undefined : FadeIn.duration(220)} style={styles.tileText}>
-          <Text style={styles.stepTitle}>
-            {step.done ? '✓  ' : ''}{step.label}
-          </Text>
+          <View style={styles.stepRow}>
+            {step.done ? <Mark name="check" style={styles.stepTitle} /> : null}
+            <Text style={[styles.stepTitle, styles.shrink]}>{step.label}</Text>
+          </View>
           <Text style={styles.detail} numberOfLines={2}>{step.detail}</Text>
         </Animated.View>
-        <Text style={styles.chev}>›</Text>
+        <Mark name="next" style={styles.chev} />
       </Pressable>
 
       <View style={styles.pills} accessibilityRole="tablist">
@@ -100,9 +102,7 @@ export function JourneyCard() {
               style={styles.pillHit}
             >
               <View style={[styles.pill, lit && styles.pillLit]}>
-                <Text style={[styles.pillText, lit && styles.pillTextLit]}>
-                  {lit ? '✓' : String(i + 1)}
-                </Text>
+                {lit ? <Mark name="check" style={[styles.pillText, styles.pillTextLit]} maxScale={1.3} /> : <Text style={styles.pillText}>{String(i + 1)}</Text>}
               </View>
             </Pressable>
           );
@@ -118,6 +118,8 @@ const styles = StyleSheet.create({
   top: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   gold: { fontFamily: fonts.bodyBold, color: colors.parchment },
   close: { width: 52, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  shrink: { flexShrink: 1 },
   closeText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchmentMuted },
   hint: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   tile: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.md },

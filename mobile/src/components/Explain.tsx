@@ -1,12 +1,11 @@
 import {
-  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
+  createContext, useCallback, useContext, useEffect, useMemo, useState,
   type ReactNode,
 } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { TriadLoader } from '@/components/TriadLoader';
 import { router, type Href } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChartRequestError, requestExplain } from '@/lib/api';
 import type { ExplainEntry, GlossaryGroup } from '@/lib/explainTypes';
 import { useT3DStore } from '@/store/useT3DStore';
@@ -14,7 +13,9 @@ import { usePremium } from '@/lib/usePremium';
 import { LockIcon } from '@/components/LockIcon';
 import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
-import { BarFade } from '@/components/BarFade';
+import { LensLabel, type LensName } from '@/components/Lens';
+import { PageIcon } from '@/components/PageIcon';
+import { Sheet } from '@/components/Sheet';
 import { chipTitle } from '@/lib/copyText';
 import { SceneView } from '@/components/SceneView';
 import { termDrawing } from '@/charts/termDrawings';
@@ -27,12 +28,7 @@ export const GROUP_ACCENT: Record<GlossaryGroup, string> = {
   Timing: colors.parchment,
 };
 
-const GROUP_GLYPH: Record<GlossaryGroup, string> = {
-  'Human Design': '◆',
-  Astrology: '●',
-  Numerology: '▲',
-  Timing: '◷',
-};
+const GROUP_LENS: Partial<Record<GlossaryGroup, LensName>> = { 'Human Design': 'vehicle', Astrology: 'stoplight', Numerology: 'road' };
 
 interface ExplainContextValue {
   open: (id: string) => void;
@@ -51,14 +47,11 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
   const profile = useT3DStore((s) => s.profile);
   const chart = useT3DStore((s) => s.chart);
   const premium = usePremium();
-  const insets = useSafeAreaInsets();
 
   const [trail, setTrail] = useState<string[]>([]);
   const [entry, setEntry] = useState<ExplainEntry | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const scroller = useRef<ScrollView>(null);
 
   const currentId = trail[trail.length - 1] ?? null;
   const leadId = chart?.leadId;
@@ -67,9 +60,6 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
   const goTo = useCallback((id: string) => setTrail((t) => [...t, id]), []);
   const back = useCallback(() => setTrail((t) => t.slice(0, -1)), []);
   const close = useCallback(() => setTrail([]), []);
-
-  // Each new term opens at the top, so the fade under the bar starts hidden.
-  useEffect(() => setScrolled(false), [currentId]);
 
   useEffect(() => {
     if (!currentId || !leadId) {
@@ -82,7 +72,6 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
       setEntry(hit);
       setError(null);
       setLoading(false);
-      scroller.current?.scrollTo({ y: 0, animated: false });
       return;
     }
     let active = true;
@@ -104,133 +93,96 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
   }, [currentId, leadId, premium]);
 
   const value = useMemo(() => ({ open }), [open]);
-  const accent = entry ? GROUP_ACCENT[entry.group] : colors.parchment;
 
   return (
     <ExplainContext.Provider value={value}>
       {children}
-      <Modal
-        visible={currentId !== null}
-        transparent
-        animationType="slide"
-        onRequestClose={close}
-        statusBarTranslucent
-      >
-        <View style={styles.overlay}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close explanation"
-            style={styles.backdrop}
-            onPress={close}
-          />
-          <View
-            accessibilityViewIsModal
-            style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.md) }]}
-          >
-            <View style={styles.grabber} />
-            <View style={styles.topBar}>
-              {trail.length > 1 ? (
-                <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={back} style={styles.barButton}>
-                  <Text style={styles.barButtonText}>← Back</Text>
-                </Pressable>
-              ) : (
-                <View style={styles.barButton} />
-              )}
-              <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={styles.barButton}>
-                <Text style={styles.barButtonText}>Close ✕</Text>
-              </Pressable>
-              {scrolled ? <BarFade color={colors.surface} height={20} /> : null}
+      <Sheet visible={currentId !== null} onClose={close} onBack={trail.length > 1 ? back : undefined} page={currentId}>
+        {(leave) => (
+          loading ? (
+            <View style={styles.center} accessibilityLiveRegion="polite">
+              <TriadLoader />
+              <Text style={styles.muted}>Looking that up…</Text>
             </View>
-
-            <ScrollView
-              ref={scroller}
-              contentContainerStyle={styles.content}
-              showsVerticalScrollIndicator={false}
-              scrollEventThrottle={32}
-              onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 4)}
-            >
-              {loading ? (
-                <View style={styles.center} accessibilityLiveRegion="polite">
-                  <TriadLoader />
-                  <Text style={styles.muted}>Looking that up…</Text>
+          ) : error ? (
+            <View style={styles.center}>
+              <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+            </View>
+          ) : entry ? (
+            <>
+              <GroupLabel group={entry.group} />
+              <Text accessibilityRole="header" style={styles.title}>{entry.title}</Text>
+              <Text style={styles.summary}>{entry.summary}</Text>
+              {/* Your own placement comes before the general explanation. */}
+              {entry.yours ? (
+                <View style={styles.yours}>
+                  <Text style={styles.yoursLabel}>{currentId?.startsWith(COSMIC) ? 'In your Cosmic Vehicle' : 'In your chart'}</Text>
+                  <Text style={styles.body}>{entry.yours}</Text>
                 </View>
-              ) : error ? (
-                <View style={styles.center}>
-                  <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
-                </View>
-              ) : entry ? (
-                <>
-                  <Text style={[styles.eyebrow, { color: accent }]}>
-                    {GROUP_GLYPH[entry.group]}  {entry.group}
-                  </Text>
-                  <Text accessibilityRole="header" style={styles.title}>{entry.title}</Text>
-                  <Text style={styles.summary}>{entry.summary}</Text>
-                  {/* Your own placement comes before the general explanation. */}
-                  {entry.yours ? (
-                    <View style={styles.yours}>
-                      <Text style={styles.yoursLabel}>{currentId?.startsWith(COSMIC) ? 'In your Cosmic Vehicle' : 'In your chart'}</Text>
-                      <Text style={styles.body}>{entry.yours}</Text>
-                    </View>
-                  ) : null}
-                  <TermPicture id={entry.id} />
-                  {entry.body.map((p) => (
-                    <Text key={p} style={styles.body}>{p}</Text>
-                  ))}
-                  {entry.locked ? (
-                    <View style={styles.locked} accessible accessibilityLabel="The full explanation is part of Premium. Subscriptions are not open yet.">
-                      <LockIcon size={18} />
-                      <Text style={styles.lockedText}>The full explanation is part of Premium. Subscriptions are not open yet.</Text>
-                    </View>
-                  ) : null}
-                  {entry.locked ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="See what Premium includes"
-                      onPress={() => {
-                        close();
-                        router.push('/premium' as unknown as Href);
-                      }}
-                      style={styles.browse}
-                    >
-                      <Text style={styles.browseText}>See what Premium includes</Text>
-                    </Pressable>
-                  ) : null}
-                  {entry.relatedEntries.length ? (
-                    <View style={styles.related}>
-                      <Text style={styles.yoursLabel}>Related</Text>
-                      <View style={styles.chipWrap}>
-                        {entry.relatedEntries.map((r) => (
-                          <Pressable
-                            key={r.id}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Explain ${r.title}`}
-                            onPress={() => goTo(sameVehicle(currentId, r.id))}
-                            style={styles.chip}
-                          >
-                            <Text style={styles.chipText}>{chipTitle(r.id, r.title)}</Text>
-                          </Pressable>
-                        ))}
-                      </View>
-                    </View>
-                  ) : null}
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Browse all terms"
-                    onPress={() => {
-                      close();
-                      router.push('/glossary');
-                    }}
-                    style={styles.browse}
-                  >
-                    <Text style={styles.browseText}>Browse all terms</Text>
-                  </Pressable>
-                </>
               ) : null}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+              <TermPicture id={entry.id} />
+              {entry.body.map((p) => (
+                <Text key={p} style={styles.body}>{p}</Text>
+              ))}
+              {entry.locked ? (
+                <View style={styles.locked} accessible accessibilityLabel="The full explanation is part of Premium. Subscriptions are not open yet.">
+                  <LockIcon size={18} />
+                  <Text style={styles.lockedText}>The full explanation is part of Premium. Subscriptions are not open yet.</Text>
+                </View>
+              ) : null}
+              {entry.locked ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="See what Premium includes"
+                  onPress={() => leave(() => router.push('/premium' as unknown as Href))}
+                  style={styles.browse}
+                >
+                  <Text style={styles.browseText}>See what Premium includes</Text>
+                </Pressable>
+              ) : null}
+              {entry.relatedEntries.length ? (
+                <View style={styles.related}>
+                  <Text style={styles.yoursLabel}>Related</Text>
+                  <View style={styles.chipWrap}>
+                    {entry.relatedEntries.map((r) => (
+                      <Pressable
+                        key={r.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Explain ${r.title}`}
+                        onPress={() => goTo(sameVehicle(currentId, r.id))}
+                        style={styles.chip}
+                      >
+                        <Text style={styles.chipText}>{chipTitle(r.id, r.title)}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Browse all terms"
+                onPress={() => leave(() => router.push('/glossary'))}
+                style={styles.browse}
+              >
+                <Text style={styles.browseText}>Browse all terms</Text>
+              </Pressable>
+            </>
+          ) : null
+        )}
+      </Sheet>
     </ExplainContext.Provider>
+  );
+}
+
+/** Which part of T3D the term belongs to, with its drawn sign. */
+function GroupLabel({ group }: { group: GlossaryGroup }) {
+  const lens = GROUP_LENS[group];
+  if (lens) return <LensLabel lens={lens}>{group}</LensLabel>;
+  return (
+    <View style={styles.group}>
+      <PageIcon name="clock" size={15} />
+      <Text style={styles.yoursLabel}>{group}</Text>
+    </View>
   );
 }
 
@@ -290,24 +242,9 @@ export function TermPressable({
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)' },
-  sheet: {
-    maxHeight: '82%',
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingTop: space.sm,
-  },
-  grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.hairline },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.md, zIndex: 1 },
-  barButton: { minHeight: TOUCH - 4, minWidth: 96, justifyContent: 'center' },
-  barButtonText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
-  content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md },
   center: { alignItems: 'center', gap: space.md, paddingVertical: space.xl },
   muted: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger, textAlign: 'center' },
-  eyebrow: { ...labelStyle },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment },
   summary: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 25, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
@@ -328,6 +265,7 @@ const styles = StyleSheet.create({
   },
   lockedText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
   yoursLabel: { ...labelStyle, color: colors.parchmentMuted },
+  group: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   related: { gap: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {

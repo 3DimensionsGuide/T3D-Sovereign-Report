@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { More } from '@/components/Mark';
 import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import Svg, { Circle, Polygon } from 'react-native-svg';
@@ -112,7 +113,7 @@ export function BodygraphChip({ today }: { today?: TodayResult | null }) {
           ) : null}
         </View>
         </View>
-        <Text style={styles.open}>Open your bodygraph ›</Text>
+        <More style={styles.open}>Open your bodygraph</More>
       </View>
     </Pressable>
   );
