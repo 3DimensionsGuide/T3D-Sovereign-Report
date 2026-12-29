@@ -173,7 +173,7 @@ const labelWidth = (text: string) => text.length * 7 + 8;
 
 /** Slides a label sideways off any longer trail that passes behind it, as far as a small nudge can. */
 function clearOfTrails(x: number, y: number, half: number, own: Trail, trails: readonly Trail[]): number {
-  const day = (DEPTH * (NEAR - HORIZON)) / (y + LABEL_HEIGHT / 2 - HORIZON) - DEPTH;
+  const day = dayAt(y + LABEL_HEIGHT / 2);
   let nudge = 0;
   for (const t of trails) {
     if (t === own || t.end <= day) continue;
@@ -205,9 +205,27 @@ export function tipLabels(trails: readonly Trail[], chosen: number): TipLabel[] 
 
 export interface MonthLabel { text: string; x: number; y: number }
 
-/** Month names just inside the left edge of the road, left out when a trail's date is already printed there or the card covers it. */
+/** The day whose line is this high up the picture. */
+const dayAt = (y: number): number => (DEPTH * (NEAR - HORIZON)) / (y - HORIZON) - DEPTH;
+
+/** The road's outer edge beside a label, on one side (-1 left, 1 right), taking the widest point of the label's height. */
+function roadside(y: number, side: -1 | 1): number {
+  const xs = [0, LABEL_HEIGHT / 2, LABEL_HEIGHT].map((d) => roadPoint(dayAt(y + d), side).x);
+  return side < 0 ? Math.min(...xs) : Math.max(...xs);
+}
+
+/**
+ * Month names stand beside the road at the end of their line, like a road sign, so no trail can cover them. On the left
+ * when there is room, or else on the right. One with no room on either side, or under a trail's date, is left out.
+ */
 export function monthLabels(months: readonly MonthMark[], tips: readonly TipLabel[]): MonthLabel[] {
-  return months
-    .map((m) => { const p = roadPoint(m.day, -0.93); return { text: m.label, x: p.x + 14, y: p.y - 19 }; })
-    .filter((m) => m.y < ROAD_CARD_TOP - LABEL_HEIGHT && tips.every((t) => Math.abs(t.y - m.y) >= LABEL_HEIGHT || m.x + labelWidth(m.text) < t.x - labelWidth(t.text) / 2));
+  return months.flatMap((m) => {
+    const y = roadY(m.day) - LABEL_HEIGHT / 2;
+    if (y > ROAD_CARD_TOP - LABEL_HEIGHT) return [];
+    const width = labelWidth(m.label);
+    const fits = (x: number) => x >= 12 && x + width <= ROAD_WIDTH - 12
+      && tips.every((t) => Math.abs(t.y - y) >= LABEL_HEIGHT || Math.abs(t.x - (x + width / 2)) >= (labelWidth(t.text) + width) / 2);
+    const x = [roadside(y, -1) - 6 - width, roadside(y, 1) + 10].find(fits);
+    return x === undefined ? [] : [{ text: m.label, x, y }];
+  });
 }

@@ -81,11 +81,28 @@ test('months are marked on their first day, across a year end and daylight savin
   assert.equal(daysBetween('2027-03-10', '2027-03-20'), 10);
 });
 
+test('a month name stands beside the road, where no trail can cover it', () => {
+  let shown = 0;
+  for (let k = 0; k < 365; k += 1) {
+    const today = new Date(Date.UTC(2027, 0, 1 + k)).toISOString().slice(0, 10);
+    for (const m of monthLabels(monthMarks(today), [])) {
+      shown += 1;
+      const right = m.x + m.text.length * 7;
+      assert.ok(m.x >= 12 && right <= ROAD_WIDTH - 4, `${today} ${m.text} is on the picture`);
+      for (let d = 0; d <= 60; d += 0.5) {
+        if (roadY(d) < m.y || roadY(d) > m.y + 16) continue;
+        assert.ok(right <= roadPoint(d, -1).x || m.x >= roadPoint(d, 1).x, `${today} ${m.text} is off the road`);
+      }
+    }
+  }
+  assert.ok(shown > 200, `${shown} shown`);
+});
+
 test('a month name gives way to a trail date printed in the same place', () => {
-  const t = trailsFor(REAL, TODAY);
-  const names = monthLabels(monthMarks(TODAY), tipLabels(t, 0)).map((m) => m.text);
-  assert.deepEqual(names, [], 'Feb would sit on "Feb 3"');
-  assert.deepEqual(monthLabels(monthMarks(TODAY), []).map((m) => m.text), ['Feb']);
+  const feb = monthLabels(monthMarks(TODAY), []).find((m) => m.text === 'Feb')!;
+  assert.ok(feb);
+  const names = monthLabels(monthMarks(TODAY), [{ index: 0, text: 'Feb 3', x: feb.x + 14, y: feb.y }]);
+  assert.ok(names.every((m) => m.text !== 'Feb' || Math.abs(m.x - feb.x) > 40), 'moved to the other side, or left out');
 });
 
 test('a month name is never printed behind the card', () => {

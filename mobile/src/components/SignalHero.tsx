@@ -133,8 +133,9 @@ const styles = StyleSheet.create({
   word: {
     fontFamily: fonts.display, fontSize: TYPE.signal, lineHeight: 122, letterSpacing: -2.5,
     color: colors.parchment, textAlign: 'center', alignSelf: 'stretch',
-    // The line box is taller than the letters; this takes back the empty part so the date below stays in view.
-    marginBottom: -14,
+    // The line box is taller than the letters; this takes back a little of the empty part, leaving the
+    // same clear space above the line below as that line has around it.
+    marginBottom: -2,
   },
   phrase: { fontFamily: fonts.bodyMedium, fontSize: 20, lineHeight: 28, color: colors.parchment, textAlign: 'center' },
   reason: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted, textAlign: 'center', maxWidth: 310 },
