@@ -91,17 +91,13 @@ function getSignFromRaw(raw: unknown, formatted: string): string {
   return extractSign(formatted);
 }
 
-// Raw exact longitude (0–360°) off the stored planet object — needed by
-// Transits, which has to compare a moving planet's current degree against
-// a fixed natal degree. Falls back to 0 (still renders, just as an inert
-// 0° Aries placement) rather than throwing when a legacy record predates
-// this field.
-function getLongitudeFromRaw(raw: unknown): number {
-  if (raw && typeof raw === 'object') {
-    const lon = (raw as RawRecord)['longitude'];
-    if (typeof lon === 'number' && !Number.isNaN(lon)) return lon;
-  }
-  return 0;
+// Raw exact longitude (0–360°), needed by Transits, which has to compare a moving planet's current degree against a
+// fixed natal degree. Planets are stored as { longitude, sign, ... }; the Ascendant is stored as the number itself.
+// Null when a legacy record has neither, so Transits leaves that point out. It must never be 0: that is a real
+// place in the sky (0° Aries), and until Dec 29, 2026 every report read its transits as if the Ascendant were there.
+export function getLongitudeFromRaw(raw: unknown): number | null {
+  const lon = raw && typeof raw === 'object' ? (raw as RawRecord)['longitude'] : raw;
+  return typeof lon === 'number' && Number.isFinite(lon) ? lon : null;
 }
 
 // ─── Pinnacle normalization ───────────────────────────────────────────────────

@@ -77,12 +77,9 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
   },
 };
 
-/**
- * Shown on the pricing page, and at checkout for the two reports it is true of. The Base Report is left out on
- * purpose: its summary passages are filled-in wording, not written by AI.
- */
+/** Shown on the pricing page and at checkout. True of every report: see the synthesis engines in lib/report/schema. */
 export const AI_NOTE =
-  'The personal summary pages in the Advanced and Sovereign Reports are written by AI (Anthropic’s Claude) from your chart results. We do not send it your name, email or birth details.';
+  'The personal summary pages in our reports are written by AI (Anthropic’s Claude) from your chart results. We do not send it your name, email or birth details.';
 
 // Display order for the pricing page — ascending by price, entry point
 // to complete framework.

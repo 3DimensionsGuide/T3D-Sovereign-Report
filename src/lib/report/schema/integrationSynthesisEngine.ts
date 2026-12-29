@@ -15,9 +15,7 @@
  * stoplightSynthesisEngine.ts (which each stay inside one system), this
  * engine is deliberately cross-system — closer in spirit to
  * schema/synthesisEngine.ts (the base report's "T3D Signature" engine),
- * but built on the advanced engines' correct fetch pattern (proper
- * x-api-key/anthropic-version headers, claude-sonnet-5-5) rather
- * than that file's older, unauthenticated call.
+ * and calls the AI the same way.
  *
  * Doctrine encoded here (sourced from expert review of the T3D Esoteric
  * Knowledge Base, paraphrased into original T3D language — never quoted
@@ -43,6 +41,7 @@
  */
 
 import { lintText } from './languageGuide';
+import { writePassage, type Passage } from '@/server/askClaude';
 import {
   getPlanetLabel, getAspectLabel, formatTransitWindow,
   NATAL_TARGET_CONTENT,
@@ -96,7 +95,7 @@ STRUCTURAL REQUIREMENTS — include all four in this order:
 3. Name the one most likely way THIS reader personally risks getting the order backwards (mind overriding Authority because a transit or a cycle feels urgent) — tie it to their specific Type/Authority, not a generic warning.
 4. Close with one concrete, specific experiment for this week that uses their named Authority to test one real decision, explicitly informed by (but not decided by) the current Stoplight/Road context.
 
-LENGTH: 180–260 words. Not shorter. Not longer.
+LENGTH: 180–230 words, in one or two paragraphs. The page has no room for more.
 
 VOICE: Direct, warm, discerning. A guide who has watched this pattern play out, not an oracle. Speak to someone intelligent and skeptical of generalizations.
 
@@ -210,89 +209,15 @@ This week: take one decision that this season or this transit has made feel pres
 
 // ─── Main synthesis generator ─────────────────────────────────────────────────
 
-export interface IntegrationSynthesisResult {
-  text: string;
-  wordCount: number;
-  source: 'api' | 'fallback';
-  valid: boolean;
-}
-
-export async function generateIntegrationSynthesis(
+export function generateIntegrationSynthesis(
   data: IntegrationSynthesisInput
-): Promise<IntegrationSynthesisResult> {
-  const TIMEOUT_MS = 20_000;
-  const dataPrompt = buildDataPrompt(data);
-
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-
-  try {
-    if (!apiKey) throw new Error('ANTHROPIC_API_KEY not set');
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: 'claude-sonnet-5-5', // QA fix: 4-5-20250929 deprecated 2026-09-30, retires 2026-11-30 per Anthropic's model-deprecations page
-        max_tokens: 600,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: dataPrompt }],
-      }),
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      const errBody = await response.text().catch(() => '');
-      throw new Error(`API error: ${response.status} ${errBody}`);
-    }
-
-    const json = await response.json() as { content: { type: string; text: string }[] };
-    const rawText = json.content
-      .filter(block => block.type === 'text')
-      .map(block => block.text)
-      .join('\n')
-      .trim()
-      .split('{{NAME}}').join(data.firstName);
-
-    const validation = validateSynthesis(rawText);
-
-    if (validation.valid) {
-      console.log(`[IntegrationSynthesis] Generated via API — ${validation.wordCount} words`);
-      return { text: rawText, wordCount: validation.wordCount, source: 'api', valid: true };
-    }
-
-    console.warn('[IntegrationSynthesis] Validation issues:', validation.issues);
-
-    if (validation.wordCount >= 150 && validation.wordCount <= 300) {
-      return { text: rawText, wordCount: validation.wordCount, source: 'api', valid: false };
-    }
-
-    throw new Error('Synthesis output failed validation: ' + validation.issues.join('; '));
-
-  } catch (error: unknown) {
-    const isTimeout = error instanceof Error && error.name === 'AbortError';
-    console.warn(
-      isTimeout
-        ? '[IntegrationSynthesis] API timeout — using fallback'
-        : `[IntegrationSynthesis] API error — using fallback: ${String(error)}`
-    );
-
-    const fallback = buildFallbackSynthesis(data);
-    const validation = validateSynthesis(fallback);
-
-    return {
-      text: fallback,
-      wordCount: validation.wordCount,
-      source: 'fallback',
-      valid: validation.valid,
-    };
-  }
+): Promise<Passage> {
+  return writePassage({
+    name: 'Integration summary',
+    system: SYSTEM_PROMPT,
+    prompt: buildDataPrompt(data),
+    firstName: data.firstName,
+    check: validateSynthesis,
+    standard: () => buildFallbackSynthesis(data),
+  });
 }

@@ -47,3 +47,6 @@ __pycache__/
 # Claude Code / ECC tooling, installed locally, not part of the app
 .claude/
 mobile/.claude/
+
+# reports made for reading by scripts/sample-report.ts
+/sample-reports/

@@ -185,11 +185,9 @@ function CheckoutForm({ email, leadId, orderId, productSlug, priceLabel }: { ema
         SECURED BY STRIPE · 256-BIT ENCRYPTION · NO CARD DATA STORED
       </p>
 
-      {productSlug !== 'base-report' && (
-        <p className="t3d-body" style={{ textAlign: 'center', fontSize: 14, color: 'var(--parchment-70)', margin: 0 }}>
-          {AI_NOTE}
-        </p>
-      )}
+      <p className="t3d-body" style={{ textAlign: 'center', fontSize: 14, color: 'var(--parchment-70)', margin: 0 }}>
+        {AI_NOTE}
+      </p>
 
       <p className="t3d-body" style={{ textAlign: 'center', fontSize: 13, color: 'var(--parchment-40)', margin: 0 }}>
         Your report is a digital product, sent to your email after payment. It is for

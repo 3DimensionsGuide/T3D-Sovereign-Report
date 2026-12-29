@@ -25,6 +25,7 @@
  */
 
 import type { ReportData } from '../tokens';
+import { writePassage, type Passage } from '@/server/askClaude';
 import { forAuthority } from '@/lib/report/schema/authority';
 
 // ─── Voice and constraint constants ──────────────────────────────────────────
@@ -59,7 +60,7 @@ STRUCTURAL REQUIREMENTS — include all five in this order:
 5. Cross-system friction: name one specific tension that arises when these three systems are confused or placed in the wrong order
 6. Close with one concrete seven-day experiment using all three systems
 
-LENGTH: 180–260 words. Not shorter. Not longer.
+LENGTH: 180–230 words, in one or two paragraphs. The page has no room for more.
 
 VOICE: Direct, warm, discerning. You sound like a guide who has noticed a pattern — not an oracle performing certainty. Write as though you are speaking to someone intelligent who is skeptical of generalizations.
 
@@ -82,10 +83,11 @@ PERMITTED AND ENCOURAGED:
 
 // ─── Build the data prompt from validated ReportData ─────────────────────────
 
-function buildDataPrompt(data: ReportData): string {
+/** Signs only: a Sun position in degrees gives away the birthday, and the paragraph does not need it. */
+export function buildDataPrompt(data: ReportData): string {
   const currentPinnacle = data.pinnacles[data.currentPinnacleIndex];
   const pinnacleDesc = currentPinnacle
-    ? `Pinnacle ${currentPinnacle.number} (ages ${currentPinnacle.startAge}–${currentPinnacle.endAge ?? '+'})`
+    ? `${currentPinnacle.label}, number ${currentPinnacle.number} (${currentPinnacle.endAge ? `ages ${currentPinnacle.startAge}–${currentPinnacle.endAge}` : `from age ${currentPinnacle.startAge}`})`
     : 'Current Pinnacle unknown';
 
   return `READER DATA:
@@ -106,9 +108,9 @@ ROAD (Numerology):
   Core direction (one line): ${getLifePathDirection(data.lifePath)}
 
 STOPLIGHT (Astrology):
-  Sun: ${data.sunSign} (${data.tropicalSun})
-  Moon: ${data.moonSign} (${data.tropicalMoon})
-  Rising: ${data.risingSign} (${data.tropicalAsc})
+  Sun: ${data.sunSign}
+  Moon: ${data.moonSign}
+  Rising: ${data.risingSign}
   Element pattern: ${getElementSummary(data.sunSign, data.moonSign, data.risingSign)}
 
 Write the T3D Signature paragraph now. Begin directly — no preamble, no "Here is the synthesis." Start with the thesis sentence.`;
@@ -241,7 +243,7 @@ function buildFallbackSynthesis(data: ReportData): string {
   const terrain  = lpTerrain[lifePath] ?? `deepening what Life Path ${lifePathDisplay} is asking for`;
   const stoplight = sunAction[sunSign] ?? `moving when the environment supports ${sunSign} energy`;
 
-  return `${data.firstName} carries a configuration that asks for precision in a specific sequence: Vehicle first, Road second, Stoplight third. As a ${hdType}, the most consistent point of failure is the moment before a decision — not the decision itself. ${hdStrategy.toLowerCase()} means ${action}. When that sequence is honored, the rest of the system has something to work with.
+  return `${data.firstName} carries a configuration that asks for precision in a specific sequence: Vehicle first, Road second, Stoplight third. As a ${hdType}, the most consistent point of failure is the moment before a decision — not the decision itself. ${hdStrategy.charAt(0).toUpperCase()}${hdStrategy.slice(1).toLowerCase()} means ${action}. When that sequence is honored, the rest of the system has something to work with.
 
 The Life Path ${lifePathDisplay} sets the long-range terrain: ${terrain}. This isn't the drama of the current year — it's the quiet curriculum that keeps returning regardless of circumstances. Personal Year ${personalYear} is the current chapter inside that longer arc.
 
@@ -254,88 +256,13 @@ This week: make one decision using only your ${hdAuthority} Authority. Then chec
 
 // ─── Main synthesis generator ─────────────────────────────────────────────────
 
-export interface SynthesisResult {
-  text:       string;
-  wordCount:  number;
-  source:     'api' | 'fallback';
-  valid:      boolean;
-}
-
-export async function generateSynthesis(data: ReportData): Promise<SynthesisResult> {
-  const TIMEOUT_MS = 20_000;
-
-  // Build prompts
-  const dataPrompt = buildDataPrompt(data);
-
-  try {
-    // Call Claude API with timeout
-    const controller = new AbortController();
-    const timeoutId  = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal:  controller.signal,
-      body: JSON.stringify({
-        model:      'claude-sonnet-4-6',
-        max_tokens: 600,
-        system:     SYSTEM_PROMPT,
-        messages:   [{ role: 'user', content: dataPrompt }],
-      }),
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status}`);
-    }
-
-    const json = await response.json() as {
-      content: { type: string; text: string }[];
-    };
-
-    const rawText = json.content
-      .filter(block => block.type === 'text')
-      .map(block => block.text)
-      .join('\n')
-      .trim()
-      .split('{{NAME}}').join(data.firstName);
-
-    // Validate
-    const validation = validateSynthesis(rawText);
-
-    if (validation.valid) {
-      console.log(`[Synthesis] Generated via API — ${validation.wordCount} words`);
-      return { text: rawText, wordCount: validation.wordCount, source: 'api', valid: true };
-    }
-
-    // Log issues but still use the text if word count is close
-    console.warn('[Synthesis] Validation issues:', validation.issues);
-
-    if (validation.wordCount >= 150 && validation.wordCount <= 300) {
-      // Acceptable range — use despite minor issues
-      return { text: rawText, wordCount: validation.wordCount, source: 'api', valid: false };
-    }
-
-    throw new Error('Synthesis output failed validation: ' + validation.issues.join('; '));
-
-  } catch (error: unknown) {
-    const isTimeout = error instanceof Error && error.name === 'AbortError';
-    console.warn(
-      isTimeout
-        ? '[Synthesis] API timeout — using fallback'
-        : `[Synthesis] API error — using fallback: ${String(error)}`
-    );
-
-    // Fallback to template synthesis
-    const fallback   = buildFallbackSynthesis(data);
-    const validation = validateSynthesis(fallback);
-
-    return {
-      text:      fallback,
-      wordCount: validation.wordCount,
-      source:    'fallback',
-      valid:     validation.valid,
-    };
-  }
+export function generateSynthesis(data: ReportData): Promise<Passage> {
+  return writePassage({
+    name: 'T3D Signature',
+    system: SYSTEM_PROMPT,
+    prompt: buildDataPrompt(data),
+    firstName: data.firstName,
+    check: validateSynthesis,
+    standard: () => buildFallbackSynthesis(data),
+  });
 }

@@ -26,6 +26,7 @@
  */
 
 import { lintText } from './languageGuide';
+import { writePassage, type Passage } from '@/server/askClaude';
 import {
   calculateDefinition, calculateCircuitBalance, calculateCrossFamily,
   calculateGodhead, calculateVariables, VARIABLE_ARROW_LABEL,
@@ -44,7 +45,7 @@ STRUCTURAL REQUIREMENTS — include all four in this order:
 3. Name the tension between their Godhead's shadow expression and what actually resolves it — tie this explicitly back to Strategy and Authority, since that is the real lever, not willpower.
 4. Close with one concrete, specific experiment for this week that uses their actual Authority (name it) to test one small decision.
 
-LENGTH: 180–260 words. Not shorter. Not longer.
+LENGTH: 180–230 words, in one or two paragraphs. The page has no room for more.
 
 VOICE: Direct, warm, discerning. You sound like a guide who has noticed a pattern — not an oracle performing certainty. Speak to someone intelligent who is skeptical of generalizations.
 
@@ -179,87 +180,13 @@ This week: pick one decision, small or large, and run it through ${data.hdAuthor
 
 // ─── Main synthesis generator ─────────────────────────────────────────────────
 
-export interface VehicleSynthesisResult {
-  text: string;
-  wordCount: number;
-  source: 'api' | 'fallback';
-  valid: boolean;
-}
-
-export async function generateVehicleSynthesis(data: ReportData): Promise<VehicleSynthesisResult> {
-  const TIMEOUT_MS = 20_000;
-  const dataPrompt = buildDataPrompt(data);
-
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-
-  try {
-    if (!apiKey) throw new Error('ANTHROPIC_API_KEY not set');
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: 'claude-sonnet-5-5', // QA fix: 4-5-20250929 deprecated 2026-09-30, retires 2026-11-30 per Anthropic's model-deprecations page
-        max_tokens: 600,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: dataPrompt }],
-      }),
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      const errBody = await response.text().catch(() => '');
-      throw new Error(`API error: ${response.status} ${errBody}`);
-    }
-
-    const json = await response.json() as { content: { type: string; text: string }[] };
-    const rawText = json.content
-      .filter(block => block.type === 'text')
-      .map(block => block.text)
-      .join('\n')
-      .trim()
-      .split('{{NAME}}').join(data.firstName);
-
-    const validation = validateSynthesis(rawText);
-
-    if (validation.valid) {
-      console.log(`[VehicleSynthesis] Generated via API — ${validation.wordCount} words`);
-      return { text: rawText, wordCount: validation.wordCount, source: 'api', valid: true };
-    }
-
-    console.warn('[VehicleSynthesis] Validation issues:', validation.issues);
-
-    if (validation.wordCount >= 150 && validation.wordCount <= 300) {
-      return { text: rawText, wordCount: validation.wordCount, source: 'api', valid: false };
-    }
-
-    throw new Error('Synthesis output failed validation: ' + validation.issues.join('; '));
-
-  } catch (error: unknown) {
-    const isTimeout = error instanceof Error && error.name === 'AbortError';
-    console.warn(
-      isTimeout
-        ? '[VehicleSynthesis] API timeout — using fallback'
-        : `[VehicleSynthesis] API error — using fallback: ${String(error)}`
-    );
-
-    const fallback = buildFallbackSynthesis(data);
-    const validation = validateSynthesis(fallback);
-
-    return {
-      text: fallback,
-      wordCount: validation.wordCount,
-      source: 'fallback',
-      valid: validation.valid,
-    };
-  }
+export function generateVehicleSynthesis(data: ReportData): Promise<Passage> {
+  return writePassage({
+    name: 'Vehicle summary',
+    system: SYSTEM_PROMPT,
+    prompt: buildDataPrompt(data),
+    firstName: data.firstName,
+    check: validateSynthesis,
+    standard: () => buildFallbackSynthesis(data),
+  });
 }

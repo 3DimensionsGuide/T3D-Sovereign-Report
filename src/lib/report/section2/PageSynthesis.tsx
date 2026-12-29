@@ -87,15 +87,6 @@ const S = StyleSheet.create({
   sourceNote: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 0,
   },
-  sourceIcon: {
-    width: 12, height: 12,
-    borderRadius: 6,
-    borderWidth: 0.5, borderColor: C.parchmentFaint, borderStyle: 'solid',
-    justifyContent: 'center', alignItems: 'center', flexShrink: 0, marginTop: 1,
-  },
-  sourceIconText: {
-    fontFamily: F.sans, fontSize: 6, color: C.parchmentFaint,
-  },
   sourceText: {
     flex: 1,
     fontFamily: F.sans, fontSize: 8, fontWeight: 300,
@@ -174,16 +165,14 @@ export default function PageSynthesis({ data }: Props) {
         </View>
 
         {/* Source note */}
-        <View style={S.sourceNote}>
-          <View style={S.sourceIcon}>
-            <Text style={S.sourceIconText}>{isApiGenerated ? '✓' : '·'}</Text>
+        {/* Shown only when AI wrote the page. The standard wording needs no note. */}
+        {isApiGenerated && (
+          <View style={S.sourceNote}>
+            <Text style={S.sourceText}>
+              This synthesis was generated for this specific configuration. It will differ for every reader.
+            </Text>
           </View>
-          <Text style={S.sourceText}>
-            {isApiGenerated
-              ? 'This synthesis was generated for this specific configuration. It will differ for every reader.'
-              : 'This synthesis is based on your configuration pattern. A personalized version is generated when full data is available.'}
-          </Text>
-        </View>
+        )}
 
         {/* Configuration reference */}
         <View style={S.configRef}>

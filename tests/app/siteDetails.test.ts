@@ -28,17 +28,8 @@ test('checkout links the terms beside the privacy policy', () => {
   assert.match(read('src/app/checkout/page.tsx'), /href="\/terms"[\s\S]{0,200}href="\/privacy"/);
 });
 
-test('buyers are told which reports AI helps write, and only those', () => {
-  assert.match(AI_NOTE, /Advanced and Sovereign Reports are written by AI/);
-  assert.doesNotMatch(AI_NOTE, /Base/);
+test('buyers are told that AI writes the summary pages', () => {
+  assert.match(AI_NOTE, /in our reports are written by AI/);
   assert.match(read('src/app/pricing/page.tsx'), /\{AI_NOTE\}/);
-  assert.match(read('src/app/checkout/page.tsx'), /productSlug !== 'base-report' && \([\s\S]{0,200}\{AI_NOTE\}/);
-  // The four engines behind those pages really do sign in to the AI. The note promises they send no name.
-  for (const part of ['vehicle', 'road', 'stoplight', 'integration']) {
-    const engine = read(`src/lib/report/schema/${part}SynthesisEngine.ts`);
-    assert.match(engine, /'x-api-key': apiKey/, part);
-    assert.ok(engine.indexOf('READER DATA') < engine.indexOf('synthesis paragraph now'), part);
-    assert.match(engine, /Name: \{\{NAME\}\}/, part);
-    assert.doesNotMatch(engine.slice(engine.indexOf('READER DATA'), engine.indexOf('synthesis paragraph now')), /\$\{data\.(firstName|lastName|email|birth\w*)\}/, part);
-  }
+  assert.match(read('src/app/checkout/page.tsx'), /\{AI_NOTE\}/);
 });

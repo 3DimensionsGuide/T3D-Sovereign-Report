@@ -4,7 +4,7 @@
  * Generates the Page 30 personalized synthesis of all six astrology placements.
  *
  * Writing brief (per spec):
- *   — 220–280 word personalized interpretation
+ *   — 170–200 word personalized interpretation (what the page has room for)
  *   — Tropical lens as lived-experience reference
  *   — Sidereal lens as stellar-reference orientation
  *   — One named harmony (useful across both systems)
@@ -15,11 +15,13 @@
  */
 
 import type { ReportData } from '../tokens';
+import { askClaude, reportStandardWording } from '@/server/askClaude';
+import { lintText } from './languageGuide';
 
 // ─── Return type ──────────────────────────────────────────────────────────────
 export interface StoplightSynthesis {
   thesis:   string;   // one-sentence headline
-  body:     string;   // 220–280 words
+  body:     string;   // 170–200 words
   harmony: {
     name:        string;   // short label
     description: string;   // 1–2 sentences
@@ -36,21 +38,21 @@ export interface StoplightSynthesis {
 // ─── System prompt (exact brief from spec) ────────────────────────────────────
 const SYSTEM_PROMPT = `You are writing the Stoplight Synthesis for a reader's T3D Sovereign Report.
 
-Write a personalized 220–280 word Stoplight synthesis using the reader's six astrology placements.
+Write a personalized 170–200 word Stoplight synthesis using the reader's six astrology placements.
 
 STRUCTURE — respond in valid JSON only, no preamble, no markdown fences:
 {
-  "thesis": "one sentence — the headline",
-  "body": "220–280 words — the full synthesis paragraph",
+  "thesis": "one sentence, 22 words at most — the headline",
+  "body": "170–200 words, in one or two paragraphs — the full synthesis",
   "harmony": {
     "name": "short name (3–6 words) for this harmony",
-    "description": "1–2 sentences describing what appears consistently across both systems"
+    "description": "1–2 sentences, 35 words at most, describing what appears consistently across both systems"
   },
   "tension": {
     "name": "short name (3–6 words) for this productive tension",
-    "description": "1–2 sentences describing the difference and its value"
+    "description": "1–2 sentences, 35 words at most, describing the difference and its value"
   },
-  "reminder": "one sentence directing the reader to use their Human Design Authority for the actual decision"
+  "reminder": "one sentence, 20 words at most, directing the reader to use their Human Design Authority for the actual decision"
 }
 
 WRITING RULES:
@@ -68,20 +70,21 @@ WRITING RULES:
 Respond ONLY with valid JSON. No other text.`;
 
 // ─── User data prompt ─────────────────────────────────────────────────────────
-function buildPrompt(data: ReportData & { siderealMoon?: string }): string {
-  const sidMoon = data.siderealMoon ?? '—';
+/** Signs only: a Sun position in degrees gives away the birthday, and the synthesis does not need it. */
+export function buildPrompt(data: ReportData & { siderealMoon?: string }): string {
+  const unknown = 'Unknown — birth time not confirmed';
   return `READER: {{NAME}}  (write the token {{NAME}} exactly wherever the reader's first name belongs; it is swapped in after writing)
 HD AUTHORITY: ${data.hdAuthority}
 
 TROPICAL (seasonal reference):
-  Sun:    ${data.sunSign} (${data.tropicalSun})
-  Moon:   ${data.moonSign} (${data.tropicalMoon})
-  Rising: ${data.risingSign !== '—' ? `${data.risingSign} (${data.tropicalAsc})` : 'Unknown — birth time not confirmed'}
+  Sun:    ${data.sunSign}
+  Moon:   ${data.moonSign}
+  Rising: ${data.risingSign !== '—' ? data.risingSign : unknown}
 
 SIDEREAL (stellar reference, ${data.ayanamsha ?? 'Lahiri'} ayanamsha):
-  Sun:    ${data.siderealSun}
-  Moon:   ${sidMoon}
-  Rising: ${data.siderealAsc !== '—' ? data.siderealAsc : 'Unknown — birth time not confirmed'}
+  Sun:    ${extractSignLocal(data.siderealSun)}
+  Moon:   ${extractSignLocal(data.siderealMoon ?? '—')}
+  Rising: ${data.siderealAsc !== '—' ? extractSignLocal(data.siderealAsc) : unknown}
 
 Write the Stoplight Synthesis now.`;
 }
@@ -178,61 +181,63 @@ function extractSignLocal(formatted: string): string {
   return parts[parts.length - 1] ?? '—';
 }
 
+// ─── Reading the answer ───────────────────────────────────────────────────────
+/** The most words the page has room for. A body much shorter than asked means the answer was cut off. */
+const ROOM = { bodyMin: 130, body: 220, callout: 42, line: 28 };
+
+type StoplightText = Pick<StoplightSynthesis, 'thesis' | 'body' | 'harmony' | 'tension' | 'reminder' | 'wordCount'>;
+
+/** Turns the AI's JSON into page text. Throws if any part is missing, so the page never prints half an answer. */
+export function readStoplightSynthesis(raw: string): StoplightText {
+  const answer = JSON.parse(raw) as Record<string, unknown> | null;
+  const text = (from: unknown, key: string, most: number): string => {
+    const value = (from as Record<string, unknown> | null | undefined)?.[key];
+    if (typeof value !== 'string' || !value.trim()) throw new Error(`"${key}" is missing from the answer`);
+    const words = value.trim().split(/\s+/).length;
+    if (words > most) throw new Error(`"${key}" is ${words} words, more than the page holds`);
+    return value.trim();
+  };
+  const callout = (key: string) => ({
+    name: text(answer?.[key], 'name', 8),
+    description: text(answer?.[key], 'description', ROOM.callout),
+  });
+  const body = text(answer, 'body', ROOM.body);
+  const wordCount = body.split(/\s+/).length;
+  if (wordCount < ROOM.bodyMin) throw new Error(`"body" is only ${wordCount} words`);
+  return {
+    thesis: text(answer, 'thesis', ROOM.line),
+    body,
+    harmony: callout('harmony'),
+    tension: callout('tension'),
+    reminder: text(answer, 'reminder', ROOM.line),
+    wordCount,
+  };
+}
+
 // ─── Main generator ───────────────────────────────────────────────────────────
 export async function generateStoplightSynthesis(
   data: ReportData & { siderealMoon?: string }
 ): Promise<StoplightSynthesis> {
-  const TIMEOUT_MS = 20_000;
-  const prompt = buildPrompt(data);
-
   try {
-    const controller = new AbortController();
-    const timeoutId  = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal:  controller.signal,
-      body: JSON.stringify({
-        model:      'claude-sonnet-4-6',
-        max_tokens: 800,
-        system:     SYSTEM_PROMPT,
-        messages:   [{ role: 'user', content: prompt }],
-      }),
+    return await askClaude({
+      system: SYSTEM_PROMPT,
+      prompt: buildPrompt(data),
+      read: (answer) => {
+        // The answer is JSON, so the name goes in escaped, and any code fence around it comes off.
+        const json = answer
+          .replace(/^```json\s*/i, '')
+          .replace(/```\s*$/, '')
+          .split('{{NAME}}').join(JSON.stringify(data.firstName).slice(1, -1));
+        const parts = readStoplightSynthesis(json);
+        const lint = lintText([parts.thesis, parts.body, parts.harmony.description, parts.tension.description, parts.reminder].join(' '));
+        if (!lint.valid) {
+          console.warn(`[AI] Stoplight Synthesis: wording to check. ${lint.violations.map((v) => `${v.category}: "${v.found}"`).join('; ')}`);
+        }
+        return { ...parts, source: 'api' as const };
+      },
     });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) throw new Error(`API ${response.status}`);
-
-    const json = await response.json() as {
-      content: { type: string; text: string }[];
-    };
-
-    const raw = json.content
-      .filter(b => b.type === 'text')
-      .map(b => b.text)
-      .join('')
-      .trim()
-      .replace(/^```json\s*/i, '')
-      .replace(/```\s*$/, '')
-      .trim()
-      .split('{{NAME}}').join(JSON.stringify(data.firstName).slice(1, -1));
-
-    const parsed = JSON.parse(raw) as {
-      thesis: string; body: string;
-      harmony: { name: string; description: string };
-      tension: { name: string; description: string };
-      reminder: string;
-    };
-
-    const wordCount = parsed.body.trim().split(/\s+/).length;
-    console.log(`[StoplightSynthesis] ${wordCount}w via API`);
-
-    return { ...parsed, source: 'api', wordCount };
-
-  } catch (err) {
-    console.warn('[StoplightSynthesis] API error, using fallback:', String(err));
+  } catch (error) {
+    await reportStandardWording('Stoplight Synthesis', error);
     return buildFallback(data);
   }
 }

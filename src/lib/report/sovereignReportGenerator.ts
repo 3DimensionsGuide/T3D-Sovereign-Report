@@ -33,11 +33,13 @@ export async function buildBaseReportData(lead: Lead) {
     lead as Parameters<typeof buildReportData>[0]
   );
 
-  const synthesis = await generateSynthesis(reportData);
-
-  const stoplightSynth = await generateStoplightSynthesis(
-    { ...reportData, siderealMoon: (reportData as unknown as Record<string, unknown>)['siderealMoon'] } as Parameters<typeof generateStoplightSynthesis>[0]
-  );
+  // Neither needs the other, so the buyer waits for the slower one, not for both in turn.
+  const [synthesis, stoplightSynth] = await Promise.all([
+    generateSynthesis(reportData),
+    generateStoplightSynthesis(
+      { ...reportData, siderealMoon: (reportData as unknown as Record<string, unknown>)['siderealMoon'] } as Parameters<typeof generateStoplightSynthesis>[0]
+    ),
+  ]);
   console.log(`[Report ${lead.id}] Stoplight: ${stoplightSynth.wordCount}w via ${stoplightSynth.source}`);
 
   const reportDataWithSynthesis = {

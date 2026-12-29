@@ -184,9 +184,10 @@ const ASPECT_ANGLES: Record<TransitAspectType, number> = {
 const TRANSIT_ORB_DEGREES = 3;
 
 export interface TransitNatalPoints {
-  sunLongitude:  number; // 0–360°, tropical
-  moonLongitude: number; // 0–360°, tropical
-  ascLongitude:  number; // 0–360°, tropical
+  // 0–360°, tropical. A point that is null is left out, never guessed.
+  sunLongitude:  number | null;
+  moonLongitude: number | null;
+  ascLongitude:  number | null;
   ascSign:       ZodiacSign; // for Whole-Sign house placement of the transiting planet
 }
 
@@ -378,6 +379,16 @@ function findOrbWindow(
   return { startDate: toISODate(start), endDate: toISODate(end) };
 }
 
+/** The natal points to check, without any the record does not hold. */
+function natalTargets(natal: TransitNatalPoints): { target: NatalTransitTarget; longitude: number }[] {
+  const points: [NatalTransitTarget, number | null][] = [
+    ['sun', natal.sunLongitude],
+    ['moon', natal.moonLongitude],
+    ['ascendant', natal.ascLongitude],
+  ];
+  return points.flatMap(([target, longitude]) => (longitude === null ? [] : [{ target, longitude }]));
+}
+
 /**
  * Every currently active transit from the five slow planets to the
  * reader's Sun, Moon, and Ascendant — active meaning within TRANSIT_ORB_DEGREES
@@ -399,11 +410,7 @@ export function calculateActiveTransits(
   // so only the transiting planet's motion matters here.
   const transitingTomorrow = getCurrentTransitingPlanets(new Date(referenceDate.getTime() + 24 * 60 * 60 * 1000));
 
-  const targets: { target: NatalTransitTarget; longitude: number }[] = [
-    { target: 'sun',       longitude: natal.sunLongitude },
-    { target: 'moon',      longitude: natal.moonLongitude },
-    { target: 'ascendant', longitude: natal.ascLongitude },
-  ];
+  const targets = natalTargets(natal);
 
   const hits: TransitHit[] = [];
 
@@ -480,11 +487,7 @@ export function getUpcomingTransits(
   referenceDate: Date = new Date(),
   count: number = 1,
 ): UpcomingTransit[] {
-  const targets: { target: NatalTransitTarget; longitude: number }[] = [
-    { target: 'sun',       longitude: natal.sunLongitude },
-    { target: 'moon',      longitude: natal.moonLongitude },
-    { target: 'ascendant', longitude: natal.ascLongitude },
-  ];
+  const targets = natalTargets(natal);
 
   const combos: TransitCombo[] = [];
   for (const planet of Object.keys(TRANSIT_PLANET_IDS) as TransitPlanet[]) {

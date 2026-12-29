@@ -131,9 +131,9 @@ export interface ReportData {
   // enough here. Transits are read tropically (the mainstream Western
   // convention the source material itself uses), so only tropical degrees
   // are needed, not a sidereal pair.
-  tropicalSunLongitude:  number;  // 0–360°
-  tropicalMoonLongitude: number;  // 0–360°
-  tropicalAscLongitude:  number;  // 0–360°
+  tropicalSunLongitude:  number | null;  // 0–360°, null if the record has none
+  tropicalMoonLongitude: number | null;  // 0–360°, null if the record has none
+  tropicalAscLongitude:  number | null;  // 0–360°, null if the record has none
 
   // Extracted signs
   sunSign:    string;

@@ -88,7 +88,7 @@ export const TRANSIT_ASPECT_CONTENT: Record<TransitPlanet, Record<TransitAspectT
       invitation: 'Consolidate. This is a good window to formalize an arrangement or commit to a long-term plan.',
     },
     opposition: {
-      theme: 'A limit meeting you at full force — a boundary, a authority figure, or your own fatigue insisting that something can’t continue as it has been.',
+      theme: 'A limit meeting you at full force — a boundary, an authority figure, or your own fatigue insisting that something can’t continue as it has been.',
       invitation: 'Negotiate with the limit instead of pushing through it. What restructures now stops fighting you later.',
     },
   },
