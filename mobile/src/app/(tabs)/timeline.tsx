@@ -19,7 +19,7 @@ import { Segmented } from '@/components/Segmented';
 import { aspectVerb, bodyName, houseTheme, natalName, ordinal } from '@/lib/skyText';
 import { houseLine } from '@/lib/houseNames';
 import { clockTime, keepEnd } from '@/lib/copyText';
-import { LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
+import { FEEL_LABEL, FeelMark, LENS_TEXT, LensIcon, type LensName } from '@/components/Lens';
 import { SpineAxis, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
 import { RoadArt } from '@/components/RoadArt';
@@ -97,13 +97,12 @@ const CONTACT_LABEL: Record<NonNullable<TimelineEvent['contact']>, string> = {
   flavor: 'Adds a flavor',
 };
 
-const NATURE_KIND: Record<ActiveSeason['nature'], SignalKind> = { flow: 'flow', friction: 'friction', neutral: 'neutral' };
 
 function NatureTag({ nature }: { nature: ActiveSeason['nature'] }) {
   return (
     <View style={styles.natureTag}>
-      <SignalMarker kind={NATURE_KIND[nature]} size={14} />
-      <Text style={styles.natureWord}>{TIMING_LABEL[NATURE_KIND[nature]]}</Text>
+      <FeelMark kind={nature} size={14} />
+      <Text style={styles.natureWord}>{FEEL_LABEL[nature]}</Text>
     </View>
   );
 }
@@ -233,7 +232,7 @@ function spineSeason(s: ActiveSeason, i: number): SpineSeason {
   return {
     key: `${s.body}-${s.natal}-${s.aspect}-${i}`,
     title: `${bodyName(s.body)} ${aspectVerb(s.aspect)} your ${natalName(s.natal)}`,
-    nature: NATURE_KIND[s.nature],
+    nature: s.nature,
     windowStart: s.windowStart,
     windowEnd: s.windowEnd,
     exactAt: s.exactAt,

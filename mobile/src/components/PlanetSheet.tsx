@@ -5,7 +5,7 @@ import { TriadLoader } from '@/components/TriadLoader';
 import { sentences } from '@/lib/copyText';
 import { Mark, More } from '@/components/Mark';
 import { Sheet } from '@/components/Sheet';
-import { LensLabel, SignalMarker, TIMING_LABEL } from '@/components/Lens';
+import { FEEL_LABEL, FeelMark, LensLabel } from '@/components/Lens';
 import { ChartRequestError, requestExplain, type DailyTransitHit, type TodayResult } from '@/lib/api';
 import type { ExplainEntry } from '@/lib/explainTypes';
 import { contactsFor, houseFor, retrogradeNote, signStage, TEMPO } from '@/lib/planetFacts';
@@ -153,7 +153,7 @@ export function PlanetSheet({
                 <Pressable
                   key={`${hit.natal}-${hit.aspect}`}
                   accessibilityRole="button"
-                  accessibilityLabel={`${bodyName(hit.transiting)} ${aspectWord(hit.aspect)} your ${natalName(hit.natal)}. ${TIMING_LABEL[hit.nature]}. Opens the full meaning.`}
+                  accessibilityLabel={`${bodyName(hit.transiting)} ${aspectWord(hit.aspect)} your ${natalName(hit.natal)}. ${FEEL_LABEL[hit.nature]}. Opens the full meaning.`}
                   onPress={() => leave(() => onSelectTransit?.(hit))}
                   style={({ pressed }) => [styles.contact, pressed && { opacity: 0.8 }]}
                 >
@@ -163,8 +163,8 @@ export function PlanetSheet({
                     <Mark name="next" style={styles.chevron} />
                   </View>
                   <View style={styles.nature}>
-                    <SignalMarker kind={hit.nature === 'friction' ? 'friction' : hit.nature === 'flow' ? 'flow' : 'neutral'} size={14} />
-                    <Text style={[styles.muted, styles.flex]}>{TIMING_LABEL[hit.nature === 'friction' ? 'friction' : hit.nature === 'flow' ? 'flow' : 'neutral']} · {hit.orb.toFixed(1)}° from exact</Text>
+                    <FeelMark kind={hit.nature} size={14} />
+                    <Text style={[styles.muted, styles.flex]}>{FEEL_LABEL[hit.nature]} · {hit.orb.toFixed(1)}° from exact</Text>
                   </View>
                 </Pressable>
               ))

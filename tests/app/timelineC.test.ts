@@ -19,8 +19,8 @@ test('slow transits use the event list verbs', () => {
 
 test('the slow transit signal is a coloured tag, not a bare word opening the line', () => {
   const spine = read('mobile/src/components/TimeSpine.tsx');
-  assert.doesNotMatch(spine, /\{TIMING_LABEL\[s\.nature\]\}\. \{s\.meta\}/);
-  assert.match(spine, /<Text style=\{\[styles\.tagWord, \{ color \}\]\}>\{TIMING_LABEL\[s\.nature\]\}<\/Text> · \{s\.meta\}/);
+  assert.doesNotMatch(spine, /\{FEEL_LABEL\[s\.nature\]\}\. \{s\.meta\}/);
+  assert.match(spine, /<Text style=\{\[styles\.tagWord, \{ color \}\]\}>\{FEEL_LABEL\[s\.nature\]\}<\/Text> · \{s\.meta\}/);
 });
 
 test('the 60-day summary says what each mark is and when it is read', () => {

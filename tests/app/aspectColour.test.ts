@@ -96,7 +96,8 @@ test('a blend is not painted in the lens colour', () => {
   const apart = Math.min(Math.abs(stoplight.hue - friction.hue), 360 - Math.abs(stoplight.hue - friction.hue));
   assert.ok(apart < 30, 'the lens red and friction have moved apart — this test records why they must not both be used');
 
-  assert.match(icon, /const c = SIGNAL_COLOR\.neutral;/);
+  assert.match(icon, /<FeelMark kind=\{feelSignal\(feel\)\}/);
+  assert.match(lensSource, /export function FeelMark[^]*const c = color \?\? SIGNAL_COLOR\[kind\];/);
   assert.ok(!/LENS_TEXT/.test(icon), 'AspectIcon reaches for a lens colour again');
 });
 
@@ -117,8 +118,8 @@ test('an aspect card is ringed by its nature, and everything else by the lens', 
 
 test('the colour is never the only thing saying which is which', () => {
   // Each nature keeps its own shape and its own sentence, so the colour is a third cue.
-  assert.match(icon, /kind="flow"/);
-  assert.match(icon, /kind="friction"/);
+  const mark = lensSource.slice(lensSource.indexOf('export function FeelMark'));
+  for (const k of ['flow', 'friction', 'neutral']) assert.ok(mark.includes(`kind === '${k}' ?`), k);
   assert.match(reading, /FEEL_WORD\[a\.feel\]/);
   for (const word of ['Flows easily', 'Creates friction', 'Blends together']) {
     assert.ok(reading.includes(word), `${word} is gone`);

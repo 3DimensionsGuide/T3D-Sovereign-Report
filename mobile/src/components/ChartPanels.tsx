@@ -3,7 +3,7 @@ import { More } from '@/components/Mark';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { TermPressable, useExplain } from '@/components/Explain';
-import { LENS_TEXT, LensIcon, SIGNAL_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
+import { LENS_TEXT, LensIcon, FEEL_LABEL, FeelMark, type FeelKind, type LensName } from '@/components/Lens';
 import { COSMIC, aspectId, centerId, channelId, gateId, natalId } from '@/lib/termIds';
 import { buildBodygraphScene } from '@/charts/bodygraph';
 import { CENTER_SHAPES } from '@/charts/bodygraphLayout';
@@ -42,7 +42,7 @@ function Section({ title, lens, children }: { title: string; lens: LensName; chi
   );
 }
 
-const ASPECT_SIGNAL: Record<WheelAspect, SignalKind> = {
+const ASPECT_SIGNAL: Record<WheelAspect, FeelKind> = {
   trine: 'flow', sextile: 'flow', square: 'friction', opposition: 'friction', conjunction: 'neutral',
 };
 
@@ -64,11 +64,11 @@ function Dash({ color, dashed }: { color: string; dashed?: boolean }) {
 }
 
 /** One line of the wheel's key: what the aspects in it mean, then how each one is drawn. */
-function LegendRow({ kind, word, items }: { kind: SignalKind; word: string; items: { label: string; color: string; dashed?: boolean }[] }) {
+function LegendRow({ kind, word, items }: { kind: FeelKind; word: string; items: { label: string; color: string; dashed?: boolean }[] }) {
   return (
     <View style={styles.legendRow}>
       <View style={styles.legendWord}>
-        <SignalMarker kind={kind} size={14} />
+        <FeelMark kind={kind} size={14} />
         <Text style={styles.legendWordText}>{word}</Text>
       </View>
       <View style={styles.legendItems}>
@@ -219,11 +219,11 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
                   key={`${ct.transit}-${ct.natal}-${ct.aspect}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  accessibilityLabel={`Today's ${BODY_NAMES[ct.transit]} ${aspectVerb(ct.aspect)} your ${pointName(ct.natal)}. ${SIGNAL_LABEL[ASPECT_SIGNAL[ct.aspect]]}. ${on ? 'Showing on the wheel. Double tap to clear.' : 'Double tap to show on the wheel.'}`}
+                  accessibilityLabel={`Today's ${BODY_NAMES[ct.transit]} ${aspectVerb(ct.aspect)} your ${pointName(ct.natal)}. ${FEEL_LABEL[ASPECT_SIGNAL[ct.aspect]]}. ${on ? 'Showing on the wheel. Double tap to clear.' : 'Double tap to show on the wheel.'}`}
                   onPress={() => { setPoint(null); setNowFocus(on ? null : { transit: ct.transit, natal: ct.natal }); }}
                   style={[styles.aspectChip, on && styles.aspectChipOn]}
                 >
-                  <SignalMarker kind={ASPECT_SIGNAL[ct.aspect]} size={14} />
+                  <FeelMark kind={ASPECT_SIGNAL[ct.aspect]} size={14} />
                   <Text style={styles.aspectChipText}>
                     {BODY_GLYPHS[ct.transit]} {ASPECT_SYMBOLS[ct.aspect]} <PointMark p={ct.natal} />
                   </Text>
@@ -234,7 +234,7 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
           <View accessibilityLiveRegion="polite">
             <Text style={litContact ? styles.focusLine : styles.note}>
               {litContact
-                ? `Today's ${BODY_NAMES[litContact.transit]} ${aspectVerb(litContact.aspect)} your ${pointName(litContact.natal)} · ${SIGNAL_LABEL[ASPECT_SIGNAL[litContact.aspect]]} · ${litContact.orb.toFixed(1)}°${litContact.peak ? ' · peak' : ''}`
+                ? `Today's ${BODY_NAMES[litContact.transit]} ${aspectVerb(litContact.aspect)} your ${pointName(litContact.natal)} · ${FEEL_LABEL[ASPECT_SIGNAL[litContact.aspect]]} · ${litContact.orb.toFixed(1)}°${litContact.peak ? ' · peak' : ''}`
                 : 'Tap a contact to light its line. Each line joins a planet in today\'s sky to the part of your chart it touches. Closest first.'}
             </Text>
           </View>
@@ -255,11 +255,11 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
                   key={`${a.a}-${a.b}-${i}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  accessibilityLabel={`${pointName(a.a)} ${ASPECT_VERB[a.aspect]} ${pointName(a.b)}. ${SIGNAL_LABEL[ASPECT_SIGNAL[a.aspect]]}. ${on ? 'Showing on the wheel. Double tap to clear.' : 'Double tap to show on the wheel.'}`}
+                  accessibilityLabel={`${pointName(a.a)} ${ASPECT_VERB[a.aspect]} ${pointName(a.b)}. ${FEEL_LABEL[ASPECT_SIGNAL[a.aspect]]}. ${on ? 'Showing on the wheel. Double tap to clear.' : 'Double tap to show on the wheel.'}`}
                   onPress={() => { setPoint(null); setFocus(on ? null : { a: a.a, b: a.b }); }}
                   style={[styles.aspectChip, on && styles.aspectChipOn]}
                 >
-                  <SignalMarker kind={ASPECT_SIGNAL[a.aspect]} size={14} />
+                  <FeelMark kind={ASPECT_SIGNAL[a.aspect]} size={14} />
                   <Text style={styles.aspectChipText}>
                     <PointMark p={a.a} /> {ASPECT_SYMBOLS[a.aspect]} <PointMark p={a.b} />
                   </Text>
@@ -270,7 +270,7 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
           <View accessibilityLiveRegion="polite">
             {focused ? (
               <Text style={styles.focusLine}>
-                {pointName(focused.a)} {ASPECT_VERB[focused.aspect]} {pointName(focused.b)} · {SIGNAL_LABEL[ASPECT_SIGNAL[focused.aspect]]} · {focused.orb.toFixed(1)}°{focused.peak ? ' · tight' : ''}
+                {pointName(focused.a)} {ASPECT_VERB[focused.aspect]} {pointName(focused.b)} · {FEEL_LABEL[ASPECT_SIGNAL[focused.aspect]]} · {focused.orb.toFixed(1)}°{focused.peak ? ' · tight' : ''}
               </Text>
             ) : (
               <Text style={styles.note}>Tap an aspect above to light its line. Tap a planet on the wheel to learn what it means in your chart.</Text>
@@ -282,7 +282,7 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
       )}
 
       <View style={styles.legend} accessibilityRole="summary">
-        <LegendRow kind="flow" word="Flow" items={[{ label: 'Trine', color: chartColors.flow }, { label: 'Sextile', color: chartColors.flow, dashed: true }]} />
+        <LegendRow kind="flow" word="Easy" items={[{ label: 'Trine', color: chartColors.flow }, { label: 'Sextile', color: chartColors.flow, dashed: true }]} />
         <LegendRow kind="friction" word="Friction" items={[{ label: 'Square', color: chartColors.friction }, { label: 'Opposition', color: chartColors.friction, dashed: true }]} />
         <LegendRow kind="neutral" word="Neutral" items={[{ label: 'Conjunction', color: chartColors.conjunction }]} />
         {today ? <KeyItem swatch={<Dot fill={chartColors.stoplight} />} label="Crimson dot · today's line meets your chart" /> : null}
@@ -335,8 +335,8 @@ export function WheelPanel({ tropical, sidereal, sky = null, birthTimeKnown = tr
         ) : (
           chart.aspects.map((a, i) => (
             <TermPressable key={`${a.a}-${a.b}-${i}`} id={aspectId(a.aspect)} style={[styles.row, i === chart.aspects.length - 1 && styles.rowLast]}
-              label={`${pointName(a.a)} ${ASPECT_VERB[a.aspect]} ${pointName(a.b)}. ${SIGNAL_LABEL[ASPECT_SIGNAL[a.aspect]]}. ${a.orb.toFixed(1)} degrees${a.peak ? ', tight' : ''}`}>
-              <SignalMarker kind={ASPECT_SIGNAL[a.aspect]} size={15} />
+              label={`${pointName(a.a)} ${ASPECT_VERB[a.aspect]} ${pointName(a.b)}. ${FEEL_LABEL[ASPECT_SIGNAL[a.aspect]]}. ${a.orb.toFixed(1)} degrees${a.peak ? ', tight' : ''}`}>
+              <FeelMark kind={ASPECT_SIGNAL[a.aspect]} size={15} />
               <Text style={styles.aspectText}>
                 {pointName(a.a)} {ASPECT_VERB[a.aspect]} {pointName(a.b)}
               </Text>

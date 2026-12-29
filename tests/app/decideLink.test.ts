@@ -14,9 +14,9 @@ test('Decide says what the transit is, until when, and that the Authority decide
   assert.deepEqual(cameFrom(saturn, '2026-12-28'), {
     kind: 'friction',
     title: 'You came from: Saturn squares your Moon',
-    line: 'Pause, until March 9. This is timing to weigh, not your answer. Your Authority decides.',
+    line: 'Friction, until March 9. This is timing to weigh, not your answer. Your Authority decides.',
   });
-  assert.match(cameFrom({ ...saturn, nature: 'flow', windowEnd: '2029-03-09' }, '2026-12-28')!.line, /^Go, until March 9, 2029\./);
+  assert.match(cameFrom({ ...saturn, nature: 'flow', windowEnd: '2029-03-09' }, '2026-12-28')!.line, /^Easy, until March 9, 2029\./);
   assert.equal(cameFrom(saturn, '2027-03-10'), null, 'gone once the transit is over');
 });
 

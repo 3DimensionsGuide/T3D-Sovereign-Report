@@ -44,7 +44,7 @@ import { TransitMiniWheel } from '@/components/TransitMiniWheel';
 import { NumberBadge } from '@/components/NumberBadge';
 import { hasWheelPositions, MAX_WHEEL_CHORDS } from '@/lib/transitWheel';
 import { select } from '@/lib/haptics';
-import { TIMING_LABEL, SignalMarker, type SignalKind, LensLabel } from '@/components/Lens';
+import { FEEL_LABEL, FeelMark, LensLabel } from '@/components/Lens';
 import type { TriadToday } from '@/lib/triadTypes';
 import { TransitSheet } from '@/components/TransitSheet';
 import { PremiumGate } from '@/components/PremiumGate';
@@ -79,7 +79,6 @@ const STALE_AFTER_MS = 30 * 60 * 1000;
 /** Transits shown before "Show all": the tightest few carry the day. */
 const TRANSITS_SHOWN = 3;
 
-const NATURE_KIND: Record<DailyTransitHit['nature'], SignalKind> = { flow: 'flow', friction: 'friction', neutral: 'neutral' };
 
 function TransitRow({
   hit, number, focused, innerRef, onSelect,
@@ -92,7 +91,7 @@ function TransitRow({
     <Pressable
       ref={innerRef}
       accessibilityRole="button"
-      accessibilityLabel={`${number ? `Number ${number}. ` : ''}${phrase}. ${TIMING_LABEL[NATURE_KIND[hit.nature]]}. ${detail}. Opens the full meaning.`}
+      accessibilityLabel={`${number ? `Number ${number}. ` : ''}${phrase}. ${FEEL_LABEL[hit.nature]}. ${detail}. Opens the full meaning.`}
       onPress={() => onSelect(hit)}
       style={({ pressed }) => [styles.transitRow, focused && styles.transitFocused, pressed && { opacity: 0.8 }]}
     >
@@ -104,8 +103,8 @@ function TransitRow({
       </View>
       <Text style={styles.transitDetail}>{detail}</Text>
       <View style={styles.transitNatureRow}>
-        <SignalMarker kind={NATURE_KIND[hit.nature]} size={14} />
-        <Text style={styles.transitNature}>{TIMING_LABEL[NATURE_KIND[hit.nature]]}</Text>
+        <FeelMark kind={hit.nature} size={14} />
+        <Text style={styles.transitNature}>{FEEL_LABEL[hit.nature]}</Text>
       </View>
     </Pressable>
   );

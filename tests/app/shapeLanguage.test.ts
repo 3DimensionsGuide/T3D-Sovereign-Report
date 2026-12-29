@@ -11,7 +11,7 @@ test('lens and signal markers each have their own shape and a written label', ()
   for (const k of ['vehicle', 'road', 'stoplight', 'flow', 'friction', 'caution']) {
     assert.match(lens, new RegExp(`kind === '${k}'|lens === '${k}'`), `${k} has a drawn shape`);
   }
-  for (const label of ['The Vehicle', 'The Road', 'The Stoplight', 'Flow', 'Friction', 'Caution']) {
+  for (const label of ['The Vehicle', 'The Road', 'The Stoplight', 'Easy', 'Friction', 'Neutral']) {
     assert.ok(lens.includes(`'${label}'`), `${label} has a text label`);
   }
 });
@@ -46,7 +46,7 @@ test('My Chart: the Triad portrait, a tappable wheel, and a bodygraph that light
   const panels = read('mobile/src/components/ChartPanels.tsx');
   assert.match(panels, /scene\.hotspots/);
   assert.match(panels, /<GlassBodygraph hd=\{hd\}/);
-  assert.match(panels, /SignalMarker kind=\{ASPECT_SIGNAL/);
+  assert.match(panels, /FeelMark kind=\{ASPECT_SIGNAL/);
   assert.match(read('mobile/src/components/OpenerArt.tsx'), /if \(reduce\) \{ light\.value = 1; return; \}/);
 });
 

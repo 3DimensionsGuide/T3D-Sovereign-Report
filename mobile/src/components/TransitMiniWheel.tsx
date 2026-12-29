@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import Svg, { Circle, Line, Rect, Text as SvgText } from 'react-native-svg';
-import { SIGNAL_COLOR, SignalMarker } from '@/components/Lens';
+import { SIGNAL_COLOR, FeelMark } from '@/components/Lens';
 import type { DailyTransitHit } from '@/lib/api';
 import { select } from '@/lib/haptics';
 import { buildTransitWheel, hasWheelPositions, MAX_WHEEL_CHORDS, type WheelChord } from '@/lib/transitWheel';
@@ -31,7 +31,7 @@ function Badge({ chord }: { chord: WheelChord }) {
 
 /**
  * Today's three tightest contacts as numbered lines between two rings: the sky outside, your chart
- * inside. The numbers match the first rows of the list below. Flow is a solid line with a round
+ * inside. The numbers match the first rows of the list below. Easy is a solid line with a round
  * badge; friction is dashed with a square badge. Each badge sits outside the ring, spread apart, and is
  * a 48-point button that jumps to its row in the list. Lines draw in tightest first and the closest pulses once.
  */
@@ -164,12 +164,12 @@ export function TransitMiniWheel({ hits, onPickNumber }: { hits: DailyTransitHit
       <Text maxFontSizeMultiplier={1.3} style={styles.rings}>Outer ring: today's sky. Inner ring: your chart.</Text>
       <View style={styles.legend}>
         <View style={styles.legendItem}>
-          <SignalMarker kind="flow" size={16} />
-          <Text maxFontSizeMultiplier={1.3} style={styles.legendText}>Go: solid line</Text>
+          <FeelMark kind="flow" size={16} />
+          <Text maxFontSizeMultiplier={1.3} style={styles.legendText}>Easy: solid line</Text>
         </View>
         <View style={styles.legendItem}>
-          <SignalMarker kind="friction" size={16} />
-          <Text maxFontSizeMultiplier={1.3} style={styles.legendText}>Pause: dashed line</Text>
+          <FeelMark kind="friction" size={16} />
+          <Text maxFontSizeMultiplier={1.3} style={styles.legendText}>Friction: dashed line</Text>
         </View>
       </View>
 

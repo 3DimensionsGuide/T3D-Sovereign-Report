@@ -104,3 +104,13 @@ export const capFirst = (text: string): string => (text ? text.charAt(0).toUpper
  * which is the wrong span for a one-year house. This rewrites it to a year.
  */
 export const yearQuote = (quote: string): string => quote.replace(/^A decade ruled by/, 'A year ruled by');
+
+/**
+ * The server's short description, such as "An easy current". Older saved copies start with a word and a dot ("Go · an
+ * easy current"), so only the part after the dot is kept. The mark beside it is the one the list uses.
+ */
+export function natureText(natureLine: string): string {
+  const parts = natureLine.split(' · ');
+  const descriptor = parts.length > 1 ? parts.slice(1).join(' · ') : natureLine;
+  return descriptor.charAt(0).toUpperCase() + descriptor.slice(1);
+}

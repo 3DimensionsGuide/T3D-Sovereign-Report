@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { Field } from '@/components/Field';
 import { GoldButton } from '@/components/GoldButton';
-import { LensLabel, SignalMarker } from '@/components/Lens';
+import { FeelMark, LensLabel, SignalMarker } from '@/components/Lens';
 import { BreathRing } from '@/components/practice/BreathRing';
 import { ResultLamp } from '@/components/practice/ResultLamp';
 import { COLOR, SHAPE, WORD } from '@/components/SignalLamp';
@@ -108,10 +108,10 @@ export function DecideFlow({ data, flow, from = null, onSaved }: {
       <Text style={styles.decisionText}>{text.trim()}</Text>
       <Text style={styles.prompt}>{step.prompt}</Text>
       {step.key === 'stoplight' && today ? (
-        <View style={styles.today} accessible accessibilityLabel={`Today’s signal: ${LIGHT_WORD[today.choice]}. ${today.reason}`}>
+        <View style={styles.today} accessible accessibilityLabel={`Today’s Stoplight: ${LIGHT_WORD[today.choice]}. ${today.reason}`}>
           <View style={styles.todayRow}>
             <SignalMarker kind={SHAPE[lampForChoice('stoplight', today.choice)!]} size={18} color={COLOR[lampForChoice('stoplight', today.choice)!]} />
-            <Text style={styles.todayTitle}>{`Today’s signal: ${LIGHT_WORD[today.choice]}`}</Text>
+            <Text style={styles.todayTitle}>{`Today’s Stoplight: ${LIGHT_WORD[today.choice]}`}</Text>
           </View>
           <Text style={styles.body}>{today.reason}</Text>
           <Text style={styles.todayHint}>Picked for you from today’s sky. Change it if this decision is for another day.</Text>
@@ -120,7 +120,7 @@ export function DecideFlow({ data, flow, from = null, onSaved }: {
       {step.key === 'stoplight' && from ? (
         <View style={styles.today} accessible accessibilityLabel={`${from.title}. ${from.line}`}>
           <View style={styles.todayRow}>
-            <SignalMarker kind={from.kind} size={18} />
+            <FeelMark kind={from.kind} size={18} />
             <Text style={[styles.todayTitle, styles.fromTitle]}>{from.title}</Text>
           </View>
           <Text style={styles.body}>{from.line}</Text>

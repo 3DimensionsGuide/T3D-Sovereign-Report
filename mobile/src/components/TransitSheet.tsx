@@ -2,24 +2,14 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { Sheet } from '@/components/Sheet';
-import { LensIcon, LensLabel, SignalMarker, TIMING_LABEL } from '@/components/Lens';
+import { FeelMark, LensIcon, LensLabel } from '@/components/Lens';
 import { TriadLoader } from '@/components/TriadLoader';
 import { useExplain } from '@/components/Explain';
 import { ChartRequestError, requestTransitCard, type DailyTransitHit } from '@/lib/api';
-import type { TransitCardData, TransitNature } from '@/lib/transitCardTypes';
+import type { TransitCardData } from '@/lib/transitCardTypes';
+import { natureText } from '@/lib/skyText';
 import { useT3DStore } from '@/store/useT3DStore';
 import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
-
-
-/**
- * The same word and icon the list uses (Go, Pause), followed by the server's short description. Older
- * servers send "Flow · an easy current", so only the part after the dot is kept.
- */
-export function sheetNatureLine(nature: TransitNature, natureLine: string): string {
-  const parts = natureLine.split(' · ');
-  const descriptor = parts.length > 1 ? parts.slice(1).join(' · ') : natureLine;
-  return `${TIMING_LABEL[nature]} · ${descriptor}`;
-}
 
 function Section({ label, children }: { label: string; children: string }) {
   return (
@@ -73,8 +63,8 @@ export function TransitSheet({ hit, onClose }: { hit: DailyTransitHit | null; on
             <LensLabel lens="stoplight">Transit</LensLabel>
             <Text accessibilityRole="header" style={styles.title}>{card.title}</Text>
             <View style={styles.natureRow}>
-              <SignalMarker kind={card.nature} size={18} />
-              <Text style={styles.nature}>{sheetNatureLine(card.nature, card.natureLine)}</Text>
+              <FeelMark kind={card.nature} size={18} />
+              <Text style={styles.nature}>{natureText(card.natureLine)}</Text>
             </View>
             <Text style={styles.muted}>{card.timingState}</Text>
 

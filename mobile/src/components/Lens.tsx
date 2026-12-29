@@ -8,7 +8,8 @@ import { colors, labelStyle } from '@/theme/tokens';
  * so meaning never depends on colour alone.
  *
  *  Lenses : Vehicle = diamond, Road = triangle, Stoplight = dot.
- *  Signals: Flow = ringed check, Friction = square with a bar, Caution = hexagon with a mark, Neutral = plain ring.
+ *  Signals: Go = ringed check, Pause = square with a bar, Slow = hexagon with a mark, not read = plain ring.
+ *  Single contacts: easy = wave, friction = zigzag, neutral = two circles.
  */
 export type LensName = 'vehicle' | 'road' | 'stoplight';
 export type SignalKind = 'flow' | 'friction' | 'caution' | 'neutral';
@@ -32,25 +33,14 @@ export const LENS_LABEL: Record<LensName, string> = {
   stoplight: 'The Stoplight',
 };
 
-export const SIGNAL_LABEL: Record<SignalKind, string> = {
-  flow: 'Flow',
-  friction: 'Friction',
-  caution: 'Caution',
-  neutral: 'Neutral',
-};
+/** How one contact feels: a transit to your chart, or two planets inside it. */
+export type FeelKind = 'flow' | 'friction' | 'neutral';
 
 /**
- * The words for a signal when it is about timing: today's sky and the days ahead read against your chart.
- * These match the signal lamp (Go = ringed check, Slow = hexagon, Pause = square with a bar), so the whole app
- * says Go, Slow and Pause. SIGNAL_LABEL keeps Flow and Friction for aspects inside the birth chart itself,
- * which describe how two of your own planets get along, not timing.
+ * The words for a single contact. Go, Slow and Pause belong to a day, a lens on that day, or a decision, never to one
+ * transit: a day can say Slow while a transit in it is easy.
  */
-export const TIMING_LABEL: Record<SignalKind, string> = {
-  flow: 'Go',
-  friction: 'Pause',
-  caution: 'Slow',
-  neutral: 'Neutral',
-};
+export const FEEL_LABEL: Record<FeelKind, string> = { flow: 'Easy', friction: 'Friction', neutral: 'Neutral' };
 
 /**
  * Signal colours: one green and one light red, the same tints as the Road and Stoplight text, and the sun
@@ -100,7 +90,7 @@ interface SignalMarkerProps {
   color?: string;
 }
 
-/** Decorative: the word Flow, Friction or Caution is always written next to it. */
+/** Go, Slow and Pause. Decorative: the word is always written next to it. */
 export function SignalMarker({ kind, size = 16, color }: SignalMarkerProps) {
   const c = color ?? SIGNAL_COLOR[kind];
   return (
@@ -123,6 +113,27 @@ export function SignalMarker({ kind, size = 16, color }: SignalMarkerProps) {
           <Polygon points="12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7" fill="none" stroke={c} strokeWidth={2.4} strokeLinejoin="round" />
           <Path d="M12 7.5 V13" stroke={c} strokeWidth={2.4} strokeLinecap="round" />
           <Circle cx="12" cy="16.4" r="1.3" fill={c} />
+        </>
+      ) : null}
+    </Svg>
+  );
+}
+
+/**
+ * The mark for a single contact: a smooth wave when it is easy, a zigzag for friction, two circles for a blend. Kept
+ * apart from the Go, Slow and Pause shapes on purpose. Decorative: the word is always written next to it.
+ */
+export function FeelMark({ kind, size = 16, color }: { kind: FeelKind; size?: number; color?: string }) {
+  const c = color ?? SIGNAL_COLOR[kind];
+  const line = { fill: 'none', stroke: c, strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {kind === 'flow' ? <Path d="M2 14 C4.5 6.5 9.5 6.5 12 12 S19.5 17.5 22 10" {...line} /> : null}
+      {kind === 'friction' ? <Path d="M2 16.5 L8 6.5 L15.5 17.5 L22 7.5" {...line} strokeLinejoin="miter" /> : null}
+      {kind === 'neutral' ? (
+        <>
+          <Circle cx="9" cy="12" r="6.5" {...line} strokeWidth={2.2} />
+          <Circle cx="15" cy="12" r="6.5" {...line} strokeWidth={2.2} />
         </>
       ) : null}
     </Svg>

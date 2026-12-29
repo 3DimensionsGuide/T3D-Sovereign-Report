@@ -142,16 +142,16 @@ const EXTRA_NATAL_TARGET: Record<'mercury' | 'venus' | 'mars' | 'jupiter' | 'sat
   midheaven: 'your Midheaven, your public role and direction. It can touch work, reputation and what you are building.',
 };
 
-/** Go and Pause, the same words the app's lists use for timing, then a short description. */
+/** How the contact feels, in a few words. Go, Slow and Pause belong to the day, never to one transit. */
 const NATURE_LINE: Record<Nature, string> = {
-  flow: 'Go · an easy current',
-  friction: 'Pause · a point of resistance',
-  neutral: 'Neutral · a blending of energies',
+  flow: 'An easy current',
+  friction: 'A point of resistance',
+  neutral: 'A blending of energies',
 };
 
 const NATURE_FRAME: Record<Nature, string> = {
   flow:
-    'This is an easy current. Go means the timing is open, not that the answer is yes. Let the ease make room, then check the pull with your Authority before you commit.',
+    'This is an easy current. That means the timing is open, not that the answer is yes. Let the ease make room, then check the pull with your Authority before you commit.',
   friction:
     'This is a point of resistance. Friction shows where something wants attention. It is not a reason to act and it is not a reason to avoid. It is a reason to slow down and let your Authority speak.',
   neutral:

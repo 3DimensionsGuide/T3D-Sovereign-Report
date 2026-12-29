@@ -33,8 +33,8 @@ test('AC and MC in the aspect chips are set small, at the glyphs\' size', () => 
   assert.equal((panels.match(/<PointMark p=/g) ?? []).length, 3);
 });
 
-test('the key is grouped by meaning: Flow, Friction, Neutral', () => {
-  assert.match(panels, /<LegendRow kind="flow" word="Flow"/);
+test('the key is grouped by meaning: Easy, Friction, Neutral', () => {
+  assert.match(panels, /<LegendRow kind="flow" word="Easy"/);
   assert.match(panels, /<LegendRow kind="friction" word="Friction"/);
   assert.match(panels, /<LegendRow kind="neutral" word="Neutral"/);
   assert.doesNotMatch(panels, /Trine · flow/);

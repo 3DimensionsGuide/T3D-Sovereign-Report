@@ -5,6 +5,7 @@ import { LENS_TEXT, lensFromGlyph } from '@/components/Lens';
 import { MotionLensIcon } from '@/components/LensMotion';
 import { Glass } from '@/components/Glass';
 import { firstSentence } from '@/lib/copyText';
+import { natureText } from '@/lib/skyText';
 import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 function Lens({ glyph, accent, label, title, lines }: {
@@ -78,7 +79,7 @@ export function TriadTodayCard({ data, isToday = true }: { data: TriadToday; isT
         glyph="●" accent={colors.stoplight} label="The Stoplight"
         title={data.stoplight.lead ? data.stoplight.lead.title : 'A quiet sky'}
         lines={[
-          data.stoplight.lead ? data.stoplight.lead.natureLine : data.stoplight.quiet,
+          data.stoplight.lead ? natureText(data.stoplight.lead.natureLine) : data.stoplight.quiet,
           compact ? null : data.stoplight.moon,
           compact ? null : data.stoplight.lead ? data.stoplight.lead.invitation : null,
         ]}

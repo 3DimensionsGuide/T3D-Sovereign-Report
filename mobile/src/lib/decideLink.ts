@@ -12,7 +12,7 @@ const BODIES = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 
 const NATAL = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'ascendant', 'midheaven'];
 const ASPECTS = ['conjunction', 'sextile', 'square', 'trine', 'opposition'];
 /** The same words Timeline puts on the card this link sits on. */
-const TIMING: Record<Transit['nature'], string> = { flow: 'Go', friction: 'Pause', neutral: 'Neutral' };
+const TIMING: Record<Transit['nature'], string> = { flow: 'Easy', friction: 'Friction', neutral: 'Neutral' };
 
 export const DECIDE_PARAMS = ['transit', 'natal', 'aspect', 'nature', 'until', 't'] as const;
 export type DecideParams = Partial<Record<(typeof DECIDE_PARAMS)[number], string>>;

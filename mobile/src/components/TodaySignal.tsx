@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { LENS_COLOR, LENS_LABEL, LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
-import type { DailyTransitHit, TodayResult } from '@/lib/api';
+import { LENS_COLOR, LENS_LABEL, LENS_TEXT, LensIcon, FEEL_LABEL, FeelMark, type FeelKind, type LensName } from '@/components/Lens';
+import type { TodayResult } from '@/lib/api';
 import type { TriadToday } from '@/lib/triadTypes';
 import { aspectWord, bodyName, natalName } from '@/lib/skyText';
 import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
@@ -11,23 +11,20 @@ interface Props {
   isToday: boolean;
 }
 
-const natureToSignal = (nature: DailyTransitHit['nature']): SignalKind =>
-  nature === 'flow' ? 'flow' : nature === 'friction' ? 'friction' : 'neutral';
-
-function Row({ lens, line, sub, signal }: { lens: LensName; line: string; sub: string | null; signal?: SignalKind }) {
+function Row({ lens, line, sub, feel }: { lens: LensName; line: string; sub: string | null; feel?: FeelKind }) {
   return (
     <View
       accessible
-      accessibilityLabel={`${LENS_LABEL[lens]}${signal ? `, ${TIMING_LABEL[signal]}` : ''}. ${line}.${sub ? ` ${sub}` : ''}`}
+      accessibilityLabel={`${LENS_LABEL[lens]}${feel ? `, ${FEEL_LABEL[feel]}` : ''}. ${line}.${sub ? ` ${sub}` : ''}`}
       style={styles.row}
     >
       <View style={styles.rowHead}>
         <LensIcon lens={lens} size={13} />
         <Text style={[styles.lensName, { color: LENS_TEXT[lens] }]}>{LENS_LABEL[lens]}</Text>
-        {signal ? (
+        {feel ? (
           <View style={styles.signalTag}>
-            <SignalMarker kind={signal} size={13} />
-            <Text style={styles.signalWord}>{TIMING_LABEL[signal]}</Text>
+            <FeelMark kind={feel} size={13} />
+            <Text style={styles.signalWord}>{FEEL_LABEL[feel]}</Text>
           </View>
         ) : null}
       </View>
@@ -43,9 +40,9 @@ export function SkyTally({ today, bare = false }: { today: TodayResult; bare?: b
   const friction = today.transits.filter((t) => t.nature === 'friction').length;
   const retro = today.retrograde.length;
   return (
-    <View style={[styles.tally, bare && styles.tallyBare]} accessible accessibilityLabel={`In the sky: ${flow} Go, ${friction} Pause, ${retro} retrograde.`}>
-        <View style={styles.tallyItem}><SignalMarker kind="flow" size={14} /><Text style={styles.tallyText}>{flow} Go</Text></View>
-        <View style={styles.tallyItem}><SignalMarker kind="friction" size={14} /><Text style={styles.tallyText}>{friction} Pause</Text></View>
+    <View style={[styles.tally, bare && styles.tallyBare]} accessible accessibilityLabel={`In the sky: ${flow} easy, ${friction} friction, ${retro} retrograde.`}>
+        <View style={styles.tallyItem}><FeelMark kind="flow" size={14} /><Text style={styles.tallyText}>{flow} easy</Text></View>
+        <View style={styles.tallyItem}><FeelMark kind="friction" size={14} /><Text style={styles.tallyText}>{friction} friction</Text></View>
         {/* Retrograde is not a timing signal, so it gets its own mark, not the Slow hexagon. */}
         <View style={styles.tallyItem}><Text style={styles.retroGlyph}>℞</Text><Text style={styles.tallyText}>{retro} retrograde</Text></View>
       </View>
@@ -53,7 +50,7 @@ export function SkyTally({ today, bare = false }: { today: TodayResult; bare?: b
 }
 
 /**
- * The first thing on Today: one line per lens, the signal of the tightest sky contact,
+ * The first thing on Today: one line per lens, how the tightest sky contact feels,
  * and a tally of the day's flow, friction and retrogrades. Every marker is paired with its word.
  */
 export function TodaySignal({ today, triad, isToday }: Props) {
@@ -73,7 +70,7 @@ export function TodaySignal({ today, triad, isToday }: Props) {
       {triad ? (
         <Row lens="road" line={`Personal Day ${triad.road.numberText}: ${triad.road.label}`} sub={`Lean in: ${triad.road.leanIn}`} />
       ) : null}
-      <Row lens="stoplight" line={skyLine} sub={`Moon in ${today.moon.sign} · ${today.moon.phase}`} signal={top ? natureToSignal(top.nature) : 'neutral'} />
+      <Row lens="stoplight" line={skyLine} sub={`Moon in ${today.moon.sign} · ${today.moon.phase}`} feel={top ? top.nature : 'neutral'} />
 
       <SkyTally today={today} />
     </View>

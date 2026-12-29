@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { LENS_COLOR, SIGNAL_COLOR, TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
+import { LENS_COLOR, SIGNAL_COLOR, FEEL_LABEL, type FeelKind } from '@/components/Lens';
 import { cycleBar, monthTicks, progressWords, seasonBar } from '@/lib/timelineSpine';
 import { colors, fonts, radius, themes } from '@/theme/tokens';
 
@@ -54,7 +54,7 @@ function CutFade({ side }: { side: 'left' | 'right' }) {
 export interface SpineSeason {
   key: string;
   title: string;
-  nature: SignalKind;
+  nature: FeelKind;
   windowStart: string;
   windowEnd: string;
   exactAt: string[];
@@ -64,11 +64,11 @@ export interface SpineSeason {
 
 /** One season: its title, then a bar placed on the axis, then when it is in effect. */
 export function SpineRow({ s, from, to }: { s: SpineSeason; from: string; to: string }) {
-  const bar = seasonBar({ ...s, nature: s.nature === 'friction' ? 'friction' : s.nature === 'flow' ? 'flow' : 'neutral' }, from, to);
+  const bar = seasonBar(s, from, to);
   const color = SIGNAL_COLOR[s.nature];
   return (
-    <View accessible accessibilityLabel={`${s.title}. ${TIMING_LABEL[s.nature]}. ${s.meta}`} style={styles.row}>
-      {/* The bar's colour and the word under it say Go or Pause, so the row head carries no square icon
+    <View accessible accessibilityLabel={`${s.title}. ${FEEL_LABEL[s.nature]}. ${s.meta}`} style={styles.row}>
+      {/* The bar's colour and the word under it say how it feels, so the row head carries no square icon
           that could read as a collapse button. The Lord of the Year star is gold, like every mark of it. */}
       <View style={styles.rowHead}>
         <Text maxFontSizeMultiplier={1.3} style={styles.rowTitle}>{s.title}</Text>
@@ -89,9 +89,9 @@ export function SpineRow({ s, from, to }: { s: SpineSeason; from: string; to: st
           <View key={i} style={[styles.exact, { left: pct(f) }]} />
         ))}
       </View>
-      {/* The signal word leads as a tag in its own colour, not as a bare sentence ("Pause."). */}
+      {/* The signal word leads as a tag in its own colour, not as a bare sentence ("Friction."). */}
       <Text maxFontSizeMultiplier={1.3} style={styles.meta}>
-        <Text style={[styles.tagWord, { color }]}>{TIMING_LABEL[s.nature]}</Text> · {s.meta}
+        <Text style={[styles.tagWord, { color }]}>{FEEL_LABEL[s.nature]}</Text> · {s.meta}
       </Text>
     </View>
   );

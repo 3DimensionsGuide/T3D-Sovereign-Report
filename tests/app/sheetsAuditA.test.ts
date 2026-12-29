@@ -14,20 +14,20 @@ const planetSheet = read('mobile/src/components/PlanetSheet.tsx');
 const input = { transiting: 'sun', natal: 'mercury', aspect: 'sextile', orb: 0.3, peak: true, applying: true } as const;
 const vehicle = { type: 'Manifesting Generator', authority: 'Sacral' };
 
-test('the transit card speaks in Go and Pause, like the list it opens from', () => {
-  assert.match(buildTransitCard({ ...input, nature: 'flow' }, vehicle).natureLine, /^Go · /);
-  assert.match(buildTransitCard({ ...input, aspect: 'square', nature: 'friction' }, vehicle).natureLine, /^Pause · /);
+test('the transit card says how the contact feels, and leaves Go and Pause to the day', () => {
+  assert.match(buildTransitCard({ ...input, nature: 'flow' }, vehicle).natureLine, /^An easy current$/);
+  assert.match(buildTransitCard({ ...input, aspect: 'square', nature: 'friction' }, vehicle).natureLine, /^A point of resistance$/);
 });
 
-test('a Go transit no longer says it is not a green light', () => {
+test('an easy transit opens the timing and never answers for the Authority', () => {
   const card = buildTransitCard({ ...input, nature: 'flow' }, vehicle);
-  assert.doesNotMatch(card.meetIt.frame, /green light/);
-  assert.match(card.meetIt.frame, /Go means the timing is open, not that the answer is yes/);
+  assert.doesNotMatch(card.meetIt.frame, /green light|\bGo\b/);
+  assert.match(card.meetIt.frame, /the timing is open, not that the answer is yes/);
 });
 
-test('the transit sheet shows the same icon and word as the list, not Flow and a plain circle', () => {
-  assert.match(transitSheet, /<SignalMarker kind=\{card\.nature\}/);
-  assert.match(transitSheet, /TIMING_LABEL\[nature\]/);
+test('the transit sheet shows the same mark as the list, with the words written out', () => {
+  assert.match(transitSheet, /<FeelMark kind=\{card\.nature\}/);
+  assert.match(transitSheet, /natureText\(card\.natureLine\)/);
   assert.doesNotMatch(transitSheet, /NATURE_GLYPH/);
 });
 

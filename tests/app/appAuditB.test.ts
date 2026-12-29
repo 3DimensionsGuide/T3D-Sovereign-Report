@@ -50,14 +50,10 @@ test('page titles are 32 and card titles 20; nothing in between at 34 or 22', ()
   }
 });
 
-test('timing says Go, Slow and Pause, in one green and one light red', () => {
+test('one green and one light red, whoever says it', () => {
   const lens = read('components/Lens.tsx');
-  assert.match(lens, /export const TIMING_LABEL[^]*flow: 'Go',\s*friction: 'Pause',\s*caution: 'Slow'/);
   assert.match(lens, /SIGNAL_COLOR[^]*flow: '#5BD08F'/);
   assert.doesNotMatch(lens, /#4FD1B5/, 'the old teal is a third green');
-  for (const f of ['app/(tabs)/timeline.tsx', 'app/(tabs)/today.tsx', 'components/DayDetail.tsx', 'components/TimeSpine.tsx', 'components/SignalRibbon.tsx', 'components/TodaySignal.tsx', 'components/PlanetSheet.tsx']) {
-    assert.doesNotMatch(read(f), /SIGNAL_LABEL\[/, `${f} is about timing, so it uses TIMING_LABEL`);
-  }
 });
 
 test('Timeline headings are ivory and each event icon takes its lens color', () => {

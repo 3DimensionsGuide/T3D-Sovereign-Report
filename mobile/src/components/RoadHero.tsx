@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Mark } from '@/components/Mark';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SignalMarker, TIMING_LABEL, type SignalKind } from '@/components/Lens';
+import { FEEL_LABEL, FeelMark } from '@/components/Lens';
 import { Pressable } from '@/components/Pressable';
 import { DecideLink, TransitLink } from '@/components/TransitLink';
 import { select } from '@/lib/haptics';
@@ -13,7 +13,6 @@ import { datedNear, seasonReach } from '@/lib/timelineText';
 import type { ActiveSeason } from '@/lib/timelineTypes';
 import { colors, fonts, guidance, space } from '@/theme/tokens';
 
-const KIND: Record<ActiveSeason['nature'], SignalKind> = { flow: 'flow', friction: 'friction', neutral: 'neutral' };
 
 const nameOf = (s: ActiveSeason) => `${bodyName(s.body)} ${aspectVerb(s.aspect)} your ${natalName(s.natal)}`;
 
@@ -56,7 +55,7 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
           key={t.key}
           accessibilityRole="button"
           accessibilityState={{ selected: t.key === current?.key }}
-          accessibilityLabel={seasons ? `${nameOf(seasons[t.index]!)}. ${TIMING_LABEL[KIND[t.nature]]}, until ${t.label}.` : undefined}
+          accessibilityLabel={seasons ? `${nameOf(seasons[t.index]!)}. ${FEEL_LABEL[t.nature]}, until ${t.label}.` : undefined}
           onPress={() => choose(t.key)}
           style={[styles.touch, { left: t.tip.x * scale + left - 24, top: Math.min(t.tip.y, ROAD_CARD_TOP - 60) * scale + up - 26 }]}
         />
@@ -68,18 +67,18 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
             <View style={styles.card}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${nameOf(s)}. ${TIMING_LABEL[KIND[s.nature]]}, until ${datedNear(s.windowEnd, now)}. ${seasonReach(s.exactAt, s.closest, now)}.${s.lord ? ' Lord of the Year.' : ''}${next ? ' Double tap for the next one.' : ''}`}
+              accessibilityLabel={`${nameOf(s)}. ${FEEL_LABEL[s.nature]}, until ${datedNear(s.windowEnd, now)}. ${seasonReach(s.exactAt, s.closest, now)}.${s.lord ? ' Lord of the Year.' : ''}${next ? ' Double tap for the next one.' : ''}`}
               disabled={!next}
               onPress={() => { if (next) choose(next.key); }}
               style={({ pressed }) => [styles.cardRow, pressed && { opacity: 0.8 }]}
             >
-              <SignalMarker kind={KIND[s.nature]} size={28} />
+              <FeelMark kind={s.nature} size={28} />
               <View style={styles.cardText}>
                 <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.cardTitle}>
                   {nameOf(s)}{s.lord ? <Text style={styles.star}> ★</Text> : null}
                 </Text>
                 <Text maxFontSizeMultiplier={1.2} style={styles.cardLine}>
-                  {TIMING_LABEL[KIND[s.nature]]}, until {datedNear(s.windowEnd, now)}
+                  {FEEL_LABEL[s.nature]}, until {datedNear(s.windowEnd, now)}
                 </Text>
                 {/* The count shares the last line, so the transit's name always has the full width. */}
                 <View style={styles.cardFoot}>
