@@ -21,6 +21,12 @@ test('a fact in My Chart is one full-size button', () => {
   assert.match(card, /stack: \{ minHeight: 48/);
 });
 
+test('a Road dial is one full-size button', () => {
+  const dial = read('components/PersonalDial.tsx');
+  assert.match(dial, /<TermPressable[^]*?style=\{styles\.wrap\}/);
+  assert.doesNotMatch(dial, /<Term /);
+});
+
 test('one bottom sheet, and pulling it down closes it', () => {
   for (const f of ['Explain', 'TransitSheet', 'PlanetSheet']) {
     assert.match(read(`components/${f}.tsx`), /<Sheet /, f);
