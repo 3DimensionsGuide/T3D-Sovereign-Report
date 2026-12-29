@@ -11,7 +11,7 @@ import { chosenTrail, ROAD_CARD_TOP, ROAD_WIDTH, type Trail } from '@/lib/roadHe
 import { aspectVerb, bodyName, natalName } from '@/lib/skyText';
 import { datedNear, seasonReach } from '@/lib/timelineText';
 import type { ActiveSeason } from '@/lib/timelineTypes';
-import { colors, fonts, guidance, space, TOUCH } from '@/theme/tokens';
+import { colors, fonts, guidance, space } from '@/theme/tokens';
 
 const KIND: Record<ActiveSeason['nature'], SignalKind> = { flow: 'flow', friction: 'friction', neutral: 'neutral' };
 
@@ -43,9 +43,13 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
   const choose = (key: string) => { if (key !== current?.key) { select(); pick(key); } };
 
   return (
-    <View style={{ minHeight: ROAD_CARD_TOP * scale + up + (seasons ? 96 : 0) + (s ? TOUCH : 0) }}>
-      <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={styles.title}>The next 60 days</Text>
-      <Text maxFontSizeMultiplier={1.2} style={guidance}>Read against your own chart.</Text>
+    <View>
+      {/* The sky, as tall as the picture above the card. The card then stands in the page's own flow, so the page makes
+          room for it however tall it gets: its two links take a second row on some charts and with larger text. */}
+      <View style={{ minHeight: ROAD_CARD_TOP * scale + up }}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={styles.title}>The next 60 days</Text>
+        <Text maxFontSizeMultiplier={1.2} style={guidance}>Read against your own chart.</Text>
+      </View>
 
       {trails.map((t) => (
         <Pressable
@@ -59,7 +63,7 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
       ))}
 
       {seasons ? (
-        <View style={[styles.cardWrap, { top: ROAD_CARD_TOP * scale + up }]}>
+        <View>
           {s ? (
             <View style={styles.card}>
             <Pressable
@@ -111,7 +115,6 @@ export const RoadHero = memo(function RoadHero({ seasons, trails, width }: Props
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 40, lineHeight: 50, color: colors.parchment },
   touch: { position: 'absolute', width: 48, height: 96 },
-  cardWrap: { position: 'absolute', left: 0, right: 0 },
   cardRow: { minHeight: 96, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: 20, paddingVertical: 12 },
   card: {
     borderRadius: 28, backgroundColor: 'rgba(22,24,24,0.86)', borderTopWidth: 1, borderTopColor: 'rgba(245,245,243,0.2)',

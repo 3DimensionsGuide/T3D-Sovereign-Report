@@ -144,3 +144,12 @@ test('the road is wired into the Timeline and holds still with Reduce Motion', (
   assert.match(t, /hero=\{<RoadArt trails=\{trails\}/);
   assert.match(t, /setLens\('stoplight'\)/, 'the full list of slow transits is one tap away');
 });
+
+test('the card takes its own room, so two rows of links can never cover the next heading', () => {
+  const src = read('mobile/src/components/RoadHero.tsx');
+  assert.doesNotMatch(src, /cardWrap/, 'the card stands in the page and is not laid over it');
+  assert.match(src, /minHeight: ROAD_CARD_TOP \* scale \+ up/, 'the sky above it is as tall as the picture');
+  const card = src.match(/\n {2}card: \{[^}]*\}/)?.[0] ?? '';
+  assert.ok(card, 'the card has a style');
+  assert.doesNotMatch(card, /position: 'absolute'/);
+});
