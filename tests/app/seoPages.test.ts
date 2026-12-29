@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const read = (p: string) => readFileSync(p, 'utf8');
-const PAGES = ['tropical-vs-sidereal', 'how-we-calculate', 'about'];
+const PAGES = ['tropical-vs-sidereal', 'how-we-calculate', 'about', 'support'];
 
 test('the home page title says what the tool is, in words people search for', () => {
   const layout = read('src/app/layout.tsx');

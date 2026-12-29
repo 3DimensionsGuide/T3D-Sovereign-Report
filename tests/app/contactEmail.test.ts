@@ -76,6 +76,8 @@ test('the privacy address is used only for data requests', () => {
     // Names both addresses: deleting your data and policy questions go to privacy, and
     // everything about an order, a report or the app goes to support.
     'src/app/terms/page.tsx',
+    // Two mentions, both data requests: deleting website-only data, and asking for a copy.
+    'src/app/support/page.tsx',
   ]);
   const users: string[] = [];
   for (const file of filesUnder('src')) {
