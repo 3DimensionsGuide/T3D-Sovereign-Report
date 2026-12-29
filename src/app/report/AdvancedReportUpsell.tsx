@@ -17,6 +17,7 @@
  */
 
 import Link from 'next/link';
+import { REPORTS_OPEN } from '@/lib/products/sales';
 
 const INCLUDES = [
   { label: 'VEHICLE',     color: 'var(--amber)',   text: 'Every gate, channel, bridge, and your full circuitry' },
@@ -26,6 +27,8 @@ const INCLUDES = [
 ] as const;
 
 export default function AdvancedReportUpsell({ leadId }: { leadId: number }) {
+  if (!REPORTS_OPEN) return null;
+
   return (
     <div
       className="t3d-card"

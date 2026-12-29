@@ -18,7 +18,8 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { SUPPORT_EMAIL } from '@/lib/contact';
 import { useSearchParams } from 'next/navigation';
-import { loadStripe } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
+import { REPORTS_OPEN, SOON_FREE, SOON_TITLE } from '@/lib/products/sales';
 import {
   Elements,
   PaymentElement,
@@ -35,9 +36,7 @@ import { useT3DStore } from '@/store/useT3DStore';
 import { AI_NOTE, PRODUCT_DISPLAY, PRODUCT_ORDER } from '@/lib/products/catalog';
 
 // ─── Load Stripe once — outside component ─────────────────────────────────────
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
-);
+const stripePromise = REPORTS_OPEN ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!) : null;
 
 // ─── Stripe Elements appearance ───────────────────────────────────────────────
 const APPEARANCE = {
@@ -237,10 +236,32 @@ function EmailStep({ current, onSaved }: { current: string | null; onSaved: () =
 // whole route silently deopts to client-only rendering — so the actual page
 // body lives in CheckoutPageInner and this just wraps it.
 export default function CheckoutPage() {
+  // Closed: no order form, no card boxes, and Stripe is never loaded.
+  if (!REPORTS_OPEN) return <ReportsClosed />;
   return (
     <Suspense fallback={null}>
       <CheckoutPageInner />
     </Suspense>
+  );
+}
+
+function ReportsClosed() {
+  return (
+    <>
+      <Nav />
+      <main id="main" tabIndex={-1} className="lost">
+        <div>
+          <h1 className="lost__title">{SOON_TITLE}</h1>
+          <p className="lost__body">{SOON_FREE}</p>
+          <div className="lost__acts">
+            <Link href="/#calculator" className="t3d-cta">CALCULATE MY PROFILE</Link>
+            <Link href="/pricing" className="t3d-ghost">See the three reports</Link>
+          </div>
+        </div>
+        <Image src="/report/tier-sovereign-report.webp" alt="Pages from the Sovereign Report" width={900} height={651} sizes="(max-width: 860px) 92vw, 480px" style={{ width: '100%', height: 'auto' }} />
+      </main>
+      <Footer />
+    </>
   );
 }
 

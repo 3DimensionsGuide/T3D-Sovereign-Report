@@ -19,6 +19,7 @@ import { db } from '@/server/db';
 import { leads, orders } from '@/server/db/schema';
 import { eq } from 'drizzle-orm';
 import { getProductBySlug } from '@/lib/products/queries';
+import { REPORTS_OPEN, SOON_FREE, SOON_TITLE } from '@/lib/products/sales';
 import { limitRequest } from '@/server/rateLimit';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -30,6 +31,8 @@ const DEFAULT_PRODUCT_SLUG = 'sovereign-report';
 export async function POST(request: Request) {
   const limited = await limitRequest(request, 'checkout');
   if (limited) return limited;
+  // The page has no payment form while the reports are closed. This keeps an old tab or a direct call from paying anyway.
+  if (!REPORTS_OPEN) return NextResponse.json({ error: `${SOON_TITLE} ${SOON_FREE}` }, { status: 403 });
   try {
     const { leadId, productSlug } = await request.json() as {
       leadId:      number;

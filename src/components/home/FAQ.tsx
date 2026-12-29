@@ -6,6 +6,7 @@
  */
 
 import { SUPPORT_EMAIL } from '@/lib/contact';
+import { REPORTS_OPEN, SOON_TITLE } from '@/lib/products/sales';
 
 export const FAQ_ITEMS: readonly { q: string; a: string }[] = [
   {
@@ -22,7 +23,7 @@ export const FAQ_ITEMS: readonly { q: string; a: string }[] = [
   },
   {
     q: 'What is free and what is paid?',
-    a: 'The calculator is free and shows you a first reading. The reports are paid, one-time downloads at three depths. The Pricing page lists what each one includes.',
+    a: `The calculator is free and shows you a first reading. The reports are paid, one-time downloads at three depths. The Pricing page lists what each one includes.${REPORTS_OPEN ? '' : ` ${SOON_TITLE}`}`,
   },
   {
     q: 'What do I get in a report?',

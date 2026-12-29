@@ -23,6 +23,8 @@
  * snapshot frozen at the last build.
  */
 
+import ComingSoon from '@/components/ComingSoon';
+import { REPORTS_OPEN } from '@/lib/products/sales';
 import Link from 'next/link';
 import Image from 'next/image';
 import Nav from '@/components/navigation/Nav';
@@ -68,7 +70,7 @@ export default async function PricingPage() {
         '@type': 'Offer',
         price: (dbProduct.priceCents / 100).toFixed(2),
         priceCurrency: 'USD',
-        availability: 'https://schema.org/InStock',
+        availability: REPORTS_OPEN ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         url: `${SITE}/pricing`,
       },
     })),
@@ -218,20 +220,24 @@ export default async function PricingPage() {
                   ))}
                 </div>
 
-                <Link
-                  href={`/?product=${display.slug}#calculator`}
-                  className="t3d-cta"
-                  style={{
-                    marginTop: 'auto',
-                    width: '100%',
-                    padding: '16px 12px',
-                    ...(display.featured
-                      ? { background: 'var(--amber)', borderColor: 'var(--amber)', color: 'var(--base)' }
-                      : {}),
-                  }}
-                >
-                  {display.ctaLabel}
-                </Link>
+                {REPORTS_OPEN ? (
+                  <Link
+                    href={`/?product=${display.slug}#calculator`}
+                    className="t3d-cta"
+                    style={{
+                      marginTop: 'auto',
+                      width: '100%',
+                      padding: '16px 12px',
+                      ...(display.featured
+                        ? { background: 'var(--amber)', borderColor: 'var(--amber)', color: 'var(--base)' }
+                        : {}),
+                    }}
+                  >
+                    {display.ctaLabel}
+                  </Link>
+                ) : (
+                  <ComingSoon link />
+                )}
               </div>
             ))}
           </div>

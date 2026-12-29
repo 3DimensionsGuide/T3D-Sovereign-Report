@@ -5,6 +5,8 @@
  * The words come from the server (src/lib/app/resultSummary.ts). The report offer comes last.
  */
 
+import ComingSoon from '@/components/ComingSoon';
+import { REPORTS_OPEN } from '@/lib/products/sales';
 import { type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -90,10 +92,16 @@ export default function ResultsDashboard() {
         <div>
           <h3 id="results-offer" className="results__title">Your profile is just the surface.</h3>
           <p className="results__intro"><strong>{product.name}.</strong> {product.tagline}</p>
-          <Link href={`/checkout?product=${product.slug}`} className="t3d-cta results__button">
-            {product.ctaLabel}, {product.priceLabel}
-          </Link>
-          <p className="results__small">One-time purchase. Instant delivery. Built from your birth data.</p>
+          {REPORTS_OPEN ? (
+            <>
+              <Link href={`/checkout?product=${product.slug}`} className="t3d-cta results__button">
+                {product.ctaLabel}, {product.priceLabel}
+              </Link>
+              <p className="results__small">One-time purchase. Instant delivery. Built from your birth data.</p>
+            </>
+          ) : (
+            <ComingSoon />
+          )}
         </div>
         <Image src={`/report/tier-${product.slug}.webp`} alt={`Pages from the ${product.name}`} width={900} height={651} sizes="(min-width: 900px) 560px, 92vw" className="results__cover" />
       </section>
