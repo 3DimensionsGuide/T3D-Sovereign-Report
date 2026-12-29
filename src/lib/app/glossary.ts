@@ -666,9 +666,9 @@ function personalise(id: string, ctx: ChartContext): string | null {
     const here = Object.keys(PLANET_NAME)
       .filter((k) => typeof tr[k]?.longitude === 'number' && signOf(tr[k]!.longitude!) === m![1])
       .map((k) => PLANET_NAME[k]);
-    const risingNote = typeof asc === 'number' && signOf(asc) === m[1] ? ['Rising'] : [];
+    const risingNote = typeof asc === 'number' && signOf(asc) === m[1] ? ['Rising sign'] : [];
     const list = [...here, ...risingNote];
-    return list.length ? `In your chart: ${list.join(', ')}.` : `No planets of yours are in ${m[1]}.`;
+    return list.length ? `Your ${inWords(list)} ${list.length > 1 ? 'are' : 'is'} in ${m[1]}.` : `No planets of yours are in ${m[1]}.`;
   }
   if ((m = /^astro:house:(\d+)$/.exec(id)) && tr && typeof asc === 'number') {
     const h = Number(m[1]);
@@ -686,15 +686,15 @@ function personalise(id: string, ctx: ChartContext): string | null {
   if ((m = /^num:(\d+)$/.exec(id)) && nm) {
     const n = Number(m[1]);
     const where: string[] = [];
-    if (nm.lifePath === n) where.push('Life Path');
-    if (nm.destiny === n) where.push('Destiny');
-    if (nm.soulUrge === n) where.push('Soul Urge');
-    if (nm.personality === n) where.push('Personality');
-    if (nm.hiddenPassion === n) where.push('Hidden Passion');
+    if (nm.lifePath === n) where.push('your Life Path');
+    if (nm.destiny === n) where.push('your Destiny');
+    if (nm.soulUrge === n) where.push('your Soul Urge');
+    if (nm.personality === n) where.push('your Personality');
+    if (nm.hiddenPassion === n) where.push('your Hidden Passion');
     if (nm.karmicLessons?.includes(n)) where.push('a Karmic Lesson (missing from your name)');
     if (nm.pinnacles?.some((p) => p.number === n)) where.push('one of your Pinnacles');
     if (nm.challenges?.some((p) => p.number === n)) where.push('one of your Challenges');
-    return where.length ? `In your chart this number is: ${where.join(', ')}.` : null;
+    return where.length ? `This number is ${inWords(where)}.` : null;
   }
   const direct: Record<string, keyof NonNullable<ChartContext['numerology']>> = {
     'num:lifepath': 'lifePath', 'num:destiny': 'destiny', 'num:soulurge': 'soulUrge',
@@ -772,7 +772,20 @@ export function buildEntry(id: string, ctx: ChartContext): (GlossaryEntry & { yo
     const e = lookupStatic(r);
     return e ? [{ id: r, title: e.title }] : [];
   });
-  return { id, ...base, body: bodyForReader(id, base.body, ctx), yours: personalise(id, ctx), relatedEntries };
+  return { id, ...base, body: bodyForReader(id, withoutRepeat(base.summary, base.body), ctx), yours: personalise(id, ctx), relatedEntries };
+}
+
+/** The summary is already the large line at the top of a sheet, so the text below does not open by saying it again. */
+export function withoutRepeat(summary: string, body: string[]): string[] {
+  const [first, ...rest] = body;
+  if (!summary || !first?.startsWith(summary)) return body;
+  const left = first.slice(summary.length).trim();
+  return left ? [left, ...rest] : rest;
+}
+
+/** "a", "a and b", "a, b and c". */
+function inWords(items: string[]): string {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
 /**
