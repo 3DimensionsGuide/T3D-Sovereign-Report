@@ -10,11 +10,8 @@
  */
 
 import { NextResponse } from 'next/server';
-import { buildTriadToday } from '@/lib/app/triadToday';
-import { calculateDailySky, type NatalSkyPoints } from '@/server/engines/dailySky';
-import { calculateDayNumerology } from '@/server/engines/dayNumerology';
-import { GATE_CENTER_MAP, UNIQUE_CHANNELS, longitudeToGate } from '@/server/engines/human_design';
-import type { VehicleGateData } from '@/lib/app/signal';
+import type { NatalSkyPoints } from '@/server/engines/dailySky';
+import { triadAt, type VehicleChart } from '@/server/triadDay';
 import type { AstrologyResult } from '@/server/engines/types';
 import { parseSkyInstant } from '@/lib/app/skyDate';
 import { limitRequest } from '@/server/rateLimit';
@@ -51,12 +48,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const results = lead.results as unknown as {
       astrology?: AstrologyResult;
-      humanDesign?: {
-        type?: string;
-        authority?: string;
-        activeGates?: Array<{ gate?: number }>;
-        undefinedCenters?: string[];
-      };
+      humanDesign?: VehicleChart;
     } | null;
     const t = results?.astrology?.tropical;
     const birthDate = (lead.birthData as { date?: string } | null)?.date;
@@ -78,34 +70,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       saturn: t.saturn.longitude, ascendant: t.houses.ascendant, midheaven: t.houses.mc,
     };
 
-    const sky = calculateDailySky(natal, at);
-    const hd = results?.humanDesign;
-    const natalGates = (hd?.activeGates ?? [])
-      .map((g) => g.gate)
-      .filter((g): g is number => typeof g === 'number');
-    // Without the person's gates there is no Vehicle lamp; the Road and Stoplight lamps still show.
-    const gateData: VehicleGateData | null = natalGates.length && Array.isArray(hd?.undefinedCenters)
-      ? {
-          type: hd?.type ?? null,
-          authority: hd?.authority ?? null,
-          natalGates,
-          undefinedCenters: hd?.undefinedCenters ?? [],
-          transit: {
-            sun: longitudeToGate(sky.skyLongitudes.sun).gate,
-            moon: longitudeToGate(sky.skyLongitudes.moon).gate,
-          },
-          channels: UNIQUE_CHANNELS.map((c) => c.gates),
-          gateCenter: GATE_CENTER_MAP,
-        }
-      : null;
-
-    const data = buildTriadToday(
-      { type: hd?.type ?? null, authority: hd?.authority ?? null },
-      calculateDayNumerology(birthDate, localDate),
-      sky,
-      body.isToday === false ? 'this day' : 'today',
-      gateData,
-    );
+    const data = triadAt({ natal, humanDesign: results?.humanDesign, birthDate }, localDate, at, body.isToday === false ? 'this day' : 'today');
 
     return NextResponse.json({ success: true, data }, { status: 200, headers: { 'Cache-Control': 'no-store' } });
   } catch (error: unknown) {

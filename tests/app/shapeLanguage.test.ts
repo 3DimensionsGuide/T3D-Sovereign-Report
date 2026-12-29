@@ -150,7 +150,7 @@ test('the Sun and Moon longitudes stay on the server and feed the Vehicle lamp',
   assert.match(route, /const \{ skyLongitudes, \.\.\.sky \}/, 'taken out of the sky before it leaves the server');
   assert.doesNotMatch(route, /skyLongitudes\.(sun|moon)\s*[,}]/, 'only gates are returned, never the raw longitudes');
   assert.match(route, /gates: \{ sun: longitudeToGate\(skyLongitudes\.sun\)/);
-  const triad = read('src/app/api/app/triad-today/route.ts');
+  const triad = read('src/server/triadDay.ts');
   assert.match(triad, /longitudeToGate\(sky\.skyLongitudes\.sun\)/);
   assert.match(triad, /buildTriadToday\(/);
 });

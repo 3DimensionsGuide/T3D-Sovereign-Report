@@ -371,6 +371,8 @@ export interface TimelineOptions {
   localDate: string;
   /** Minutes behind UTC (JS getTimezoneOffset). */
   tzOffsetMinutes: number;
+  /** The time zone's name, so midday on a later day is right after the clocks change. */
+  timeZone?: string;
   days: number;
 }
 

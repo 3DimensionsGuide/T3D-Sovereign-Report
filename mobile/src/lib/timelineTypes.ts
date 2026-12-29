@@ -1,3 +1,4 @@
+import type { DailySignal } from '@/lib/triadTypes';
 import type { DayNumberMeaning } from '@/lib/dayNumerologyTypes';
 /** Shapes returned by POST /api/app/timeline (mirrors the server's timeline.ts). */
 import type { AspectNature, DailyAspect, NatalPointName, SkyBody } from '@/lib/api';
@@ -165,6 +166,8 @@ export interface TimelineResult {
   /** Full Personal Day readings by number. Optional: older saved copies do not have it. */
   dayMeanings?: Record<number, DayNumberMeaning>;
   reminder: string;
+  /** Go, Slow or Pause for each day, lens by lens, as Today shows it. Optional: older saved copies lack it. */
+  daySignals?: { date: string; signal: DailySignal }[];
   /** Optional: copies saved before this was added do not have it. */
   yearAhead?: YearAhead;
   /** Optional: absent on older saved copies and on charts with no Human Design gates. */

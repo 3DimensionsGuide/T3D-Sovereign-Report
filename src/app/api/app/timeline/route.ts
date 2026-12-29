@@ -3,7 +3,7 @@
  * The Timeline for the T3D app: sky events against the person's natal chart,
  * their annual profection (Lord of the Year) and their numerology cycles.
  *
- * Body: { localDate: "YYYY-MM-DD", tzOffsetMinutes: number, days?: number }
+ * Body: { localDate: "YYYY-MM-DD", tzOffsetMinutes: number, timeZone?: string, days?: number }
  *
  * Auth: an Authorization: Bearer header carrying the app's session token. See
  * src/server/appAuth.ts — there is no email address in any app request any more.
@@ -13,6 +13,7 @@
 
 import { NextResponse } from 'next/server';
 import { calculateTimeline } from '@/server/engines/timeline';
+import { signalsFor, type VehicleChart } from '@/server/triadDay';
 import { buildYearAhead } from '@/lib/app/yearAhead';
 import type { NatalSkyPoints } from '@/server/engines/dailySky';
 import type { AstrologyResult, NumerologyCycle } from '@/server/engines/types';
@@ -22,6 +23,7 @@ import { authenticateApp } from '@/server/appAuth';
 interface TimelineRequest {
   localDate?: unknown;
   tzOffsetMinutes?: unknown;
+  timeZone?: unknown;
   days?: unknown;
 }
 
@@ -57,6 +59,8 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const localDate = typeof body.localDate === 'string' ? body.localDate : '';
     const tzOffsetMinutes = Number(body.tzOffsetMinutes);
+    // A time zone's name, such as "America/Los_Angeles". Older copies of the app do not send one.
+    const timeZone = typeof body.timeZone === 'string' && body.timeZone.length <= 64 ? body.timeZone : null;
     const days = body.days === undefined ? 60 : Number(body.days);
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate) || Number.isNaN(Date.parse(localDate))) {
@@ -72,7 +76,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const results = lead.results as unknown as {
       astrology?: AstrologyResult;
       numerology?: { pinnacles?: unknown; challenges?: unknown };
-      humanDesign?: { type?: string; authority?: string; activeGates?: Array<{ gate?: number }>; undefinedCenters?: string[] };
+      humanDesign?: VehicleChart;
     } | null;
     const birthDate = (lead.birthData as { date?: string } | null)?.date;
     const tropical = results?.astrology?.tropical;
@@ -130,8 +134,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       days,
     });
 
+    const daySignals = signalsFor(
+      { natal, humanDesign: hd, birthDate }, timeline.personal.map((d) => d.date), timeZone, tzOffsetMinutes,
+    );
+
     return NextResponse.json(
-      { success: true, data: { ...timeline, yearAhead: buildYearAhead(timeline), reminder: REMINDER } },
+      { success: true, data: { ...timeline, daySignals, yearAhead: buildYearAhead(timeline), reminder: REMINDER } },
       { status: 200, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error: unknown) {

@@ -23,8 +23,8 @@ test('the slow transit signal is a coloured tag, not a bare word opening the lin
   assert.match(spine, /<Text style=\{\[styles\.tagWord, \{ color \}\]\}>\{TIMING_LABEL\[s\.nature\]\}<\/Text> · \{s\.meta\}/);
 });
 
-test('the 60-day summary explains quiet days and the diamond', () => {
-  assert.match(read('mobile/src/components/SignalRibbon.tsx'), /The rest are quiet; <Text style=\{\{ color: colors\.vehicle \}\}>◆<\/Text> marks one with a gate change\./);
+test('the 60-day summary says what each mark is and when it is read', () => {
+  assert.match(read('mobile/src/components/SignalRibbon.tsx'), /Each day shows its three lenses together, read at midday\./);
 });
 
 test('cycle themes are sentence case, channels stay on one line, and today is named', () => {
