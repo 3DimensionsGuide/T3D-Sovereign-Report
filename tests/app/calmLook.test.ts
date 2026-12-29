@@ -69,7 +69,7 @@ test('the floating bar clears the home indicator and Android buttons, and every 
   assert.equal(tabBarBottom(0, true), 12);
   assert.equal(tabBarBottom(48, false), 60);
   for (const inset of [0, 34]) assert.ok(tabBarRoom(inset, true) >= tabBarBottom(inset, true) + TAB_BAR.height + 24);
-  assert.match(read('components/Screen.tsx'), /inTabs && \{ paddingBottom: tabBarRoom\(/);
+  assert.match(read('components/Screen.tsx'), /paddingBottom: inTabs \? tabBarRoom\(/);
   assert.match(read('app/(tabs)/_layout.tsx'), /<GlassTabBar \{\.\.\.props\} \/>/);
 });
 

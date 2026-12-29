@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Share, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AccentView } from '@/components/AccentView';
+import { ErrorLine } from '@/components/ErrorLine';
 import { Field } from '@/components/Field';
 import { GoldButton } from '@/components/GoldButton';
 import { success } from '@/lib/haptics';
@@ -11,7 +11,7 @@ import { useDayLogStore } from '@/store/useDayLogStore';
 import { useMeetTriadStore } from '@/store/useMeetTriadStore';
 import { usePartnerStore } from '@/store/usePartnerStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
-import { colors, fonts, space } from '@/theme/tokens';
+import { colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 /** Reload each saved store from what is now on disk, so the screens update without restarting the app. */
 async function reloadStores(): Promise<void> {
@@ -84,7 +84,7 @@ export function BackupCard() {
   }
 
   return (
-    <AccentView style={[styles.card, { borderLeftColor: colors.parchmentMuted }]}>
+    <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.title}>Back up your data</Text>
       <Text style={styles.body}>
         Your check-ins, decisions and My Tribe live only on this phone. Make a backup to keep them if you change phones. It is a
@@ -108,15 +108,14 @@ export function BackupCard() {
       ) : (
         <GoldButton label="Restore from a backup" variant="ghost" onPress={() => { setRestoring(true); setMessage(null); }} />
       )}
-      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
+      {error ? <ErrorLine text={error} /> : null}
       {message ? <Text accessibilityLiveRegion="polite" style={styles.body}>{message}</Text> : null}
-    </AccentView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: 22, padding: space.lg, gap: space.md },
+  card: { backgroundColor: themes.chart.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
 });

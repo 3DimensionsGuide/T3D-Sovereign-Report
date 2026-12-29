@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { router, type Href } from 'expo-router';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackupCard } from '@/components/BackupCard';
+import { PageHeader } from '@/components/PageHeader';
+import { PageIcon, type PageIconName } from '@/components/PageIcon';
+import { Screen } from '@/components/Screen';
 import { GoldButton } from '@/components/GoldButton';
 import { feedbackUrl, FEEDBACK_EMAIL } from '@/lib/feedback';
 import { ChartRequestError, requestDeleteMyData } from '@/lib/api';
@@ -21,20 +23,17 @@ import { useJourneyStore } from '@/store/useJourneyStore';
 import { useT3DStore } from '@/store/useT3DStore';
 import { useMeetTriadStore } from '@/store/useMeetTriadStore';
 import { OTHER_PERSON_DETAILS_ABOUT } from '@/lib/privacyCopy';
-import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
+import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 
-import { AccentView } from '@/components/AccentView';
 interface Section {
-  glyph: string;
-  accent: string;
+  icon: PageIconName;
   title: string;
   paragraphs: string[];
 }
 
 const SECTIONS: Section[] = [
   {
-    glyph: '◌',
-    accent: colors.parchmentMuted,
+    icon: 'info',
     title: 'A reflection tool',
     paragraphs: [
       'T3D is for self-understanding and entertainment. Astrology, Human Design and numerology are interpretive traditions. They do not predict events, and they are not medical, psychological, legal or financial advice.',
@@ -42,8 +41,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    glyph: '●',
-    accent: colors.parchmentMuted,
+    icon: 'phone',
     title: 'Where your information lives',
     paragraphs: [
       'On our server: your name, email, birth date, time and place, and your calculated chart, so your readings load each time.',
@@ -97,108 +95,91 @@ export default function YourData() {
   }
 
   return (
-    <View style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-            <Text style={styles.backText}>← Back</Text>
-          </Pressable>
-          <Text style={styles.eyebrow}>About T3D</Text>
-          <Text accessibilityRole="header" style={styles.title}>About and your data</Text>
+    <Screen room="observatory" quietArt>
+      <PageHeader title="About and your data" />
 
-          {SECTIONS.map((s) => (
-            <AccentView key={s.title} style={[styles.card, { borderLeftColor: s.accent }]}>
-              <Text style={[styles.cardEyebrow, { color: s.accent }]}>{s.glyph}</Text>
-              <Text accessibilityRole="header" style={styles.cardTitle}>{s.title}</Text>
-              {s.paragraphs.map((p) => (
-                <Text key={p} style={styles.body}>{p}</Text>
-              ))}
-            </AccentView>
+      {SECTIONS.map((s) => (
+        <View key={s.title} style={styles.card}>
+          <PageIcon name={s.icon} />
+          <Text accessibilityRole="header" style={styles.cardTitle}>{s.title}</Text>
+          {s.paragraphs.map((p) => (
+            <Text key={p} style={styles.body}>{p}</Text>
           ))}
+        </View>
+      ))}
 
-          <GoldButton
-            label="Read the privacy policy"
-            variant="ghost"
-            onPress={() => { void WebBrowser.openBrowserAsync('https://www.3dimensions.guide/privacy'); }}
-          />
+      <GoldButton
+        label="Read the privacy policy"
+        variant="ghost"
+        onPress={() => { void WebBrowser.openBrowserAsync('https://www.3dimensions.guide/privacy'); }}
+      />
 
-          <GoldButton
-            label="Send feedback"
-            variant="ghost"
-            onPress={() => {
-              const url = feedbackUrl(Constants.expoConfig?.version ?? '1.0.0', `${Platform.OS} ${String(Platform.Version)}`);
-              Linking.openURL(url).catch(() => {
-                Alert.alert('Could not open Mail', `Email ${FEEDBACK_EMAIL} and tell us what you noticed.`);
-              });
-            }}
-          />
+      <GoldButton
+        label="Send feedback"
+        variant="ghost"
+        onPress={() => {
+          const url = feedbackUrl(Constants.expoConfig?.version ?? '1.0.0', `${Platform.OS} ${String(Platform.Version)}`);
+          Linking.openURL(url).catch(() => {
+            Alert.alert('Could not open Mail', `Email ${FEEDBACK_EMAIL} and tell us what you noticed.`);
+          });
+        }}
+      />
 
-          <GoldButton
-            label="Show the first-day hints again"
-            variant="ghost"
-            onPress={() => {
-              router.navigate('/today' as Href);
-              useCoachStore.getState().replay();
-              useJourneyStore.getState().clearAll();
-            }}
-          />
-          <GoldButton
-            label="Preview the welcome screen"
-            variant="ghost"
-            onPress={() => router.push('/welcome' as Href)}
-          />
-          <Text style={styles.body}>
-            The welcome screen is what a new person sees first. Tap the arrow at the top to come back.
-            Choosing a birth city there sets a new chart in place of yours, so stop before that unless you want to start over.
-          </Text>
+      <GoldButton
+        label="Show the first-day hints again"
+        variant="ghost"
+        onPress={() => {
+          router.navigate('/today' as Href);
+          useCoachStore.getState().replay();
+          useJourneyStore.getState().clearAll();
+        }}
+      />
+      <GoldButton
+        label="Preview the welcome screen"
+        variant="ghost"
+        onPress={() => router.push('/welcome' as Href)}
+      />
+      <Text style={styles.body}>
+        The welcome screen is what a new person sees first. Tap the arrow at the top to come back.
+        Choosing a birth city there sets a new chart in place of yours, so stop before that unless you want to start over.
+      </Text>
 
-          <BackupCard />
+      <BackupCard />
 
-          {__DEV__ && crashReportingOn ? (
-            <GoldButton label="Send a test crash report" variant="ghost" onPress={sendTestCrashReport} />
-          ) : null}
+      {__DEV__ && crashReportingOn ? (
+        <GoldButton label="Send a test crash report" variant="ghost" onPress={sendTestCrashReport} />
+      ) : null}
 
-          <AccentView style={[styles.card, { borderLeftColor: colors.danger }]}>
-            <Text style={[styles.cardEyebrow, { color: colors.danger }]}>✕</Text>
-            <Text accessibilityRole="header" style={styles.cardTitle}>Delete my data</Text>
-            <Text style={styles.body}>
-              Removes your details and chart from our server and clears your decision log, check-ins
-              and saved person from this phone. Payment records, if you bought a report, are kept
-              without your personal details. Payment and email providers keep their own records.
-            </Text>
-            {error ? (
-              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
-            ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Delete my data"
-              accessibilityState={{ disabled: busy, busy }}
-              disabled={busy}
-              onPress={confirmDelete}
-              style={[styles.deleteButton, busy && styles.deleteBusy]}
-            >
-              <Text style={styles.deleteText}>{busy ? 'Deleting…' : 'Delete my data'}</Text>
-            </Pressable>
-          </AccentView>
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+      <View style={styles.card}>
+        <PageIcon name="trash" color={colors.danger} />
+        <Text accessibilityRole="header" style={styles.cardTitle}>Delete my data</Text>
+        <Text style={styles.body}>
+          Removes your details and chart from our server and clears your decision log, check-ins
+          and saved person from this phone. Payment records, if you bought a report, are kept
+          without your personal details. Payment and email providers keep their own records.
+        </Text>
+        {error ? (
+          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Delete my data"
+          accessibilityState={{ disabled: busy, busy }}
+          disabled={busy}
+          onPress={confirmDelete}
+          style={[styles.deleteButton, busy && styles.deleteBusy]}
+        >
+          <Text style={styles.deleteText}>{busy ? 'Deleting…' : 'Delete my data'}</Text>
+        </Pressable>
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.obsidian },
-  safe: { flex: 1 },
-  content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md },
-  back: { minHeight: TOUCH - 4, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
-  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   card: {
-    backgroundColor: colors.surface, borderRadius: radius.lg,
-    borderLeftWidth: 4, padding: space.lg, gap: 10,
+    backgroundColor: themes.chart.surface, borderRadius: radius.lg, padding: space.lg, gap: 10,
   },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 20 },
   cardTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger },

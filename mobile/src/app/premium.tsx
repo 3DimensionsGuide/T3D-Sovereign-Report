@@ -1,20 +1,19 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { AccentView } from '@/components/AccentView';
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
 import { LockIcon } from '@/components/LockIcon';
 import { Pressable } from '@/components/Pressable';
+import { LensIcon } from '@/components/Lens';
+import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
-import { FREE_FEATURES, SUBSCRIPTIONS_OPEN, money, PREMIUM_FEATURES, PRICES, yearlySavingsPercent, type PremiumAccent } from '@/lib/premium';
+import { FREE_FEATURES, SUBSCRIPTIONS_OPEN, money, PREMIUM_FEATURES, PRICES, yearlySavingsPercent } from '@/lib/premium';
 import { usePremium } from '@/lib/usePremium';
 import { useMeetTriadStore } from '@/store/useMeetTriadStore';
-import { labelStyle, colors, fonts, guidance, radius, space } from '@/theme/tokens';
+import { colors, fonts, radius, space } from '@/theme/tokens';
 
-const ACCENT: Record<PremiumAccent, string> = { vehicle: colors.vehicle, road: colors.road, stoplight: colors.stoplight };
-const GLYPH: Record<PremiumAccent, string> = { vehicle: '◆', road: '▲', stoplight: '●' };
 
 // Apple's standard licence agreement applies until T3D has its own terms page.
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
@@ -32,17 +31,9 @@ export default function PremiumScreen() {
 
   return (
     <Screen room="ritual">
-      <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.back}>
-        <Text style={styles.backText}>‹  Back</Text>
-      </Pressable>
-
-      <FadeIn>
-        <Text style={styles.eyebrow}>T3D Premium</Text>
-        <Text accessibilityRole="header" style={styles.title}>Go deeper into your Triad</Text>
-        <Text style={[guidance, styles.lede]}>
-          Your chart is always free. Premium adds the long explanations, the timing and the daily practice.
-        </Text>
-      </FadeIn>
+      <PageHeader title="Go deeper into your Triad">
+        Your chart is always free. T3D Premium adds the long explanations, the timing and the daily practice.
+      </PageHeader>
 
       {premium ? (
         <FadeIn delay={60}>
@@ -57,11 +48,11 @@ export default function PremiumScreen() {
         <Text accessibilityRole="header" style={styles.section}>What Premium adds</Text>
         <View style={styles.stack}>
           {PREMIUM_FEATURES.map((f) => (
-            <AccentView key={f.id} style={[styles.card, { borderLeftColor: ACCENT[f.accent] }]}>
-              <Text style={[styles.cardEyebrow, { color: ACCENT[f.accent] }]}>{GLYPH[f.accent]}</Text>
+            <View key={f.id} style={styles.card}>
+              <LensIcon lens={f.accent} size={18} />
               <Text style={styles.cardTitle}>{f.title}</Text>
               <Text style={styles.body}>{f.detail}</Text>
-            </AccentView>
+            </View>
           ))}
         </View>
       </FadeIn>
@@ -152,17 +143,11 @@ export default function PremiumScreen() {
 }
 
 const styles = StyleSheet.create({
-  back: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.3, color: colors.parchment },
-  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment, marginTop: 4 },
-  lede: { marginTop: space.sm },
   have: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md },
   haveText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   section: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment, marginBottom: space.sm },
   stack: { gap: space.sm },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: 4 },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 15 },
   cardTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 26, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   free: { gap: 10 },

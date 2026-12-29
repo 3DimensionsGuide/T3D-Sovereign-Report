@@ -1,7 +1,6 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Pressable } from '@/components/Pressable';
+import { StyleSheet, Text, View } from 'react-native';
+import { PageHeader } from '@/components/PageHeader';
+import { Screen } from '@/components/Screen';
 import {
   FEELINGS, FEELING_WORD, MIN_FOR_PATTERNS, daysToPatterns, findPatterns, monthlyCounts,
   recentEntries, weeklyRecap,
@@ -9,7 +8,7 @@ import {
 import { useLocalDate } from '@/lib/useLocalDate';
 import { FeelingMark } from '@/components/FeelingMark';
 import { useDayLogStore } from '@/store/useDayLogStore';
-import { colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
+import { colors, fonts, radius, space } from '@/theme/tokens';
 
 /** Weekday letter for a YYYY-MM-DD date. */
 function weekdayLetter(date: string): string {
@@ -32,94 +31,83 @@ export default function Rhythm() {
   const loggedRecent = recentEntries(log, today, 7).length;
 
   return (
-    <View style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-            <Text style={styles.backText}>← Back</Text>
-          </Pressable>
-          <Text accessibilityRole="header" style={styles.title}>Your rhythm</Text>
+    <Screen room="sky" quietArt>
+      <PageHeader title="Your rhythm">
+        What you marked each day, and what the sky and numbers were doing. These are your own notes, kept on this phone. They
+        show what you noticed, not what will happen.
+      </PageHeader>
+
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.cardTitle}>The last seven days</Text>
+        <View style={styles.week}>
+          {last7.map(({ date, entry }) => (
+            <View
+              key={date}
+              accessible
+              accessibilityLabel={`${date}: ${entry ? FEELING_WORD[entry.feeling] : 'not logged'}`}
+              style={styles.day}
+            >
+              <Text style={styles.dayLetter}>{weekdayLetter(date)}</Text>
+              {entry ? <FeelingMark feeling={entry.feeling} /> : <Text style={[styles.dayGlyph, { color: colors.parchmentMuted }]}>·</Text>}
+            </View>
+          ))}
+        </View>
+        <Text style={styles.body}>
+          {week.kind === 'week' ? week.line : `Log at least 3 days in a week to see its summary. You have ${loggedRecent} so far.`}
+        </Text>
+        <View style={styles.legendRow}>
+          {FEELINGS.map((f) => (
+            <View key={f} style={styles.legendItem}>
+              <FeelingMark feeling={f} size={14} />
+              <Text style={styles.legend}>{FEELING_WORD[f]}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.cardTitle}>The last 28 days</Text>
+        <Text style={styles.body}>
+          {month.logged === 0
+            ? 'Nothing logged yet. Mark a day on Today.'
+            : `You logged ${month.logged} of 28 days: ${FEELINGS.map((f) => `${month.counts[f]} ${FEELING_WORD[f].toLowerCase()}`).join(', ')}.`}
+        </Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.cardTitle}>Patterns so far</Text>
+        {total < MIN_FOR_PATTERNS ? (
           <Text style={styles.body}>
-            What you marked each day, and what the sky and numbers were doing. These are your own notes, kept on this phone. They
-            show what you noticed, not what will happen.
+            Patterns appear once you have logged {MIN_FOR_PATTERNS} days. {daysToPatterns(log)} to go. Fewer notes than that
+            would only show chance.
           </Text>
-
-          <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.cardTitle}>The last seven days</Text>
-            <View style={styles.week}>
-              {last7.map(({ date, entry }) => (
-                <View
-                  key={date}
-                  accessible
-                  accessibilityLabel={`${date}: ${entry ? FEELING_WORD[entry.feeling] : 'not logged'}`}
-                  style={styles.day}
-                >
-                  <Text style={styles.dayLetter}>{weekdayLetter(date)}</Text>
-                  {entry ? <FeelingMark feeling={entry.feeling} /> : <Text style={[styles.dayGlyph, { color: colors.parchmentMuted }]}>·</Text>}
-                </View>
-              ))}
-            </View>
-            <Text style={styles.body}>
-              {week.kind === 'week' ? week.line : `Log at least 3 days in a week to see its summary. You have ${loggedRecent} so far.`}
-            </Text>
-            <View style={styles.legendRow}>
-              {FEELINGS.map((f) => (
-                <View key={f} style={styles.legendItem}>
-                  <FeelingMark feeling={f} size={14} />
-                  <Text style={styles.legend}>{FEELING_WORD[f]}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.cardTitle}>The last 28 days</Text>
-            <Text style={styles.body}>
-              {month.logged === 0
-                ? 'Nothing logged yet. Mark a day on Today.'
-                : `You logged ${month.logged} of 28 days: ${FEELINGS.map((f) => `${month.counts[f]} ${FEELING_WORD[f].toLowerCase()}`).join(', ')}.`}
-            </Text>
-          </View>
-
-          <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.cardTitle}>Patterns so far</Text>
-            {total < MIN_FOR_PATTERNS ? (
-              <Text style={styles.body}>
-                Patterns appear once you have logged {MIN_FOR_PATTERNS} days. {daysToPatterns(log)} to go. Fewer notes than that
-                would only show chance.
-              </Text>
-            ) : patterns.length === 0 ? (
-              <Text style={styles.body}>
-                Nothing stands out yet. That is a real result: your days have not split clearly by number, signal or Moon sign. Keep
-                logging and check again.
-              </Text>
-            ) : (
-              <>
-                {patterns.map((p) => (
-                  <View key={p.id} style={styles.pattern}>
-                    <Text style={styles.patternLead}>{p.lean === 'clearer' ? '○ Tends clearer' : '● Tends heavier'}</Text>
-                    <Text style={styles.body}>{p.text}</Text>
+        ) : patterns.length === 0 ? (
+          <Text style={styles.body}>
+            Nothing stands out yet. That is a real result: your days have not split clearly by number, signal or Moon sign. Keep
+            logging and check again.
+          </Text>
+        ) : (
+          <>
+            {patterns.map((p) => (
+              <View key={p.id} style={styles.pattern}>
+                <View style={styles.legendItem}>
+                    <FeelingMark feeling={p.lean === 'clearer' ? 'clear' : 'heavy'} size={14} />
+                    <Text style={styles.patternLead}>{p.lean === 'clearer' ? 'Tends clearer' : 'Tends heavier'}</Text>
                   </View>
-                ))}
-                <Text style={styles.legend}>
-                  Small counts can be chance. Treat these as things to watch, not rules.
-                </Text>
-              </>
-            )}
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+                <Text style={styles.body}>{p.text}</Text>
+              </View>
+            ))}
+            <Text style={styles.legend}>
+              Small counts can be chance. Treat these as things to watch, not rules.
+            </Text>
+          </>
+        )}
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.obsidian },
-  safe: { flex: 1 },
-  content: { padding: space.lg, gap: space.md, paddingBottom: space.xl * 2 },
-  back: { minHeight: TOUCH - 4, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   card: {
     backgroundColor: colors.surface, borderRadius: radius.lg,

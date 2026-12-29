@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { ErrorLine } from '@/components/ErrorLine';
 import { Pressable } from '@/components/Pressable';
 import { RowField, RowGroup } from '@/components/intro/RowField';
 import { ChartRequestError, requestPlaceSearch, type PlaceSuggestion } from '@/lib/api';
@@ -77,7 +78,7 @@ export function PlaceSearch({ text, onText, birthDate, onChoose }: Props) {
           ))}
         </RowGroup>
       ) : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
+      {error ? <ErrorLine text={error} /> : null}
       {!error && !busy && found && found.places.length === 0 ? (
         <Text accessibilityLiveRegion="polite" style={styles.note}>
           No match yet. Check the spelling, or add the state or country after a comma, like “Harbor City, California”.
@@ -96,5 +97,4 @@ const styles = StyleSheet.create({
   city: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 23, color: colors.parchment },
   detail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger },
 });

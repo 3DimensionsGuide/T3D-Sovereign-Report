@@ -3,13 +3,14 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { router, type Href } from 'expo-router';
 import Svg, { Circle } from 'react-native-svg';
-import { AccentView } from '@/components/AccentView';
 import { BodygraphChip } from '@/components/BodygraphChip';
 import { DayNumerologyCard } from '@/components/DayNumerologyCard';
 import { FadeIn } from '@/components/FadeIn';
 import { GoldButton } from '@/components/GoldButton';
-import { ErrorState, LoadingState } from '@/components/StatusViews';
-import { LENS_LABEL, LENS_TEXT, LensIcon, SIGNAL_COLOR, SignalMarker } from '@/components/Lens';
+import { ErrorState } from '@/components/StatusViews';
+import { LensTile } from '@/components/OpenerArt';
+import { PageHeader } from '@/components/PageHeader';
+import { LENS_LABEL, LensIcon, SIGNAL_COLOR, SignalMarker } from '@/components/Lens';
 import { LockIcon } from '@/components/LockIcon';
 import { RoadStrip } from '@/components/RoadStrip';
 import { Screen } from '@/components/Screen';
@@ -18,14 +19,13 @@ import { TransitMiniWheel } from '@/components/TransitMiniWheel';
 import { TriadPortrait } from '@/components/TriadPortrait';
 import { COLOR as LAMP_COLOR, SHAPE as LAMP_SHAPE, WORD as LAMP_WORD } from '@/components/SignalLamp';
 import { select } from '@/lib/haptics';
-import { localDateString } from '@/lib/localDate';
 import { currentStop, decisionChecks, opensOn, STOPS, statusWord, stopStatus, TOTAL_DAYS, weekRecap, type StopStatus, type TriadStop } from '@/lib/meetTriad';
 import { loadLiveBundle, savedLiveBundle, type TodayBundle } from '@/lib/todayBundle';
 import { useLocalDate } from '@/lib/useLocalDate';
 import { usePremium } from '@/lib/usePremium';
 import { useMeetTriadHydrated, useMeetTriadStore } from '@/store/useMeetTriadStore';
 import { useT3DStore } from '@/store/useT3DStore';
-import { labelStyle, colors, fonts, radius, space, guidance } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 function weekdayOf(key: string): string {
   const [y, m, d] = key.split('-').map(Number);
@@ -47,19 +47,21 @@ function StopMark({ status }: { status: StopStatus }) {
   return <SignalMarker kind="neutral" size={18} color={colors.parchmentMuted} />;
 }
 
-function LensGlyph({ lens }: { lens: TriadStop['lens'] }) {
-  if (lens === 'triad') {
-    return (
-      <View style={styles.trio}>
-        <LensIcon lens="vehicle" size={9} />
-        <LensIcon lens="road" size={9} />
-        <LensIcon lens="stoplight" size={9} />
-      </View>
-    );
-  }
+const TILE = { width: 56, height: 80 } as const;
+
+/** The stop's own picture: your glass for that lens, or the three lens marks where a day covers them all. */
+function StopPicture({ lens, dim }: { lens: TriadStop['lens']; dim: boolean }) {
   return (
-    <View style={styles.glyph}>
-      <LensIcon lens={lens} size={22} />
+    <View style={[styles.tile, dim && styles.tileDim]}>
+      {lens === 'triad' ? (
+        <>
+          <LensIcon lens="vehicle" size={16} />
+          <View style={styles.pair}>
+            <LensIcon lens="road" size={16} />
+            <LensIcon lens="stoplight" size={16} />
+          </View>
+        </>
+      ) : <LensTile lens={lens} {...TILE} room={9} square />}
     </View>
   );
 }
@@ -219,7 +221,7 @@ export default function MeetYourTriad() {
                   <View style={styles.checkHead}>
                     <Text style={styles.checkStep}>{c.step}</Text>
                     <LensIcon lens={c.lens} size={14} />
-                    <Text style={[styles.checkLens, { color: LENS_TEXT[c.lens] }]}>{LENS_LABEL[c.lens]}</Text>
+                    <Text style={styles.checkLens}>{LENS_LABEL[c.lens]}</Text>
                     <View style={styles.checkWord}>
                       {c.state ? <SignalMarker kind={LAMP_SHAPE[c.state]} size={14} color={LAMP_COLOR[c.state]} /> : null}
                       <Text style={styles.checkWordText}>{c.state ? LAMP_WORD[c.state] : 'Not read'}</Text>
@@ -251,16 +253,9 @@ export default function MeetYourTriad() {
 
   return (
     <Screen scrollRef={scrollRef} scrollOffset={scrollOffset}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-        <Text style={styles.backText}>← Back</Text>
-      </Pressable>
-      <FadeIn>
-        <Text style={styles.eyebrow}>Meet your Triad</Text>
-        <Text accessibilityRole="header" style={styles.title}>Seven days, three lenses</Text>
-        <Text style={guidance}>
-          One stop opens each day. Day {now} of {TOTAL_DAYS} · {doneCount} done.
-        </Text>
-      </FadeIn>
+      <PageHeader title="Meet your Triad">
+        Seven days, three lenses. One stop opens each day. Day {now} of {TOTAL_DAYS} · {doneCount} done.
+      </PageHeader>
 
       {failed ? (
         <ErrorState message="We could not load today’s reading. Check your connection and try again." onRetry={() => void load()} />
@@ -269,11 +264,10 @@ export default function MeetYourTriad() {
       {STOPS.map((stop, i) => {
         const status = statuses[i]!;
         const open = openDay === stop.day;
-        const accent = stop.lens === 'triad' ? colors.parchment : stop.lens === 'vehicle' ? colors.vehicle : stop.lens === 'road' ? colors.road : colors.stoplight;
         return (
           <FadeIn key={stop.day} delay={40 * i}>
             <View ref={(node) => { cardRefs.current[stop.day] = node; }} collapsable={false}>
-            <AccentView style={[styles.card, status === 'premium' && styles.cardLocked, stop.day === now && styles.cardNow]} accent={accent}>
+            <View style={[styles.card, status === 'premium' && styles.cardLocked, stop.day === now && styles.cardNow]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: open }}
@@ -285,9 +279,9 @@ export default function MeetYourTriad() {
                 }}
                 style={({ pressed }) => [styles.head, pressed && { opacity: 0.8 }]}
               >
-                <LensGlyph lens={stop.lens} />
+                <StopPicture lens={stop.lens} dim={status === 'soon' || status === 'premium'} />
                 <View style={styles.flex}>
-                  <Text style={[styles.dayLabel, { color: stop.lens === 'triad' ? colors.parchment : LENS_TEXT[stop.lens] }]}>
+                  <Text style={styles.dayLabel}>
                     Day {stop.day}{stop.day === now ? ' · today' : ''}
                   </Text>
                   <Text style={styles.stopTitle}>{stop.title}</Text>
@@ -307,7 +301,7 @@ export default function MeetYourTriad() {
                   }}
                 />
               ) : null}
-            </AccentView>
+            </View>
             </View>
           </FadeIn>
         );
@@ -324,25 +318,22 @@ export default function MeetYourTriad() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  back: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.3, color: colors.parchment },
-  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment, marginTop: 4 },
-  sub: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted, marginTop: 6 },
   card: {
     backgroundColor: colors.surface, borderRadius: radius.lg,
-    padding: space.lg, gap: space.md,
+    padding: 12, gap: space.md,
   },
   cardNow: { backgroundColor: colors.surfaceRaised },
   cardLocked: { opacity: 0.92 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
-  glyph: { width: 30, alignItems: 'center' },
-  trio: { flexDirection: 'row', gap: 1, width: 30, justifyContent: 'center' },
-  dayLabel: { ...labelStyle },
+  tile: { ...TILE, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.charcoal },
+  // Not open yet: the glass is there, unlit.
+  tileDim: { opacity: 0.45 },
+  pair: { flexDirection: 'row', gap: 8 },
+  dayLabel: { ...labelStyle, color: colors.parchmentMuted },
   stopTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 26, color: colors.parchment },
   statusCol: { alignItems: 'center', gap: 2, minWidth: 64 },
   statusWord: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchment, textAlign: 'center' },
-  content: { gap: space.md },
+  content: { gap: space.md, paddingHorizontal: space.sm, paddingBottom: space.sm },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchment },
   strong: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 26, color: colors.parchment },
   tryBox: { gap: 4, borderTopWidth: 1, borderTopColor: colors.hairline, paddingTop: space.md },
@@ -350,11 +341,11 @@ const styles = StyleSheet.create({
   preview: { opacity: 0.45 },
   premiumNote: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   premiumText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
-  checks: { gap: space.sm },
-  check: { gap: 4, borderLeftWidth: 2, borderLeftColor: colors.hairline, paddingLeft: space.md },
+  checks: { gap: space.md },
+  check: { gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline, paddingTop: space.md },
   checkHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   checkStep: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted, width: 14 },
-  checkLens: { ...labelStyle },
+  checkLens: { ...labelStyle, color: colors.parchment },
   checkWord: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 'auto' },
   checkWordText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
   checkQuestion: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: colors.parchment },

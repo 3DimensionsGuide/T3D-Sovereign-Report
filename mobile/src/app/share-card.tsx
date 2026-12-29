@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { success } from '@/lib/haptics';
 import { PixelRatio, Platform, Share, StyleSheet, Switch, Text, View } from 'react-native';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { captureRef } from 'react-native-view-shot';
+import { ErrorLine } from '@/components/ErrorLine';
+import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { GoldButton } from '@/components/GoldButton';
 import { KeepChartCard } from '@/components/KeepChartCard';
@@ -167,10 +169,7 @@ export default function ShareCard() {
 
   return (
     <Screen>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>Share</Text>
-        <Text style={styles.small}>These pictures never show your birth date, time, place or last name.</Text>
-      </View>
+      <PageHeader title="Share">These pictures never show your birth date, time, place or last name.</PageHeader>
 
       <SharePicker value={kind} onChange={setKind} chart={chart} birthTimeKnown={timeKnown} lamp={signal?.overall.state ?? null} />
       {NOTE[kind] ? <Text style={styles.small}>{NOTE[kind]}</Text> : null}
@@ -189,7 +188,7 @@ export default function ShareCard() {
       </View>
       {timeNote ? <Text style={styles.small}>{timeNote}</Text> : null}
 
-      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
+      {error ? <ErrorLine text={error} /> : null}
       <GoldButton label={kind === 'carousel' ? `Share or save slide ${LENSES.indexOf(lens) + 1} of 3` : kind === 'wallpaper' ? 'Save wallpaper' : 'Share or save image'} onPress={onShare} loading={busy} disabled={!picture || (kind === 'carousel' && lens === 'road' && numerology.loading && birthNumber === null)} />
       <Text style={styles.small}>
         {kind === 'wallpaper' ? 'In the share sheet, choose “Save Image”, then set it as wallpaper from Photos.' : 'In the share sheet, choose “Save Image” to keep it in Photos.'}
@@ -235,19 +234,15 @@ export default function ShareCard() {
       </Text>
         </>
       ) : null}
-      <GoldButton label="Back" variant="ghost" onPress={() => router.back()} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 6, paddingTop: space.lg },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   preview: { alignItems: 'center', marginVertical: space.md },
   capture: { backgroundColor: colors.obsidian },
   frame: { borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline },
   switchRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   switchLabel: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
-  error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
 });

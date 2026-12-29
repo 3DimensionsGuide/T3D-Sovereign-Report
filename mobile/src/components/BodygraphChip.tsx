@@ -3,7 +3,6 @@ import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-nativ
 import { Pressable } from '@/components/Pressable';
 import Svg, { Circle, Polygon } from 'react-native-svg';
 import { useRouter, type Href } from 'expo-router';
-import { AccentView } from '@/components/AccentView';
 import { LENS_TEXT, LensIcon } from '@/components/Lens';
 import type { TodayResult } from '@/lib/api';
 import { buildBodygraphChip } from '@/lib/bodygraphChip';
@@ -58,7 +57,7 @@ export function BodygraphChip({ today }: { today?: TodayResult | null }) {
       }}
       style={({ pressed }) => pressed && { opacity: 0.85 }}
     >
-      <AccentView style={styles.card} accent={colors.vehicle}>
+      <View style={styles.card}>
         {/* Title and link run the full width; only the drawing and its key sit side by side. */}
         <View style={styles.head}>
           <LensIcon lens="vehicle" size={14} />
@@ -114,7 +113,7 @@ export function BodygraphChip({ today }: { today?: TodayResult | null }) {
         </View>
         </View>
         <Text style={styles.open}>Open your bodygraph ›</Text>
-      </AccentView>
+      </View>
     </Pressable>
   );
 }

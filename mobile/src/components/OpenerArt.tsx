@@ -162,13 +162,17 @@ const GLASS = { width: 262, height: 390, middle: 250 } as const;
  * One lens's glass in a small window, for cards and share pictures: the person's own bodygraph, Life Path or Sun sign,
  * whole and centered. It does not move.
  */
-export const LensTile = memo(function LensTile({ lens, width, height, square = false, room = 0 }: {
+export const LensTile = memo(function LensTile({ lens, width, height, square = false, room = 0, glass }: {
   lens: LensName; width: number; height: number; square?: boolean;
   /** Clear space kept round the glass, for a small tile. */
   room?: number;
+  /** Another number or sign than the person's own, when that is what the words beside it are about. */
+  glass?: number | string | null;
 }) {
-  const lifePath = useT3DStore((s) => s.chart?.numerology.lifePath);
-  const sign = useT3DStore((s) => s.chart?.astrology.tropicalSun.sign);
+  const ownPath = useT3DStore((s) => s.chart?.numerology.lifePath);
+  const ownSign = useT3DStore((s) => s.chart?.astrology.tropicalSun.sign);
+  const lifePath = typeof glass === 'number' ? glass : ownPath;
+  const sign = typeof glass === 'string' ? glass : ownSign;
   const fit = Math.min((width - room * 2) / GLASS.width, (height - room * 2) / GLASS.height);
   const scale = Math.max(fit, width / OPENER_W, height / OPENER_H);
   const w = OPENER_W * scale;

@@ -57,6 +57,7 @@ test('the Moon note is shown without a tap, and the tally still says conditions,
   assert.match(hero, /accessibilityState=\{\{ expanded: isOpen \}\}/);
 });
 
-test('tab screens leave the space around the home indicator to the tab bar', () => {
-  assert.match(read('mobile/src/components/Screen.tsx'), /edges=\{inTabs \? \['top'\] : \['top', 'bottom'\]\}/);
+test('pages run to the bottom of the phone and leave their own room at the end', () => {
+  assert.match(read('mobile/src/components/Screen.tsx'), /edges=\{\['top'\]\}/);
+  assert.match(read('mobile/src/components/Screen.tsx'), /inTabs \? tabBarRoom\([^:]*: space\.xxl \+ insetBottom/);
 });

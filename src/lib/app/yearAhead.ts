@@ -110,7 +110,7 @@ export function buildYearAhead(timeline: TimelineResult): YearAhead {
   const py = today?.year ?? null;
   const meaning = py ? timeline.numberMeanings[py] : undefined;
 
-  const nowNames = chapter.filter((c) => c.when === 'now').map((c) => c.name.toLowerCase());
+  const nowNames = chapter.filter((c) => c.when === 'now').map((c) => c.name);
   const summaryParts: string[] = [];
   if (nowNames.length > 0) {
     summaryParts.push(`This year sits inside ${withArticle(nowNames.join(' and '))} chapter, which sets a wider backdrop of growth.`);

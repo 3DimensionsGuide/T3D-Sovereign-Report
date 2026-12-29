@@ -1,5 +1,4 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { AccentView } from '@/components/AccentView';
 import { Disclosure } from '@/components/Disclosure';
 import { Term } from '@/components/Explain';
 import { MoonIcon } from '@/components/MoonIcon';
@@ -22,7 +21,7 @@ export function SkyTodayCard({ today, onSelectTransit }: { today: TodayResult; o
   const { moon, sun } = today;
   const hasMore = !!(moon.nextApplying || moon.lastSeparating);
   return (
-    <AccentView style={styles.card} accent={colors.stoplight}>
+    <View style={styles.card}>
       {/* Title on its own line, so it never wraps beside the Moon. */}
       <Text accessibilityRole="header" style={styles.cardTitle}>The sky today</Text>
       <View style={styles.moonHead}>
@@ -81,15 +80,14 @@ export function SkyTodayCard({ today, onSelectTransit }: { today: TodayResult; o
         </Disclosure>
       ) : null}
       <PlanetSheet mark={picked} today={today} onClose={() => setPicked(null)} onSelectTransit={onSelectTransit} />
-    </AccentView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: {
-    backgroundColor: colors.surface, borderRadius: 22,
-    borderLeftWidth: 4, padding: space.lg, gap: 10,
+    backgroundColor: colors.surface, borderRadius: 22, padding: space.lg, gap: 10,
   },
   moonHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   cardTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },

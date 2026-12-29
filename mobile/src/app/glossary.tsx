@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
+import { Chevron } from '@/components/Chevron';
+import { Glow } from '@/components/Glow';
+import { PageHeader } from '@/components/PageHeader';
+import { TopFade } from '@/components/TopFade';
 import { TriadLoader } from '@/components/TriadLoader';
-import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSharedValue } from 'react-native-reanimated';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TermPressable } from '@/components/Explain';
-import { LENS_COLOR, LENS_LABEL, LENS_TEXT, LensIcon, type LensName } from '@/components/Lens';
-import { GoldButton } from '@/components/GoldButton';
-import { ErrorState, LoadingState } from '@/components/StatusViews';
+import { LENS_LABEL, LensIcon, type LensName } from '@/components/Lens';
+import { ErrorState } from '@/components/StatusViews';
 import { LetterStrip } from '@/components/LetterStrip';
 import { letterTargets } from '@/lib/letterStrip';
 import { ChartRequestError, requestGlossary } from '@/lib/api';
@@ -16,7 +19,8 @@ import { useChartData } from '@/lib/useChartData';
 import { useNumerology } from '@/lib/useNumerology';
 import { yourTermIds } from '@/lib/yourTerms';
 import { useT3DStore } from '@/store/useT3DStore';
-import { colors, fonts, radius, space, TOUCH, guidance } from '@/theme/tokens';
+import { ROOMS } from '@/theme/rooms';
+import { colors, fonts, radius, space, themes, TOUCH } from '@/theme/tokens';
 
 const LENS_OF: Record<GlossaryGroup, LensName> = {
   'Human Design': 'vehicle', Numerology: 'road', Astrology: 'stoplight', Timing: 'stoplight',
@@ -64,6 +68,8 @@ export default function Glossary() {
   const [items, setItems] = useState<GlossaryItem[]>(cached && cached.leadId === chart?.leadId ? cached.items : []);
   const [loading, setLoading] = useState(items.length === 0);
   const [error, setError] = useState<string | null>(null);
+  const scrollY = useSharedValue(0);
+  const { bottom } = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<LensName | 'all' | 'yours'>('all');
   const drawing = useChartData(chart?.leadId);
@@ -130,7 +136,8 @@ export default function Glossary() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      {ROOMS.observatory.glows.map((g) => <Glow key={g.color} color={g.color} opacity={g.opacity} cx={g.cx} style={styles.glow} />)}
+      <SafeAreaView style={styles.safe} edges={['top']}>
         <SectionList<Row, Sec>
           ref={listRef}
           sections={sections}
@@ -138,14 +145,12 @@ export default function Glossary() {
           onScrollToIndexFailed={() => undefined}
           keyExtractor={(r) => (r.kind === 'item' ? r.item.id : `fold-${r.key}`)}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.list, letters.length > 1 && styles.listWithStrip]}
+          onScroll={(e) => { scrollY.value = e.nativeEvent.contentOffset.y; }}
+          scrollEventThrottle={16}
+          contentContainerStyle={[styles.list, { paddingBottom: space.xxl + bottom }, letters.length > 1 && styles.listWithStrip]}
           ListHeaderComponent={
             <View style={styles.header}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-                <Text style={styles.backText}>← Back</Text>
-              </Pressable>
-                            <Text accessibilityRole="header" style={styles.title}>Glossary</Text>
-              <Text style={guidance}>Every term, explained in plain language.</Text>
+              <PageHeader title="Glossary">Every term, explained in plain language.</PageHeader>
               <TextInput
                 value={query}
                 onChangeText={setQuery}
@@ -168,7 +173,7 @@ export default function Glossary() {
                       onPress={() => setFilter(f)}
                       style={[styles.filter, selected && styles.filterOn]}
                     >
-                      {f !== 'all' && f !== 'yours' ? <LensIcon lens={f} size={13} color={selected ? colors.obsidian : LENS_COLOR[f]} /> : null}
+                      {f !== 'all' && f !== 'yours' ? <LensIcon lens={f} size={13} /> : null}
                       <Text style={[styles.filterText, selected && styles.filterTextOn]}>{f === 'all' ? 'All' : f === 'yours' ? `In your chart${items.length ? ` · ${items.filter((i) => yours.has(i.id)).length}` : ''}` : LENS_LABEL[f]}</Text>
                     </Pressable>
                   );
@@ -190,7 +195,7 @@ export default function Glossary() {
           renderSectionHeader={({ section }) => (
             <View style={styles.secHead} accessibilityRole="header">
               <LensIcon lens={section.lens} size={14} />
-              <Text style={[styles.secTitle, { color: LENS_TEXT[section.lens] }]}>
+              <Text style={styles.secTitle}>
                 {`${LENS_LABEL[section.lens]} · ${SUBJECT[section.lens]}`}
               </Text>
               <Text style={styles.secCount}>{`${section.count} terms`}</Text>
@@ -206,11 +211,10 @@ export default function Glossary() {
                 style={styles.fold}
               >
                 <Text style={styles.foldText}>{`${row.open ? 'Hide' : 'Show'} all ${row.count} ${row.label.toLowerCase()}`}</Text>
-                <Text style={styles.foldText}>{row.open ? '–' : '+'}</Text>
+                <Chevron open={row.open} />
               </Pressable>
             ) : (
               <TermPressable id={row.item.id} label={`${row.title}. ${row.item.summary}`} style={styles.row}>
-                <View style={[styles.bar, { backgroundColor: LENS_COLOR[LENS_OF[row.item.group]] }]} />
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle}>{row.title}</Text>
                   <Text style={styles.rowSummary}>{previewOf(row.item.summary, row.item.id)}</Text>
@@ -219,6 +223,7 @@ export default function Glossary() {
             )
           }
         />
+        <TopFade glows={ROOMS.observatory.glows} scrollY={scrollY} reduce />
         {letters.length > 1 ? (
           <LetterStrip
             letters={letters.map(([L]) => L)}
@@ -235,19 +240,17 @@ export default function Glossary() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.obsidian },
+  glow: { height: 460 },
   safe: { flex: 1 },
-  list: { padding: space.lg, paddingBottom: space.xxl, gap: 10 },
+  list: { padding: space.lg, gap: 10 },
   listWithStrip: { paddingRight: space.lg + 26 },
   header: { gap: space.sm, paddingBottom: space.sm },
-  back: { minHeight: TOUCH - 4, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchmentMuted },
   sub: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: space.lg, paddingBottom: 4 },
-  secTitle: { fontFamily: fonts.bodyMedium, fontSize: 15, flex: 1 },
+  secTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 24, flex: 1, color: colors.parchment },
   secCount: { fontFamily: fonts.body, fontSize: 13, color: colors.parchmentMuted },
   fold: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: colors.quiet },
   foldText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 35, color: colors.parchment },
   search: {
     minHeight: TOUCH,
     borderRadius: radius.md,
@@ -283,9 +286,8 @@ const styles = StyleSheet.create({
     minHeight: TOUCH + 8,
     padding: space.md,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: themes.chart.surface,
   },
-  bar: { width: 4, borderRadius: 2 },
   rowText: { flex: 1, gap: 2 },
   rowTitle: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   rowSummary: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },

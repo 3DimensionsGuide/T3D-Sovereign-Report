@@ -1,5 +1,6 @@
-import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { PageIcon } from '@/components/PageIcon';
 import { DURATION } from '@/lib/motion';
 import { useShake } from '@/lib/useShake';
 import { colors, fonts } from '@/theme/tokens';
@@ -11,16 +12,17 @@ import { colors, fonts } from '@/theme/tokens';
 export function ErrorLine({ text, signal = 0, style }: { text: string; signal?: number; style?: StyleProp<TextStyle> }) {
   const shake = useShake(true, `${text}|${signal}`);
   return (
-    <Animated.Text
-      entering={FadeIn.duration(DURATION.open)}
-      accessibilityLiveRegion="polite"
-      accessibilityRole="alert"
-      style={[styles.text, style, shake]}
-    >
-      {'⚠  '}
-      {text}
-    </Animated.Text>
+    <Animated.View entering={FadeIn.duration(DURATION.open)} accessible accessibilityLiveRegion="polite" accessibilityRole="alert" accessibilityLabel={text}>
+      <Animated.View style={[styles.row, shake]}>
+        <View style={styles.icon}><PageIcon name="warning" size={18} color={colors.danger} /></View>
+        <Text style={[styles.text, style]}>{text}</Text>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({ text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger } });
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', gap: 8 },
+  icon: { paddingTop: 2 },
+  text: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger },
+});

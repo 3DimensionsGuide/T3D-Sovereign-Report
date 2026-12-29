@@ -12,7 +12,6 @@ import { numberId } from '@/lib/termIds';
 import { cycleLine, numberWord } from '@/lib/numberWords';
 import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
-import { AccentView } from '@/components/AccentView';
 import { animateLayout } from '@/lib/motion';
 import { Chevron } from '@/components/Chevron';
 function numberText(m: DayNumberMeaning): string {
@@ -72,7 +71,7 @@ export function DayNumerologyCard({ data }: { data: DayNumerology }) {
   const [open, setOpen] = useState(false);
   const p = data.personal;
   return (
-    <AccentView style={styles.card}>
+    <View style={styles.card}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -113,7 +112,7 @@ export function DayNumerologyCard({ data }: { data: DayNumerology }) {
           <Text style={styles.body}>{data.blend}</Text>
         </>
       ) : null}
-    </AccentView>
+    </View>
   );
 }
 
@@ -121,7 +120,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: {
     backgroundColor: colors.surface, borderRadius: radius.lg,
-    borderLeftWidth: 4, borderLeftColor: colors.road,
     padding: space.lg, gap: 14,
   },
   summary: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },

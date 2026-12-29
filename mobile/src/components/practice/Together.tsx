@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
+import { ErrorLine } from '@/components/ErrorLine';
 import { Pressable } from '@/components/Pressable';
 import { TriadLoader } from '@/components/TriadLoader';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -188,7 +189,7 @@ function PartnerForm({ member, onDone, onCancel }: { member?: TribeMember; onDon
         </Text>
       ) : null}
       <Field label="Birth place (city, country)" value={place} onChangeText={setPlace} autoCapitalize="words" placeholder="e.g. Austin, United States" />
-      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
+      {error ? <ErrorLine text={error} /> : null}
       <GoldButton label="Continue" onPress={onCheck} loading={loading} />
       {onCancel ? <GoldButton label="Cancel" variant="ghost" onPress={onCancel} /> : null}
     </View>
@@ -600,7 +601,6 @@ const styles = StyleSheet.create({
   personTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
   center: { alignItems: 'center', gap: space.sm, paddingVertical: space.xl },
   pickerRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   chooseBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: T.raised },

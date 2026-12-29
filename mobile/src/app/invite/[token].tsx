@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
+import { ErrorLine } from '@/components/ErrorLine';
 import { Pressable } from '@/components/Pressable';
 import { Screen } from '@/components/Screen';
 import { FadeIn } from '@/components/FadeIn';
@@ -10,7 +11,7 @@ import { GoldButton } from '@/components/GoldButton';
 import { AccentView } from '@/components/AccentView';
 import { TriadLoader } from '@/components/TriadLoader';
 import { TriadSeal } from '@/components/TriadSeal';
-import { LENS_TEXT, LensLabel } from '@/components/Lens';
+import { LensLabel } from '@/components/Lens';
 import { TogetherReading } from '@/components/practice/Together';
 import {
   ChartRequestError, requestInviteTogether, requestInvitePreview, requestPlaceCheck,
@@ -228,7 +229,7 @@ export default function InviteScreen() {
 
       {!data ? (
         <View style={styles.actions}>
-          {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
+          {error ? <ErrorLine text={error} /> : null}
           <GoldButton label={hasChart || candidates ? 'See us together' : 'Check my birth place'} onPress={onShow} loading={busy} />
           <GoldButton label="Not now" variant="ghost" onPress={() => router.replace(hasChart ? '/today' : '/')} />
         </View>
@@ -282,7 +283,6 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
   center: { alignItems: 'center', gap: space.sm, paddingVertical: space.xl },
   actions: { gap: space.sm },
   pickerRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },

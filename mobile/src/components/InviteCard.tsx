@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { ErrorLine } from '@/components/ErrorLine';
 import { GoldButton } from '@/components/GoldButton';
 import { ChartRequestError, requestInviteCreate } from '@/lib/api';
 import { inviteMessage } from '@/lib/invite';
@@ -54,7 +55,7 @@ export function InviteCard({ secondary = false }: { secondary?: boolean } = {}) 
           accessibilityLabel="Show my first name on the invite"
         />
       </View>
-      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
+      {error ? <ErrorLine text={error} /> : null}
       <GoldButton label="Send an invite" variant={secondary ? 'ghost' : 'main'} onPress={() => void onInvite()} loading={busy} />
     </View>
   );
@@ -70,5 +71,4 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 52 },
   label: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
-  error: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
 });

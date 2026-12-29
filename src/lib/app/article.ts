@@ -10,5 +10,6 @@ export function withArticle(word: string | number): string {
     const an = n === 8 || n === 11 || n === 18 || (n >= 80 && n <= 89);
     return `${an ? 'an' : 'a'} ${w}`;
   }
-  return `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
+  // Uranus and universal start with a "y" sound.
+  return `${/^[aeiou]/i.test(w) && !/^(uranus|uni)/i.test(w) ? 'an' : 'a'} ${w}`;
 }

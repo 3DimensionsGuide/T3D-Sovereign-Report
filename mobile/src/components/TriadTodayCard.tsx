@@ -11,7 +11,7 @@ function Lens({ glyph, accent, label, title, lines }: {
   glyph: string; accent: string; label: string; title: string; lines: (string | null)[];
 }) {
   return (
-    <View style={[styles.lens, { borderLeftColor: accent }]}>
+    <View style={styles.lens}>
       <View style={styles.lensHead}>
         {lensFromGlyph(glyph) ? <MotionLensIcon lens={lensFromGlyph(glyph)!} size={12} color={accent} /> : null}
         <Text style={[styles.lensLabel, { color: lensFromGlyph(glyph) ? LENS_TEXT[lensFromGlyph(glyph)!] : accent }]}>{label}</Text>
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   frame: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 27, color: colors.parchment },
-  lens: { gap: 6, paddingLeft: space.md, borderLeftWidth: 4 },
+  lens: { gap: 6 },
   lensHead: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   lensLabel: { ...labelStyle },
   lensTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },

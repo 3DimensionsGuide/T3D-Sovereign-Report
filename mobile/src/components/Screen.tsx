@@ -51,8 +51,8 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
   const focused = useIsFocused();
   const scrollY = useSharedValue(0);
   const reduce = useReduceMotion();
-  // On a tab the page runs to the very bottom of the phone, behind the floating tab bar, and leaves room at its
-  // end so the last button can be scrolled above the bar.
+  // Every page runs to the very bottom of the phone, so nothing is cut at a line above the home bar. It leaves room at
+  // its end: on a tab, enough for the last button to be scrolled above the floating tab bar.
   const insetBottom = useSafeAreaInsets().bottom;
   const inTabs = (useSegments() as string[])[0] === '(tabs)';
   const heroMove = useAnimatedStyle(() => {
@@ -83,7 +83,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
         {isSky && sun ? <SkySun color={sky.glow.color} width={width} sun={sky.sun} /> : null}
       </ParallaxLayer>
       {hero ? <Animated.View pointerEvents="none" style={[styles.hero, { height: heroHeight }, heroMove]}>{hero}</Animated.View> : null}
-      <SafeAreaView style={styles.safe} edges={inTabs ? ['top'] : ['top', 'bottom']}>
+      <SafeAreaView style={styles.safe} edges={['top']}>
         <ScrollView
           ref={scrollRef}
           scrollEventThrottle={16}
@@ -93,7 +93,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
             if (scrollOffset) scrollOffset.current = y;
             onScrollY?.(y);
           }}
-          contentContainerStyle={[styles.content, inTabs && { paddingBottom: tabBarRoom(insetBottom, Platform.OS === 'ios') }]}
+          contentContainerStyle={[styles.content, { paddingBottom: inTabs ? tabBarRoom(insetBottom, Platform.OS === 'ios') : space.xxl + insetBottom }]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           showsVerticalScrollIndicator={false}
@@ -119,5 +119,5 @@ const styles = StyleSheet.create({
   glow: { height: 460 },
   hero: { position: 'absolute', top: 0, left: 0, right: 0, transformOrigin: 'top' },
   safe: { flex: 1 },
-  content: { padding: space.lg, paddingBottom: space.xxl, gap: space.md },
+  content: { padding: space.lg, gap: space.md },
 });

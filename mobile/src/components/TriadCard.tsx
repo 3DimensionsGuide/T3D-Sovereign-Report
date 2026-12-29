@@ -51,7 +51,7 @@ export function TriadCard({ lens, metaphor, system, rows, moreRows, moreLabel = 
       <View style={styles.top}>
         {/* The link below says where this goes, so the picture is not read twice. */}
         <Pressable accessibilityElementsHidden importantForAccessibility="no" onPress={onOpen}>
-          <LensTile lens={lens} width={tile} height={tile * 1.5} room={tight ? 8 : 13} />
+          <LensTile lens={lens} width={tile} height={tile * 1.5} room={tight ? 14 : 17} />
         </Pressable>
         <View style={styles.facts}>
           <View style={styles.metaphorRow}>

@@ -1,21 +1,18 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Pressable } from '@/components/Pressable';
-import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { labelStyle, colors, fonts, radius, space, TOUCH, guidance } from '@/theme/tokens';
+import { StyleSheet, Text, View } from 'react-native';
+import { PageHeader } from '@/components/PageHeader';
+import { PageIcon, type PageIconName } from '@/components/PageIcon';
+import { Screen } from '@/components/Screen';
+import { colors, fonts, radius, space, themes } from '@/theme/tokens';
 
-import { AccentView } from '@/components/AccentView';
 interface Section {
-  glyph: string;
-  accent: string;
+  icon: PageIconName;
   title: string;
   paragraphs: string[];
 }
 
 const SECTIONS: Section[] = [
   {
-    glyph: '◷',
-    accent: colors.parchmentMuted,
+    icon: 'chart',
     title: 'From your birth details to a chart',
     paragraphs: [
       'Everything starts with three facts: your birth date, your birth time and your birth place. Your place becomes map coordinates and a time zone.',
@@ -24,8 +21,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    glyph: '●',
-    accent: colors.stoplight,
+    icon: 'stoplight',
     title: 'The Stoplight: Astrology',
     paragraphs: [
       'Planet positions come from the Swiss Ephemeris, the astronomical data library used by professional astrology software.',
@@ -36,8 +32,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    glyph: '◆',
-    accent: colors.vehicle,
+    icon: 'vehicle',
     title: 'The Vehicle: Human Design',
     paragraphs: [
       'Human Design uses two moments. The Personality side is calculated for your birth moment. The Design side is calculated for the earlier moment when the Sun stood 88° before its birth position, which is about three months before you were born.',
@@ -47,8 +42,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    glyph: '▲',
-    accent: colors.road,
+    icon: 'road',
     title: 'The Road: Numerology',
     paragraphs: [
       'T3D uses the Pythagorean system, where each letter has a value from 1 to 9. Your full birth name matters, including your middle name if you have one.',
@@ -58,8 +52,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    glyph: '◇',
-    accent: colors.parchmentMuted,
+    icon: 'clock',
     title: 'What depends on your birth time',
     paragraphs: [
       'Depends on it: your Rising sign, your houses, your Time Lord and Lord of the Year, and all of Human Design.',
@@ -68,8 +61,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    glyph: '✓',
-    accent: colors.road,
+    icon: 'check',
     title: 'Double-check us',
     paragraphs: [
       'You are welcome to compare your chart with other software. Astro.com is a good reference for astrology and Jovian Archive for Human Design. Jovian Archive will match your Earthly Vehicle, not your Cosmic one.',
@@ -77,8 +69,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    glyph: '◌',
-    accent: colors.parchmentMuted,
+    icon: 'info',
     title: 'What this is, and is not',
     paragraphs: [
       'Astrology, Human Design and numerology are interpretive traditions that many people use for reflection. They do not predict events, and they are not medical, legal or financial advice.',
@@ -89,46 +80,27 @@ const SECTIONS: Section[] = [
 
 export default function Method() {
   return (
-    <View style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-            <Text style={styles.backText}>← Back</Text>
-          </Pressable>
-          <Text style={styles.eyebrow}>How this is calculated</Text>
-          <Text accessibilityRole="header" style={styles.title}>Our method</Text>
-          <Text style={guidance}>
-            Accuracy is the point of this app. Here is what goes into your chart, in plain language.
-          </Text>
-          {SECTIONS.map((s) => (
-            <AccentView key={s.title} style={[styles.card, { borderLeftColor: s.accent }]}>
-              <Text style={[styles.cardEyebrow, { color: s.accent }]}>{s.glyph}</Text>
-              <Text accessibilityRole="header" style={styles.cardTitle}>{s.title}</Text>
-              {s.paragraphs.map((p) => (
-                <Text key={p} style={styles.body}>{p}</Text>
-              ))}
-            </AccentView>
+    <Screen room="observatory" quietArt>
+      <PageHeader title="Our method">
+        Accuracy is the point of this app. Here is what goes into your chart, in plain language.
+      </PageHeader>
+      {SECTIONS.map((s) => (
+        <View key={s.title} style={styles.card}>
+          <PageIcon name={s.icon} />
+          <Text accessibilityRole="header" style={styles.cardTitle}>{s.title}</Text>
+          {s.paragraphs.map((p) => (
+            <Text key={p} style={styles.body}>{p}</Text>
           ))}
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+        </View>
+      ))}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.obsidian },
-  safe: { flex: 1 },
-  content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md },
-  back: { minHeight: TOUCH - 4, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.3, color: colors.parchmentMuted },
-  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 32, lineHeight: 40, color: colors.parchment },
-  lede: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted },
   card: {
-    backgroundColor: colors.surface, borderRadius: radius.lg,
-    borderLeftWidth: 4, padding: space.lg, gap: 10,
+    backgroundColor: themes.chart.surface, borderRadius: radius.lg, padding: space.lg, gap: 10,
   },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 20 },
   cardTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
 });

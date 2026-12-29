@@ -7,7 +7,7 @@ const screen = read('mobile/src/app/(tabs)/timeline.tsx');
 
 test('houses read one way on the Timeline and Year ahead', () => {
   assert.match(screen, /\{houseLine\(p\.house\)\}, in \{p\.sign\}\. Active from/);
-  assert.match(read('mobile/src/app/year.tsx'), /\{houseLine\(y\.topic\.house\)\}, in \{y\.topic\.sign\}/);
+  assert.match(read('mobile/src/app/year.tsx'), /\$\{houseLine\(y\.topic\.house\)\}, in \$\{y\.topic\.sign\}/);
   assert.doesNotMatch(screen, /is activated from/);
 });
 
