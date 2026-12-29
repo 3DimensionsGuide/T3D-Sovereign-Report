@@ -170,7 +170,7 @@ export default function HeroStage() {
       {/* Plane 4. The subject. */}
       <div className="hero-plane hero-plane--seal">
         <Image
-          src="/logos/T3D_seal_translucent.png"
+          src="/logos/T3D_seal_translucent.webp"
           alt=""
           width={560}
           height={560}

@@ -69,17 +69,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/*
-          UPGRADE 1 — Typography Overhaul
-          Playfair Display → H1/H2 headlines (display font)
-          DM Sans → all body text, labels, UI elements
-        */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300;1,9..40,400&display=swap"
-          rel="stylesheet"
-        />
+        {/* The two fonts every page opens with. The rest of the set waits until a page needs it (see globals.css). */}
+        <link rel="preload" href="/fonts/web/dm-sans-latin-opsz-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/web/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="antialiased">
         <a href="#main" className="skip-link">Skip to main content</a>

@@ -46,7 +46,7 @@ const SCENES: readonly Scene[] = [
     body: 'T3D reads your Type, Strategy and Authority, plus your defined centers: the precision machinery beneath every decision.',
     payoff: 'tells you how you decide.',
     color: 'var(--amber)',
-    textColor: '#E5A93C',
+    textColor: 'var(--amber)',
   },
   {
     key: 'road',
@@ -57,7 +57,7 @@ const SCENES: readonly Scene[] = [
     body: 'T3D shows the stretch of road you are on now, and the Personal Day you are living today.',
     payoff: 'tells you which chapter you are in.',
     color: 'var(--emerald)',
-    textColor: '#4FBF7F',
+    textColor: 'var(--road-text)',
   },
   {
     key: 'stoplight',
@@ -68,7 +68,7 @@ const SCENES: readonly Scene[] = [
     body: 'T3D treats the sky as weather. It compares today with your chart and reads it as Go, Slow or Pause.',
     payoff: 'tells you whether today is open.',
     color: 'var(--signal-red)',
-    textColor: '#F58A87',
+    textColor: 'var(--stoplight-text)',
   },
 ] as const;
 

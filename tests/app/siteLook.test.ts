@@ -21,3 +21,12 @@ test('every picture the page asks for is there, and none is heavy', () => {
     assert.ok(statSync(p).size < 120_000, p);
   }
 });
+
+test('colors are named in one place', () => {
+  // The exceptions draw light or talk to Stripe and phone browsers, which can not read our names.
+  const own = /StoryGlass|GlassPicture|checkout\/page|layout\.tsx/;
+  const files = (readdirSync('src', { recursive: true }) as string[]).filter((f) => /^(app|components)\/.*\.tsx$/.test(f) && !f.startsWith('app/api') && !own.test(f));
+  for (const f of files) assert.doesNotMatch(read(`src/${f}`), /#[0-9A-Fa-f]{6}\b/, f);
+  const css = read('src/app/globals.css');
+  for (const [, name] of css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(new RegExp(`${name}\\s*:`).test(css) || /^--(t|sy|mx|my|d|melt)$/.test(name!), `${name} is not defined`);
+});

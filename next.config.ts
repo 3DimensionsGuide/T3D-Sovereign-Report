@@ -49,6 +49,9 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options',        value: 'DENY'    },
         ],
       },
+      // Files that never change under the same name. Without this the browser asks about every one on every visit.
+      { source: '/fonts/web/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/glass/:file*',     headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=31536000' }] },
     ];
   },
 };

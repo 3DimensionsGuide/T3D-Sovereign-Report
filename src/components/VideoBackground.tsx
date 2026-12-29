@@ -16,11 +16,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const POSTER = '/videos/3dimeback-poster.jpg';
+const POSTER = '/videos/3dimeback-poster.webp';
 
 /**
  * The loop only plays on larger screens when the visitor has not asked for less motion or less data.
- * Everyone else sees a still frame of the same scene, which costs about 70 KB instead of 1 MB.
+ * Everyone else sees a still frame of the same scene, which costs about 35 KB instead of 1 MB.
  */
 function shouldPlayVideo(): boolean {
   if (typeof window === 'undefined') return false;

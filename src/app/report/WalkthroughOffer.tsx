@@ -39,7 +39,7 @@ export default function WalkthroughOffer({ leadId }: { leadId: number }) {
 
   return (
     <div className="t3d-card" style={{ marginTop: 40, padding: 'clamp(28px,4vw,40px)', textAlign: 'left' }}>
-      <p className="t3d-label" style={{ color: 'var(--emerald)', marginBottom: 14 }}>
+      <p className="t3d-label" style={{ color: 'var(--road-text)', marginBottom: 14 }}>
         [WALK ME THROUGH IT] — {WALKTHROUGH.priceLabel}
       </p>
 
@@ -67,7 +67,7 @@ export default function WalkthroughOffer({ leadId }: { leadId: number }) {
       </p>
 
       {state === 'sent' ? (
-        <p className="t3d-body" style={{ color: 'var(--emerald)', margin: 0, maxWidth: '52ch' }}>
+        <p className="t3d-body" style={{ color: 'var(--road-text)', margin: 0, maxWidth: '52ch' }}>
           Asked. Nothing has been charged — you&apos;ll get a reply saying whether it can be taken
           on and when, and a payment link only if you still want it then.
         </p>

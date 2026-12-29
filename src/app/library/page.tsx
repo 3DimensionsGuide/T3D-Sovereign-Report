@@ -13,10 +13,10 @@ const S = {
   h1:    { fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(32px,5vw,48px)', fontWeight: 400, color: 'var(--parchment)', marginBottom: 8, lineHeight: 1.1 },
   meta:  { fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: 'var(--parchment-40)', marginBottom: 20, maxWidth: '60ch', lineHeight: 1.6 },
   h2:    { fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22, fontStyle: 'italic', fontWeight: 400, marginTop: 52, marginBottom: 14 },
-  p:     { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.75, color: 'var(--parchment-70, rgba(245,245,243,0.75))', marginBottom: 16 },
+  p:     { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.75, color: 'var(--parchment-70)', marginBottom: 16 },
   note:  { fontFamily: "'DM Sans', sans-serif", fontSize: 14, lineHeight: 1.6, color: 'var(--parchment-40)', fontStyle: 'italic', marginTop: 8 },
-  divider: { height: 1, background: 'var(--card-border, rgba(245,245,243,0.1))', margin: '44px 0' },
-  link:  { color: 'var(--emerald)' },
+  divider: { height: 1, background: 'var(--card-border)', margin: '44px 0' },
+  link:  { color: 'var(--road-text)' },
 };
 
 export default function LibraryPage() {
@@ -84,7 +84,7 @@ export default function LibraryPage() {
 
           <div style={S.divider} />
 
-          <h2 style={{ ...S.h2, color: 'var(--emerald)' }}>Numerology — Calculation Method</h2>
+          <h2 style={{ ...S.h2, color: 'var(--road-text)' }}>Numerology — Calculation Method</h2>
           <p style={S.p}>
             All numerology in your report uses the Pythagorean method. Life Path, Personal
             Year, Pinnacles, and Challenges are calculated from your date of birth. Expression

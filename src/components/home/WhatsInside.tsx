@@ -85,8 +85,8 @@ const DEPTH: Record<string, string> = {
 
 const TINT: Record<Page['lens'], string> = {
   vehicle: 'var(--amber)',
-  road: '#4FBF7F',
-  stoplight: '#F58A87',
+  road: 'var(--road-text)',
+  stoplight: 'var(--stoplight-text)',
 };
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

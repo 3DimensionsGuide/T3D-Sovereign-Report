@@ -19,7 +19,7 @@
  * an error in front of somebody reading their chart.
  */
 
-import posthog from 'posthog-js';
+import type { PostHog } from 'posthog-js';
 
 /** The funnel, start to finish. Named for what happened, not for where the code is. */
 export type AnalyticsEvent =
@@ -35,14 +35,34 @@ export type AnalyticsEvent =
 type Props = Record<string, string | number | boolean | undefined>;
 
 let started = false;
+/** The library, once it has arrived. It is the largest script on the site, so it is fetched only when the page is done. */
+let client: PostHog | null = null;
+/** It was blocked or never arrived, so nothing should keep piling up for it. */
+let gone = false;
+/** What happened before it arrived, in order. */
+const waiting: ((c: PostHog) => void)[] = [];
+
+function send(job: (c: PostHog) => void): void {
+  if (!client) { waiting.push(job); return; }
+  try {
+    job(client);
+  } catch {
+    // Counting is optional.
+  }
+}
+
+function whenIdle(job: () => void): void {
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(job, { timeout: 4000 });
+  else window.setTimeout(job, 2000);
+}
 
 function key(): string | undefined {
   return process.env.NEXT_PUBLIC_POSTHOG_KEY || undefined;
 }
 
-/** True once analytics is actually running, so callers never have to check the key themselves. */
+/** Whether anything is counted at all. True before the library arrives: what happens until then waits its turn. */
 function live(): boolean {
-  return started && typeof window !== 'undefined';
+  return !gone && typeof window !== 'undefined' && !!key();
 }
 
 /** Called once, from the app shell. Safe to call again; safe with no key. */
@@ -50,35 +70,61 @@ export function startAnalytics(): void {
   if (started || typeof window === 'undefined') return;
   const token = key();
   if (!token) return;
-  try {
-    posthog.init(token, {
-      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
-      // Nobody becomes a person record by reading the site. Only a finished calculation does.
-      person_profiles: 'identified_only',
-      capture_pageview: true,
-      capture_pageleave: true,
-      // The address bar can carry campaign tags and, on the report page, an order id. None of
-      // that belongs in an analytics payload.
-      sanitize_properties: (properties) => {
-        const safe = { ...properties };
-        for (const field of ['$current_url', '$referrer', '$pathname', '$initial_current_url']) {
-          const value = safe[field];
-          if (typeof value === 'string') safe[field] = stripQuery(value);
-        }
-        return safe;
-      },
-    });
-    started = true;
-  } catch {
-    // A blocked script, a private window. Nothing here is worth a broken page.
+  started = true;
+  whenIdle(() => {
+    import('posthog-js')
+      .then(({ default: posthog }) => {
+        posthog.init(token, {
+          api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
+          // Nobody becomes a person record by reading the site. Only a finished calculation does.
+          person_profiles: 'identified_only',
+          capture_pageview: true,
+          capture_pageleave: true,
+          // Pages and the events named above, and nothing else. Left on, the library also notes the words on
+          // whatever is clicked, and one of those buttons is the visitor's birthplace.
+          autocapture: false,
+          capture_heatmaps: false,
+          capture_dead_clicks: false,
+          disable_session_recording: true,
+          disable_surveys: true,
+          // Nothing on the site is switched by it, so it never needs to ask which switches are on.
+          advanced_disable_flags: true,
+          // The address bar can carry campaign tags and, on the report page, an order id. None of
+          // that belongs in an analytics payload, and the library repeats the address in several
+          // places (the first page of a visit, for one), so every address in every event is cut.
+          before_send: (event) => event && withoutQueries(event),
+        });
+        client = posthog;
+        for (const job of waiting.splice(0)) send(job);
+      })
+      .catch(() => {
+        // A blocked script, a private window. Nothing here is worth a broken page.
+        gone = true;
+        waiting.length = 0;
+      });
+  });
+}
+
+/** The same thing with every web address in it cut to its path, however deep it sits. */
+export function withoutQueries<T>(value: T): T {
+  if (typeof value === 'string') return (/^https?:\/\//i.test(value) ? stripQuery(value) : hideInvite(value)) as T;
+  if (Array.isArray(value)) return value.map(withoutQueries) as T;
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withoutQueries(v)])) as T;
   }
+  return value;
+}
+
+/** An invite's address carries a few results of the person who sent it. It is counted as "an invite", not as whose. */
+function hideInvite(path: string): string {
+  return path.replace(/^\/i\/.+/, '/i/invite');
 }
 
 /** Path only: a query string on this site carries campaign tags and order ids. */
 export function stripQuery(url: string): string {
   try {
     const parsed = new URL(url);
-    return `${parsed.origin}${parsed.pathname}`;
+    return `${parsed.origin}${hideInvite(parsed.pathname)}`;
   } catch {
     return url.split('?')[0]?.split('#')[0] ?? url;
   }
@@ -86,11 +132,7 @@ export function stripQuery(url: string): string {
 
 export function track(event: AnalyticsEvent, props: Props = {}): void {
   if (!live()) return;
-  try {
-    posthog.capture(event, props);
-  } catch {
-    // Counting is optional.
-  }
+  send((c) => c.capture(event, props));
 }
 
 /**
@@ -101,9 +143,5 @@ export function track(event: AnalyticsEvent, props: Props = {}): void {
  */
 export function identifyLead(leadId: number): void {
   if (!live() || !Number.isInteger(leadId) || leadId < 1) return;
-  try {
-    posthog.identify(String(leadId));
-  } catch {
-    // Counting is optional.
-  }
+  send((c) => c.identify(String(leadId)));
 }

@@ -11,10 +11,10 @@ export const metadata = {
 const S = {
   wrap:  { maxWidth: 680, margin: '0 auto', padding: 'clamp(28px,4vw,48px)' },
   h1:    { fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(32px,5vw,48px)', fontWeight: 400, color: 'var(--parchment)', marginBottom: 20, lineHeight: 1.1 },
-  p:     { fontFamily: "'DM Sans', sans-serif", fontSize: 16, lineHeight: 1.75, color: 'var(--parchment-70, rgba(245,245,243,0.75))', marginBottom: 20 },
-  box:   { padding: 'clamp(24px,3vw,36px)', border: '1px solid var(--card-border, rgba(245,245,243,0.12))', marginTop: 36, marginBottom: 36 },
+  p:     { fontFamily: "'DM Sans', sans-serif", fontSize: 16, lineHeight: 1.75, color: 'var(--parchment-70)', marginBottom: 20 },
+  box:   { padding: 'clamp(24px,3vw,36px)', border: '1px solid var(--card-border)', marginTop: 36, marginBottom: 36 },
   label: { fontFamily: "'DM Sans', sans-serif", fontSize: 13, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'var(--parchment-40)', marginBottom: 12 },
-  li:    { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.8, color: 'var(--parchment-70, rgba(245,245,243,0.75))', marginBottom: 8 },
+  li:    { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.8, color: 'var(--parchment-70)', marginBottom: 8 },
 };
 
 export default function UpdateTimePage() {

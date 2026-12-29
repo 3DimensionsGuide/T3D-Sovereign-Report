@@ -119,7 +119,7 @@ export default function ReportClient() {
           <h1 className="t3d-h2" style={{ marginBottom: 20 }}>
             We couldn&apos;t find your report session.
           </h1>
-          <p className="t3d-body" style={{ marginBottom: 32, color: 'var(--parchment-70, rgba(245,245,243,0.75))' }}>
+          <p className="t3d-body" style={{ marginBottom: 32, color: 'var(--parchment-70)' }}>
             This can happen if you opened this page directly, or in a
             different browser than the one you checked out with. If you
             already purchased a report, check the email you used at
@@ -146,13 +146,13 @@ export default function ReportClient() {
         </>
       ) : (
         <>
-          <p className="t3d-label" style={{ color: 'var(--emerald)', marginBottom: 16 }}>
+          <p className="t3d-label" style={{ color: 'var(--road-text)', marginBottom: 16 }}>
             Payment confirmed
           </p>
           <h1 className="t3d-h2" style={{ marginBottom: 20 }}>
             Your {productName} is ready.
           </h1>
-          <p className="t3d-body" style={{ marginBottom: 40, color: 'var(--parchment-70, rgba(245,245,243,0.75))' }}>
+          <p className="t3d-body" style={{ marginBottom: 40, color: 'var(--parchment-70)' }}>
             {readyCopy}
           </p>
 
@@ -177,7 +177,7 @@ export default function ReportClient() {
 
           <p className="t3d-label" style={{ color: 'var(--parchment-40)' }}>
             Having trouble? Email support at{' '}
-            <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--emerald)' }}>
+            <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--road-text)' }}>
               {SUPPORT_EMAIL}
             </a>
           </p>

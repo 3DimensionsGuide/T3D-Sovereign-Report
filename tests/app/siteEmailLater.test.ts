@@ -79,7 +79,7 @@ test('a skipped field is brought into view, and its message is tied to it', () =
 });
 
 test('error words are light enough to read, and the dark red is no longer used for them', () => {
-  assert.match(read('src/app/globals.css'), /--error: +#F58A87/);
+  assert.match(read('src/app/globals.css'), /--error: +var\(--stoplight-text\)/);
   for (const f of ['components/calculator/CalculatorForm', 'components/calculator/EmailOptInConfirm', 'app/checkout/page', 'app/report/ReportClient']) {
     assert.doesNotMatch(read(`src/${f}.tsx`), /crimson-hi|⚠/, f);
   }

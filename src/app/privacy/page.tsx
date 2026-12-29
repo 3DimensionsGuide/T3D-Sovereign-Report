@@ -13,9 +13,9 @@ const S = {
   h1:   { fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(32px,5vw,48px)', fontWeight: 400, color: 'var(--parchment)', marginBottom: 8, lineHeight: 1.1 },
   meta: { fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: 'var(--parchment-40)', marginBottom: 48 },
   h2:   { fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24, fontWeight: 400, color: 'var(--parchment)', marginTop: 44, marginBottom: 14 },
-  p:    { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.7, color: 'var(--parchment-70, rgba(245,245,243,0.75))', marginBottom: 16 },
-  li:   { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.7, color: 'var(--parchment-70, rgba(245,245,243,0.75))', marginBottom: 8 },
-  link: { color: 'var(--emerald)' },
+  p:    { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.7, color: 'var(--parchment-70)', marginBottom: 16 },
+  li:   { fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.7, color: 'var(--parchment-70)', marginBottom: 8 },
+  link: { color: 'var(--road-text)' },
 };
 
 export default function PrivacyPage() {

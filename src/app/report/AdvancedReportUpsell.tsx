@@ -20,7 +20,7 @@ import Link from 'next/link';
 
 const INCLUDES = [
   { label: 'VEHICLE',     color: 'var(--amber)',   text: 'Every gate, channel, bridge, and your full circuitry' },
-  { label: 'ROAD',        color: 'var(--emerald)', text: 'All Four Pinnacles and Challenges, not just your current season' },
+  { label: 'ROAD',        color: 'var(--road-text)', text: 'All Four Pinnacles and Challenges, not just your current season' },
   { label: 'STOPLIGHT',   color: 'var(--crimson)', text: 'Every personal and outer planet, plus your live transits' },
   { label: 'INTEGRATION', color: 'var(--amber)',   text: 'How all three systems stack into one decision hierarchy' },
 ] as const;

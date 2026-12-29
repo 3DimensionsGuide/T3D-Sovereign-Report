@@ -5,66 +5,78 @@
    T3D Design System — Design Polish · Surgical Upgrade · Mobile Update
    ══════════════════════════════════════════════════════════════════════════ */
 
-@theme {
-  --font-display: var(--font-playfair), 'Playfair Display', Georgia, serif;
-  --font-sans:    var(--font-dm-sans),  'DM Sans', system-ui, sans-serif;
+/* ── Fonts ─────────────────────────────────────────────────────────────────
+   Served from this site, so a first visit waits for no one else and no other company learns of it.
+   Both are free under the SIL Open Font License (public/fonts/web/LICENSE.txt). The browser fetches only the
+   files whose letters appear on the page. A changed file needs a new name: these are cached for a year. */
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('/fonts/web/dm-sans-extra-opsz-normal.woff2') format('woff2');
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+312, U+326-328, U+3C0, U+1EBC-1EBD, U+2021, U+2030, U+2074, U+2126, U+212E, U+2190, U+2192, U+2194-2199, U+2202, U+2206, U+220F, U+2211, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02; }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('/fonts/web/dm-sans-latin-ext-opsz-normal.woff2') format('woff2');
+  unicode-range: U+D, U+20, U+A0, U+100-107, U+10A-11B, U+11E-123, U+126-130, U+132-133, U+136-137, U+139-148, U+14A-151, U+154-15B, U+15E-165, U+168-17E, U+18F, U+192, U+1FC-1FD, U+218-21B, U+237, U+259, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+1EF8-1EF9, U+2020, U+20A8, U+20B9-20BA, U+20BD, U+2113; }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('/fonts/web/dm-sans-latin-opsz-normal.woff2') format('woff2');
+  unicode-range: U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'DM Sans'; font-style: italic; font-weight: 100 1000; font-display: swap; src: url('/fonts/web/dm-sans-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range: U+D, U+20, U+A0, U+100-107, U+10A-11B, U+11E-123, U+126-130, U+132-133, U+136-137, U+139-148, U+14A-151, U+154-15B, U+15E-165, U+168-17E, U+18F, U+192, U+1FC-1FD, U+218-21B, U+237, U+259, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+1EF8-1EF9, U+2020, U+20A8, U+20B9-20BA, U+20BD, U+2113; }
+@font-face { font-family: 'DM Sans'; font-style: italic; font-weight: 100 1000; font-display: swap; src: url('/fonts/web/dm-sans-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/fonts/web/playfair-display-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0, U+D, U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1B7, U+1CD-1CE, U+1D3-1D4, U+1E4-1E9, U+1EE-1EF, U+1F4-1F5, U+1FE-1FF, U+218-21B, U+21E-21F, U+237, U+259, U+292, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20B9; }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/fonts/web/playfair-display-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-B4, U+B6-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-309, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400 900; font-display: swap; src: url('/fonts/web/playfair-display-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range: U+0, U+D, U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1B7, U+1CD-1CE, U+1D3-1D4, U+1E4-1E9, U+1EE-1EF, U+1F4-1F5, U+1FE-1FF, U+218-21B, U+21E-21F, U+237, U+259, U+292, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20B9; }
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400 900; font-display: swap; src: url('/fonts/web/playfair-display-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-B4, U+B6-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-309, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
 
-  --color-base:        #0D0D0E;
-  --color-surface:     #111113;
-  --color-overlay:     #18181B;
-  --color-parchment:   #F5F5F3;
-  --color-crimson:     #C83E3E; /* brand spec: Crimson Red, Stoplight/Astrology accent */
-  --color-crimson-hi:  #B91C1C;
-  --color-amber:       #E5A93C;
-  --color-emerald:     #1F8A4D;
-  --color-obsidian:    #0B0B0C;
-  --color-charcoal:    #121214;
-  --color-gold:        #D4AF37;
-  --color-sun:         #F2C94C;
-
-  --color-grid:        rgba(245,245,243,0.12);
-  --color-card-border: rgba(245,245,243,0.15);
-  --color-card-hover:  rgba(245,245,243,0.35);
-  --color-card-bg:     rgba(245,245,243,0.03);
-  --color-input-line:  rgba(245,245,243,0.30);
-  --color-step-off:    rgba(245,245,243,0.15);
+/* The names below, for Tailwind's classes. Colors are set once, in :root. */
+@theme inline {
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-sans:    'DM Sans', system-ui, sans-serif;
+  --color-base: var(--base);
+  --color-overlay: var(--overlay);
+  --color-parchment: var(--parchment);
+  --color-crimson: var(--crimson);
+  --color-amber: var(--amber);
+  --color-emerald: var(--emerald);
+  --color-gold: var(--gold);
 }
 
 :root {
+  /* The page */
   --base:           #0D0D0E;
-  --surface:        #111113;
-  --overlay:        #18181B;
+  --overlay:        #18181B; /* a raised box, and the calculator's dropdown lists */
+  --ink-card:       #0E0F13; /* cards that hold glass: the color the pictures melt into */
+  --graphite:       #1B1D23; /* the soft light at the top of every page, as in the app */
+
+  /* Words. Both greys reach 7:1 on the page. */
   --parchment:      #F5F5F3;
   --parchment-70:   rgba(245,245,243,0.70);
-  --parchment-40:   rgba(245,245,243,0.66); /* small text: >=7:1 on base (WCAG AAA) */
-  --parchment-15:   rgba(245,245,243,0.15);
-  --crimson:        #C83E3E; /* brand spec: Crimson Red, Stoplight/Astrology accent (was #991B1B) */
-  --crimson-hi:     #B91C1C;
-  --error:          #F58A87; /* anything that went wrong: 8:1 on base */
-  --signal-red:     #E0524F; /* Stoplight scene red: lighter than button crimson, 5:1+ on base */
-  --amber:          #E5A93C;
+  --parchment-40:   rgba(245,245,243,0.66);
+
+  /* The three dimensions: a color for shapes, and a lighter one for words. */
+  --amber:          #E5A93C; /* the Vehicle: light enough for both */
   --emerald:        #1F8A4D;
-  /* 30% structure layer */
-  --obsidian:       #0B0B0C;
-  --charcoal:       #121214;
-  --graphite:       #1B1D23; /* the soft light at the top of every page, as in the app */
-  /* 10% catalyst: primary buttons, active states, success only */
-  --gold:           #D4AF37;
-  --sun:            #F2C94C;
+  --road-text:      #4FBF7F;
+  --signal-red:     #E0524F;
+  --stoplight-text: #F58A87;
+
+  /* Buttons */
+  --crimson:        #C83E3E;
+  --crimson-hi:     #B91C1C; /* pressed */
+  --gold:           #D4AF37; /* the brand's metal */
+
+  --error:          var(--stoplight-text); /* anything that went wrong */
+
+  /* Lines and faint fills */
   --card-border:    rgba(245,245,243,0.15);
   --card-hover:     rgba(245,245,243,0.35);
   --card-bg:        rgba(245,245,243,0.03);
   --input-line:     rgba(245,245,243,0.30);
   --step-off:       rgba(245,245,243,0.15);
   --grid-line:      rgba(245,245,243,0.12);
-
-  /* Spacing — desktop */
-  --hero-pt:        160px;
-  --hero-pb:        200px;
-  --calc-py:        80px;
+  --amber-wash:     rgba(229,169,60,0.06);
 
   --ease:   cubic-bezier(.4,0,.2,1);
-  --spring: cubic-bezier(.34,1.4,.64,1);
 }
 
 /* ── Base Reset ──────────────────────────────────────────────────────────── */
@@ -242,8 +254,8 @@ main:focus { outline: none; }
   50%     { box-shadow: 0 0 0 8px rgba(212,175,55,0); }
 }
 @keyframes crimsonPulse {
-  0%,100% { box-shadow: 0 0 0 0 rgba(153,27,27,0.5); }
-  50%     { box-shadow: 0 0 0 8px rgba(153,27,27,0); }
+  0%,100% { box-shadow: 0 0 0 0 rgba(200,62,62,0.5); }
+  50%     { box-shadow: 0 0 0 8px rgba(200,62,62,0); }
 }
 @keyframes sceneIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes slideRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
@@ -273,11 +285,6 @@ main:focus { outline: none; }
   .t3d-body { font-size: 15px; }
 
   /* ── Spacing overrides ────────────────────────────────────────────────── */
-  :root {
-    --hero-pt:    48px;
-    --hero-pb:    48px;
-    --calc-py:    32px;
-  }
 
   /* ── Buttons: larger tap targets ──────────────────────────────────────── */
   .t3d-cta   { min-height: 56px; }
@@ -777,13 +784,13 @@ main:focus { outline: none; }
 .results__small:empty { display: none; }
 
 .results__cards { display: grid; gap: 20px; margin-top: clamp(28px, 4vw, 48px); }
-.results__card { min-width: 0; padding-bottom: 12px; background: #0E0F13; }
+.results__card { min-width: 0; padding-bottom: 12px; background: var(--ink-card); }
 .results__card > :not(.glass) { margin-left: 24px; margin-right: 24px; }
 .results__system { display: flex; align-items: center; gap: 9px; font-size: 14px; line-height: 1.4; color: var(--parchment-70); }
 .results__mark { flex: none; }
 .results__mark--vehicle   { fill: var(--amber); }
-.results__mark--road      { fill: #4FBF7F; }
-.results__mark--stoplight { fill: #F58A87; }
+.results__mark--road      { fill: var(--road-text); }
+.results__mark--stoplight { fill: var(--stoplight-text); }
 .results__name { margin-top: 8px; font-size: clamp(30px, 3vw, 38px); line-height: 1.14; }
 .results__line { margin-top: 8px; font-size: 17px; line-height: 1.5; color: var(--parchment); }
 
@@ -808,7 +815,7 @@ main:focus { outline: none; }
 .glass__lit { position: absolute; animation: glassOn 0.45s var(--ease) both; }
 @keyframes glassOn { from { opacity: 0; } to { opacity: 1; } }
 
-.results__more { margin-top: 20px; background: #0E0F13; }
+.results__more { margin-top: 20px; background: var(--ink-card); }
 .results__more summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; font-size: 16px; color: var(--parchment); cursor: pointer; list-style: none; }
 .results__more summary::-webkit-details-marker { display: none; }
 .results__more summary svg { flex: none; transition: transform 0.25s var(--ease); }
@@ -890,5 +897,5 @@ main:focus { outline: none; }
 /* ── An invite ── */
 .invite { max-width: 640px; margin-inline: auto; padding: clamp(40px, 8vh, 88px) 20px 88px; }
 .invite__facts { display: grid; gap: 1px; margin: 32px 0; background: var(--grid-line); }
-.invite__facts > div { display: grid; gap: 4px; padding: 18px 20px; background: #0E0F13; }
+.invite__facts > div { display: grid; gap: 4px; padding: 18px 20px; background: var(--ink-card); }
 .invite__value { font: 400 26px/1.2 'Playfair Display', Georgia, serif; font-variant-numeric: lining-nums; color: var(--parchment); }

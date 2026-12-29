@@ -1,13 +1,8 @@
 'use client';
 
 /**
- * T3D Homepage — Design Polish · Surgical Upgrade
- *
- * Changes applied (frontend presentation only — no engine/API changes):
- *   UPGRADE 1 — DM Sans body + Playfair Display headlines
- *   UPGRADE 2 — Exact spacing: hero 160/200px, sections asymmetric
- *   UPGRADE 3 — Asymmetric 60/40 hero split (content left / compass right)
- *   UPGRADE 4 — Sharp card borders, zero radius, no shadows
+ * The home page: the promise (hero), the three lenses (TriadStory), where they come from (Origins), the free
+ * calculator, what a report looks like (WhatsInside), questions, and the free chart pages.
  */
 
 import { useState, useEffect, useRef } from 'react';
@@ -56,9 +51,11 @@ export default function HomePage() {
   // The intro video opens over the page from the hero link (it used to sit beside the calculator,
   // competing with the form at the moment someone is entering their details).
   const introRef = useRef<HTMLDialogElement>(null);
+  const [introOpened, setIntroOpened] = useState(false);
   const openIntro = (e?: { preventDefault: () => void }) => {
     e?.preventDefault();
     const d = introRef.current;
+    setIntroOpened(true);
     if (d && !d.open) d.showModal();
   };
   const closeIntro = () => introRef.current?.close();
@@ -77,8 +74,8 @@ export default function HomePage() {
 
         {/* ═══════════════════════════════════════════════════════════════════
             SECTION 1 — HERO
-            UPGRADE 2: padding-top 160px / padding-bottom 200px
-            UPGRADE 3: Asymmetric 60/40 split — content left, compass right
+            padding-top 160px / padding-bottom 200px
+            Asymmetric 60/40 split — content left, compass right
             ═══════════════════════════════════════════════════════════════════ */}
         <section id="hero" className="hero-section">
           <div className="hero-grid">
@@ -95,9 +92,9 @@ export default function HomePage() {
                 Know your<br />
                 <em style={{ color: 'var(--amber)', fontStyle: 'italic' }}>vehicle.</em><br />
                 Read your<br />
-                <em style={{ color: '#4FBF7F', fontStyle: 'italic' }}>road.</em><br />
+                <em style={{ color: 'var(--road-text)', fontStyle: 'italic' }}>road.</em><br />
                 Time every<br />
-                <em style={{ color: '#F58A87', fontStyle: 'italic' }}>move.</em>
+                <em style={{ color: 'var(--stoplight-text)', fontStyle: 'italic' }}>move.</em>
               </h1>
 
               <p className="hero-sub" style={{ animation: 'rise 0.8s var(--ease) 0.45s both' }}>
@@ -126,17 +123,17 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* UPGRADE 2 — Section divider */}
+        {/* Section divider */}
         <div className="t3d-divider" />
 
         {/* ═══════════════════════════════════════════════════════════════════
             SECTION 2 — THE THREE DIMENSIONS
-            UPGRADE 2: Inherits base section spacing
-            UPGRADE 4: Sharp card borders, zero radius
+            Inherits base section spacing
+            Sharp card borders, zero radius
             ═══════════════════════════════════════════════════════════════════ */}
         <TriadStory />
 
-        {/* UPGRADE 2 — Section divider */}
+        {/* Section divider */}
         <div className="t3d-divider" />
 
         {/* The primer sits between the metaphors and the calculator, for anyone meeting
@@ -223,15 +220,18 @@ export default function HomePage() {
             <h2 id="intro-title" className="t3d-label" style={{ color: 'var(--parchment-70)' }}>What is T3D? A 3-minute introduction</h2>
             <button type="button" className="intro-close" onClick={closeIntro} aria-label="Close the video">×</button>
           </div>
-          <video
-            controls
-            playsInline
-            preload="metadata"
-            poster="/videos/launchvideo-poster.jpg"
-            style={{ width: '100%', display: 'block', aspectRatio: '16/9', background: '#000' }}
-          >
-            <source src="/videos/launchvideo.mp4" type="video/mp4" />
-          </video>
+          {/* Nothing of the film is fetched until somebody opens it. */}
+          {introOpened && (
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              poster="/videos/launchvideo-poster.jpg"
+              style={{ width: '100%', display: 'block', aspectRatio: '16/9', background: '#000' }}
+            >
+              <source src="/videos/launchvideo.mp4" type="video/mp4" />
+            </video>
+          )}
         </dialog>
       </main>
 

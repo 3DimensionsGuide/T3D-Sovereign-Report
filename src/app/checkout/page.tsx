@@ -44,10 +44,10 @@ const APPEARANCE = {
   appearance: {
     theme: 'night' as const,
     variables: {
-      colorPrimary:    '#991B1B',
+      colorPrimary:    '#C83E3E',
       colorBackground: '#111113',
       colorText:       '#F5F5F3',
-      colorDanger:     '#B91C1C',
+      colorDanger:     '#F58A87',
       fontFamily:      "'DM Sans', system-ui, sans-serif",
       borderRadius:    '0px',
     },
@@ -67,7 +67,7 @@ const APPEARANCE = {
         letterSpacing: '0.15em',
         textTransform: 'uppercase',
       },
-      '.Error': { color: '#B91C1C', fontSize: '12px', marginTop: '6px' },
+      '.Error': { color: '#F58A87', fontSize: '15px', marginTop: '6px' },
     },
   },
 };
@@ -399,7 +399,7 @@ function CheckoutPageInner() {
                           minHeight: 48,
                           padding: '12px 16px',
                           border: active ? '1px solid var(--amber)' : '1px solid var(--card-border)',
-                          background: active ? 'rgba(229,169,60,0.06)' : 'transparent',
+                          background: active ? 'var(--amber-wash)' : 'transparent',
                           cursor: loading ? 'not-allowed' : 'pointer',
                           opacity: loading && !active ? 0.5 : 1,
                           transition: 'border-color 0.2s ease, background 0.2s ease',
@@ -413,7 +413,7 @@ function CheckoutPageInner() {
                             checked={active}
                             onChange={() => handleSelectTier(slug)}
                             disabled={loading}
-                            style={{ accentColor: 'var(--amber)', width: 20, height: 20, flexShrink: 0, cursor: loading ? 'not-allowed' : 'pointer' }}
+                            style={{ colorScheme: 'dark', accentColor: 'var(--amber)', width: 20, height: 20, flexShrink: 0, cursor: loading ? 'not-allowed' : 'pointer' }}
                           />
                           <span className="t3d-body" style={{ fontSize: 15, color: active ? 'var(--parchment)' : 'var(--parchment-70)' }}>
                             {display.name}

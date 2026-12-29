@@ -83,9 +83,11 @@ test('lens text clears AAA on the page ground', () => {
   const story = read('src/components/home/TriadStory.tsx');
   // The graphic colours are too dark for small text: #1F8A4D is 4.4:1 and #E0524F is 5.1:1.
   // Text uses the lighter tints, which are 8.4:1, 9.3:1 and 8.2:1.
-  for (const tint of ["textColor: '#E5A93C'", "textColor: '#4FBF7F'", "textColor: '#F58A87'"]) {
+  for (const tint of ["textColor: 'var(--amber)'", "textColor: 'var(--road-text)'", "textColor: 'var(--stoplight-text)'"]) {
     assert.ok(story.includes(tint), tint);
   }
+  const css = read('src/app/globals.css');
+  for (const token of [/--amber: +#E5A93C/, /--road-text: +#4FBF7F/, /--stoplight-text: +#F58A87/]) assert.match(css, token);
   assert.doesNotMatch(story, /color: scene\.color, marginBottom/);
   assert.doesNotMatch(story, /<span style=\{\{ color: s\.color \}\}>/);
 });

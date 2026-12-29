@@ -1,15 +1,8 @@
 'use client';
 
 /**
- * T3D Calculator Form — Design Polish · Surgical Upgrade
- *
- * UPGRADE 5 changes applied:
- *   — Step Indicator: thin 3-segment horizontal line, active = Amber Gold #E5A93C
- *   — Input Fields: underline-only (border-bottom), border-radius: 0
- *   — Primary CTA: crimson #991B1B → parchment hover, DM Sans, all caps
- *   — All fonts: DM Sans
- *
- * No changes to calculation logic, API calls, or store.
+ * The free calculator: a name, a birth date, time and place, then a last look before it calculates.
+ * It never asks for an email. The results take its place on the page (CalculatorStage).
  */
 
 import { isUnderMinimumAge, UNDER_AGE_MESSAGE } from '@/lib/ageGate';
@@ -117,7 +110,7 @@ function buildTime(h: string, min: string, period: 'AM' | 'PM') {
   return `${String(hr).padStart(2,'0')}:${min}`;
 }
 
-// ─── UPGRADE 5 — STEP INDICATOR (thin 3-segment line) ────────────────────────
+// ─── STEP INDICATOR (thin 3-segment line) ────────────────────────
 function StepBar({ step }: { step: number }) {
   return (
     <div style={{ marginBottom: 40 }}>
@@ -148,7 +141,7 @@ function StepBar({ step }: { step: number }) {
   );
 }
 
-// ─── UPGRADE 5 — UNDERLINE INPUT ─────────────────────────────────────────────
+// ─── UNDERLINE INPUT ─────────────────────────────────────────────
 function UInput({
   id, name, type = 'text', placeholder, value, error, touched,
   onChange, onBlur, inputRef,
@@ -174,7 +167,7 @@ function UInput({
   );
 }
 
-// ─── UPGRADE 5 — UNDERLINE SELECT ────────────────────────────────────────────
+// ─── UNDERLINE SELECT ────────────────────────────────────────────
 function USelect({
   id, name, value, error, touched, placeholder, options, onChange, onBlur,
 }: {
@@ -196,8 +189,8 @@ function USelect({
       className={`t3d-select ${hasErr ? 'error' : isOk ? 'valid' : ''}`}
       style={{ color: value ? 'var(--parchment)' : 'var(--parchment-40)' }}
     >
-      <option value="" disabled style={{ background: '#18181B' }}>{placeholder}</option>
-      {options.map(o => <option key={o.value} value={o.value} style={{ background: '#18181B' }}>{o.label}</option>)}
+      <option value="" disabled style={{ background: 'var(--overlay)' }}>{placeholder}</option>
+      {options.map(o => <option key={o.value} value={o.value} style={{ background: 'var(--overlay)' }}>{o.label}</option>)}
     </select>
   );
 }
@@ -252,10 +245,10 @@ function LoadingScreen() {
           <polygon points="100,36 108,100 100,88 92,100" fill="var(--parchment)" opacity="0.9" />
           <polygon points="100,164 108,100 100,112 92,100" fill="rgba(245,245,243,0.25)" />
         </g>
-        <circle cx="100" cy="20"  r="4" fill="var(--amber)"   style={{ filter:'drop-shadow(0 0 5px #E5A93C)' }} />
-        <circle cx="22"  cy="138" r="4" fill="var(--emerald)" style={{ filter:'drop-shadow(0 0 5px #1F8A4D)' }} />
-        <circle cx="178" cy="138" r="4" fill="var(--crimson)" style={{ filter:'drop-shadow(0 0 5px #991B1B)' }} />
-        <circle cx="100" cy="100" r="7" fill="#0D0D0E" stroke="var(--crimson)" strokeWidth="1.5" />
+        <circle cx="100" cy="20"  r="4" fill="var(--amber)"   style={{ filter:'drop-shadow(0 0 5px var(--amber))' }} />
+        <circle cx="22"  cy="138" r="4" fill="var(--emerald)" style={{ filter:'drop-shadow(0 0 5px var(--emerald))' }} />
+        <circle cx="178" cy="138" r="4" fill="var(--crimson)" style={{ filter:'drop-shadow(0 0 5px var(--crimson))' }} />
+        <circle cx="100" cy="100" r="7" fill="var(--base)" stroke="var(--crimson)" strokeWidth="1.5" />
       </svg>
 
       <div>
@@ -571,11 +564,11 @@ export default function CalculatorForm() {
 
   return (
     <>
-      <style>{`select option { background: #18181B !important; }
+      <style>{`select option { background: var(--overlay) !important; }
       input[type="checkbox"] { accent-color: var(--amber); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; margin-top: 3px; }
       @media(max-width:640px) { .calc-2col { grid-template-columns: 1fr !important; } .calc-3col { grid-template-columns: 1fr !important; } }`}</style>
 
-      {/* UPGRADE 5 — Thin 3-segment step indicator */}
+      {/* Thin 3-segment step indicator */}
       <div ref={panel} style={{ scrollMarginTop: 96 }}><StepBar step={currentStep} /></div>
 
       <div key={animKey} style={animStyle}>
@@ -616,7 +609,7 @@ export default function CalculatorForm() {
               changes your Destiny, Soul Urge and Personality numbers.
             </p>
 
-            {/* UPGRADE 5 — CTA: crimson, zero radius, DM Sans, all caps */}
+            {/* CTA: crimson, zero radius, DM Sans, all caps */}
             <button type="button" onClick={advance} className="t3d-cta" style={{ marginTop:8 }}>
               CONTINUE — BIRTH DATA
             </button>
@@ -717,7 +710,7 @@ export default function CalculatorForm() {
             <div aria-live="polite">
               {data.placeAt && !placeOptions ? (
                 <p style={{ margin:'4px 0 0', fontSize:14, lineHeight:1.5, color:'var(--parchment-70)' }}>
-                  <span aria-hidden="true" style={{ color:'var(--emerald)', marginRight:6 }}>✓</span>
+                  <span aria-hidden="true" style={{ color:'var(--road-text)', marginRight:6 }}>✓</span>
                   Using the exact location of {[data.city, data.state, data.country].filter(Boolean).join(', ')}.
                 </p>
               ) : null}

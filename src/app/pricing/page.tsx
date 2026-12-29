@@ -131,7 +131,7 @@ export default async function PricingPage() {
                     ? {
                         borderColor: 'var(--amber)',
                         borderWidth: 1.5,
-                        background: 'rgba(229,169,60,0.04)',
+                        background: 'var(--amber-wash)',
                       }
                     : {}),
                 }}

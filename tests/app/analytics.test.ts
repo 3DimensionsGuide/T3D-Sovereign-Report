@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { stripQuery } from '../../src/lib/analytics';
+import { stripQuery, withoutQueries } from '../../src/lib/analytics';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const analytics = read('src/lib/analytics.ts');
@@ -24,7 +24,7 @@ function codeOnly(source: string): string {
 }
 
 test('a person is identified by lead id and never by their address', () => {
-  assert.match(analytics, /posthog\.identify\(String\(leadId\)\)/);
+  assert.match(analytics, /c\.identify\(String\(leadId\)\)/);
   assert.ok(
     !/\bemail\b/i.test(codeOnly(analytics)),
     'the analytics code touches an email address',
@@ -47,7 +47,22 @@ test('nothing from a chart is ever sent', () => {
  * Stripe payment intent. None of it belongs in an analytics payload.
  */
 test('query strings are stripped from every URL that is captured', () => {
-  assert.match(analytics, /sanitize_properties/);
+  assert.match(analytics, /before_send: \(event\) => event && withoutQueries\(event\)/);
+  assert.deepEqual(
+    withoutQueries({
+      event: '$pageview',
+      properties: { $session_entry_url: 'https://www.3dimensions.guide/report?orderId=42', utm_source: 'instagram', n: 1, none: null },
+      $set_once: { $initial_current_url: 'https://www.3dimensions.guide/?a=b#c' },
+    }),
+    {
+      event: '$pageview',
+      properties: { $session_entry_url: 'https://www.3dimensions.guide/report', utm_source: 'instagram', n: 1, none: null },
+      $set_once: { $initial_current_url: 'https://www.3dimensions.guide/' },
+    },
+  );
+  assert.deepEqual(withoutQueries({ a: 'https://www.3dimensions.guide/i/9.3.18.abc', b: '/i/9.3.18.abc', c: '/pricing' }), {
+    a: 'https://www.3dimensions.guide/i/invite', b: '/i/invite', c: '/pricing',
+  });
   assert.equal(stripQuery('https://www.3dimensions.guide/?utm_source=instagram'), 'https://www.3dimensions.guide/');
   assert.equal(
     stripQuery('https://www.3dimensions.guide/report?orderId=42&payment_intent=pi_123'),
@@ -58,13 +73,19 @@ test('query strings are stripped from every URL that is captured', () => {
   assert.equal(stripQuery('not a url?secret=1'), 'not a url');
 });
 
+test('what a visitor clicks or types is never collected, only the events named in the code', () => {
+  for (const off of [/autocapture: false/, /capture_heatmaps: false/, /capture_dead_clicks: false/, /disable_session_recording: true/, /advanced_disable_flags: true/]) {
+    assert.match(analytics, off);
+  }
+});
+
 test('with no key set it does nothing at all', () => {
   // Development, and any deployment where the key was never added. Analytics is never worth an
   // error in front of somebody reading their chart.
   assert.match(analytics, /if \(!token\) return;/);
   assert.match(analytics, /NEXT_PUBLIC_POSTHOG_KEY/);
   // Every entry point gives up quietly rather than throwing.
-  assert.equal((analytics.match(/catch \{/g) ?? []).length >= 3, true);
+  assert.equal((analytics.match(/catch (\{|\()|\.catch\(/g) ?? []).length >= 3, true);
 });
 
 test('it is started once, where the first-touch is also read', () => {
