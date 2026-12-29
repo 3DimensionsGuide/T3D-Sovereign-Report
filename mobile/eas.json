@@ -1,0 +1,25 @@
+{
+  "cli": {
+    "version": ">= 24.12.1",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SENTRY_DSN": "https://07e5a5a7488f0de21c7a99834c4b51a5@o4512228712972289.ingest.us.sentry.io/4512228744101888",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
+    },
+    "simulator": {
+      "extends": "production",
+      "autoIncrement": false,
+      "ios": {
+        "simulator": true
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

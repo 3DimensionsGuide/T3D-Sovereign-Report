@@ -30,8 +30,12 @@ table again when the subscription (#6) is added, before submitting that build.
 - **Invite links.** The policy has a new section on them (Dec 29, 2026). Ask the lawyer to check it.
 - **IP address.** Used for request limits and kept up to an hour (Upstash); hosting logs hold it too. Ask the lawyer
   whether it needs its own line here.
-- **App privacy manifest.** `mobile/app.json` has no `ios.privacyManifests` yet. Add it with the build settings, and make
-  it say the same as this table.
+
+## The privacy file inside the app
+`mobile/app.json` (`ios.privacyManifests`) says the same as the table above, in Apple's own code words (added Dec 29, 2026).
+A test, `tests/app/storeBuild.test.ts`, fails if one is changed without the other. The second list there
+(`NSPrivacyAccessedAPITypes`) covers what the packages in the app use on the phone. Copy new reasons from a package's own
+`PrivacyInfo.xcprivacy` when one is added.
 
 ## "Do you use data for tracking?"
 No. Nothing is shared with advertisers or data brokers, and no tracking SDKs are in the app.
