@@ -11,6 +11,7 @@ const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url),
 const at = (name: string) => new URL(`../../mobile/assets/images/triad/${name}.webp`, import.meta.url);
 const TURNS = [-MAX_TURN, -SWAY, 0, 7, SWAY, MAX_TURN];
 const component = read('mobile/src/components/GlassTriad.tsx');
+const parts = read('mobile/src/components/TriadParts.tsx');
 
 function size(name: string): { w: number; h: number } {
   const b = readFileSync(at(name));
@@ -65,11 +66,17 @@ test('turning shows one picture after another with no jump', () => {
   assert.deepEqual(glassFrame(-3), { index: 29, next: 0, blend: 0 });
   assert.equal(glassFrame(4.5).blend, 0.5);
   assert.equal(glassFrame(90).index, 0);
-  assert.deepEqual([coinFrame(0).index, coinFrame(0).blend, coinFrame(0).width], [5, 0, 1]);
+  assert.deepEqual([coinFrame(0).index, coinFrame(0).blend, coinFrame(0).width], [12, 0, 1]);
   for (const t of TURNS) {
     const f = coinFrame(t);
     assert.ok(f.index >= 0 && f.next <= COIN_PICTURE.frames - 1);
     assert.ok(Math.abs(f.width - 1) < 0.1 && Math.abs(f.nextWidth - 1) < 0.1);
+  }
+  // The coin has the same face on both sides, and is never stretched when it is seen almost edge on.
+  assert.deepEqual(coinFrame(180), coinFrame(0));
+  for (let t = -400; t <= 400; t += 1.7) {
+    const f = coinFrame(t);
+    assert.ok(f.index >= 0 && f.next < COIN_PICTURE.frames && f.blend >= 0 && f.blend <= 1 && f.width > 0.6 && f.width < 1.5 && f.nextWidth > 0.6 && f.nextWidth < 1.5, `${t}`);
   }
   assert.equal(clampTurn(200), MAX_TURN);
   assert.equal(swayTime(-SWAY, SWAY), SWAY_MS);
@@ -108,13 +115,13 @@ test('every picture has the shape the app draws it in, and the set stays small',
     assert.ok(existsSync(at(name)), name);
     const s = size(name);
     assert.ok(Math.abs(s.w / s.h - w / h) / (w / h) < 0.01, `${name}: ${s.w} x ${s.h}`);
-    assert.match(component, new RegExp(`triad/${name}\\.webp`));
+    assert.match(parts, new RegExp(`triad/${name}\\.webp`));
     bytes += statSync(at(name)).size;
     unpacked += s.w * s.h * 4;
   }
   assert.equal(size('gem').w % GEM.columns + size('gem').h % GEM.rows + size('pyramid').w % PYRAMID.columns + size('pyramid').h % PYRAMID.rows, 0);
   assert.ok(bytes < 2_500_000, `${bytes}`);
-  assert.ok(unpacked < 40_000_000, `${unpacked} unpacked`);
+  assert.ok(unpacked < 42_000_000, `${unpacked} unpacked`);
 });
 
 test('it moves only while it is watched, and stays still with Reduce Motion', () => {

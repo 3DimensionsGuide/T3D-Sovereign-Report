@@ -1,5 +1,5 @@
 /**
- * The first launch: one dial that is built from what the person tells us, then opened into the three readings.
+ * The first launch: one dial that is built from what the person tells us, then turned into the glass Triad (see introTriad) and opened into the three readings.
  * Plain rules and arithmetic only, so they can be tested without a phone. components/intro draws it.
  */
 import type { LensName } from '../components/Lens';
@@ -98,17 +98,8 @@ export function dialSpot(width: number, top: number, room: number): DialSpot {
   return { size: Math.round(large), centerY: Math.round(top + large * 0.46) };
 }
 
-/** Today's lamp: its glass, as the dial must stand to become it. Measured on the 390-point lamp picture. */
-export function lampSpot(width: number): DialSpot {
-  const k = width / 390;
-  return { size: Math.round(338 * k), centerY: Math.round(235 * k) };
-}
-
 const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 /** Where a birth date alone puts the Sun's stone. An older server does not send the degree; the middle of the sign is used. */
 export function sunLongitude(sign: string, degree: number | undefined): number {
   return Math.max(0, SIGNS.indexOf(sign)) * 30 + (degree ?? 14) + 0.5;
 }
-
-/** When each part of the finished chart lands, in milliseconds from the moment the chart arrives. */
-export const SETTING = { road: 0, moon: 350, rising: 800, beams: 1050, gem: 1650, done: 2700 } as const;

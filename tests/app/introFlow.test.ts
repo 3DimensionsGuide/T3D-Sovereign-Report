@@ -1,12 +1,12 @@
 /**
  * The first launch (Dec 27, 2026): one dial, built from each answer, opened into the three readings, and turned into
- * Today's lamp. The rules are tested here; how it feels has to be judged on a phone.
+ * Today's lamp (see introTriad.test.ts). The rules are tested here; how it feels has to be judged on a phone.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import {
-  clockAngle, dialSpot, engraving, engravedLetters, introOrder, isGlass, isTooYoung, lampSpot, nearestTurn, sceneAfter, sceneBefore,
+  clockAngle, dialSpot, engraving, engravedLetters, introOrder, isGlass, isTooYoung, nearestTurn, sceneAfter, sceneBefore,
   stepOf, sunLongitude, toDateString, toTimeString,
 } from '../../mobile/src/lib/intro';
 import { roadBlades, roadTurn, sigilGeometry, sunStone, type SigilChart } from '../../mobile/src/lib/sigil';
@@ -79,8 +79,6 @@ test('the dial uses the room it has, and stays large with only its top showing w
   const tight = dialSpot(393, 63, 120);
   assert.equal(tight.size, 330);
   assert.ok(tight.centerY - tight.size * 0.45 >= 63, 'its top edge clears the clock');
-  const lamp = lampSpot(390);
-  assert.ok(lamp.centerY > 200 && lamp.centerY < 260 && lamp.size > 300 && lamp.size < 390);
 });
 
 test('what lands from the birth date is what the finished Sigil keeps', () => {
@@ -95,7 +93,6 @@ test('what lands from the birth date is what the finished Sigil keeps', () => {
   assert.ok(Math.hypot(early.x - done.planets[0]!.at.x, early.y - done.planets[0]!.at.y) < 0.5, 'the stone barely moves');
   assert.equal(sunLongitude('Pisces', undefined), 344.5, 'an older server still gets a stone, mid-sign');
   assert.match(read('components/Sigil.tsx'), /<Gem geometry=\{g\}/);
-  assert.match(dial, /<Gem geometry=\{geometry\}/);
 });
 
 test('one tap on a city settles the place, its time zone and its parts', () => {
@@ -111,7 +108,7 @@ test('if the calculation fails the person is back at the place, with everything 
 });
 
 test('Reduce Motion gets a still version of everything', () => {
-  assert.match(dial, /useTilt\(focused && !reduce && !leaving\)/);
+  assert.match(dial, /useTilt\(focused && !reduce && !away\)/);
   assert.match(flow, /if \(reduce\) \{ router\.replace\('\/today'\); return; \}/);
   assert.match(read('components/intro/IntroGlass.tsx'), /reduce \? 1 : 0\.02/);
 });
@@ -156,7 +153,7 @@ test('the old steps are gone', () => {
 
 test('the first launch uses only the movement tools the rest of the app already runs on', () => {
   // The first build closed the app on the phone with no message. These were new to it, so they stay out until each is tried alone.
-  for (const f of ['IntroFlow.tsx', 'IntroDial.tsx', 'IntroGlass.tsx', 'useTilt.ts']) {
+  for (const f of ['IntroFlow.tsx', 'IntroDial.tsx', 'IntroGlass.tsx', 'IntroTriad.tsx', 'useTilt.ts']) {
     assert.doesNotMatch(read(`components/intro/${f}`), /useAnimatedSensor|useFrameCallback|runOnJS|TextPath|exiting=|transformOrigin/, f);
   }
 });

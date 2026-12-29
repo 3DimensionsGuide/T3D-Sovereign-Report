@@ -1,145 +1,27 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { PanResponder, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Image, type ImageRef } from 'expo-image';
+import { Image } from 'expo-image';
 import { useIsFocused } from 'expo-router';
-import Animated, {
-  cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming, type SharedValue,
-} from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { LENS_COLOR, LENS_LABEL, LENS_TEXT, type LensName } from '@/components/Lens';
 import { Pressable } from '@/components/Pressable';
+import { Coin, COINS, GEMS, LAYER_ORDER, placed, Pool, PYRAMIDS, Rail, RING_PICTURE, Runner, SIZE, Spoke, STILL, Turning, type Clock } from '@/components/TriadParts';
 import type { ChartResult } from '@/lib/api';
 import {
-  answer, clampTurn, COIN, COIN_PICTURE, coinFrame, CORNER, GEM, glassFrame, lay, lit, LAP_MS, LAYERS, PYRAMID, RAIL_PICTURE, RING, ROOM, RUN,
-  runner, RUSH_MS, seen, SIDES, SPHERE, spoke, SWAY, SWAY_MS, swayTime, TURN_PER_POINT, unitOf,
+  answer, clampTurn, COIN, CORNER, GEM, lit, LAP_MS, PYRAMID, RING, ROOM, RUN, RUSH_MS, seen, SIDES, SWAY, SWAY_MS, swayTime, TURN_PER_POINT, unitOf,
 } from '@/lib/glassTriad';
 import { lensTap, tap } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { isTurning } from '@/lib/star';
-import { mixHex } from '@/lib/triadCircuit';
 import { useSheet } from '@/lib/useSheet';
 import { colors, fonts, labelStyle } from '@/theme/tokens';
 
-const GEMS: number = require('../../assets/images/triad/gem.webp');
-const PYRAMIDS: number = require('../../assets/images/triad/pyramid.webp');
-const COINS: number = require('../../assets/images/triad/coin.webp');
-const RING_PICTURE: number = require('../../assets/images/triad/ring.webp');
-/** Each piece facing the reader, dark and lit. The lit ones show whenever a sheet is not loaded. */
-const STILL = {
-  vehicle: { dark: require('../../assets/images/triad/gem-dark.webp') as number, lit: require('../../assets/images/triad/gem-lit.webp') as number },
-  road: { dark: require('../../assets/images/triad/pyramid-dark.webp') as number, lit: require('../../assets/images/triad/pyramid-lit.webp') as number },
-  stoplight: { dark: require('../../assets/images/triad/sphere-dark.webp') as number, lit: require('../../assets/images/triad/sphere-lit.webp') as number },
-  coin: require('../../assets/images/triad/coin-front.webp') as number,
-} as const;
-const ROD: readonly number[] = [
-  require('../../assets/images/triad/rod-0.webp'), require('../../assets/images/triad/rod-1.webp'), require('../../assets/images/triad/rod-2.webp'),
-];
-const LIGHT: readonly number[] = [
-  require('../../assets/images/triad/light-0.webp'), require('../../assets/images/triad/light-1.webp'), require('../../assets/images/triad/light-2.webp'),
-];
-const SIZE = {
-  vehicle: { width: GEM.width, height: GEM.height, drop: 0 },
-  road: { width: PYRAMID.width, height: PYRAMID.height, drop: PYRAMID.below },
-  stoplight: { width: SPHERE, height: SPHERE, drop: 0 },
-} as const;
-const LAYER_ORDER = ['back', 'light', 'front'] as const;
 const POWER_MS = 1500;
 /** The pictures stay this long after the page is left, so nothing jumps while the next one fades in. */
 const LINGER_MS = 450;
 
 /** The lights come on one by one the first time the Triad is seen after the app opens. */
 let arrived = false;
-
-interface Clock {
-  /** How far the object is turned, in degrees. */
-  turn: SharedValue<number>;
-  /** 0 while dark, 1 once every light is on. */
-  on: SharedValue<number>;
-  /** The slow light: 0 to 3 is one lap, and it keeps counting. */
-  lap: SharedValue<number>;
-  /** The quick light a tap on the coin sends: 0 to 3 once. */
-  rush: SharedValue<number>;
-  /** All the corners glowing at once, fading from 1. */
-  flash: SharedValue<number>;
-}
-
-/** Something this size, in points, standing on the middle of the picture. A transform moves it from there. */
-const placed = (width: number, height: number) => ({ position: 'absolute' as const, left: -width / 2, top: -height / 2, width, height });
-
-/** One picture cut from a sheet. `over` is the next one, laid on top as the object moves between the two. */
-function Cut({ sheet, coin = false, over = false, width, height, columns, rows, turn }: {
-  sheet: ImageRef; coin?: boolean; over?: boolean; width: number; height: number; columns: number; rows: number; turn: SharedValue<number>;
-}) {
-  const place = useAnimatedStyle(() => {
-    const f = coin ? coinFrame(turn.value) : glassFrame(turn.value);
-    const i = over ? f.next : f.index;
-    return { opacity: over ? f.blend : 1, transform: [{ translateX: -(i % columns) * width }, { translateY: -Math.floor(i / columns) * height }] };
-  });
-  const narrow = useAnimatedStyle(() => {
-    if (!coin) return { transform: [{ scaleX: 1 }] };
-    const f = coinFrame(turn.value);
-    return { transform: [{ scaleX: over ? f.nextWidth : f.width }] };
-  });
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.cut, narrow]}>
-      <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: width * columns, height: height * rows }, place]}>
-        <Image source={sheet} style={StyleSheet.absoluteFill} contentFit="fill" />
-      </Animated.View>
-    </Animated.View>
-  );
-}
-
-/** The amber gem or the green pyramid as it turns. */
-function Turning({ sheet, shape, unit, turn }: { sheet: ImageRef; shape: typeof GEM | typeof PYRAMID; unit: number; turn: SharedValue<number> }) {
-  const size = { sheet, turn, width: shape.width * unit, height: shape.height * unit, columns: shape.columns, rows: shape.rows };
-  return (<><Cut {...size} /><Cut {...size} over /></>);
-}
-
-/** A pool of light, brightest in the middle. */
-function Pool({ color, size, core = false }: { color: string; size: number; core?: boolean }) {
-  const id = `pool${useId().replace(/\W/g, '')}`;
-  return (
-    <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Defs>
-        <RadialGradient id={id} cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor={core ? mixHex(color, '#FFFFFF', 0.8) : color} stopOpacity={core ? 1 : 0.7} />
-          <Stop offset={core ? '0.16' : '0.3'} stopColor={core ? mixHex(color, '#FFFFFF', 0.45) : color} stopOpacity={core ? 0.75 : 0.32} />
-          <Stop offset={core ? '0.42' : '0.62'} stopColor={color} stopOpacity={core ? 0.22 : 0.08} />
-          <Stop offset="1" stopColor={color} stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={50} cy={50} r={50} fill={`url(#${id})`} />
-    </Svg>
-  );
-}
-
-/** One layer of one side: a gold rod, or the line of light between the two. */
-function Rail({ side, layer, unit, clock }: { side: number; layer: keyof typeof LAYERS; unit: number; clock: Clock }) {
-  const { turn, on } = clock;
-  const width = RAIL_PICTURE.width * unit;
-  const height = RAIL_PICTURE.height * unit;
-  const flip = LAYERS[layer].flip ? -1 : 1;
-  const place = useAnimatedStyle(() => {
-    const p = lay(side, layer, turn.value, unit);
-    return {
-      opacity: layer === 'light' ? 0.12 + 0.88 * lit(3, on.value) : 0.55 + 0.45 * lit(3, on.value),
-      transform: [{ translateX: p.x }, { translateY: p.y }, { rotate: `${p.angle}deg` }, { scaleX: p.stretch }, { scaleY: flip }],
-    };
-  });
-  return (
-    <Animated.View style={[placed(width, height), place]}>
-      <Image source={layer === 'light' ? LIGHT[side] : ROD[side]} style={StyleSheet.absoluteFill} contentFit="fill" />
-    </Animated.View>
-  );
-}
-
-function Spoke({ corner, unit, turn }: { corner: LensName; unit: number; turn: SharedValue<number> }) {
-  const place = useAnimatedStyle(() => {
-    const p = spoke(corner, turn.value, unit);
-    return { transform: [{ translateX: p.x }, { translateY: p.y }, { rotate: `${p.angle}deg` }, { scaleX: p.length / unit }] };
-  });
-  return <Animated.View style={[placed(unit, 1.25), styles.spoke, place]} />;
-}
 
 /** A corner: its glow, its gold ring, and its piece of glass, dark until its light comes on. */
 function Corner({ lens, index, unit, clock, children }: { lens: LensName; index: number; unit: number; clock: Clock; children: ReactNode }) {
@@ -174,39 +56,6 @@ function Corner({ lens, index, unit, clock, children }: { lens: LensName; index:
       </View>
     </Animated.View>
   );
-}
-
-function Coin({ sheet, unit, turn }: { sheet: ImageRef | null; unit: number; turn: SharedValue<number> }) {
-  const side = COIN_PICTURE.size * unit;
-  const size = { width: side, height: side, columns: COIN_PICTURE.columns, rows: COIN_PICTURE.rows, turn, coin: true };
-  const { x, y } = seen(COIN.x, 0, COIN.z, 0, unit);
-  return (
-    <View style={[placed(side, side), { transform: [{ translateX: x }, { translateY: y }] }]}>
-      {sheet ? (
-        <>
-          <Cut {...size} sheet={sheet} />
-          <Cut {...size} sheet={sheet} over />
-        </>
-      ) : null}
-      <Image source={STILL.coin} style={[StyleSheet.absoluteFill, { opacity: sheet ? 0 : 1 }]} contentFit="fill" />
-    </View>
-  );
-}
-
-/** The light that runs along one side. */
-function Runner({ side, unit, clock }: { side: number; unit: number; clock: Clock }) {
-  const { turn, on, lap, rush } = clock;
-  const size = 0.62 * unit;
-  const place = useAnimatedStyle(() => {
-    const rushing = rush.value > 0 && rush.value < 3;
-    const r = runner(side, rushing ? rush.value : lap.value, turn.value, unit);
-    return {
-      opacity: r.light * (rushing ? 1 : 0.7) * lit(3, on.value),
-      transform: [{ translateX: r.x }, { translateY: r.y }, { scale: rushing ? 1 : 0.6 }],
-    };
-  });
-  const color = mixHex(LENS_COLOR[RUN[side]!], LENS_COLOR[RUN[(side + 1) % 3]!], 0.4);
-  return <Animated.View style={[placed(size, size), place]}><Pool color={color} size={size} core /></Animated.View>;
 }
 
 interface Props {
@@ -379,7 +228,7 @@ export function GlassTriad({ chart, onOpenLens, checkSeen }: Props) {
         {width > 0 ? (
           <>
             <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.middle, { top: ROOM.above * unit }]}>
-              {LAYER_ORDER.map((layer) => SIDES.map((_, side) => <Rail key={`${layer}${side}`} side={side} layer={layer} unit={unit} clock={clock} />))}
+              {LAYER_ORDER.map((layer) => SIDES.map((_, side) => <Rail key={`${layer}${side}`} side={side} layer={layer} unit={unit} turn={turn} on={on} />))}
               {RUN.map((lens) => <Spoke key={lens} corner={lens} unit={unit} turn={turn} />)}
               <Coin sheet={coins} unit={unit} turn={turn} />
               <Corner lens="vehicle" index={0} unit={unit} clock={clock}>
@@ -393,7 +242,7 @@ export function GlassTriad({ chart, onOpenLens, checkSeen }: Props) {
               <Corner lens="stoplight" index={2} unit={unit} clock={clock}>
                 <Image source={STILL.stoplight.lit} style={StyleSheet.absoluteFill} contentFit="fill" />
               </Corner>
-              {reduce ? null : RUN.map((_, side) => <Runner key={side} side={side} unit={unit} clock={clock} />)}
+              {reduce ? null : RUN.map((_, side) => <Runner key={side} side={side} unit={unit} turn={turn} on={on} lap={lap} rush={rush} />)}
             </View>
             <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
               {RUN.map((lens) => <Pressable key={lens} {...target(CORNER[lens], () => { if (!slid()) open(lens); })} />)}
@@ -419,6 +268,4 @@ const styles = StyleSheet.create({
   sub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   middle: { position: 'absolute', left: '50%', width: 0, height: 0 },
   point: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
-  cut: { overflow: 'hidden' },
-  spoke: { backgroundColor: colors.gold, opacity: 0.7 },
 });

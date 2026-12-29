@@ -2,17 +2,16 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, {
-  cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue,
+  cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { LogoLights } from '@/components/LogoLights';
-import { Beams, Blades, Gem, GEM_REACH, Stone, StoneDefs, stoneReach } from '@/components/SigilParts';
+import { Blades, Stone, StoneDefs, stoneReach } from '@/components/SigilParts';
 import { useTilt } from '@/components/intro/useTilt';
-import type { ChartResult } from '@/lib/api';
-import { lensTap, select } from '@/lib/haptics';
-import { ENGRAVE_RADIUS, engravedLetters, nearestTurn, SETTING, type DialSpot } from '@/lib/intro';
+import { select } from '@/lib/haptics';
+import { ENGRAVE_RADIUS, engravedLetters, nearestTurn, type DialSpot } from '@/lib/intro';
 import { EASE } from '@/lib/motion';
-import { roadBlades, roadTurn, SIGIL_CENTER, sigilGeometry, sunStone, type SigilGeometry } from '@/lib/sigil';
+import { roadBlades, SIGIL_CENTER, sunStone, type SigilGeometry } from '@/lib/sigil';
 import { DIAL_REACH, DIAL_VIEWBOX } from '@/lib/sigilMetal';
 import { fonts } from '@/theme/tokens';
 
@@ -23,7 +22,6 @@ const VIEW = DIAL_REACH * 2;
 /** The gold rim the light runs round. */
 const RIM = 93.4;
 const MOVE_MS = 850;
-const LEAVE_MS = 520;
 
 export interface DateParts { lifePath: number; sunLongitude: number }
 
@@ -37,14 +35,8 @@ interface Props {
   engraved: { text: string; size: number } | null;
   /** The hour hand's angle, while the time is being chosen. */
   clock: number | null;
-  /** The chart is on its way: the light keeps circling the rim. */
-  waiting: boolean;
-  chart: ChartResult | null;
-  birthTimeKnown: boolean;
-  /** Everything has landed. Called once for each chart. */
-  onSet: () => void;
-  /** The parts fade and the dial stands where Today's lamp will be. */
-  leaving: boolean;
+  /** The details have been sent: the dial steps aside for the glass Triad. */
+  away: boolean;
   reduce: boolean;
   focused: boolean;
 }
@@ -84,23 +76,21 @@ function SetStone({ planet, delay, reduce }: { planet: SigilGeometry['planets'][
 }
 
 /** The light on the rim: a bright head with a long tail, drawn once and turned. */
-function RimLight({ clock, waiting, reduce }: { clock: number | null; waiting: boolean; reduce: boolean }) {
+function RimLight({ clock, reduce }: { clock: number | null; reduce: boolean }) {
   const turn = useSharedValue(clock ?? 0);
   const on = useSharedValue(0);
   const last = useRef(clock ?? 0);
-  const shown = clock !== null || waiting;
+  const shown = clock !== null;
   useEffect(() => { on.value = withTiming(shown ? 1 : 0, { duration: reduce ? 0 : 420 }); }, [shown, reduce, on]);
   useEffect(() => {
     if (clock !== null) {
       last.current = nearestTurn(last.current, clock);
       turn.value = reduce ? last.current : withTiming(last.current, { duration: 520, easing: EASE });
-    } else if (waiting && !reduce) {
-      turn.value = withRepeat(withTiming(last.current + 360, { duration: 1700, easing: Easing.linear }), -1, false);
     } else {
       cancelAnimation(turn);
     }
     return undefined;
-  }, [clock, waiting, reduce, turn]);
+  }, [clock, reduce, turn]);
   const style = useAnimatedStyle(() => ({ opacity: on.value, transform: [{ rotate: `${turn.value}deg` }] }));
   // Every length of tail starts at the head and lies over the longer ones, so the light builds up with no seams.
   const tail = useMemo(() => Array.from({ length: 48 }, (_, i) => {
@@ -139,8 +129,8 @@ function Engraving({ text, size }: { text: string; size: number }) {
  * The dial of the first launch. It is the same gold and graphite dial that waits in My Chart, starting empty: each
  * answer sets a real part of it. Decorative for a screen reader; every fact on it is also said in words.
  */
-export function IntroDial({ spot, width, logo, parts, engraved, clock, waiting, chart, birthTimeKnown, onSet, leaving, reduce, focused }: Props) {
-  const { rx, ry } = useTilt(focused && !reduce && !leaving);
+export function IntroDial({ spot, width, logo, parts, engraved, clock, away, reduce, focused }: Props) {
+  const { rx, ry } = useTilt(focused && !reduce && !away);
   const id = useId().replace(/\W/g, '');
 
   // ── Where it stands ──
@@ -150,11 +140,11 @@ export function IntroDial({ spot, width, logo, parts, engraved, clock, waiting, 
   const drawn = useSharedValue(spot.size);
   const cy = useSharedValue(spot.centerY);
   useEffect(() => {
-    const duration = reduce ? 0 : leaving ? LEAVE_MS : MOVE_MS;
+    const duration = reduce ? 0 : MOVE_MS;
     size.value = withTiming(spot.size, { duration, easing: EASE });
     cy.value = withTiming(spot.centerY, { duration, easing: EASE });
     drawn.value = withDelay(duration + 60, withTiming(spot.size, { duration: 0 }));
-  }, [spot.size, spot.centerY, reduce, leaving, size, drawn, cy]);
+  }, [spot.size, spot.centerY, reduce, size, drawn, cy]);
   const place = useAnimatedStyle(() => ({
     width: drawn.value,
     height: drawn.value,
@@ -165,24 +155,23 @@ export function IntroDial({ spot, width, logo, parts, engraved, clock, waiting, 
   }));
   const shine = useAnimatedStyle(() => ({ transform: [{ translateX: -ry.value * 6 }, { translateY: rx.value * 6 }] }));
 
-  const gone = useSharedValue(1);
-  useEffect(() => { gone.value = withTiming(leaving ? 0 : 1, { duration: reduce ? 0 : 260 }); }, [leaving, reduce, gone]);
-  const partsStyle = useAnimatedStyle(() => ({ opacity: gone.value }));
+  const here = useSharedValue(away ? 0 : 1);
+  useEffect(() => { here.value = withTiming(away ? 0 : 1, { duration: reduce ? 0 : 420, easing: EASE }); }, [away, reduce, here]);
+  const step = useAnimatedStyle(() => ({ opacity: here.value, transform: [{ scale: 0.86 + 0.14 * here.value }] }));
 
   // ── The logo in the empty middle ──
   const mark = useSharedValue(logo ? 1 : 0);
   useEffect(() => { mark.value = withTiming(logo ? 1 : 0, { duration: reduce ? 0 : 420, easing: EASE }); }, [logo, reduce, mark]);
   const markStyle = useAnimatedStyle(() => ({ opacity: mark.value, transform: [{ scale: 0.8 + 0.2 * mark.value }] }));
 
-  // ── The Road: blades land one by one from the birth date, then the finished chart turns them to their place ──
-  const geometry = useMemo(() => (chart ? sigilGeometry(chart, birthTimeKnown) : null), [chart, birthTimeKnown]);
+  // ── The Road: blades land one by one from the birth date ──
   const lifePath = parts?.lifePath;
-  const blades = useMemo(() => geometry?.triangles ?? (lifePath === undefined ? [] : roadBlades(lifePath, 0)), [geometry, lifePath]);
+  const blades = useMemo(() => (lifePath === undefined ? [] : roadBlades(lifePath, 0)), [lifePath]);
   const [landed, setLanded] = useState(0);
   const swing = useSharedValue(0);
   useEffect(() => {
     if (!blades.length) { setLanded(0); return undefined; }
-    if (reduce || geometry) { setLanded(blades.length); return undefined; }
+    if (reduce) { setLanded(blades.length); return undefined; }
     setLanded(0);
     swing.value = -75;
     swing.value = withTiming(0, { duration: 1500, easing: EASE });
@@ -193,51 +182,14 @@ export function IntroDial({ spot, width, logo, parts, engraved, clock, waiting, 
   }, [lifePath, reduce]);
   const roadStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.value}deg` }] }));
 
-  // ── The rest of the chart ──
-  const [beams, setBeams] = useState(false);
-  const [gem, setGem] = useState(false);
-  const beamsIn = useSharedValue(0);
-  const gemIn = useSharedValue(0);
-  const told = useRef<ChartResult | null>(null);
-  useEffect(() => {
-    if (!chart || !geometry || told.current === chart) return undefined;
-    told.current = chart;
-    setLanded(geometry.triangles.length);
-    if (reduce) {
-      setBeams(true); setGem(true); beamsIn.value = 1; gemIn.value = 1; swing.value = 0;
-      const t = setTimeout(onSet, 900);
-      return () => clearTimeout(t);
-    }
-    // A third of a turn looks the same, so the blades take the shorter way to their place.
-    const turn = roadTurn(chart.numerology.destiny) % 120;
-    swing.value = parts ? (turn > 60 ? 120 - turn : -turn) : -75;
-    swing.value = withTiming(0, { duration: 1300, easing: EASE });
-    beamsIn.value = 0;
-    gemIn.value = 0;
-    lensTap('road');
-    const timers = [
-      setTimeout(() => lensTap('stoplight'), SETTING.moon),
-      setTimeout(() => { setBeams(true); beamsIn.value = withTiming(1, { duration: 500 }); }, SETTING.beams),
-      setTimeout(() => { setGem(true); lensTap('vehicle'); gemIn.value = withTiming(1, { duration: 900, easing: EASE }); }, SETTING.gem),
-      setTimeout(onSet, SETTING.done),
-    ];
-    return () => timers.forEach(clearTimeout);
-  // One arrival for each chart.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chart, reduce]);
-  const beamsStyle = useAnimatedStyle(() => ({ opacity: beamsIn.value }));
-  const gemStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, gemIn.value * 2), transform: [{ rotate: `${(gemIn.value - 1) * 45}deg` }, { scale: 0.4 + 0.6 * gemIn.value }],
-  }));
-
-  const sun = geometry?.planets[0] ?? (parts ? sunStone(parts.sunLongitude) : null);
-  const others = geometry?.planets.slice(1) ?? [];
+  const sun = parts ? sunStone(parts.sunLongitude) : null;
 
   return (
     <Animated.View
       pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[styles.dial, place]}
     >
+      <Animated.View style={[StyleSheet.absoluteFill, step]}>
       <Animated.View style={[StyleSheet.absoluteFill, lean]}>
         <Image source={DIAL} style={StyleSheet.absoluteFill} contentFit="fill" />
         {/* The lamp's reflection, which slides across the metal as the dial leans. */}
@@ -255,8 +207,8 @@ export function IntroDial({ spot, width, logo, parts, engraved, clock, waiting, 
           </Animated.View>
         </View>
 
-        <Animated.View style={[StyleSheet.absoluteFill, partsStyle]}>
-          <RimLight clock={clock} waiting={waiting} reduce={reduce} />
+        <View style={StyleSheet.absoluteFill}>
+          <RimLight clock={clock} reduce={reduce} />
           {engraved?.text ? <Layer depth={0.12} rx={rx} ry={ry}><Engraving text={engraved.text} size={engraved.size} /></Layer> : null}
 
           {landed > 0 ? (
@@ -268,26 +220,8 @@ export function IntroDial({ spot, width, logo, parts, engraved, clock, waiting, 
           ) : null}
 
           <Layer depth={0.55} rx={rx} ry={ry}>
-            {beams && geometry ? (
-              <Animated.View style={[StyleSheet.absoluteFill, beamsStyle]}>
-                <Svg width="100%" height="100%" viewBox={DIAL_VIEWBOX}><Beams chords={geometry.chords} /></Svg>
-              </Animated.View>
-            ) : null}
             {sun ? <SetStone planet={sun} delay={900} reduce={reduce} /> : null}
-            {others.map((p, i) => <SetStone key={p.name} planet={p} delay={i ? SETTING.rising : SETTING.moon} reduce={reduce} />)}
           </Layer>
-
-          {gem && geometry ? (
-            <Layer depth={0.8} rx={rx} ry={ry}>
-              <View style={styles.middle}>
-                <Animated.View style={[styles.gem, gemStyle]}>
-                  <Svg width="100%" height="100%" viewBox={`${C - GEM_REACH} ${C - GEM_REACH} ${GEM_REACH * 2} ${GEM_REACH * 2}`}>
-                    <Gem geometry={geometry} id={id} />
-                  </Svg>
-                </Animated.View>
-              </View>
-            </Layer>
-          ) : null}
 
           <Layer depth={0.5} rx={rx} ry={ry}>
             <View style={styles.middle}>
@@ -297,7 +231,8 @@ export function IntroDial({ spot, width, logo, parts, engraved, clock, waiting, 
               </Animated.View>
             </View>
           </Layer>
-        </Animated.View>
+        </View>
+      </Animated.View>
       </Animated.View>
     </Animated.View>
   );
@@ -307,7 +242,6 @@ const styles = StyleSheet.create({
   dial: { position: 'absolute', left: 0, top: 0 },
   // Just inside the gold rim.
   face: { position: 'absolute', left: '6%', right: '6%', top: '6%', bottom: '6%', borderRadius: 999, overflow: 'hidden' },
-  gem: { width: share(GEM_REACH * 2), height: share(GEM_REACH * 2) },
   middle: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   // The logo is 694 by 506, so the box keeps that shape and the lettering is never squashed.
   logo: { width: '50%', aspectRatio: 694 / 506 },

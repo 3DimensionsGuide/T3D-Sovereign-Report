@@ -32,7 +32,7 @@ export const GEM = { width: 0.92, height: 1.04, columns: 6, rows: 5, step: 3 } a
 export const PYRAMID = { width: 1.0, height: 0.86, below: 0.02, columns: 6, rows: 5, step: 3 } as const;
 export const SPHERE = 1.2;
 export const RING = 1.0;
-export const COIN_PICTURE = { size: 0.92, columns: 4, rows: 3, step: 7.5, first: -37.5, frames: 11 } as const;
+export const COIN_PICTURE = { size: 0.92, columns: 5, rows: 5, step: 7.5, first: -90, frames: 25 } as const;
 export const RAIL_PICTURE = { width: 1.92, height: 0.36 } as const;
 
 /** How far it turns to each side, by itself and under a finger. */
@@ -66,22 +66,25 @@ export function seen(x: number, y: number, z: number, turn: number, unit: number
 }
 
 /** Which picture of a gem or pyramid shows, and how much of the next lies over it. They look the same every quarter turn. */
-export function glassFrame(turn: number): { index: number; next: number; blend: number } {
+export function glassFrame(turn: number, step = 3): { index: number; next: number; blend: number } {
   'worklet';
-  const f = ((((turn % 90) + 90) % 90) / 3) % 30;
+  const count = 90 / step;
+  const f = ((((turn % 90) + 90) % 90) / step) % count;
   const index = Math.floor(f);
-  return { index, next: (index + 1) % 30, blend: f - index };
+  return { index, next: (index + 1) % count, blend: f - index };
 }
 
 /**
- * The same for the coin, whose pictures are further apart. Each one is also narrowed or widened to the exact angle, so
- * the letters of the two pictures lie on top of each other.
+ * The same for the coin, whose pictures run from one edge to the other and which has the same face on both sides. Each
+ * picture is also narrowed or widened to the exact angle, so the letters of the two lie on top of each other.
  */
 export function coinFrame(turn: number): { index: number; next: number; blend: number; width: number; nextWidth: number } {
   'worklet';
-  const f = Math.max(0, Math.min(10, (turn + 37.5) / 7.5));
-  const index = Math.min(9, Math.floor(f));
-  const flat = (i: number) => Math.cos((turn * Math.PI) / 180) / Math.cos(((i * 7.5 - 37.5) * Math.PI) / 180);
+  const a = (((turn + 90) % 180) + 180) % 180 - 90;
+  const f = (a + 90) / 7.5;
+  const index = Math.min(23, Math.floor(f));
+  // Seen almost edge on there is no width left to correct.
+  const flat = (i: number) => (Math.abs(a) > 72 ? 1 : Math.cos((a * Math.PI) / 180) / Math.cos(((i * 7.5 - 90) * Math.PI) / 180));
   return { index, next: index + 1, blend: f - index, width: flat(index), nextWidth: flat(index + 1) };
 }
 
@@ -117,6 +120,15 @@ export function lay(side: number, layer: keyof typeof LAYERS, turn: number, unit
   const dx = q.x - p.x;
   const dy = q.y - p.y;
   return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, angle: (Math.atan2(dy, dx) * 180) / Math.PI, stretch: Math.hypot(dx, dy) / (RAIL_PICTURE.width * unit) };
+}
+
+/** The same side while it is still growing out of its first corner. `grown` goes from 0 to 1. */
+export function growing(p: Laid, grown: number, unit: number): Laid {
+  'worklet';
+  if (grown >= 1) return p;
+  const a = (p.angle * Math.PI) / 180;
+  const back = (RAIL_PICTURE.width * unit * p.stretch * (1 - grown)) / 2;
+  return { ...p, x: p.x - Math.cos(a) * back, y: p.y - Math.sin(a) * back, stretch: p.stretch * grown };
 }
 
 /** The thin gold line from the coin to a corner's ring: its middle, slope and length. */

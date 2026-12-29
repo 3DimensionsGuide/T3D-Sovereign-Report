@@ -22,7 +22,7 @@ test('the main button is ivory in one place only, and gold is never a button', (
   assert.deepEqual(ALL.filter((f) => /colors\.action/.test(read(f))), ['components/GoldButton.tsx']);
   // The thin rods of the glass Triad are gold because the object is.
   // Three small data marks fill with gold and cannot be pressed: the Sun dot in a legend, the "now" line on a time bar and today's dot on the Timeline.
-  const marks = ['components/BodygraphChip.tsx', 'components/TimeSpine.tsx', 'app/(tabs)/timeline.tsx', 'components/GlassTriad.tsx'];
+  const marks = ['components/BodygraphChip.tsx', 'components/TimeSpine.tsx', 'app/(tabs)/timeline.tsx', 'components/TriadParts.tsx'];
   assert.deepEqual(ALL.filter((f) => /backgroundColor: colors\.gold/.test(read(f)) && !marks.includes(f)), []);
   for (const f of ALL) assert.doesNotMatch(read(f), /variant=\{[^}]*'gold'|variant="gold"/, f);
 });

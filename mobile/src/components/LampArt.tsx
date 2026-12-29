@@ -5,6 +5,7 @@ import Animated, {
   cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { RoomPicture } from '@/components/RoomPicture';
+import { carriedLamp, takeLamp } from '@/lib/lampHandoff';
 import { useReduceMotion } from '@/lib/motion';
 import type { LampState } from '@/lib/triadTypes';
 
@@ -30,15 +31,20 @@ const BREATH_MS = 2400;
  */
 export function LampArt({ state, height }: { state: LampState | null; height: number }) {
   // While the next day loads, the housing stays where it was and only the light goes out.
-  const [shown, setShown] = useState<LampState>(state ?? 'slow');
+  const [shown, setShown] = useState<LampState>(() => state ?? carriedLamp() ?? 'slow');
   if (state && state !== shown) setShown(state);
 
   const focused = useIsFocused();
   const reduce = useReduceMotion();
-  const light = useSharedValue(0);
+  const [carried] = useState(carriedLamp);
+  const light = useSharedValue(carried ? 1 : 0);
 
   // Lighting up, once for each new signal.
   useEffect(() => {
+    // Already lit by the animation that brought the person here.
+    const lit = carriedLamp();
+    if (lit && !state) { light.value = 1; return; }
+    if (state && takeLamp() === state) { light.value = 1; return; }
     if (!state) {
       light.value = withTiming(0, { duration: reduce ? 0 : 260 });
     } else if (reduce) {

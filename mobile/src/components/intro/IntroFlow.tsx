@@ -10,27 +10,32 @@ import { ErrorLine } from '@/components/ErrorLine';
 import { FadeIn } from '@/components/FadeIn';
 import { Glow } from '@/components/Glow';
 import { GoldButton } from '@/components/GoldButton';
-import { LampArt } from '@/components/LampArt';
 import { LensIcon } from '@/components/Lens';
 import { Pressable } from '@/components/Pressable';
 import { IntroDial, type DateParts } from '@/components/intro/IntroDial';
 import { IntroGlass } from '@/components/intro/IntroGlass';
+import { IntroTriad } from '@/components/intro/IntroTriad';
 import { PlaceSearch } from '@/components/intro/PlaceSearch';
 import { RowField, RowGroup } from '@/components/intro/RowField';
 import { ChartRequestError, requestBirthPreview, requestChart, type BirthProfile, type ChartResult, type PlaceSuggestion } from '@/lib/api';
-import { curlyQuotes, firstSentence, zoneName } from '@/lib/copyText';
+import { clockTime, curlyQuotes, firstSentence, zoneName } from '@/lib/copyText';
 import { isFirstIntroduction } from '@/lib/firstTime';
 import { warn } from '@/lib/haptics';
 import {
-  clockAngle, dialSpot, engraving, GLASS, isGlass, isTooYoung, lampSpot, sceneAfter, sceneBefore, stepOf, sunLongitude, toDateString,
+  clockAngle, dialSpot, engraving, GLASS, isGlass, isTooYoung, sceneAfter, sceneBefore, stepOf, sunLongitude, toDateString,
   toTimeString, type Scene,
 } from '@/lib/intro';
+import { ROOM } from '@/lib/glassTriad';
+import { CIRCLE_MS, LINE_MS } from '@/lib/introTriad';
+import { carryLamp } from '@/lib/lampHandoff';
+import { localDateString } from '@/lib/localDate';
 import { EASE, useReduceMotion } from '@/lib/motion';
 import { SIGN_LINE } from '@/lib/opener';
 import type { BirthPreview } from '@/lib/previewTypes';
-import { heroSize } from '@/lib/signalHero';
 import { longitudeOf } from '@/lib/sigil';
+import { loadLiveBundle } from '@/lib/todayBundle';
 import { trackAction } from '@/lib/track';
+import type { LampState } from '@/lib/triadTypes';
 import { useChartData } from '@/lib/useChartData';
 import { useCoachStore } from '@/store/useCoachStore';
 import { useJourneyStore } from '@/store/useJourneyStore';
@@ -44,8 +49,6 @@ const EARLIEST = new Date(1900, 0, 1);
 /** The iPhone's wheels are always this tall; a shorter window shows the middle of them and leaves more room for the dial. */
 const WHEELS = 216;
 const WINDOW = 162;
-/** The least time the light circles the rim, so a fast answer does not feel like a glitch. */
-const SETTLE_MS = 1100;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 const TITLE: Record<Exclude<Scene, 'vehicle' | 'road' | 'stoplight'>, string> = {
@@ -65,7 +68,7 @@ interface Props {
   startDate?: string;
 }
 
-/** The first launch, and later the way to edit birth details. One dial stays on screen from the first second to the last. */
+/** The first launch, and later the way to edit birth details. One dial holds every answer, then becomes the glass Triad. */
 export function IntroFlow({ welcome = false, startDate }: Props) {
   const stored = useT3DStore((s) => s.profile);
   const storedChart = useT3DStore((s) => s.chart);
@@ -98,6 +101,10 @@ export function IntroFlow({ welcome = false, startDate }: Props) {
   const [chart, setNewChart] = useState<ChartResult | null>(null);
   // Asked for as soon as the chart exists, so the centers can light the moment the glass opens.
   useChartData(chart?.leadId);
+  /** Today's signal, asked for as soon as there is a chart, so the right light can open Today. */
+  const [signal, setSignal] = useState<LampState | null>(null);
+  /** Once the light has started to open, a late answer no longer changes its color. */
+  const settled = useRef(false);
   const [notice, setNotice] = useState<'sent' | 'failed' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setErrorText] = useState<string | null>(null);
@@ -167,7 +174,7 @@ export function IntroFlow({ welcome = false, startDate }: Props) {
       timezone: chosen.timezone,
     };
     try {
-      const [{ chart: made, optInCode }] = await Promise.all([requestChart(profile), wait(reduce ? 0 : SETTLE_MS)]);
+      const [{ chart: made, optInCode }] = await Promise.all([requestChart(profile), wait(reduce ? 0 : CIRCLE_MS)]);
       const firstTime = isFirstIntroduction(useT3DStore.getState().chart !== null, saved ? undefined : profile.birthDate);
       setChart(profile, made);
       if (firstTime) {
@@ -177,6 +184,8 @@ export function IntroFlow({ welcome = false, startDate }: Props) {
       }
       setNotice(profile.email && profile.emailOptIn && (optInCode === 'sent' || optInCode === 'failed') ? optInCode : null);
       setNewChart(made);
+      // Saved under the name Today uses, so Today also has its words the moment it opens. If it fails, Today loads by itself.
+      if (made.leadId) loadLiveBundle(made.leadId, localDateString()).then((b) => { if (!settled.current) setSignal(b.triad?.signal?.overall.state ?? null); }).catch(() => undefined);
     } catch (e) {
       setScene('place');
       fail(e instanceof ChartRequestError ? e.message : 'Something went wrong. Please try again.');
@@ -196,8 +205,10 @@ export function IntroFlow({ welcome = false, startDate }: Props) {
   function finish() {
     if (notice) { router.replace({ pathname: '/keep-chart', params: { code: notice } } as unknown as Href); return; }
     if (reduce) { router.replace('/today'); return; }
+    settled.current = true;
     setLeaving(true);
-    setTimeout(() => router.replace('/today'), 780);
+    if (signal) carryLamp(signal);
+    setTimeout(() => router.replace('/today'), LINE_MS);
   }
 
   // ── Room for the dial: whatever the words and the keyboard leave ──
@@ -220,10 +231,22 @@ export function IntroFlow({ welcome = false, startDate }: Props) {
 
   const top = insets.top + 4;
   const onGlass = isGlass(scene);
-  const spot = leaving
-    ? lampSpot(width)
-    // Under the glass the dial waits where the last scene will need it, so the glass closes back into its gem.
-    : dialSpot(width, top, height - top - keys - panel - insets.bottom);
+  const room = height - top - keys - panel - insets.bottom;
+  const spot = dialSpot(width, top, room);
+  // The glass Triad stands in the same room as the dial, a little smaller where the room is low.
+  const made = scene === 'set' || onGlass || scene === 'triad';
+  const unit = Math.min(width * 0.25, 112, (height * 0.42) / (ROOM.above + ROOM.below));
+  const triadY = Math.round(top + room / 2 + ((ROOM.above - ROOM.below) / 2) * unit);
+  const details = [
+    [firstName, middleName, lastName].map((n) => n.trim()).filter(Boolean).join(' '),
+    birthDate?.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) ?? '',
+    [timeKnown && birthTime ? clockTime(birthTime) : null, place?.city].filter(Boolean).join(', '),
+  ] as const;
+  const fade = useSharedValue(1);
+  // The words step back while the pieces lock together, and again when today's light opens.
+  const quiet = leaving || (scene === 'set' && chart !== null);
+  useEffect(() => { fade.value = withTiming(quiet ? 0 : 1, { duration: 250 }); }, [quiet, fade]);
+  const panelFade = useAnimatedStyle(() => ({ opacity: fade.value }));
   const maxPanel = height - top - keys - insets.bottom - 96;
 
   // ── Said aloud: the scenes change in place, so nothing else tells a screen reader that the page is new ──
@@ -354,29 +377,29 @@ export function IntroFlow({ welcome = false, startDate }: Props) {
         spot={spot} width={width} logo={welcome && scene === 'date'} parts={welcome && scene === 'date' ? null : parts}
         engraved={scene === 'date' && welcome ? null : scene === 'look' ? null : engraved}
         clock={scene === 'time' && timeKnown ? clockAngle((birthTime ?? TIME_START).getHours(), (birthTime ?? TIME_START).getMinutes()) : null}
-        waiting={scene === 'set' && !chart} chart={chart} birthTimeKnown={timeKnown && birthTime !== null} onSet={onSet}
-        leaving={leaving} reduce={reduce} focused={focused}
+        away={made} reduce={reduce} focused={focused}
       />
 
-      <Animated.View style={[styles.panel, { paddingBottom: insets.bottom + space.sm }, lifted]} pointerEvents={onGlass || leaving ? 'none' : 'box-none'}
+      <Animated.View style={[styles.panel, { paddingBottom: insets.bottom + space.sm }, lifted, panelFade]} pointerEvents={onGlass || leaving ? 'none' : 'box-none'}
         accessibilityElementsHidden={onGlass} importantForAccessibility={onGlass ? 'no-hide-descendants' : 'auto'}>
         <PanelFade />
-        {leaving ? null : (
           <ScrollView
             style={{ flexGrow: 0, maxHeight: maxPanel }} bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
             onContentSizeChange={(_w, h) => setPanel(Math.min(h, maxPanel) + space.sm)}
           >
             <FadeIn key={sceneKey} delay={110}><View style={styles.scene}>{body}</View></FadeIn>
           </ScrollView>
-        )}
       </Animated.View>
 
-      <IntroGlass
-        lens={onGlass ? scene : null} onLens={setScene} onNext={nextGlass} width={width} height={height} gemY={spot.centerY} reduce={reduce}
-        roadLine={preview ? firstSentence(preview.lifePath.plain)[0] : undefined}
+      <IntroTriad
+        centerY={triadY} unit={unit} width={width} prepare={scene === 'time' || scene === 'place'} active={made} details={details}
+        ready={chart !== null} onSet={onSet} resting={scene === 'triad' && focused} leaving={leaving} signal={signal} reduce={reduce}
       />
 
-      {leaving ? <DarkLamp width={width} /> : null}
+      <IntroGlass
+        lens={onGlass ? scene : null} onLens={setScene} onNext={nextGlass} width={width} height={height} gemY={triadY - unit} reduce={reduce}
+        roadLine={preview ? firstSentence(preview.lifePath.plain)[0] : undefined}
+      />
 
       {back || canLeave ? (
         <View style={[styles.back, { top: insets.top }]}>
@@ -464,18 +487,6 @@ function PanelFade() {
   );
 }
 
-/** Today's lamp, still dark, fading in exactly where the dial has come to rest. Today opens on the same picture and lights it. */
-function DarkLamp({ width }: { width: number }) {
-  const on = useSharedValue(0);
-  useEffect(() => { on.value = withTiming(1, { duration: 420, easing: EASE }); }, [on]);
-  const style = useAnimatedStyle(() => ({ opacity: Math.max(0, on.value * 1.6 - 0.6) }));
-  return (
-    <Animated.View pointerEvents="none" style={[styles.lamp, style]}>
-      <LampArt state={null} height={heroSize(width).artHeight} />
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.obsidian, overflow: 'hidden' },
   glow: { height: 460 },
@@ -501,7 +512,6 @@ const styles = StyleSheet.create({
   buttons: { gap: space.xs, paddingTop: space.md, alignSelf: 'stretch' },
   quiet: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: -space.xs },
   quietText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchmentMuted },
-  lamp: { position: 'absolute', left: 0, right: 0, top: 0 },
   back: { position: 'absolute', left: space.sm },
   backTouch: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });
