@@ -86,6 +86,39 @@ export async function askClaude<T>(ask: { system: string; prompt: string; read: 
   }
 }
 
+export type AiStatus =
+  | 'ok'
+  | 'missing'      // no key is set
+  | 'refused'      // the key has expired or been turned off
+  | 'no-model'     // the key works, but the model the reports use is gone
+  | 'unreachable'; // no answer; often passes by itself
+
+let okUntil = 0;
+
+/**
+ * Asks Anthropic whether the key is good and the model still exists. It is a lookup, so it writes nothing and costs
+ * nothing. It cannot see whether there is credit left. A good answer is kept for 10 minutes.
+ */
+export async function checkAi(now = Date.now()): Promise<AiStatus> {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return 'missing';
+  if (now < okUntil) return 'ok';
+  try {
+    const { ok, status } = await fetch(`https://api.anthropic.com/v1/models/${MODEL}`, {
+      headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (ok) {
+      okUntil = now + 10 * 60_000;
+      return 'ok';
+    }
+    if (status === 401 || status === 403) return 'refused';
+    return status === 404 ? 'no-model' : 'unreachable';
+  } catch {
+    return 'unreachable';
+  }
+}
+
 /** Records that a buyer got the standard wording. Sends the page and the reason to crash reports, never the text. */
 export async function reportStandardWording(page: string, error: unknown): Promise<void> {
   console.warn(`[AI] ${page}: using the standard wording. ${error instanceof Error ? error.message : String(error)}`);

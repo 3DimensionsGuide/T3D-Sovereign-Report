@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import type { ReportData } from '../../src/lib/report/tokens';
 import { buildDataPrompt, generateSynthesis } from '../../src/lib/report/schema/synthesisEngine';
-import { fitsThePage } from '../../src/server/askClaude';
+import { checkAi, fitsThePage } from '../../src/server/askClaude';
 import { buildPrompt, generateStoplightSynthesis, readStoplightSynthesis } from '../../src/lib/report/schema/stoplightSynthesis';
 
 const read = (p: string) => readFileSync(p, 'utf8');
@@ -148,4 +148,33 @@ test('no page tells the buyer that a better version exists', () => {
   const pages = (readdirSync('src/lib/report', { recursive: true }) as string[]).filter((f) => f.endsWith('Synthesis.tsx'));
   assert.ok(pages.length >= 5);
   for (const f of pages) assert.doesNotMatch(read(`src/lib/report/${f}`), /personalized version is generated/, f);
+});
+
+test('the health check says what is wrong with the AI key', async () => {
+  const answer = async (status: number) => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    globalThis.fetch = (async (url: string) => {
+      assert.match(url, /\/v1\/models\/claude-/);
+      if (status === 0) throw new Error('offline');
+      return new Response('{}', { status });
+    }) as unknown as typeof fetch;
+    return checkAi();
+  };
+  assert.equal(await answer(401), 'refused');
+  assert.equal(await answer(404), 'no-model');
+  assert.equal(await answer(529), 'unreachable');
+  assert.equal(await answer(0), 'unreachable');
+  assert.equal(await answer(200), 'ok');
+  // A good answer is kept for ten minutes, and then it asks again.
+  assert.equal(await answer(401), 'ok');
+  assert.equal(await checkAi(Date.now() + 11 * 60_000), 'refused');
+  delete process.env.ANTHROPIC_API_KEY;
+  assert.equal(await checkAi(), 'missing');
+});
+
+test('the health page raises an alarm for a bad key, and never shows it', () => {
+  const route = read('src/app/api/health/route.ts');
+  assert.match(route, /const aiFine = ai === 'ok' \|\| ai === 'unreachable'/);
+  assert.match(route, /signing === 'ok' && aiFine/);
+  assert.doesNotMatch(route, /ANTHROPIC_API_KEY/);
 });
