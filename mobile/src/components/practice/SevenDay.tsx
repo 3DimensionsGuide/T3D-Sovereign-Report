@@ -199,6 +199,6 @@ const styles = StyleSheet.create({
   moveText: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.parchment },
   checkin: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 12 },
   complete: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: space.lg, borderRadius: radius.lg, backgroundColor: T.raised },
-  completeTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  completeTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   when: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
 });

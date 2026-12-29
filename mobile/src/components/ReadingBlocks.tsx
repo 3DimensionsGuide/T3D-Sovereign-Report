@@ -1,10 +1,10 @@
 import { readMoreSplit } from '@/lib/readMore';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/Pressable';
-import { LENS_COLOR, LENS_TEXT, LensIcon, type LensName } from '@/components/Lens';
+import { LENS_COLOR, LensIcon, type LensName } from '@/components/Lens';
 import { capFirst } from '@/lib/skyText';
-import { curlyQuotes, readableParagraphs, sentences, summaryLine } from '@/lib/copyText';
+import { curlyQuotes, openingParagraphs, readableParagraphs, sentences, summaryLine } from '@/lib/copyText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarFade, EdgeFade } from '@/components/BarFade';
 import { GoldButton } from '@/components/GoldButton';
@@ -199,17 +199,19 @@ export function PinnedSections({ visual }: { visual: ReactNode }) {
 }
 
 /**
- * A labelled passage. A long one opens with its key sentence in the guidance italic, then short
- * paragraphs of two sentences, so it reads in steps instead of as one wall.
+ * A labelled passage, in short paragraphs so it reads in steps instead of as one wall. `opening` is the first passage
+ * of an opened card: its first sentence is set larger, so the eye has one place to start. `pull` sets that sentence
+ * in the serif italic instead. Only one line in each reading does that.
  */
-export function Block({ label, text }: { label?: string; text: string | null | undefined }) {
-  const lens = useReadingLens();
+export function Block({ label, text, opening = false, pull = false }: { label?: string; text: string | null | undefined; opening?: boolean; pull?: boolean }) {
   if (!text) return null;
-  const { lead, paragraphs } = readableParagraphs(curlyQuotes(text));
+  const words = curlyQuotes(text);
+  const { lead, paragraphs } = pull && words.length <= 90 ? { lead: words, paragraphs: [] } // short enough to be the line, whole
+    : pull || opening ? openingParagraphs(words) : readableParagraphs(words);
   return (
-    <View style={styles.block}>
-      {label ? <Text style={[styles.blockLabel, { color: LENS_TEXT[lens] }]}>{sentence(label)}</Text> : null}
-      {lead ? <Text style={styles.lead}>{lead}</Text> : null}
+    <View style={[styles.block, pull && styles.pullBlock]}>
+      {label ? <Text style={styles.blockLabel}>{sentence(label)}</Text> : null}
+      {lead ? <Text style={pull ? [styles.pull, lead.length > 90 && styles.pullLong] : opening ? styles.opening : styles.lead}>{lead}</Text> : null}
       {paragraphs.map((p, i) => (
         <Text key={i} style={styles.body}>{p}</Text>
       ))}
@@ -217,15 +219,29 @@ export function Block({ label, text }: { label?: string; text: string | null | u
   );
 }
 
+/** Two short facts that answer each other, side by side. Larger text puts one under the other. */
+export function Pair({ items }: { items: readonly { label: string; text: string }[] }) {
+  const { fontScale } = useWindowDimensions();
+  return (
+    <View style={[styles.pair, fontScale > 1.25 && styles.pairStacked]}>
+      {items.map((it) => (
+        <View key={it.label} accessible style={styles.pairItem}>
+          <Text style={styles.blockLabel}>{sentence(it.label)}</Text>
+          <Text style={styles.pairText}>{curlyQuotes(it.text)}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function Bullets({ label, items }: { label: string; items: readonly string[] }) {
-  const lens = useReadingLens();
   if (!items.length) return null;
   return (
     <View style={styles.block}>
-      <Text style={[styles.blockLabel, { color: LENS_TEXT[lens] }]}>{sentence(label)}</Text>
+      <Text style={styles.blockLabel}>{sentence(label)}</Text>
       {items.map((t) => (
         <View key={t} style={styles.bulletRow}>
-          <Text style={[styles.bulletDot, { color: LENS_TEXT[lens] }]}>•</Text>
+          <Text style={styles.bulletDot}>•</Text>
           <Text style={[styles.body, styles.bulletText]}>{curlyQuotes(t)}</Text>
         </View>
       ))}
@@ -234,11 +250,10 @@ export function Bullets({ label, items }: { label: string; items: readonly strin
 }
 
 export function Chips({ label, items }: { label: string; items: readonly string[] }) {
-  const lens = useReadingLens();
   if (!items.length) return null;
   return (
     <View style={styles.block}>
-      <Text style={[styles.blockLabel, { color: LENS_TEXT[lens] }]}>{sentence(label)}</Text>
+      <Text style={styles.blockLabel}>{sentence(label)}</Text>
       <View style={styles.chipWrap}>
         {items.map((t) => (
           <View key={t} style={styles.chip}>
@@ -264,7 +279,7 @@ export function SectionTitle({ eyebrow, title, note, chip }: { eyebrow: string; 
     <View ref={ref} collapsable={false} style={styles.sectionHead}>
       <View style={styles.eyebrowRow}>
         <LensIcon lens={lens} size={11} />
-        <Text style={[styles.eyebrow, { color: LENS_TEXT[lens] }]}>{sentence(eyebrow)}</Text>
+        <Text style={styles.eyebrow}>{sentence(eyebrow)}</Text>
       </View>
       <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
       {note ? <ReadMoreNote text={note} /> : null}
@@ -423,7 +438,8 @@ export function ReadingStatus({
 
 const styles = StyleSheet.create({
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  eyebrow: { ...labelStyle },
+  // The small icon carries the lens's color. The words stay grey, so color belongs to the glass.
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   contents: { gap: 6 },
   contentsLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
   // Runs to both edges of the screen, so a chip slides off the page instead of being cut at the margin.
@@ -445,8 +461,14 @@ const styles = StyleSheet.create({
   pinnedChipOn: { backgroundColor: colors.picked },
   pinnedChipText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   pinnedChipTextOn: { fontFamily: fonts.bodyBold },
-  /** The key sentence of a long passage, set apart in the guidance voice. */
-  lead: { fontFamily: fonts.displayItalic, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 26, color: colors.parchment },
+  /** The first sentence of an opened card. */
+  opening: { fontFamily: fonts.bodyMedium, fontSize: 20, lineHeight: 30, color: colors.parchment, marginBottom: 4 },
+  /** The one line of a reading set in the serif: large, where its thin strokes hold up. */
+  pull: { fontFamily: fonts.displayItalic, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 38, color: colors.parchment, marginBottom: 4 },
+  pullLong: { fontSize: 24, lineHeight: 33 },
+  pullBlock: { paddingVertical: space.sm },
+  /** The key sentence of any other long passage. */
+  lead: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 27, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   readMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   readMoreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },
@@ -483,8 +505,12 @@ const styles = StyleSheet.create({
   chevron: { fontSize: 22, color: colors.parchmentMuted, width: 24, marginTop: 2 },
   cardBody: { gap: space.md, paddingBottom: space.lg },
   note: { borderLeftWidth: 2, paddingLeft: space.md },
-  block: { gap: 4 },
-  blockLabel: { ...labelStyle },
+  block: { gap: 6 },
+  blockLabel: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
+  pair: { flexDirection: 'row', gap: space.md, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge },
+  pairStacked: { flexDirection: 'column' },
+  pairItem: { flex: 1, gap: 4 },
+  pairText: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 25, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchment },
   bulletRow: { flexDirection: 'row', gap: 8 },
   bulletDot: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchmentMuted },

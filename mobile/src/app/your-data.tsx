@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 4, padding: space.lg, gap: 10,
   },
   cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 20 },
-  cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  cardTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.danger },
   deleteButton: {

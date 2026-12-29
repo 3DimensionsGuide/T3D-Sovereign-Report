@@ -73,7 +73,7 @@ export function JourneyCard() {
         style={styles.tile}
       >
         <Animated.View key={step.key} entering={reduce ? undefined : FadeIn.duration(220)} style={styles.tileText}>
-          <Text style={styles.stepTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          <Text style={styles.stepTitle}>
             {step.done ? '✓  ' : ''}{step.label}
           </Text>
           <Text style={styles.detail} numberOfLines={2}>{step.detail}</Text>
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   hint: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   tile: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.md },
   tileText: { flex: 1, gap: 2 },
-  stepTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  stepTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   detail: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   chev: { fontFamily: fonts.body, fontSize: 24, color: colors.parchmentMuted },
   pills: { flexDirection: 'row', gap: space.sm },

@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, color: colors.parchment },
   eyebrow: { ...labelStyle, color: LENS_TEXT.road },
-  label: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  label: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },

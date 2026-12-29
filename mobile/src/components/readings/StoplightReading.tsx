@@ -59,7 +59,7 @@ function BigThree({ lens, prefix }: { lens: BigThreeLens; prefix: string }) {
         subtitle={`${degreesOnly(lens.sun.formatted, lens.sun.sign)} · ${lens.sun.element}, ${lens.sun.modality}`}
         defaultOpen={prefix === 'Tropical'}
       >
-        <Block label="WHICH WAY YOU LEAN" text={lens.sun.orientation} />
+        <Block opening label="WHICH WAY YOU LEAN" text={lens.sun.orientation} />
         <Bullets label="YOU MAY RECOGNIZE THIS WHEN…" items={lens.sun.recognize} />
         <Block label="WATCH FOR" text={dropWatchFor(lens.sun.watchFor)} />
         <Block label={`Where it shines: ${houseLine(lens.sun.house)}`} text={lens.sun.arena} />
@@ -70,7 +70,7 @@ function BigThree({ lens, prefix }: { lens: BigThreeLens; prefix: string }) {
         title={`Moon in ${lens.moon.sign}`}
         subtitle={`${degreesOnly(lens.moon.formatted, lens.moon.sign)} · ${lens.moon.element}, ${lens.moon.modality}`}
       >
-        <Block label="WHAT YOU NEED EMOTIONALLY" text={lens.moon.text} />
+        <Block opening label="WHAT YOU NEED EMOTIONALLY" text={lens.moon.text} />
         <WheelLink point="moon" name="your Moon" zodiac={zodiac} />
       </Accordion>
       <Accordion
@@ -78,7 +78,7 @@ function BigThree({ lens, prefix }: { lens: BigThreeLens; prefix: string }) {
         title={`Rising in ${lens.rising.sign}`}
         subtitle={`${degreesOnly(lens.rising.formatted, lens.rising.sign)} · ${lens.rising.element}, ${lens.rising.modality}`}
       >
-        <Block label="HOW OTHERS MEET YOU" text={lens.rising.text} />
+        <Block opening label="HOW OTHERS MEET YOU" text={lens.rising.text} />
         {timeKnown ? <WheelLink point="ascendant" name="your Rising" zodiac={zodiac} /> : null}
       </Accordion>
     </>
@@ -101,7 +101,7 @@ function NodesSection({ nodes }: { nodes: NodesReading }) {
         title={`North Node in ${nodes.north.sign}`}
         subtitle={[degreesOnly(nodes.north.formatted, nodes.north.sign), houseLine(nodes.north.house)].filter(Boolean).join(' · ')}
       >
-        <Block label="THE DIRECTION OF GROWTH" text={nodes.growth} />
+        <Block opening label="THE DIRECTION OF GROWTH" text={nodes.growth} />
         {nodes.houseGrowth ? <Block label={`Where it shows up: ${houseLine(nodes.north.house)}`} text={nodes.houseGrowth} /> : null}
         <WheelLink point="northNode" name="your North Node" />
       </Accordion>
@@ -110,7 +110,7 @@ function NodesSection({ nodes }: { nodes: NodesReading }) {
         title={`South Node in ${nodes.south.sign}`}
         subtitle={[degreesOnly(nodes.south.formatted, nodes.south.sign), houseLine(nodes.south.house)].filter(Boolean).join(' · ')}
       >
-        <Block label="WHAT FEELS FAMILIAR" text={nodes.familiar} />
+        <Block opening label="WHAT FEELS FAMILIAR" text={nodes.familiar} />
         {nodes.houseFamiliar ? <Block label={`Where it shows up: ${houseLine(nodes.south.house)}`} text={nodes.houseFamiliar} /> : null}
         <Block label="HOLDING THE BALANCE" text={nodes.balance} />
       </Accordion>
@@ -132,7 +132,7 @@ function AspectsSection({ aspects }: { aspects: NatalAspects }) {
           title={a.line}
           subtitle={`${FEEL_WORD[a.feel] ?? a.feel} · ${a.orb.toFixed(1)}° from exact${a.tight ? ' · tight' : ''}`}
         >
-          <Block label="THE THEME" text={a.theme} />
+          <Block opening label="THE THEME" text={a.theme} />
           <Block label="HOW IT TENDS TO FEEL" text={a.text} />
         </Accordion>
       ))}
@@ -167,7 +167,7 @@ function PlanetCard({ p }: { p: StoplightPlanet }) {
       title={p.placement}
       subtitle={withRetro(houseLine(p.house) ?? p.houseName, p.retrograde)}
     >
-      <Block label="WHAT IT IS BUILT TO DO" text={p.theme} />
+      <Block opening label="WHAT IT IS BUILT TO DO" text={p.theme} />
       <Block label="THE GIFT" text={p.gift} />
       <Block label="WHEN IT IS OUT OF BALANCE" text={p.friction} />
       <WheelLink point={p.key} name={p.name} />
@@ -198,24 +198,24 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
 
       <SectionTitle eyebrow="HOW THEY WORK TOGETHER" title="Your core pattern" />
       <Accordion badge="☉☽" title={corePattern(data.sunMoon.label).title} subtitle={corePattern(data.sunMoon.label).subtitle}>
-        <Block label="THE FRICTION" text={data.sunMoon.tension} />
+        <Block opening label="THE FRICTION" text={data.sunMoon.tension} />
         <Block label="THE RESOURCE" text={data.sunMoon.resource} />
         <Block label="A PRACTICE" text={data.sunMoon.practice} />
       </Accordion>
       <Accordion badge="◍" title={blendLabel(data.elements.label)} subtitle="Element blend of your Sun, Moon and Rising">
-        <Block label="PACING" text={data.elements.pacing} />
+        <Block opening label="PACING" text={data.elements.pacing} />
         <Block label="HOW YOU HANDLE CHANGE" text={data.elements.change} />
         <Block label="EMOTION" text={data.elements.emotion} />
         <Block label="THE GIFT" text={data.elements.gift} />
         <Block label="THE FRICTION" text={data.elements.friction} />
       </Accordion>
       <Accordion badge={modalityCount(data.modality.label, data.tropical)} title={blendLabel(data.modality.label)} subtitle="Modality blend of your Sun, Moon and Rising">
-        <Block label="WHAT IT MEANS" text={data.modality.description} />
+        <Block opening text={data.modality.description} />
       </Accordion>
 
       <SectionTitle eyebrow={/\band\b/.test(data.ruler.ruler) ? 'YOUR CHART RULERS' : 'YOUR CHART RULER'} title={data.ruler.ruler} />
       <Accordion badge="♛" title={rulerTitle(data.ruler.ruler, data.tropical.rising.sign)} subtitle={data.ruler.arena}>
-        <Block label="WHAT IT MEANS" text={data.ruler.description} />
+        <Block opening text={data.ruler.description} />
       </Accordion>
 
       <SectionTitle eyebrow="YOUR PLANETS" title="Mercury, Venus, Mars" chip="Personal planets" note={data.mechanisms.personal} />
@@ -255,7 +255,7 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
         title={`Time Lord: ${data.timeLord.planet}`}
         subtitle={`${data.timeLord.startYear} to ${data.timeLord.endYear} · about ${countOf(data.timeLord.yearsRemaining, 'year', 'years')} left`}
       >
-        <Block label="THE THEME OF THIS PERIOD" text={data.timeLord.tagline} />
+        <Block opening label="THE THEME OF THIS PERIOD" text={data.timeLord.tagline} />
         {data.timeLord.paragraphs.map((t, i) => (
           <Block key={t} label={i === 0 ? 'WHAT THIS LOOKS LIKE' : 'HOW IT PLAYS OUT'} text={t} />
         ))}
@@ -266,7 +266,7 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
         title={`Lord of the Year: ${data.lordOfYear.lord}`}
         subtitle={`Age ${data.lordOfYear.age} · ${houseLine(data.lordOfYear.house) ?? data.lordOfYear.houseName}`}
       >
-        <Block label="YOUR YEAR'S ARENA" text={data.lordOfYear.houseTheme} />
+        <Block opening label="YOUR YEAR'S ARENA" text={data.lordOfYear.houseTheme} />
         <Block label="THE SIGN ON THIS HOUSE" text={`${data.lordOfYear.sign}, ruled by ${data.lordOfYear.lord}.`} />
         <Block label="WHAT THIS YEAR ASKS OF YOU" text={data.lordOfYear.lordQuote ? yearQuote(data.lordOfYear.lordQuote) : data.lordOfYear.lordQuote} />
       </Accordion>
@@ -274,11 +274,11 @@ function StoplightBody({ data }: { data: StoplightDetail }) {
       <SectionTitle
         eyebrow="READING IT WELL"
         title="Four common mix-ups"
-        note="The sky can describe conditions. It cannot make the decision."
       />
+      <Block pull text="The sky can describe conditions. It cannot make the decision." />
       {data.mixups.map((m) => (
         <Accordion key={m.confusion} badge="!" title={m.confusion}>
-          <Block label="WHAT IT SOUNDS LIKE" text={m.signal} />
+          <Block opening label="WHAT IT SOUNDS LIKE" text={m.signal} />
           <Block label="HOW TO RECALIBRATE" text={m.recalibrate} />
         </Accordion>
       ))}

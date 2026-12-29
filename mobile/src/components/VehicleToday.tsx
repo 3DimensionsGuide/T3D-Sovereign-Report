@@ -110,7 +110,7 @@ export function VehicleToday({ data, dayLabel = null }: { data: GateTodayResult;
 const styles = StyleSheet.create({
   panel: { gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: T.surface },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headText: { flex: 1, fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
+  headText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 26, color: colors.parchment },
   gate: { gap: 8 },
   gateDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule, paddingTop: space.md },
   when: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
@@ -120,6 +120,6 @@ const styles = StyleSheet.create({
   label: { ...labelStyle, color: LENS_TEXT.vehicle, marginTop: 4 },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.parchmentMuted },
   moonWrap: { gap: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule, paddingTop: space.md },
-  moonHead: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 24, color: colors.parchment },
+  moonHead: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 24, color: colors.parchment },
   anchor: { gap: 6 },
 });

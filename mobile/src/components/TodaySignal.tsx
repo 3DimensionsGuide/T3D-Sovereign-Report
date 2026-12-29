@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg,
     padding: space.lg, gap: space.md,
   },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   row: { gap: 4 },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   lensName: { ...labelStyle },

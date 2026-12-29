@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   card: {
     padding: space.lg, gap: space.sm,
   },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   row: { flexDirection: 'row', gap: 8, marginTop: 4 },
   choice: {

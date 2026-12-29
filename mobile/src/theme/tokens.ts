@@ -66,9 +66,8 @@ export const colors = {
 
 export const fonts = {
   display: 'PlayfairDisplay_600SemiBold',
-  displayRegular: 'PlayfairDisplay_400Regular',
   displayItalic: 'PlayfairDisplay_400Regular_Italic',
-  /** The guidance voice: soft italic for the lines that explain or invite, never for data or buttons. */
+  /** The serif italic. In the app it is for the one pulled line of a reading (24 points and up); share pictures use it too. */
   voice: 'PlayfairDisplay_400Regular_Italic',
   body: 'DMSans_400Regular',
   bodyMedium: 'DMSans_500Medium',
@@ -76,14 +75,11 @@ export const fonts = {
 } as const;
 
 /**
- * The guidance voice as a ready-made text style, for the line under a page title. Playfair italic, the
- * display face's own italic, so the app uses two typefaces (Playfair and DM Sans) instead of three. Keep these
- * lines to two at most.
+ * The line under a page title, as a ready-made text style. DM Sans, because Playfair is drawn for large sizes and its
+ * thin strokes break up below 24 points. Keep these lines to two at most.
  */
 export const guidance = {
-  fontFamily: 'PlayfairDisplay_400Regular_Italic',
-  // Playfair's default figures are old-style ("20" reads as "zo" in italic); lining figures sit on the line.
-  fontVariant: ['lining-nums'] as ('lining-nums')[],
+  fontFamily: 'DMSans_400Regular',
   fontSize: 17,
   lineHeight: 25,
   color: colors.parchmentMuted,

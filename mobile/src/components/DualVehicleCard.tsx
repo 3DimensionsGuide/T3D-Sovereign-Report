@@ -77,7 +77,7 @@ export function DualVehicleCard({ earthly, cosmic, guide, birthTimeKnown, onOpen
     <View style={styles.card}>
       <View>
         <Text accessibilityRole="header" style={styles.title}>Your two vehicles</Text>
-        <Text style={guidance}>You drive both at once, down one road.</Text>
+        <Text style={[guidance, styles.lede]}>You drive both at once, down one road.</Text>
       </View>
       <View style={styles.star}>
         {seen ? <MerkabahStar angle={angle} checkSeen={checkSeen} /> : null}
@@ -112,7 +112,8 @@ const styles = StyleSheet.create({
   light: { backgroundColor: COLUMN_LIT },
   sideHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sideName: { ...labelStyle, color: colors.parchment },
-  type: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 23, color: colors.parchment },
+  lede: { fontSize: 15, lineHeight: 22 },
+  type: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 23, color: colors.parchment },
   fact: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchment },
   covers: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: 'rgba(245,245,243,0.88)' },
   link: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment, marginTop: 'auto', paddingTop: space.sm },

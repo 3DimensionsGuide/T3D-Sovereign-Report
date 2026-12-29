@@ -40,5 +40,5 @@ test('a long passage opens with its key sentence and continues in two-sentence p
   assert.equal(r.lead, 'Lead sentence here.');
   assert.equal(r.paragraphs.length, 6);
   assert.equal(readableParagraphs('Short text.').lead, null);
-  assert.match(blocks, /lead: \{ fontFamily: fonts\.displayItalic/);
+  assert.match(blocks, /lead: \{ fontFamily: fonts\.bodyMedium/);
 });

@@ -121,7 +121,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   ribbon: { gap: 6, paddingVertical: space.sm, paddingRight: space.md },
   cell: {

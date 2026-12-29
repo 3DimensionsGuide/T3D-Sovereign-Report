@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(245,245,243,0.16)',
   },
   cardText: { flex: 1, gap: 1 },
-  cardTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  cardTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   star: { fontFamily: fonts.body, fontSize: 17, color: colors.gold },
   cardLine: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchment },
   cardMuted: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },

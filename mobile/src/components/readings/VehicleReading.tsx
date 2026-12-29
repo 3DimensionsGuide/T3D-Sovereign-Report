@@ -2,11 +2,10 @@ import { useEffect, type ComponentProps } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import {
-  Accordion as BaseAccordion, Block, Bullets, Footnote, NoteCard, ReadingStatus, SectionTitle,
+  Accordion as BaseAccordion, Block, Bullets, Footnote, NoteCard, Pair, ReadingStatus, SectionTitle,
 } from '@/components/ReadingBlocks';
 import type { Bridge, VehicleDetail } from '@/lib/vehicleTypes';
 import { CenterIcon } from '@/components/CenterIcon';
-import { VehicleSnapshot } from '@/components/readings/VehicleSnapshot';
 import { TimeNote } from '@/components/TimeNote';
 import { RoomLink } from '@/components/RoomLink';
 import { isCenter } from '@/lib/chartLinks';
@@ -101,18 +100,20 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
   return (
     <View style={{ gap: space.md }}>
       <TimeNote scope="vehicle" />
-      <VehicleSnapshot />
+      <RoomLink label="See your bodygraph, with every gate" to="/chart" params={{ view: 'bodygraph' }} />
       {data.type ? (
         <>
           <SectionTitle eyebrow="YOUR MACHINERY" title="Type" note="How your energy is built to work, and what it feels like when you are on or off track." />
           <Accordion badge={TYPE_BADGE[data.type.name] ?? '◆'} title={data.type.name} subtitle={`Strategy: ${data.type.strategy}`} defaultOpen>
-            <Block label="IN PLAIN LANGUAGE" text={data.type.plain} />
-            <Block label="WHEN YOU ARE ALIGNED" text={`Signature: ${data.type.signature}`} />
-            <Block label="WHEN YOU ARE OFF TRACK" text={`Not-self: ${data.type.notSelf}`} />
+            <Block opening text={data.type.plain} />
+            <Pair items={[
+              { label: 'When you are aligned', text: data.type.signature },
+              { label: 'When you are off track', text: data.type.notSelf },
+            ]} />
+            <Block pull label="Your Strategy in practice" text={data.type.strategyPractice} />
             <Bullets label="YOU MAY RECOGNIZE THIS WHEN…" items={data.type.recognize} />
             <Block label="WATCH FOR" text={data.type.watchFor} />
             <Block label="TRY THIS" text={data.type.tryThis} />
-            <Block label="Your Strategy in practice" text={data.type.strategyPractice} />
             <Bullets label="THE NOT-SELF VOICE" items={data.type.notSelfVoice} />
           </Accordion>
         </>
@@ -123,7 +124,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
           <SectionTitle eyebrow="HOW YOU DECIDE" title="Authority" note="The one place your real decisions come from. Everything else, including the Stoplight, is information." />
           {/* The header gives the first sentence; "How it works" goes on from there, so nothing is said twice. */}
           <Accordion badge="◆" title={data.authority.name} subtitle={firstSentence(data.authority.mechanism)[0]}>
-            <Block label="HOW IT WORKS" text={firstSentence(data.authority.mechanism)[1] || null} />
+            <Block opening label="HOW IT WORKS" text={firstSentence(data.authority.mechanism)[1] || null} />
             <Block label="THE FALSE URGENCY" text={data.authority.falseUrgency} />
             <Block label="HOW IT GETS OVERRIDDEN" text={data.authority.distortion} />
             <Bullets label="DO" items={data.authority.doList} />
@@ -158,7 +159,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
                 }
               />
             ) : null}
-            <Block label="IN PLAIN LANGUAGE" text={data.profile.plain} />
+            <Block opening text={data.profile.plain} />
             <Block label="HOW YOU LEARN FROM OTHERS" text={data.profile.socialPattern} />
             <Block label="YOU AND VISIBILITY" text={data.profile.visibility} />
           </Accordion>
@@ -171,7 +172,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         title={`${data.definition.type}${data.definition.type === 'No Definition' ? '' : ' Definition'}`}
         subtitle={data.definition.groups.map((g) => g.join(' + ')).join('\n') || 'Every Center is open'}
       >
-        <Block label="WHAT IT MEANS" text={data.definition.meaning} />
+        <Block opening text={data.definition.meaning} />
         {data.definition.bridges.map((b) => (
           <BridgeBlock key={bridgeLine(b)} b={b} />
         ))}
@@ -183,7 +184,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
       ) : (
         data.centers.defined.map((c) => (
           <Accordion key={c.id} badge={<CenterIcon id={c.id} defined />} title={c.name} srNote="Defined." subtitle={c.title} onOpenChange={(o) => onFocusCenter?.(c.id, o)}>
-            <Block text={c.description} />
+            <Block opening text={c.description} />
             <CenterLink id={c.id} name={c.name} />
           </Accordion>
         ))
@@ -195,7 +196,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
       ) : (
         data.centers.open.map((c) => (
           <Accordion key={c.id} badge={<CenterIcon id={c.id} defined={false} />} title={c.name} srNote="Open." subtitle={c.title} onOpenChange={(o) => onFocusCenter?.(c.id, o)}>
-            <Block label="WHAT GETS AMPLIFIED" text={c.sensitivity} />
+            <Block opening label="WHAT GETS AMPLIFIED" text={c.sensitivity} />
             <Block label="THE WISDOM IT BUILDS" text={c.wisdom} />
             <Block label="A KINDER READ" text={c.notDefect} />
             <CenterLink id={c.id} name={c.name} />
@@ -210,7 +211,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         subtitle={data.circuits.keynote}
         defaultOpen
       >
-        <Block label="WHAT IT MEANS" text={data.circuits.passage} />
+        <Block opening text={data.circuits.passage} />
       </Accordion>
       {data.circuits.channels.length ? (
         <Accordion badge={String(data.circuits.channels.length)} title="Your channels" subtitle="Each one joins two Centers into a steady, lifelong current.">
@@ -237,7 +238,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
 
       <SectionTitle eyebrow="YOUR PURPOSE" title="Incarnation Cross" note={data.cross.name || undefined} />
       <Accordion badge={data.cross.family.split(' ').map((w) => w[0]).join('')} title={`${data.cross.family} cross`} subtitle={data.cross.keynote}>
-        <Block label="WHAT THIS GEOMETRY MEANS" text={data.cross.passage} />
+        <Block opening label="WHAT THIS GEOMETRY MEANS" text={data.cross.passage} />
         {data.cross.gates.map((g) => (
           <Block
             key={g.role}
@@ -263,9 +264,7 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
         <>
           <SectionTitle eyebrow="YOUR BODY'S SETTINGS" title="Variables" note={data.variables.mechanism} />
           {data.variables.items.map((v) => (
-            <Accordion key={v.key} badge={<VariableArrow left={v.arrow === 'Left'} />} title={`${v.title}: ${v.arrow}, ${v.name}`} subtitle={v.meaning}>
-              <Block label="WHAT IT MEANS FOR YOU" text={v.meaning} />
-            </Accordion>
+            <Accordion key={v.key} badge={<VariableArrow left={v.arrow === 'Left'} />} title={`${v.title}: ${v.arrow}, ${v.name}`} subtitle={v.meaning} />
           ))}
         </>
       ) : null}

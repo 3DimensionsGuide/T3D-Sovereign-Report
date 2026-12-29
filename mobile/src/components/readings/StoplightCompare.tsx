@@ -2,7 +2,6 @@ import { SIGN_GLYPH } from '@/lib/signGlyphs';
 import { StyleSheet, Text, View } from 'react-native';
 import type { BigThreeLens } from '@/lib/stoplightTypes';
 import { compareSummary } from '@/lib/compareSummary';
-import { LENS_TEXT } from '@/components/Lens';
 import { colors, fonts, space, themes } from '@/theme/tokens';
 
 const T = themes.readings;
@@ -66,7 +65,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   label: { width: 64 },
   col: { flex: 1 },
-  head: { fontFamily: fonts.bodyMedium, fontSize: 13, color: LENS_TEXT.stoplight },
+  head: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   name: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment },
   sign: { fontFamily: fonts.body, fontSize: 17, color: colors.parchment },
   signRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

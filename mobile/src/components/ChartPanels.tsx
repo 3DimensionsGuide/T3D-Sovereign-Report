@@ -499,7 +499,7 @@ export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSid
             ) : <Text style={styles.note}>No gate is active here.</Text>}
             {info.channels.map((ch) => (
               <TermPressable key={ch.gates.join('-')} id={idFor(channelId(Math.min(...ch.gates), Math.max(...ch.gates)))} style={[styles.row, styles.rowAbove]}>
-                <PlacementText name={ch.name} placement={`${channelSpan(ch.gates)} · to ${centerLabel(ch.other)}`} />
+                <PlacementText name={ch.name} placement={`${channelSpan(ch.gates)} · to the ${centerLabel(ch.other)}`} />
               </TermPressable>
             ))}
             <Pressable
@@ -611,9 +611,10 @@ function GateTable({ gates, idFor }: { gates: BodygraphData['gates']; idFor: (id
 }
 
 /** A line of the bodygraph key: what the marks are, then each mark. */
+/** The word sits over its marks, so both groups start at the same edge however wide they are. */
 function KeyGroup({ word, items }: { word: string; items: { label: string; swatch: React.ReactNode }[] }) {
   return (
-    <View style={styles.legendRow}>
+    <View style={styles.keyGroup}>
       <View style={styles.legendWord}><Text style={styles.legendWordText}>{word}</Text></View>
       <View style={styles.legendItems}>
         {items.map((it) => (
@@ -656,6 +657,7 @@ const styles = StyleSheet.create({
   keyRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.sm },
   legend: { gap: space.sm },
   legendRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space.md, rowGap: 6 },
+  keyGroup: { gap: 6 },
   legendWord: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 96 },
   legendWordText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchment },
   legendItems: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: 6 },
@@ -677,7 +679,7 @@ const styles = StyleSheet.create({
   headMeta: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
   section: { gap: space.sm, marginTop: space.sm, padding: space.md, borderRadius: radius.lg, backgroundColor: T.surface, overflow: 'hidden' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sectionTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26 },
+  sectionTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 26 },
   hotspot: { position: 'absolute', width: 44, height: 44, borderRadius: 22 },
   row: {
     flexDirection: 'row',

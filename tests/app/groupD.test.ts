@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url).pathname, 'utf8');
 
-test('the Vehicle reading shows the bodygraph full width, and a tap opens it to pinch-zoom', () => {
-  const s = read('mobile/src/components/readings/VehicleSnapshot.tsx');
-  assert.match(s, /figure: \{ width: '100%', maxWidth: FIGURE_MAX \}/);
-  assert.match(s, /<BodygraphZoom /);
+test('the Vehicle reading links to the one bodygraph in My Chart, where the full map can be pinched', () => {
+  const s = read('mobile/src/components/readings/VehicleReading.tsx');
+  assert.match(s, /<RoomLink label="See your bodygraph, with every gate" to="\/chart" params=\{\{ view: 'bodygraph' \}\} \/>/);
+  assert.doesNotMatch(s, /VehicleSnapshot/);
+  assert.match(read('mobile/src/components/ChartPanels.tsx'), /<BodygraphZoom/);
   assert.match(read('mobile/src/components/BodygraphZoom.tsx'), /maximumZoomScale=\{4\}/);
-  assert.match(s, /accessibilityLabel=\{`\$\{label\} Double tap to open it full screen and zoom in\.`\}/);
 });
 
 test('the slow-transit chart draws its cut ends instead of a legend of arrows', () => {

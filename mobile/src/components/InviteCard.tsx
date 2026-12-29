@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     padding: space.lg, gap: space.md,
   },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 52 },
   label: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },

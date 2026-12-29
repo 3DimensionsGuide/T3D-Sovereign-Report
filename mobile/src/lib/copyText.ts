@@ -111,6 +111,15 @@ export function readableParagraphs(text: string, longAt = 300): { lead: string |
   return { lead: lead ?? null, paragraphs };
 }
 
+/** The opening of a card: its first sentence on its own, unless that sentence is long enough to be a paragraph itself. */
+export function openingParagraphs(text: string, longest = 190): { lead: string | null; paragraphs: string[] } {
+  const [first = '', ...rest] = sentences(text.trim());
+  if (!first || first.length > longest) return readableParagraphs(text);
+  const paragraphs: string[] = [];
+  for (let i = 0; i < rest.length; i += 2) paragraphs.push(rest.slice(i, i + 2).join(' '));
+  return { lead: first, paragraphs };
+}
+
 /**
  * Typographer's quotes for text that arrives with straight ones: "word" becomes “word” and it's becomes it’s.
  */

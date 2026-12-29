@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   card: {
     padding: space.lg, gap: space.md,
   },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   housing: {
     width: 64, paddingVertical: 8, gap: 8, alignItems: 'center',

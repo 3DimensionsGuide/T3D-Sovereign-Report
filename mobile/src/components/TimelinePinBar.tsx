@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   },
   // The text column is as tall as the Jump button, so the bar keeps one height whether or not the button shows.
   text: { flex: 1, gap: 1, minHeight: TOUCH, justifyContent: 'center' },
-  month: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 22, color: colors.parchment },
+  month: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.parchment },
   detail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   jump: {
     minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.md,

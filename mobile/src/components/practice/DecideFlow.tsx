@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   pace: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 24, color: colors.parchmentMuted },
   decisionText: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 26, color: colors.parchment, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
-  prompt: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 28, color: colors.parchment },
+  prompt: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 28, color: colors.parchment },
   hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted, textAlign: 'center', marginTop: -6 },
   signal: { fontFamily: fonts.body, fontSize: 15, lineHeight: 24, color: colors.parchmentMuted },
   choices: { gap: 8 },

@@ -91,17 +91,17 @@ export function TribeList({ people, onOpen, onAdd }: { people: TribeMember[]; on
 const styles = StyleSheet.create({
   hero: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 12 },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
-  heroTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  heroTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   benefitRow: { gap: 2, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  groupTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 27, color: colors.parchment, paddingTop: space.xs },
+  groupTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment, paddingTop: space.xs },
   member: {
     minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md,
     backgroundColor: T.surface, borderRadius: radius.lg,
   },
-  memberName: { fontFamily: fonts.display, fontSize: 20, lineHeight: 27, color: colors.parchment },
+  memberName: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   avatar: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: T.raised },
-  avatarText: { fontFamily: fonts.display, fontSize: 20 },
+  avatarText: { fontFamily: fonts.bodyBold, fontSize: 20 },
   chev: { fontFamily: fonts.body, fontSize: 24, color: colors.parchmentMuted },
 });

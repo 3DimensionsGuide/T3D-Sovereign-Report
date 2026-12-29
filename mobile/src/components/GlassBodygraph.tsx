@@ -23,7 +23,22 @@ export function GlassBodygraph({ hd, focusId, onPick, width, label }: {
   const scale = width / OPENER_W;
   const stubs = useMemo(() => (focusId ? hangingStubs(hd, focusId) : []), [hd, focusId]);
   const { top, height } = GLASS_VIEW;
+  const strip = (key: string, place: { top: number } | { bottom: number }, h: number, from: number, to: number) => (
+    <Svg pointerEvents="none" width={width} height={h} style={[styles.strip, place]}>
+      <Defs>
+        <LinearGradient id={`${fade}${key}`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={colors.obsidian} stopOpacity={from} />
+          <Stop offset="1" stopColor={colors.obsidian} stopOpacity={to} />
+        </LinearGradient>
+      </Defs>
+      <Rect width={width} height={h} fill={`url(#${fade}${key})`} />
+    </Svg>
+  );
   return (
+    <View>
+    {/* The page is a shade lighter than the picture's black, so its edges ease into the page instead of ending on a line. */}
+    {strip('u', { top: -ABOVE }, ABOVE, 0, 1)}
+    {strip('d', { bottom: -BELOW }, BELOW, 1, 0)}
     <View accessible accessibilityRole="image" accessibilityLabel={label} style={[styles.window, { width, height: glassHeight(width) }]}>
       <View pointerEvents="none" style={[styles.picture, { top: -top * scale, width, height: OPENER_H * scale }]}>
         <BodyGlass hd={hd} width={width} />
@@ -39,13 +54,14 @@ export function GlassBodygraph({ hd, focusId, onPick, width, label }: {
             <Stop offset="1" stopColor={colors.obsidian} stopOpacity={1} />
           </LinearGradient>
         </Defs>
-        {/* The page is black above and below, so the picture melts into it. */}
         <Rect x="0" y={top} width={OPENER_W} height="34" fill={`url(#${fade}t)`} />
         <Rect x="0" y={top + height - 40} width={OPENER_W} height="41" fill={`url(#${fade}b)`} />
+        {focusId ? <Path d={centerOutline(focusId)} fill="none" stroke={colors.parchment} strokeWidth={2.4} strokeLinejoin="round" /> : null}
+        {/* Each dashed line crosses over the outline, on a dark edge of its own so it is never lost in it. */}
+        {stubs.map((s, i) => <Path key={`e${i}`} d={s.d} stroke={colors.obsidian} strokeWidth={6} fill="none" />)}
         {stubs.map((s, i) => (
           <Path key={i} d={s.d} stroke={s.side === 'design' ? chartColors.design : chartColors.personality} strokeWidth={2.6} strokeDasharray="5 4" fill="none" />
         ))}
-        {focusId ? <Path d={centerOutline(focusId)} fill="none" stroke={colors.parchment} strokeWidth={2.4} strokeLinejoin="round" /> : null}
       </Svg>
       {GLASS_CENTERS.map((c) => (
         <Pressable
@@ -57,13 +73,18 @@ export function GlassBodygraph({ hd, focusId, onPick, width, label }: {
         />
       ))}
     </View>
+    </View>
   );
 }
 
+/** The clear space above and below the picture, which the soft edges fill. */
+const ABOVE = 16;
+const BELOW = 8;
 const SPOT = 52;
 
 const styles = StyleSheet.create({
   window: { overflow: 'hidden' },
+  strip: { position: 'absolute', left: 0 },
   picture: { position: 'absolute', left: 0 },
   spot: { position: 'absolute', width: SPOT, height: SPOT },
 });

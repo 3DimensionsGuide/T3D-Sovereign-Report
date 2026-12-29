@@ -46,6 +46,9 @@ export function centerGates(hd: BodygraphData, id: string): { gate: number; side
   return [...found].sort((a, b) => a[0] - b[0]).map(([gate, s]) => ({ gate, side: s.size === 2 ? 'both' : [...s][0]! }));
 }
 
+/** The shortest dashed line, in the drawing's own units. */
+const STUB_MIN = 34;
+
 export interface GateStub { gate: number; side: GateSide; d: string }
 
 /** A short dashed line from each gate that has no partner anywhere (the ones the sentence names), pointing at the gate that would complete it. */
@@ -59,7 +62,10 @@ export function hangingStubs(hd: BodygraphData, id: string): GateStub[] {
       const to = GATE_ANCHORS[a === gate ? b : a]!;
       const bend = CURVED_CHANNELS[`${Math.min(a, b)}-${Math.max(a, b)}`];
       const aim = bend ?? to;
-      const end: Pt = [from[0] + (aim[0] - from[0]) * 0.42, from[1] + (aim[1] - from[1]) * 0.42];
+      // Long enough to clear the outline round the Center, even where the next Center is very close.
+      const far = Math.hypot(aim[0] - from[0], aim[1] - from[1]);
+      const part = Math.min(1, Math.max(0.42, STUB_MIN / far));
+      const end: Pt = [from[0] + (aim[0] - from[0]) * part, from[1] + (aim[1] - from[1]) * part];
       return { gate, side, d: `M ${at(from)} L ${at(end)}` };
     }));
 }

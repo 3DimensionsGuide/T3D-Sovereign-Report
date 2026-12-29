@@ -6,7 +6,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
-  PlayfairDisplay_400Regular,
   PlayfairDisplay_400Regular_Italic,
   PlayfairDisplay_600SemiBold,
 } from '@expo-google-fonts/playfair-display';
@@ -28,7 +27,6 @@ configureNotifications();
 function RootLayout() {
   const reduceMotion = useReduceMotion();
   const [fontsLoaded, fontError] = useFonts({
-    PlayfairDisplay_400Regular,
     PlayfairDisplay_400Regular_Italic,
     PlayfairDisplay_600SemiBold,
     DMSans_400Regular,

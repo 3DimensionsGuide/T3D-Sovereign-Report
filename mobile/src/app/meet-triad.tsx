@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
   glyph: { width: 30, alignItems: 'center' },
   trio: { flexDirection: 'row', gap: 1, width: 30, justifyContent: 'center' },
   dayLabel: { ...labelStyle },
-  stopTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
+  stopTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 26, color: colors.parchment },
   statusCol: { alignItems: 'center', gap: 2, minWidth: 64 },
   statusWord: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchment, textAlign: 'center' },
   content: { gap: space.md },

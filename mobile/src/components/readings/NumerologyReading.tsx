@@ -38,10 +38,11 @@ function Accordion(props: Omit<ComponentProps<typeof BaseAccordion>, 'accent'>) 
 function LifePathBody({ c }: { c: LifePathContent }) {
   return (
     <>
-      <Block label="IN PLAIN LANGUAGE" text={c.plain} />
+      {/* Its first sentence is the large line under the glass at the top, so it is not set large twice. */}
+      <Block text={c.plain} />
+      <Block pull label="TRY THIS" text={c.tryThis} />
       <Bullets label="YOU MAY RECOGNIZE THIS WHEN…" items={c.recognize} />
       <Block label="WATCH FOR" text={c.watchFor} />
-      <Block label="TRY THIS" text={c.tryThis} />
       <Chips label="YOUR GIFTS" items={c.gifts} />
       <Block label="WHEN IT'S OVERDONE" text={c.overreach} />
       <Block label="WHEN IT'S HELD BACK" text={c.underexpression} />
@@ -55,7 +56,7 @@ function LifePathBody({ c }: { c: LifePathContent }) {
 function NameBody({ c }: { c: NameNumberContent }) {
   return (
     <>
-      <Block label="WHEN IT'S OVEREXPRESSED" text={c.overexpressed} />
+      <Block opening label="WHEN IT'S OVEREXPRESSED" text={c.overexpressed} />
       <Block label="WHEN IT'S UNDEREXPRESSED" text={c.underexpressed} />
     </>
   );
@@ -64,7 +65,7 @@ function NameBody({ c }: { c: NameNumberContent }) {
 function PassionBody({ c }: { c: HiddenPassionContent }) {
   return (
     <>
-      <Block label="THE GIFT" text={c.gift} />
+      <Block opening label="THE GIFT" text={c.gift} />
       <Block label="THE SHADOW" text={c.shadow} />
     </>
   );
@@ -100,7 +101,7 @@ function PinnacleBlock({ p }: { p: PinnacleCard }) {
       now={p.current}
       defaultOpen={p.current}
     >
-      <Block label="THE TERRAIN" text={p.terrain} />
+      <Block opening label="THE TERRAIN" text={p.terrain} />
       <Block label="THE CORE MANDATE" text={p.coreMandate} />
       <Block label="HOW THIS PHASE TENDS TO LIVE" text={p.phase} />
     </Accordion>
@@ -119,7 +120,7 @@ function ChallengeBlock({ c }: { c: ChallengeCard }) {
       now={c.current}
       defaultOpen={c.current}
     >
-      <Block label="THE TERRAIN" text={c.terrain} />
+      <Block opening label="THE TERRAIN" text={c.terrain} />
       <Block label="THE RECURRING TEST" text={c.test} />
       <Block label="THE KEY" text={c.key} />
       <Block label="THE SKILL TO BUILD" text={c.skill} />
@@ -214,7 +215,7 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
         ) : (
           data.karmicLessons.items.map((k) => (
             <Accordion key={k.number} badge={String(k.number)} title="Karmic Lesson" srNote={`Missing ${k.number}.`} subtitle={k.theme}>
-              <Block label="THE PRACTICE" text={k.practice} />
+              <Block opening label="THE PRACTICE" text={k.practice} />
             </Accordion>
           ))
         )}

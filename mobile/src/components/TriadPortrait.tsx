@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   left: { left: 0, width: '46%' },
   right: { right: 0, width: '46%', alignItems: 'flex-end' },
   lens: { ...labelStyle },
-  head: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 22, color: colors.parchment },
+  head: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   alignRight: { textAlign: 'right' },
   core: { position: 'absolute', left: '50%', width: '20%', marginLeft: '-10%', alignItems: 'center', justifyContent: 'center' },

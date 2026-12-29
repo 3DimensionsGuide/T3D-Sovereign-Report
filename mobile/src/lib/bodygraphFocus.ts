@@ -55,7 +55,7 @@ export function focusSentence(f: CenterFocusInfo): string {
     const to = [...new Set(f.channels.map((c) => centerLabel(c.other)))];
     parts.push(
       f.channels.length > 0
-        ? `It is joined to ${list(to)} by ${f.channels.length === 1 ? 'one channel' : `${f.channels.length} channels`}, so it works the same way in you every day.`
+        ? `It is joined to ${list(to.map((n) => `the ${n}`))} by ${f.channels.length === 1 ? 'one channel' : `${f.channels.length} channels`}, so it works the same way in you every day.`
         : 'It works the same way in you every day.',
     );
   } else {

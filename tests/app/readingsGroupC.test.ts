@@ -20,7 +20,7 @@ test('Today and the Authority intro call the third lens the Stoplight, not "the 
 });
 
 test('Strategy keeps its capital in the Type card heading', () => {
-  assert.match(read('mobile/src/components/readings/VehicleReading.tsx'), /<Block label="Your Strategy in practice"/);
+  assert.match(read('mobile/src/components/readings/VehicleReading.tsx'), /<Block pull label="Your Strategy in practice"/);
 });
 
 test('the Karmic Lessons intro opens on what it is, not as an instruction', () => {

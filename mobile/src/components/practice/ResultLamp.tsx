@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   card: { gap: 10 },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   word: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 40, lineHeight: 48 },
-  phrase: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 28, color: colors.parchment },
+  phrase: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 28, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
   small: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 24, color: colors.parchmentMuted },
 });

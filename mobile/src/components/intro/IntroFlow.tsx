@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
   fact: { flexDirection: 'row', gap: space.sm + 4 },
   factIcon: { paddingTop: 8 },
   factText: { flex: 1, gap: 2 },
-  factTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, lineHeight: 29, color: colors.parchment },
+  factTitle: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 29, color: colors.parchment },
   factLine: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   fine: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.parchmentMuted },
   link: { fontFamily: fonts.bodyMedium, color: colors.parchmentMuted, textDecorationLine: 'underline' },

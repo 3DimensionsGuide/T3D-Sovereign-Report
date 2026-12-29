@@ -96,7 +96,7 @@ test('readings are open pages: rows with a hairline, a soft panel only for what 
   const b = read('mobile/src/components/ReadingBlocks.tsx');
   assert.match(b, /card: \{ borderBottomWidth: StyleSheet\.hairlineWidth, borderBottomColor: T\.edge \}/);
   assert.equal((b.match(/now && styles\.cardNow/g) ?? []).length, 2);
-  for (const f of ['RoadPath', 'StoplightCompare', 'TimeLordBar', 'VehicleSnapshot']) {
+  for (const f of ['RoadPath', 'StoplightCompare', 'TimeLordBar']) {
     assert.doesNotMatch(read(`mobile/src/components/readings/${f}.tsx`), /borderWidth: 1,/, f);
   }
 });

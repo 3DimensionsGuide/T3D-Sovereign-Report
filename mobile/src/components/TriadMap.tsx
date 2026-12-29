@@ -124,5 +124,5 @@ const styles = StyleSheet.create({
   /** A straight bar that stops short of the rounded corners (a left border would bend around them). */
   factBar: { position: 'absolute', left: 0, top: radius.md / 2, bottom: radius.md / 2, width: 4, borderTopRightRadius: 2, borderBottomRightRadius: 2 },
   factLabel: { ...labelStyle, color: colors.parchmentMuted },
-  factValue: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 22, color: colors.parchment },
+  factValue: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.parchment },
 });

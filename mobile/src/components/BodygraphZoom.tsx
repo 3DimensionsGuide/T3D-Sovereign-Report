@@ -60,7 +60,7 @@ export function BodygraphZoom({ visible, onClose, scene, label, title = 'Your bo
 const styles = StyleSheet.create({
   zoomRoot: { flex: 1, backgroundColor: colors.obsidian },
   zoomBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: TOUCH },
-  zoomTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  zoomTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   close: { minHeight: TOUCH, minWidth: TOUCH, alignItems: 'flex-end', justifyContent: 'center' },
   closeText: { fontFamily: fonts.bodyMedium, fontSize: 17, color: colors.parchment },
   zoomScroll: { flex: 1 },

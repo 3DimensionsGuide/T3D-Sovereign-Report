@@ -31,6 +31,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.quiet,
   },
   text: { flex: 1, gap: 6 },
-  title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 27, color: colors.parchment },
+  title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   detail: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchment },
 });

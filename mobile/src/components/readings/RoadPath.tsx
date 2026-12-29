@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
-import { LENS_COLOR, LENS_TEXT } from '@/components/Lens';
+import { LENS_COLOR } from '@/components/Lens';
 import type { ChallengeCard, PinnacleCard } from '@/lib/numerologyTypes';
 import { colors, fonts, space } from '@/theme/tokens';
 
@@ -30,7 +30,7 @@ export function RoadPath({ pinnacles, challenges }: { pinnacles: PinnacleCard[];
 
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.caption, { color: LENS_TEXT.road }]}>Your life road</Text>
+      <Text style={styles.caption}>Your life road</Text>
       <Svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ aspectRatio: W / H }} accessible accessibilityRole="image" accessibilityLabel={label}>
         <Line x1={16} y1={ROAD_Y} x2={W - 16} y2={ROAD_Y} stroke={LENS_COLOR.road} strokeWidth={3} strokeLinecap="round" opacity={0.55} />
         <Line x1={16} y1={ROAD_Y} x2={W - 16} y2={ROAD_Y} stroke={colors.parchment} strokeWidth={1} strokeDasharray="6 8" opacity={0.5} />
@@ -63,5 +63,5 @@ export function RoadPath({ pinnacles, challenges }: { pinnacles: PinnacleCard[];
 
 const styles = StyleSheet.create({
   wrap: { gap: space.xs, paddingVertical: space.sm },
-  caption: { fontFamily: fonts.bodyBold, fontSize: 13 },
+  caption: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
 });

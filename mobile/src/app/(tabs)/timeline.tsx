@@ -183,7 +183,7 @@ function YearCard({ data }: { data: TimelineResult }) {
               Personal Year {numLabel(py)}{meaning ? ` · ${meaning.word}` : ''}
             </Text>
             <Text style={styles.blockBody}>
-              {meaning?.line} Personal Month {numLabel(today!.month)}. Universal Year {numLabel(data.universalYear)}.
+              {meaning ? `${meaning.line} ` : ''}Personal Month {numLabel(today!.month)}. Universal Year {numLabel(data.universalYear)}.
             </Text>
           </View>
         ) : null}
@@ -603,7 +603,7 @@ export default function Timeline() {
             </Text>
           ) : (
             <View onLayout={onSectionLayout('now', false)} style={styles.monthBlock}>
-              <View style={styles.monthHead}>
+              <View style={[styles.monthHead, styles.weekHead]}>
                 {/* The pinned bar already names the month, so the heading just says which part of it this is. */}
                 <Text accessibilityRole="header" style={styles.monthName}>This week</Text>
               </View>
@@ -679,7 +679,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md, borderRadius: radius.md,
     backgroundColor: T.surface,
   },
-  monthName: { flex: 1, fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, color: colors.parchment },
+  /** Not inside a panel, so it lines up with the page. */
+  weekHead: { paddingHorizontal: 0 },
+  monthName: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 20, color: colors.parchment },
   monthCount: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
   monthChevron: { fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 26, color: colors.parchmentMuted },
   showMore: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
@@ -694,7 +696,7 @@ const styles = StyleSheet.create({
     backgroundColor: T.surface,
   },
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  panelLabel: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, lineHeight: 26, color: colors.parchment },
+  panelLabel: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 26, color: colors.parchment },
   natureTag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   natureWord: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.parchmentMuted },
   block: { gap: 4 },
@@ -705,7 +707,7 @@ const styles = StyleSheet.create({
   dayHead: { gap: 2 },
   node: { position: 'absolute', left: -28, top: 7, width: 14, height: 14, borderRadius: 7, backgroundColor: colors.obsidian, borderWidth: 3, borderColor: '#1F8A4D' },
   nodeFirst: { backgroundColor: colors.gold, borderColor: colors.gold },
-  dayTitle: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, color: colors.parchment },
+  dayTitle: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.parchment },
   personalRow: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   personalRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   personalChevron: { fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 24, color: colors.parchmentMuted },
@@ -734,7 +736,7 @@ const styles = StyleSheet.create({
   eventBody: { gap: 6, paddingTop: 4 },
   eventLink: { paddingHorizontal: space.md, marginTop: -6 },
   reminder: {
-    fontFamily: fonts.displayRegular, fontVariant: ['lining-nums'],
+    fontFamily: fonts.body,
     fontSize: 15,
     lineHeight: 23,
     color: colors.parchmentMuted,

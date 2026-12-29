@@ -16,9 +16,9 @@ function files(dir: string): string[] {
 // Share cards and wallpapers are drawn on fixed canvases with their own type.
 const screens = files('.').filter((f) => !/ShareCard|Wallpaper|share-card/.test(f));
 
-test('the app uses two typefaces: the guidance voice is Playfair italic, not Cormorant', () => {
+test('the app uses two typefaces: the line under a title is DM Sans, and nothing is Cormorant', () => {
   const tokens = read('theme/tokens.ts');
-  assert.match(tokens, /export const guidance = \{\n {2}fontFamily: 'PlayfairDisplay_400Regular_Italic'/);
+  assert.match(tokens, /export const guidance = \{\n {2}fontFamily: 'DMSans_400Regular'/);
   for (const f of screens) assert.doesNotMatch(read(f), /Cormorant/, f);
 });
 
