@@ -29,7 +29,7 @@ import Link   from 'next/link';
 import Nav    from '@/components/navigation/Nav';
 import Footer from '@/components/navigation/Footer';
 import { useT3DStore } from '@/store/useT3DStore';
-import { PRODUCT_DISPLAY, PRODUCT_ORDER } from '@/lib/products/catalog';
+import { AI_NOTE, PRODUCT_DISPLAY, PRODUCT_ORDER } from '@/lib/products/catalog';
 
 // ─── Load Stripe once — outside component ─────────────────────────────────────
 const stripePromise = loadStripe(
@@ -185,11 +185,18 @@ function CheckoutForm({ email, leadId, orderId, productSlug, priceLabel }: { ema
         SECURED BY STRIPE · 256-BIT ENCRYPTION · NO CARD DATA STORED
       </p>
 
+      {productSlug !== 'base-report' && (
+        <p className="t3d-body" style={{ textAlign: 'center', fontSize: 14, color: 'var(--parchment-70)', margin: 0 }}>
+          {AI_NOTE}
+        </p>
+      )}
+
       <p className="t3d-body" style={{ textAlign: 'center', fontSize: 13, color: 'var(--parchment-40)', margin: 0 }}>
         Your report is a digital product, sent to your email after payment. It is for
         reflection and entertainment, not advice. Questions? Email{' '}
         <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'inherit', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
-        See our <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>privacy policy</a>.
+        See our <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>terms of use</a>{' '}
+        and <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>privacy policy</a>.
       </p>
     </form>
   );

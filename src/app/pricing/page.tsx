@@ -28,7 +28,7 @@ import Image from 'next/image';
 import Nav from '@/components/navigation/Nav';
 import Footer from '@/components/navigation/Footer';
 import { getActiveProducts } from '@/lib/products/queries';
-import { PRODUCT_DISPLAY, PRODUCT_ORDER } from '@/lib/products/catalog';
+import { AI_NOTE, PRODUCT_DISPLAY, PRODUCT_ORDER } from '@/lib/products/catalog';
 
 const SITE = process.env.NEXT_PUBLIC_APP_URL ?? 'https://3dimensions.guide';
 
@@ -235,6 +235,11 @@ export default async function PricingPage() {
               </div>
             ))}
           </div>
+
+          <p className="t3d-body" style={{ fontSize: 15, maxWidth: 680, margin: 'clamp(28px,4vh,40px) 0 0' }}>
+            {AI_NOTE} See the{' '}
+            <Link href="/privacy" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 4 }}>privacy policy</Link>.
+          </p>
 
           {/* ── Which one is right for you ──────────────────────────────── */}
           <section

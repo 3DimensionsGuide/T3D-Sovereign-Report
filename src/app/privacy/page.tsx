@@ -35,7 +35,7 @@ export default function PrivacyPage() {
 
           <h2 style={S.h2}>What We Collect</h2>
           <p style={S.p}>To generate your report, we collect:</p>
-          <ul style={{ paddingLeft: 20, marginBottom: 16 }}>
+          <ul style={{ listStyle: 'disc', paddingLeft: 20, marginBottom: 16 }}>
             <li style={S.li}>Your first and last name (and middle name, if provided)</li>
             <li style={S.li}>Your email address</li>
             <li style={S.li}>Your date of birth, birth time, and birth location</li>
@@ -142,7 +142,7 @@ export default function PrivacyPage() {
             A small number of trusted service providers process parts of your data on our
             behalf, strictly to run the service:
           </p>
-          <ul style={{ paddingLeft: 20, marginBottom: 16 }}>
+          <ul style={{ listStyle: 'disc', paddingLeft: 20, marginBottom: 16 }}>
             <li style={S.li}><strong>Stripe</strong> — processes payment. We never receive or store your full card number.</li>
             <li style={S.li}><strong>Anthropic (Claude)</strong> — writes the personalized synthesis paragraphs in your report. It receives your calculated chart placements and numbers (for example your Human Design type and Life Path). It does not receive your name, email address, birth date, birth time or birth place.</li>
             <li style={S.li}><strong>GeoNames</strong> — receives the birth city and country you enter, and returns coordinates and time zone data needed for accurate calculations.</li>

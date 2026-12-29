@@ -26,7 +26,7 @@ export default function AboutPage() {
           </p>
 
           <h2 style={S.h2}>The three dimensions</h2>
-          <ul style={{ paddingLeft: 22, marginBottom: 16 }}>
+          <ul style={{ listStyle: 'disc', paddingLeft: 22, marginBottom: 16 }}>
             <li style={S.li}><strong>The Vehicle (Human Design)</strong> describes how you are built to make decisions.</li>
             <li style={S.li}><strong>The Road (numerology)</strong> describes the stretch of life you are moving through.</li>
             <li style={S.li}><strong>The Stoplight (astrology)</strong> describes the timing around you.</li>

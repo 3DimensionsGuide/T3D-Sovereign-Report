@@ -127,7 +127,7 @@ export default function TermsPage() {
             and an email address is never a way into anybody&apos;s chart, including your own.
           </p>
           <p style={S.p}>Please do not:</p>
-          <ul style={{ paddingLeft: 20, marginBottom: 16 }}>
+          <ul style={{ listStyle: 'disc', paddingLeft: 20, marginBottom: 16 }}>
             <li style={S.li}>try to reach another person&apos;s chart or account</li>
             <li style={S.li}>scrape, copy or resell the readings in bulk</li>
             <li style={S.li}>use automated tools to generate charts at volume</li>

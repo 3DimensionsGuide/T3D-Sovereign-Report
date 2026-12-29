@@ -89,7 +89,7 @@ export default async function HumanDesignTypePage({ params }: Props) {
           </p>
 
           <h2 style={S.h2}>You may recognise this when</h2>
-          <ul style={{ paddingLeft: 22, marginBottom: 16 }}>
+          <ul style={{ listStyle: 'disc', paddingLeft: 22, marginBottom: 16 }}>
             {content.recognize.map((line) => (
               <li key={line} style={S.li}>{line}</li>
             ))}

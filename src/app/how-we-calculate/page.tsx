@@ -42,7 +42,7 @@ export default function HowWeCalculatePage() {
           </p>
 
           <h2 style={S.h2}>Astrology: tropical and sidereal</h2>
-          <ul style={{ paddingLeft: 22, marginBottom: 16 }}>
+          <ul style={{ listStyle: 'disc', paddingLeft: 22, marginBottom: 16 }}>
             <li style={S.li}>Planet positions come from the Swiss Ephemeris, a professional astronomy library.</li>
             <li style={S.li}>We calculate both a tropical and a sidereal chart. Sidereal positions use the Lahiri ayanamsha.</li>
             <li style={S.li}>Houses are Whole Sign, and the Ascendant and Midheaven are calculated from your birth place.</li>

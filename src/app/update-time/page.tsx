@@ -46,7 +46,7 @@ export default function UpdateTimePage() {
 
           <div style={S.box}>
             <p style={S.label}>To request an update, email us with:</p>
-            <ul style={{ paddingLeft: 20, marginBottom: 0 }}>
+            <ul style={{ listStyle: 'disc', paddingLeft: 20, marginBottom: 0 }}>
               <li style={S.li}>The name and email address used on your original order</li>
               <li style={S.li}>Your confirmed birth time (as precisely as you have it)</li>
               <li style={S.li}>The source of that time, if you have it (birth certificate, hospital record, etc.) — not required, but helpful</li>

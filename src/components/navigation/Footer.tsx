@@ -55,7 +55,7 @@ export default function Footer() {
       }}>
         <div style={{ maxWidth: 360 }}>
           <Link href="/" aria-label="The 3 Dimensions, home">
-            <Image src="/logos/T3D_monogram.png" alt="T3D" width={48} height={48} style={{ mixBlendMode: 'lighten', marginBottom: 14 }} />
+            <Image src="/logos/T3D_mark.png" alt="T3D" width={68} height={48} style={{ marginBottom: 14 }} />
           </Link>
           <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '0.9rem', lineHeight: 1.7, color: 'var(--parchment-70)' }}>
             T3D is a reflective self-navigation tool. Read it as a lens, not a mandate. For reflection and

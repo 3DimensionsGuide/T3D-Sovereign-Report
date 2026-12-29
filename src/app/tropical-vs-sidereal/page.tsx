@@ -74,7 +74,7 @@ export default function TropicalVsSiderealPage() {
           </p>
 
           <h2 style={S.h2}>What changes and what stays the same</h2>
-          <ul style={{ paddingLeft: 22, marginBottom: 16 }}>
+          <ul style={{ listStyle: 'disc', paddingLeft: 22, marginBottom: 16 }}>
             <li style={S.li}>The actual positions of the planets are the same in both systems.</li>
             <li style={S.li}>The sign each planet falls in, and so the sign names in your chart, can change.</li>
             <li style={S.li}>Your Rising sign depends on your birth time. Without it, treat Rising and Moon placements as approximate in either system.</li>

@@ -118,7 +118,7 @@ export default function Nav() {
               src="/logos/T3D_seal.png"
               alt="T3D Seal"
               width={36} height={36}
-              style={{ mixBlendMode: 'lighten' }}
+              style={{ borderRadius: '50%' }}
               priority
             />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
