@@ -31,7 +31,6 @@ import { readAsk, type ChartAsk } from '@/lib/chartLinks';
 import { useChartData } from '@/lib/useChartData';
 import { formatLongitude } from '@/lib/api';
 import { useT3DStore } from '@/store/useT3DStore';
-import { TriadEdge } from '@/components/TriadEdge';
 import { colors, fonts, guidance, radius, space, themes } from '@/theme/tokens';
 
 const T = themes.chart;
@@ -241,7 +240,6 @@ export default function Chart() {
 
       <FadeIn delay={340}>
         <View style={styles.sigilCard}>
-          <TriadEdge />
           <Text accessibilityRole="header" style={styles.sigilTitle}>Your Sigil</Text>
           <Text style={[guidance, styles.sigilNote]}>
             Drawn only from your chart, so no two are alike: your Vehicle in the center, your Road around it, and your Sun, Moon and Rising on the outer ring.

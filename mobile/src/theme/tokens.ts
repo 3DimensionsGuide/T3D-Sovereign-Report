@@ -150,7 +150,7 @@ export const heroCard = {
  *  Readings  : deep midnight blue, bluer than My Chart so the two neighbours read apart. Deep blue reads as study, depth and trust.
  *  Practice  : copper espresso. Warm earth reads as ritual, energy and doing.
  *  My Chart  : brushed platinum: lighter surface and brighter silver edge than Today's matte graphite, and the only
- *              room whose cards carry all three Triad colors (see TriadEdge).
+ *              room where all three lenses meet.
  */
 export interface RoomTheme {
   /** Card and panel background. */
