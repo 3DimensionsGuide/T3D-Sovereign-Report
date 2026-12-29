@@ -49,7 +49,7 @@ test('the drawing still comes only from sigilGeometry, with no purple, and is st
 test('My Chart opens on the Sigil, then the name, the switch and the Triad portrait, and draws the Sigil once', () => {
   const c = read('mobile/src/app/(tabs)/chart.tsx');
   const at = (n: string) => { const i = c.indexOf(n); assert.ok(i > 0, n); return i; };
-  const order = [at('<Sigil '), at('{fullName}'), at('<Segmented '), at('<TriadPortrait '), at('<TriadCard')];
+  const order = [at('<Sigil '), at('{fullName}'), at('<Segmented '), at('<GlassTriad '), at('<TriadCard')];
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.equal((c.match(/<Sigil /g) ?? []).length, 1);
   assert.match(c, /label="Wallpaper"/);

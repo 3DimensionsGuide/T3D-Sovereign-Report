@@ -53,15 +53,9 @@ test('no card on Today carries the gold hero glow: the glass lamp is the one her
 
 test('animation loops stop when the screen is not in view', () => {
   assert.match(src('mobile/src/components/Screen.tsx'), /paused=\{!focused\}/);
-  assert.match(src('mobile/src/components/TriadPortrait.tsx'), /paused=\{!focused\}/);
-  assert.match(src('mobile/src/components/TriadCircuit.tsx'), /cancelAnimation\(t\)/);
+  assert.match(src('mobile/src/components/GlassTriad.tsx'), /const running = focused && inView && !held;/);
+  assert.match(src('mobile/src/components/GlassTriad.tsx'), /cancelAnimation\(lap\)/);
   assert.match(src('mobile/src/components/RoomArt.tsx'), /cancelAnimation\(glow\)/);
-});
-
-test('the circuit resumes each loop from where it stopped, one whole turn at a time, so returning to the tab does not jump', () => {
-  const c = src('mobile/src/components/TriadCircuit.tsx');
-  assert.match(c, /withTiming\(t\.value \+ 1,/);
-  assert.match(c, /withTiming\(sway\.value \+ 1,/);
 });
 
 test('the date on Today is one line with no year', () => {

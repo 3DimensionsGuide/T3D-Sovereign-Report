@@ -1,20 +1,17 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { useIsFocused } from 'expo-router';
-import { useSharedValue } from 'react-native-reanimated';
 import { Pressable } from '@/components/Pressable';
 import Svg, { Circle, Defs, LinearGradient, Line, Polygon, Stop } from 'react-native-svg';
 import type { ChartResult } from '@/lib/api';
 import { LENS_COLOR, LENS_LABEL, LENS_TEXT, type LensName } from '@/components/Lens';
-import { TriadCircuit, fireSurge } from '@/components/TriadCircuit';
-import { lensTap, tap } from '@/lib/haptics';
-import { useReduceMotion } from '@/lib/motion';
-import { CORE, CORE_RING, CORNER_R, CORNER_S, CORNER_V } from '@/lib/triadCircuit';
+import { lensTap } from '@/lib/haptics';
+import { CORNER_R, CORNER_S, CORNER_V } from '@/lib/triadCircuit';
 import { labelStyle, colors, fonts } from '@/theme/tokens';
 
 /**
  * The T3D triangle: one corner per lens, joined by lines that blend the lens colours.
  * Drawn in a 100 x 100 box that scales to any width. Each corner carries its lens shape,
- * its name and one headline fact, written out so nothing depends on colour alone.
+ * its name and one headline fact, written out so nothing depends on colour alone. My Chart has its own, in glass:
+ * see GlassTriad.
  */
 const V = CORNER_V;
 const R = CORNER_R;
@@ -26,14 +23,9 @@ interface Props {
   chart: ChartResult;
   /** Each corner opens that lens's reading. */
   onOpenLens?: (lens: LensName) => void;
-  /** Draws the powered-on circuit version, with depth and moving sparks. Off for share images. */
-  live?: boolean;
 }
 
-export function TriadPortrait({ chart, onOpenLens, live = false }: Props) {
-  const reduce = useReduceMotion();
-  const surge = useSharedValue(0);
-  const focused = useIsFocused();
+export function TriadPortrait({ chart, onOpenLens }: Props) {
   const { humanDesign: hd, numerology: num, astrology: astro } = chart;
   const profileLines = hd.profile.match(/\d\/\d/)?.[0] ?? hd.profile;
   const vehicle = { head: hd.type, sub: `Profile ${profileLines}` };
@@ -52,8 +44,7 @@ export function TriadPortrait({ chart, onOpenLens, live = false }: Props) {
 
   return (
     <View style={styles.wrap}>
-      {live ? <TriadCircuit reduce={reduce} surge={surge} paused={!focused} /> : null}
-      {live ? null : <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 100 ${HEIGHT_UNITS}`} preserveAspectRatio="xMidYMid meet">
+      <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 100 ${HEIGHT_UNITS}`} preserveAspectRatio="xMidYMid meet">
         <Defs>
           <LinearGradient id="vr" gradientUnits="userSpaceOnUse" x1={V.x} y1={V.y} x2={R.x} y2={R.y}>
             <Stop offset="0" stopColor={LENS_COLOR.vehicle} />
@@ -82,10 +73,9 @@ export function TriadPortrait({ chart, onOpenLens, live = false }: Props) {
         {/* Stoplight: dot */}
         <Circle cx={S.x} cy={S.y} r={7.5} fill={LENS_COLOR.stoplight} fillOpacity={0.16} />
         <Circle cx={S.x} cy={S.y} r={4.2} fill={LENS_COLOR.stoplight} />
-      </Svg>}
+      </Svg>
 
-      {/* The live corner has a ring that breathes outward, so its words sit a little higher to stay clear of it. */}
-      <Pressable {...open('vehicle', 'The Vehicle', vehicle)} style={[styles.corner, styles.top, { top: live ? -9 : 0 }]}>
+      <Pressable {...open('vehicle', 'The Vehicle', vehicle)} style={[styles.corner, styles.top, { top: 0 }]}>
         <Text style={[styles.lens, { color: LENS_TEXT.vehicle }]}>{LENS_LABEL.vehicle}</Text>
         <Text style={styles.head}>{vehicle.head}</Text>
         <Text style={styles.sub}>{vehicle.sub}</Text>
@@ -100,18 +90,7 @@ export function TriadPortrait({ chart, onOpenLens, live = false }: Props) {
         <Text style={[styles.head, styles.alignRight]}>{stoplight.head}</Text>
         <Text style={[styles.sub, styles.alignRight]}>{stoplight.sub}</Text>
       </Pressable>
-      {live ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="T3D. Tap to send a pulse through the circuit"
-          onPress={() => { tap(); fireSurge(surge); }}
-          style={[styles.core, { top: pct(CORE.y - CORE_RING), height: `${((CORE_RING * 2) / HEIGHT_UNITS) * 100}%` }]}
-        >
-          <Text style={styles.coreText}>T3D</Text>
-        </Pressable>
-      ) : (
-        <Text importantForAccessibility="no" accessibilityElementsHidden style={[styles.centre, { top: pct(51) }]}>T3D</Text>
-      )}
+      <Text importantForAccessibility="no" accessibilityElementsHidden style={[styles.centre, { top: pct(51) }]}>T3D</Text>
     </View>
   );
 }
@@ -126,7 +105,5 @@ const styles = StyleSheet.create({
   head: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
   alignRight: { textAlign: 'right' },
-  core: { position: 'absolute', left: '50%', width: '20%', marginLeft: '-10%', alignItems: 'center', justifyContent: 'center' },
-  coreText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 20, color: 'transparent' },
   centre: { position: 'absolute', left: 0, right: 0, textAlign: 'center', fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 22, color: colors.parchmentMuted },
 });

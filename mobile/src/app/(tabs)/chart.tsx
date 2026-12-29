@@ -20,7 +20,7 @@ import { KeepChartCard } from '@/components/KeepChartCard';
 import { InviteCard } from '@/components/InviteCard';
 import { Sigil } from '@/components/Sigil';
 import { TriadCard } from '@/components/TriadCard';
-import { TriadPortrait } from '@/components/TriadPortrait';
+import { GlassTriad } from '@/components/GlassTriad';
 import { BodygraphPanel, WheelPanel, type VehicleSide } from '@/components/ChartPanels';
 import { DualVehicleCard } from '@/components/DualVehicleCard';
 import { useSkyNow } from '@/lib/useSkyNow';
@@ -68,8 +68,10 @@ export default function Chart() {
   const scrollRef = useRef<ScrollView | null>(null);
   /** Set by the star while it waits to be seen. It is asked again as the page scrolls. */
   const checkStar = useRef<(() => void) | null>(null);
+  /** The same for the glass Triad, which moves only while it is on the screen. */
+  const checkTriad = useRef<(() => void) | null>(null);
   const scrolledTo = useRef(0);
-  const onScrollY = useCallback((y: number) => { scrolledTo.current = y; checkStar.current?.(); }, []);
+  const onScrollY = useCallback((y: number) => { scrolledTo.current = y; checkStar.current?.(); checkTriad.current?.(); }, []);
   /** Where the Overview, Wheel and Bodygraph switch sits on the page. */
   const switchY = useRef(0);
   /** Where the Wheel or Bodygraph starts on the page. */
@@ -158,7 +160,7 @@ export default function Chart() {
       {view === 'overview' ? (
         <>
       <FadeIn delay={80}>
-        <TriadPortrait chart={chart} onOpenLens={openLens} live />
+        <GlassTriad chart={chart} onOpenLens={openLens} checkSeen={checkTriad} />
       </FadeIn>
 
       <FadeIn delay={100}>

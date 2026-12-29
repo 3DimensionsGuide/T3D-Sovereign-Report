@@ -7,10 +7,10 @@ const read = (p: string) => readFileSync(`mobile/src/${p}`, 'utf8');
 
 test('the star\'s big sheet is unpacked once, only near the star, and handed back', () => {
   const star = read('components/MerkabahStar.tsx');
-  assert.match(star, /useSheet\(near && focused\)/);
-  assert.equal((star.match(/loadAsync\(SHEET\)/g) ?? []).length, 1);
+  assert.match(star, /useSheet\(SHEET, near && focused\)/);
+  assert.equal((star.match(/useSheet\(/g) ?? []).length, 1);
   assert.doesNotMatch(star, /source=\{SHEET\}/);
-  assert.match(star, /held\?\.release\(\)/);
+  assert.match(read('lib/useSheet.ts'), /held\?\.release\(\)/);
   // A still picture is always there, so the star is never missing while the sheet loads.
   assert.match(star, /source=\{STILL\[/);
   for (const f of ['earthly', 'cosmic']) assert.ok(statSync(`mobile/assets/images/star/${f}.webp`).size < 40_000, f);

@@ -6,6 +6,7 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, withDelay, withSpr
 import { select } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { COSMIC_ANGLE, DEGREES_PER_POINT, EARTHLY_ANGLE, faceAngle, faceIndex, facingOf, isTurning, restIndex, STAR, starFrame } from '@/lib/star';
+import { useSheet } from '@/lib/useSheet';
 
 const SHEET: number = require('../../assets/images/star/star.webp');
 /** The two rest positions, each cut from the sheet. One of them shows whenever the sheet is not loaded. */
@@ -25,33 +26,6 @@ let leftAt = EARTHLY_ANGLE;
 /** Where the star stands when its card is drawn. */
 export function startAngle(): number {
   return arrived ? leftAt : COSMIC_ANGLE;
-}
-
-/**
- * The whole sheet, about 52 MB once unpacked, for as long as `wanted` is true. It is unpacked once and shared by both
- * layers, and handed back the moment it is not wanted.
- */
-function useSheet(wanted: boolean): ImageRef | null {
-  const [sheet, setSheet] = useState<ImageRef | null>(null);
-  useEffect(() => {
-    if (!wanted) return undefined;
-    let live = true;
-    let held: ImageRef | null = null;
-    Image.loadAsync(SHEET)
-      .then((ref) => {
-        if (!live) { ref.release(); return; }
-        held = ref;
-        setSheet(ref);
-      })
-      .catch(() => undefined); // The still picture stays, and the next visit tries again.
-    return () => {
-      live = false;
-      setSheet(null);
-      // After the layers that draw it have gone.
-      setTimeout(() => held?.release(), 0);
-    };
-  }, [wanted]);
-  return sheet;
 }
 
 /** One picture from the sheet. `over` is the next picture, laid on top as the star moves between the two. */
@@ -111,7 +85,8 @@ export function MerkabahStar({ angle, checkSeen }: {
 
   const focused = useIsFocused();
   const [near, setNear] = useState(false);
-  const sheet = useSheet(near && focused);
+  // About 52 MB once unpacked. It is unpacked once and shared by both layers.
+  const sheet = useSheet(SHEET, near && focused);
   const ready = sheet !== null;
 
   useEffect(() => {

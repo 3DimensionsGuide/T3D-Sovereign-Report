@@ -18,7 +18,7 @@ test('the serif is only for large type: 24 points and up, apart from the T3D emb
       if (size && Number(size[1]) < 24) small.push(`${f.split('/').pop()} ${m[1]}`);
     }
   }
-  assert.deepEqual(small.sort(), ['TriadMap.tsx centreText', 'TriadPortrait.tsx centre', 'TriadPortrait.tsx coreText']);
+  assert.deepEqual(small.sort(), ['TriadMap.tsx centreText', 'TriadPortrait.tsx centre']);
 });
 
 test('an opened card starts on its first sentence, and no words are lost', () => {

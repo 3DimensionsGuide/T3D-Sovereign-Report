@@ -7,7 +7,7 @@ const chart = read('mobile/src/app/(tabs)/chart.tsx');
 const card = read('mobile/src/components/TriadCard.tsx');
 
 test('each fact is shown once: the portrait has the headline, the cards have the rest, and the map is gone', () => {
-  assert.match(chart, /<TriadPortrait /);
+  assert.match(chart, /<GlassTriad /);
   assert.doesNotMatch(chart, /<TriadMap /);
   // The portrait shows Type, Profile, Life Path and Destiny, so the cards do not repeat them.
   assert.doesNotMatch(chart, /label: 'Type'|label: 'Profile'|label: 'Life Path'|label: 'Destiny'/);

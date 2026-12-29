@@ -42,7 +42,7 @@ test('Today opens with a signal block and uses the shared markers for every tran
 });
 
 test('My Chart: the Triad portrait, a tappable wheel, and a bodygraph that lights from the root up', () => {
-  assert.match(read('mobile/src/app/(tabs)/chart.tsx'), /<TriadPortrait /);
+  assert.match(read('mobile/src/app/(tabs)/chart.tsx'), /<GlassTriad /);
   const panels = read('mobile/src/components/ChartPanels.tsx');
   assert.match(panels, /scene\.hotspots/);
   assert.match(panels, /<GlassBodygraph hd=\{hd\}/);

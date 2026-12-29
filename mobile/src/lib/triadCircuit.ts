@@ -1,8 +1,6 @@
 /**
- * The geometry and timing of the powered-on Triad: three corners joined by live traces,
- * a charging core in the middle, and a back face that gives the triangle depth.
- * Pure numbers (no React), so the layout and the animation maths can be tested.
- * Functions marked 'worklet' also run on the animation thread.
+ * The corners of the still Triad drawing, and small color and timing helpers shared by the logo lights and the glass
+ * Triad. Pure numbers (no React), so they can be tested. Functions marked 'worklet' also run on the animation thread.
  */
 
 export interface Pt { x: number; y: number }
@@ -11,57 +9,6 @@ export interface Pt { x: number; y: number }
 export const CORNER_V: Pt = { x: 50, y: 28 };
 export const CORNER_R: Pt = { x: 17, y: 66 };
 export const CORNER_S: Pt = { x: 83, y: 66 };
-
-/** The power core in the middle, with the T3D mark on top of it. */
-export const CORE: Pt = { x: 50, y: 53 };
-export const CORE_RING = 9.5;
-export const CORE_DISC = 7.8;
-
-/** How far the back face sits behind and below the front face. */
-export const DEPTH: Pt = { x: 2.4, y: 3.6 };
-
-/** Each corner, in the order the energy travels: Vehicle, Road, Stoplight. */
-export const CORNERS: readonly Pt[] = [CORNER_V, CORNER_R, CORNER_S];
-
-export function dist(a: Pt, b: Pt): number {
-  return Math.hypot(b.x - a.x, b.y - a.y);
-}
-
-export interface Trace { from: Pt; to: Pt; length: number }
-
-/** The three triangle edges, each running from one corner to the next. */
-export const EDGES: readonly Trace[] = CORNERS.map((from, i) => {
-  const to = CORNERS[(i + 1) % 3];
-  return { from, to, length: dist(from, to) };
-});
-
-/** Where a spoke starts (just outside the core ring) and ends (just short of the corner's glow). */
-export const SPOKE_START_GAP = CORE_RING + 1;
-export const SPOKE_END_GAP = 8;
-
-/** The three spokes, from the core out to each corner. */
-export const SPOKES: readonly Trace[] = CORNERS.map((corner) => {
-  const total = dist(CORE, corner);
-  const ux = (corner.x - CORE.x) / total;
-  const uy = (corner.y - CORE.y) / total;
-  const from = { x: CORE.x + ux * SPOKE_START_GAP, y: CORE.y + uy * SPOKE_START_GAP };
-  const to = { x: corner.x - ux * SPOKE_END_GAP, y: corner.y - uy * SPOKE_END_GAP };
-  return { from, to, length: dist(from, to) };
-});
-
-/** The corner moved back to the back face. */
-export function backOf(p: Pt): Pt {
-  return { x: p.x + DEPTH.x, y: p.y + DEPTH.y };
-}
-
-/** Circumference of the core ring. */
-export const CORE_CIRCUMFERENCE = 2 * Math.PI * CORE_RING;
-
-/** The dash offset that places a pulse `dash` long at `phase` (0 to 1) along a line of `length`. */
-export function pulseOffset(phase: number, length: number, dash: number): number {
-  'worklet';
-  return dash - phase * (length + dash);
-}
 
 /** Keeps a number between 0 and 1. */
 export function clamp01(v: number): number {
