@@ -1,7 +1,7 @@
 /** The glass Triad on My Chart: every piece stands in its place at every angle, and it only moves while it is watched. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import {
   answer, clampTurn, COIN, COIN_PICTURE, COIN_RADIUS, coinFrame, CORNER, GEM, glassFrame, lay, lit, MAX_TURN, PYRAMID, RAIL_PICTURE, RING, RING_RADIUS,
   ROOM, RUN, runner, seen, SIDES, SPHERE, spoke, SWAY, SWAY_MS, swayTime, unitOf,
@@ -148,4 +148,18 @@ test('each corner is a button that says what it shows and where it goes', () => 
   assert.match(component, /words: \{ gap: 2, minHeight: 48 \}/);
   assert.match(component, /Math\.max\(56, 0\.9 \* unit\)/);
   assert.match(component, /pointerEvents="none" accessibilityElementsHidden/);
+});
+
+test('no piece hangs from a point without a size, which a reused iPhone view would leave in its old place', () => {
+  const files = readdirSync('mobile/src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
+  assert.ok(files.length > 40);
+  for (const f of files) {
+    const code = readFileSync(`mobile/src/${f}`, 'utf8').replace(/(text)?[sS]hadowOffset: \{[^}]*\}/g, '');
+    assert.doesNotMatch(code, /width: 0, height: 0/, f);
+  }
+  const parts = readFileSync('mobile/src/components/TriadParts.tsx', 'utf8');
+  assert.match(parts, /export const POINT = \{ width: 1, height: 1 \}/);
+  for (const f of ['GlassTriad', 'Opening', 'intro/IntroTriad']) {
+    assert.match(readFileSync(`mobile/src/components/${f}.tsx`, 'utf8'), /point: \{ position: 'absolute', left: 0, top: 0, \.\.\.POINT \}/, f);
+  }
 });

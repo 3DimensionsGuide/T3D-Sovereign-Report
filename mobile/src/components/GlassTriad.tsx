@@ -5,7 +5,7 @@ import { useIsFocused } from 'expo-router';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { LENS_COLOR, LENS_LABEL, LENS_TEXT, type LensName } from '@/components/Lens';
 import { Pressable } from '@/components/Pressable';
-import { Coin, COINS, GEMS, LAYER_ORDER, placed, Pool, PYRAMIDS, Rail, RING_PICTURE, Runner, SIZE, Spoke, STILL, Turning, type Clock } from '@/components/TriadParts';
+import { type Clock, Coin, COINS, GEMS, LAYER_ORDER, placed, POINT, Pool, PYRAMIDS, Rail, RING_PICTURE, Runner, SIZE, Spoke, STILL, Turning } from '@/components/TriadParts';
 import type { ChartResult } from '@/lib/api';
 import {
   answer, clampTurn, COIN, CORNER, GEM, lit, LAP_MS, PYRAMID, RING, ROOM, RUN, RUSH_MS, seen, SIDES, SWAY, SWAY_MS, swayTime, TURN_PER_POINT, unitOf,
@@ -266,6 +266,6 @@ const styles = StyleSheet.create({
   lens: { ...labelStyle },
   head: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.parchmentMuted },
-  middle: { position: 'absolute', left: '50%', width: 0, height: 0 },
-  point: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
+  middle: { position: 'absolute', left: '50%', ...POINT },
+  point: { position: 'absolute', left: 0, top: 0, ...POINT },
 });

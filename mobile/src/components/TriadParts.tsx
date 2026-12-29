@@ -55,6 +55,13 @@ export interface Clock {
   flash: SharedValue<number>;
 }
 
+/**
+ * A point that pieces hang from. It has a size because an iPhone reuses old views, and React Native leaves a reused view
+ * where it last was when its new box is exactly zero (left 0, top 0, no width, no height). The piece then appears in the
+ * wrong corner, or off the screen.
+ */
+export const POINT = { width: 1, height: 1 } as const;
+
 /** Something this size, in points, standing on the middle of the picture. A transform moves it from there. */
 export const placed = (width: number, height: number) => ({ position: 'absolute' as const, left: -width / 2, top: -height / 2, width, height });
 

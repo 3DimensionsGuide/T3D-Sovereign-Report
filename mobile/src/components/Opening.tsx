@@ -5,6 +5,7 @@ import { usePathname } from 'expo-router';
 import Animated, { Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { LampOpening } from '@/components/LampOpening';
 import { LogoLight, LOGO_IMAGE, LOGO_LENS } from '@/components/GlassLogo';
+import { POINT } from '@/components/TriadParts';
 import { lampGlass, LIGHT_OF } from '@/lib/introTriad';
 import { EASE, isReduceMotion } from '@/lib/motion';
 import {
@@ -183,6 +184,6 @@ function Playing({ onReady }: { onReady: () => void }) {
 
 const styles = StyleSheet.create({
   back: { backgroundColor: colors.obsidian },
-  middle: { position: 'absolute', left: '50%', top: 0, width: 0, height: 0 },
-  point: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
+  middle: { position: 'absolute', left: '50%', top: 0, ...POINT },
+  point: { position: 'absolute', left: 0, top: 0, ...POINT },
 });

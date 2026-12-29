@@ -5,7 +5,7 @@ import Animated, {
   cancelAnimation, Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { LENS_COLOR, type LensName } from '@/components/Lens';
-import { BEAD, placed, Pool } from '@/components/TriadParts';
+import { BEAD, placed, POINT, Pool } from '@/components/TriadParts';
 import { lightSpot } from '@/lib/opening';
 import { stagger } from '@/lib/triadCircuit';
 
@@ -25,7 +25,7 @@ export function LogoLight({ index, width, on, glow, onLoad }: {
   const lit = useAnimatedStyle(() => ({ opacity: on.value }));
   const halo = useAnimatedStyle(() => ({ opacity: glow.value }));
   return (
-    <View style={{ position: 'absolute', left: spot.x, top: spot.y, width: 0, height: 0 }}>
+    <View style={{ position: 'absolute', left: spot.x, top: spot.y, ...POINT }}>
       <Animated.View style={[placed(pool, pool), halo]}><Pool color={LENS_COLOR[lens]} size={pool} /></Animated.View>
       <View style={placed(spot.picture, spot.picture)}>
         <Image source={BEAD[lens].dark} style={StyleSheet.absoluteFill} contentFit="fill" onLoad={onLoad} />
@@ -67,5 +67,5 @@ export function GlassLogo({ width, reduce, paused, alreadyLit }: { width: number
 }
 
 const styles = StyleSheet.create({
-  middle: { position: 'absolute', left: '50%', top: '50%', width: 0, height: 0 },
+  middle: { position: 'absolute', left: '50%', top: '50%', ...POINT },
 });

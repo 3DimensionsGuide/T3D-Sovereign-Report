@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LampOpening } from '@/components/LampOpening';
 import { LENS_COLOR, type LensName } from '@/components/Lens';
-import { BEAD, Coin, COINS, Cut, GEMS, LAYER_ORDER, placed, Pool, PYRAMIDS, Rail, RING_PICTURE, Runner, SIZE, Spoke, STILL, Turning } from '@/components/TriadParts';
+import { BEAD, Coin, COINS, Cut, GEMS, LAYER_ORDER, placed, POINT, Pool, PYRAMIDS, Rail, RING_PICTURE, Runner, SIZE, Spoke, STILL, Turning } from '@/components/TriadParts';
 import { answer, CORNER, GEM, LAP_MS, PYRAMID, RING, RUN, RUSH_MS, seen, SIDES } from '@/lib/glassTriad';
 import { lensTap, select } from '@/lib/haptics';
 import {
@@ -292,8 +292,8 @@ export function IntroTriad({ centerY, unit, width, prepare, active, details, rea
 }
 
 const styles = StyleSheet.create({
-  middle: { position: 'absolute', left: '50%', top: 0, width: 0, height: 0 },
-  point: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
+  middle: { position: 'absolute', left: '50%', top: 0, ...POINT },
+  point: { position: 'absolute', left: 0, top: 0, ...POINT },
   line: { position: 'absolute' },
   detail: { textAlign: 'center', fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 36, color: colors.parchment },
 });
