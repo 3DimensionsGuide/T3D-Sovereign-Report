@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { TermPressable, useExplain } from '@/components/Explain';
 import { LENS_TEXT, LensIcon, SIGNAL_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
@@ -10,10 +10,15 @@ import { centerFocusInfo, centerFullName, centerLabel, focusHeading, focusSenten
 import { chartColors } from '@/charts/palette';
 import type { BodygraphData, WheelAspect, WheelBody, WheelChart, WheelPoint } from '@/charts/chartTypes';
 import { ASPECT_SYMBOLS, BODY_GLYPHS, BODY_NAMES, buildWheelScene, sameContact, sameFocus, type WheelFocus } from '@/charts/wheel';
+import { isReduceMotion } from '@/lib/motion';
 import { select } from '@/lib/haptics';
 import type { SkyPosition } from '@/lib/api';
 import { askedContact, nowContacts, nowPlanets, nowRows, zodiacShift } from '@/lib/wheelNow';
+import { BodygraphZoom } from '@/components/BodygraphZoom';
+import { GlassBodygraph } from '@/components/GlassBodygraph';
 import { SceneView } from '@/components/SceneView';
+import { Segmented } from '@/components/Segmented';
+import { centerGates, type GateSide } from '@/lib/glassBody';
 import { ASPECT_VERB, channelSpan, placementLine, showRetro, wholeSignHouse } from '@/lib/copyText';
 import { formatLongitude } from '@/lib/api';
 import type { ChartAsk } from '@/lib/chartLinks';
@@ -390,8 +395,21 @@ const VEHICLE_NOTE: Record<VehicleSide, string> = {
   cosmic: 'Your Cosmic Vehicle: the same birth read from the stars, for creative and spiritual callings.',
 };
 
-/** The bodygraph, for the Earthly Vehicle or, when there is one, the Cosmic. */
-export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSide, center = null, onFigureTop }: {
+/** A gate of the chosen Center, large enough to read and tap, with the side it comes from. */
+function GateChip({ gate, side, id }: { gate: number; side: GateSide; id: string }) {
+  return (
+    <TermPressable id={id} style={styles.gateChip} label={`Gate ${gate}, ${EPOCH_LABEL[side]}`}>
+      <Dot fill={side === 'design' ? chartColors.design : chartColors.personality} ring={side === 'both' ? chartColors.design : undefined} />
+      <Text style={styles.gateChipText}>{gate}</Text>
+    </TermPressable>
+  );
+}
+
+/**
+ * The bodygraph in glass, for the Earthly Vehicle or, when there is one, the Cosmic. Tap a Center to read its gates and
+ * channels at full size; the full map with every gate is one tap further.
+ */
+export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSide, center = null, onFigureTop, onPicked }: {
   earthly: BodygraphData;
   cosmic?: BodygraphData | null;
   side?: VehicleSide;
@@ -400,51 +418,48 @@ export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSid
   center?: string | null;
   /** Where the drawing starts inside this panel, so a link can bring it into view. */
   onFigureTop?: (y: number) => void;
+  /** A Center was just chosen: the page can move up so the words about it are on screen with the picture. */
+  onPicked?: (figureTop: number) => void;
 }) {
+  const figureTop = useRef(0);
+  const strip = useRef<ScrollView | null>(null);
+  const chipX = useRef<Record<string, number>>({});
   const shown: VehicleSide = cosmic && side === 'cosmic' ? 'cosmic' : 'earthly';
   const hd = shown === 'cosmic' && cosmic ? cosmic : earthly;
   /** Sheets opened from the Cosmic bodygraph give the Cosmic Vehicle's own line. */
   const idFor = (id: string) => (shown === 'cosmic' ? `${COSMIC}${id}` : id);
+  const { width } = useWindowDimensions();
   const [focusId, setFocusId] = useState<string | null>(center);
-  const [touched, setTouched] = useState(center !== null);
-  const scene = useMemo(() => buildBodygraphScene(hd, focusId), [hd, focusId]);
   const info = useMemo(() => (focusId ? centerFocusInfo(hd, focusId) : null), [hd, focusId]);
+  const gates = useMemo(() => (focusId ? centerGates(hd, focusId) : []), [hd, focusId]);
+  const [mapOpen, setMapOpen] = useState(false);
+  const map = useMemo(() => (mapOpen ? buildBodygraphScene(hd) : null), [mapOpen, hd]);
   const { open } = useExplain();
-  const [figureWidth, setFigureWidth] = useState(0);
-  const scale = figureWidth / scene.w;
   const pick = (id: string) => {
-    setTouched(true);
-    setFocusId((cur) => (cur === id ? null : id));
+    select();
+    if (id !== focusId) {
+      onPicked?.(figureTop.current);
+      // Its name comes into view too, with a little of the one before it.
+      strip.current?.scrollTo({ x: Math.max(0, (chipX.current[id] ?? 0) - 64), animated: !isReduceMotion() });
+    }
+    setFocusId(id === focusId ? null : id);
   };
+  const vehicle = cosmic ? (shown === 'cosmic' ? 'Cosmic Vehicle' : 'Earthly Vehicle') : 'Human Design';
   const label =
-    `${cosmic ? (shown === 'cosmic' ? 'Cosmic Vehicle' : 'Earthly Vehicle') : 'Human Design'} bodygraph. ${hd.type}, ${authorityLabel(hd.authority)}, ${hd.profile} Profile. ` +
+    `${vehicle} bodygraph. ${hd.type}, ${authorityLabel(hd.authority)}, ${hd.profile} Profile. ` +
     `Defined centers: ${hd.definedCenters.map((c) => CENTER_NAMES[c] ?? c).join(', ') || 'none'}.`;
 
   return (
     <View style={styles.panel}>
       {cosmic && onSide ? (
-        <OptionChips label="Vehicle" options={VEHICLE_OPTIONS} value={shown} onChange={(next) => { setFocusId(null); setTouched(true); onSide(next); }} />
+        <Segmented options={VEHICLE_OPTIONS} value={shown} onChange={(next) => { setFocusId(null); onSide(next); }} />
       ) : null}
-      <View style={styles.headline}>
-        <Text style={styles.headType}>{hd.type}</Text>
-        <Text style={styles.headMeta}>{authorityLabel(hd.authority)} · {hd.profile} Profile</Text>
-        {cosmic ? <Text style={styles.headNote}>{VEHICLE_NOTE[shown]}</Text> : null}
+
+      <View style={styles.glass} onLayout={(e) => { figureTop.current = e.nativeEvent.layout.y; onFigureTop?.(e.nativeEvent.layout.y); }}>
+        <GlassBodygraph hd={hd} focusId={focusId} onPick={pick} width={width} label={label} />
       </View>
 
-      <View style={styles.figure} onLayout={(e) => { setFigureWidth(e.nativeEvent.layout.width); onFigureTop?.(e.nativeEvent.layout.y); }}>
-        <SceneView scene={scene} label={label} reveal={!touched} />
-        {scale > 0 ? scene.hotspots?.map((h) => (
-          <Pressable
-            key={h.key}
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-            onPress={() => pick(h.key)}
-            style={[styles.hotspot, { left: h.x * scale - 22, top: h.y * scale - 22 }]}
-          />
-        )) : null}
-      </View>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipScroll}>
+      <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} style={styles.centerStrip} contentContainerStyle={styles.centerChips}>
         {CENTER_SHAPES.map((c) => {
           const isDefined = hd.definedCenters.includes(c.id);
           const on = focusId === c.id;
@@ -454,22 +469,36 @@ export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSid
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
               accessibilityLabel={`${centerLabel(c.id)} center, ${isDefined ? 'defined' : 'open'}. ${on ? 'Showing on the bodygraph. Double tap to clear.' : 'Double tap to show on the bodygraph.'}`}
+              onLayout={(e) => { chipX.current[c.id] = e.nativeEvent.layout.x; }}
               onPress={() => pick(c.id)}
               style={[styles.aspectChip, on && styles.aspectChipOn]}
             >
               <View style={[styles.centerMark, isDefined ? styles.centerMarkOn : styles.centerMarkOff]} />
-              <Text style={styles.centerChipText}>{centerLabel(c.id)}</Text>
+              <Text style={[styles.centerChipText, on && styles.optionTextOn]}>{centerLabel(c.id)}</Text>
             </Pressable>
           );
         })}
       </ScrollView>
-      <View accessibilityLiveRegion="polite" style={{ gap: space.sm }}>
+
+      <View accessibilityLiveRegion="polite" style={styles.focusCard}>
         {info ? (
           <>
-            <Text accessibilityRole="header" style={styles.focusLine}>{focusHeading(info)}</Text>
-            <Text style={styles.note}>{focusSentence(info)}</Text>
-            {info.channels.map((ch, i) => (
-              <TermPressable key={ch.gates.join('-')} id={idFor(channelId(Math.min(...ch.gates), Math.max(...ch.gates)))} style={[styles.row, i === info.channels.length - 1 && styles.rowLast]}>
+            <Text accessibilityRole="header" style={styles.headType}>{focusHeading(info)}</Text>
+            <Text style={styles.paragraph}>{focusSentence(info)}</Text>
+            {gates.length ? (
+              <>
+                <View style={styles.gateChips}>
+                  {gates.map((g) => <GateChip key={g.gate} gate={g.gate} side={g.side} id={idFor(gateId(g.gate))} />)}
+                </View>
+                <View style={styles.legendItems}>
+                  <KeyItem label="Personality" swatch={<Dot fill={chartColors.personality} />} />
+                  <KeyItem label="Design" swatch={<Dot fill={chartColors.design} />} />
+                  {gates.some((g) => g.side === 'both') ? <KeyItem label="Both" swatch={<Dot fill={chartColors.personality} ring={chartColors.design} />} /> : null}
+                </View>
+              </>
+            ) : <Text style={styles.note}>No gate is active here.</Text>}
+            {info.channels.map((ch) => (
+              <TermPressable key={ch.gates.join('-')} id={idFor(channelId(Math.min(...ch.gates), Math.max(...ch.gates)))} style={[styles.row, styles.rowAbove]}>
                 <PlacementText name={ch.name} placement={`${channelSpan(ch.gates)} · to ${centerLabel(ch.other)}`} />
               </TermPressable>
             ))}
@@ -483,22 +512,41 @@ export function BodygraphPanel({ earthly, cosmic = null, side = 'earthly', onSid
             </Pressable>
           </>
         ) : (
-          <Text style={styles.note}>{centerCountLine(hd.definedCenters.length, hd.undefinedCenters.length)} Tap a center on the bodygraph, or one of the names above, to light it with its channels.</Text>
+          <>
+            <Text accessibilityRole="header" style={styles.headType}>{hd.type}</Text>
+            <Text style={styles.headMeta}>{authorityLabel(hd.authority)} · {hd.profile} Profile</Text>
+            {cosmic ? <Text style={styles.headNote}>{VEHICLE_NOTE[shown]}</Text> : null}
+            <Text style={styles.note}>{centerCountLine(hd.definedCenters.length, hd.undefinedCenters.length)} Tap a Center to read its gates.</Text>
+          </>
         )}
       </View>
 
-      <View style={styles.legend} accessibilityRole="summary">
-        <KeyGroup word="Gates" items={[
-          { label: 'Personality', swatch: <Dot fill={chartColors.personality} /> },
-          { label: 'Design', swatch: <Dot fill={chartColors.design} /> },
-          { label: 'Both', swatch: <Dot fill={chartColors.personality} ring={chartColors.design} /> },
-          { label: 'Hanging', swatch: <Dash color={chartColors.personality} dashed /> },
-        ]} />
-        <KeyGroup word="Centers" items={[
-          { label: 'Defined', swatch: <View style={[styles.centerMark, styles.centerMarkOn]} /> },
-          { label: 'Open', swatch: <View style={[styles.centerMark, styles.centerMarkOff]} /> },
-        ]} />
-      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="See the full map, with every gate" onPress={() => setMapOpen(true)} style={styles.learnBtn}>
+        <Text style={styles.learnText}>See the full map, with every gate ›</Text>
+      </Pressable>
+      {map ? (
+        <BodygraphZoom
+          visible
+          onClose={() => setMapOpen(false)}
+          scene={map}
+          label={label}
+          title={cosmic ? `Your ${vehicle}` : 'Your bodygraph'}
+          legend={(
+            <View style={styles.legend} accessibilityRole="summary">
+              <KeyGroup word="Gates" items={[
+                { label: 'Personality', swatch: <Dot fill={chartColors.personality} /> },
+                { label: 'Design', swatch: <Dot fill={chartColors.design} /> },
+                { label: 'Both', swatch: <Dot fill={chartColors.personality} ring={chartColors.design} /> },
+                { label: 'Hanging', swatch: <Dash color={chartColors.personality} dashed /> },
+              ]} />
+              <KeyGroup word="Centers" items={[
+                { label: 'Defined', swatch: <View style={[styles.centerMark, styles.centerMarkOn]} /> },
+                { label: 'Open', swatch: <View style={[styles.centerMark, styles.centerMarkOff]} /> },
+              ]} />
+            </View>
+          )}
+        />
+      ) : null}
 
       <Section title={`Channels (${hd.channels.length})`} lens="vehicle">
         {hd.channels.length === 0 ? (
@@ -584,7 +632,7 @@ function authorityLabel(authority: string): string {
 }
 
 function centerCountLine(defined: number, open: number): string {
-  return `${defined} of your Centers ${defined === 1 ? 'is' : 'are'} defined, shown filled, and ${open} ${open === 1 ? 'is' : 'are'} open, shown dashed.`;
+  return `${defined} of your Centers ${defined === 1 ? 'is' : 'are'} defined and lit. ${open} ${open === 1 ? 'is' : 'are'} open and dark.`;
 }
 
 const styles = StyleSheet.create({
@@ -624,7 +672,6 @@ const styles = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
   dash: { width: 22, height: 0, borderTopWidth: 3, borderRadius: 2 },
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  headline: { gap: 2 },
   headType: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, color: colors.parchment },
   headNote: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted, marginTop: space.xs },
   headMeta: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted },
@@ -642,6 +689,15 @@ const styles = StyleSheet.create({
     borderBottomColor: T.rule,
   },
   rowLast: { borderBottomWidth: 0 },
+  rowAbove: { borderBottomWidth: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
+  /** Edge to edge: it steps out of the page's side padding. */
+  glass: { marginHorizontal: -space.lg },
+  centerStrip: { marginHorizontal: -space.lg, marginTop: -space.sm },
+  centerChips: { gap: 8, paddingHorizontal: space.lg },
+  focusCard: { gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: T.surface },
+  gateChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  gateChip: { minWidth: 64, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 12, borderRadius: TOUCH / 2, backgroundColor: 'rgba(245,245,243,0.09)' },
+  gateChipText: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.parchment },
   placement: { flex: 1, gap: 2 },
   placementLine: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
   orbValue: { marginLeft: 'auto', paddingLeft: space.sm, flexShrink: 0, fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, textAlign: 'right' },

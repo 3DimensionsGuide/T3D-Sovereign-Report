@@ -24,8 +24,7 @@ test('each row has one underline, on the value', () => {
   assert.doesNotMatch(card, /<Term id=\{row\.labelId\}>\{row\.label\}<\/Term>/);
 });
 
-test('notes live in their own card, drawings say what they are, and the Sigil buttons share the width', () => {
+test('notes live in their own card, and the Sigil buttons share the width', () => {
   assert.match(chart, /notes=\{\['Tropical leads here/);
-  assert.match(chart, /drawingCaption="Pinnacles"/);
   assert.match(chart, /<View style=\{styles\.half\}>/);
 });

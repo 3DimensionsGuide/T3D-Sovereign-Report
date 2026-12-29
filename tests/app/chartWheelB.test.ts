@@ -13,8 +13,9 @@ const panels = read('mobile/src/components/ChartPanels.tsx');
 const explain = read('mobile/src/components/Explain.tsx');
 
 test('the zodiac and sky options are quiet chips, not gold segmented bars', () => {
-  assert.doesNotMatch(panels, /<Segmented /);
-  assert.equal((panels.match(/<OptionChips /g) ?? []).length, 3); // zodiac, sky, and Earthly or Cosmic
+  const wheel = panels.slice(panels.indexOf('export function WheelPanel'), panels.indexOf('const VEHICLE_OPTIONS'));
+  assert.doesNotMatch(wheel, /<Segmented /);
+  assert.equal((wheel.match(/<OptionChips /g) ?? []).length, 2); // zodiac and sky
   assert.match(panels, /optionChipOn: \{ backgroundColor: colors\.picked \}/);
   assert.match(panels, /label: 'Birth \+ today'/);
 });

@@ -94,7 +94,7 @@ test('a month name is never printed behind the card', () => {
 });
 
 test('the full-screen bodygraph keeps Close clear of the clock and battery', () => {
-  const zoom = read('mobile/src/components/readings/VehicleSnapshot.tsx');
+  const zoom = read('mobile/src/components/BodygraphZoom.tsx');
   assert.match(zoom, /paddingTop: insets\.top/);
   assert.doesNotMatch(zoom, /SafeAreaView/);
 });

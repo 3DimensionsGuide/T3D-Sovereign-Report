@@ -63,7 +63,7 @@ export function focusSentence(f: CenterFocusInfo): string {
   }
   if (f.hanging.length > 0) {
     parts.push(
-      `Gate${f.hanging.length === 1 ? '' : 's'} ${list(f.hanging.map(String))} ${f.hanging.length === 1 ? 'is' : 'are'} active here without a partner, so ${f.hanging.length === 1 ? 'it is' : 'they are'} drawn as a short dashed stub.`,
+      `Gate${f.hanging.length === 1 ? '' : 's'} ${list(f.hanging.map(String))} ${f.hanging.length === 1 ? 'is' : 'are'} active here without a partner, so ${f.hanging.length === 1 ? 'it is' : 'they are'} drawn as ${f.hanging.length === 1 ? 'a short dashed line' : 'short dashed lines'}.`,
     );
   }
   return parts.join(' ');

@@ -8,7 +8,7 @@ test('the Vehicle reading shows the bodygraph full width, and a tap opens it to 
   const s = read('mobile/src/components/readings/VehicleSnapshot.tsx');
   assert.match(s, /figure: \{ width: '100%', maxWidth: FIGURE_MAX \}/);
   assert.match(s, /<BodygraphZoom /);
-  assert.match(s, /maximumZoomScale=\{4\}/);
+  assert.match(read('mobile/src/components/BodygraphZoom.tsx'), /maximumZoomScale=\{4\}/);
   assert.match(s, /accessibilityLabel=\{`\$\{label\} Double tap to open it full screen and zoom in\.`\}/);
 });
 

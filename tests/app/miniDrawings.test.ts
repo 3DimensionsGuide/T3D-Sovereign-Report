@@ -44,9 +44,8 @@ test('mini wheel: twelve ticks and a mark per placement, all inside the drawing'
   assert.match(w.spoken, /Sun in Scorpio, Moon in Aries, Rising in Aquarius/);
 });
 
-test('the Road and Stoplight cards carry their drawings, hidden placement is by shape and words', () => {
-  const chart = readFileSync(new URL('../../mobile/src/app/(tabs)/chart.tsx', import.meta.url), 'utf8');
-  assert.match(chart, /drawing=\{<MiniRoad \/>\}/);
-  assert.match(chart, /drawing=\{<MiniWheel astro=\{astro\} \/>\}/);
+test('the Road and Stoplight drawings sit in the pinned bars of Readings, hidden placement is by shape and words', () => {
+  assert.match(readFileSync(new URL('../../mobile/src/components/readings/StickyMiniRoad.tsx', import.meta.url), 'utf8'), /<MiniRoad \/>/);
+  assert.match(readFileSync(new URL('../../mobile/src/components/readings/StickyMiniWheel.tsx', import.meta.url), 'utf8'), /<MiniWheel astro=\{astro\}/);
   assert.match(readFileSync(new URL('../../mobile/src/components/MiniWheel.tsx', import.meta.url), 'utf8'), /accessibilityLabel=\{wheel\.spoken\}/);
 });

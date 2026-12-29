@@ -33,6 +33,7 @@ import { firstSentence } from '@/lib/copyText';
 import { SkyTally, TodaySignal } from '@/components/TodaySignal';
 import { SignalHero } from '@/components/SignalHero';
 import { LampArt } from '@/components/LampArt';
+import { ShareButton } from '@/components/ShareButton';
 import { heroSize } from '@/lib/signalHero';
 import { RoadStrip } from '@/components/RoadStrip';
 import { SkyTodayCard } from '@/components/SkyTodayCard';
@@ -361,7 +362,9 @@ export default function Today() {
   return (
     <Screen room="sky" quietArt hero={<LampArt state={today ? triad?.signal?.overall.state ?? null : null} height={size.artHeight} />} heroHeight={size.artHeight} refreshing={refreshing} onRefresh={onRefresh} scrollRef={scrollRef} scrollOffset={scrollOffset}>
       {/* Room for the lamp, which is drawn behind the page from the very top of the phone. */}
-      <View style={{ height: Math.max(0, size.wordTop - insets.top - space.lg - space.md) }} />
+      <View style={{ height: Math.max(0, size.wordTop - insets.top - space.lg - space.md) }}>
+        {isToday && triad?.signal ? <ShareButton label="Share today's signal" kind="today" /> : null}
+      </View>
 
       {waiting ? <SignalHero signal={null} dayBar={dayBar} /> : null}
       {!waiting && !(today && triad?.signal) ? <View style={styles.soloBar}>{dayBar}</View> : null}

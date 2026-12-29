@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SkeletonCards } from '@/components/Skeleton';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { Pressable } from '@/components/Pressable';
 import { tap } from '@/lib/haptics';
 import { isReduceMotion } from '@/lib/motion';
@@ -13,9 +12,6 @@ import { GoldButton } from '@/components/GoldButton';
 import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { authorityId, planetId, STRATEGY_ID } from '@/lib/termIds';
 import { Disclosure } from '@/components/Disclosure';
-import { MiniBody } from '@/components/MiniBody';
-import { MiniRoad } from '@/components/MiniRoad';
-import { MiniWheel } from '@/components/MiniWheel';
 import type { LensName } from '@/components/Lens';
 import { BirthDataCard } from '@/components/BirthDataCard';
 import { ReminderCard } from '@/components/ReminderCard';
@@ -30,6 +26,7 @@ import { DualVehicleCard } from '@/components/DualVehicleCard';
 import { useSkyNow } from '@/lib/useSkyNow';
 import { OfflineNote } from '@/components/OfflineNote';
 import { Segmented } from '@/components/Segmented';
+import { ShareButton } from '@/components/ShareButton';
 import { readAsk, type ChartAsk } from '@/lib/chartLinks';
 import { useChartData } from '@/lib/useChartData';
 import { formatLongitude } from '@/lib/api';
@@ -72,7 +69,8 @@ export default function Chart() {
   const scrollRef = useRef<ScrollView | null>(null);
   /** Set by the star while it waits to be seen. It is asked again as the page scrolls. */
   const checkStar = useRef<(() => void) | null>(null);
-  const onScrollY = useCallback(() => checkStar.current?.(), []);
+  const scrolledTo = useRef(0);
+  const onScrollY = useCallback((y: number) => { scrolledTo.current = y; checkStar.current?.(); }, []);
   /** Where the Overview, Wheel and Bodygraph switch sits on the page. */
   const switchY = useRef(0);
   /** Where the Wheel or Bodygraph starts on the page. */
@@ -84,6 +82,11 @@ export default function Chart() {
     if (!bringDrawing.current) return;
     bringDrawing.current = false;
     requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: areaY.current + y - space.md, animated: false }));
+  }, []);
+  /** Choosing a Center moves the page up to the drawing, never back down to it. */
+  const onPicked = useCallback((y: number) => {
+    const to = areaY.current + y - space.md;
+    if (scrolledTo.current < to) scrollRef.current?.scrollTo({ y: to, animated: !isReduceMotion() });
   }, []);
   /** What a link from another tab asked to see. Changing the view by hand lets go of it. */
   const [ask, setAsk] = useState<ChartAsk | null>(null);
@@ -142,11 +145,7 @@ export default function Chart() {
         >
           <Sigil chart={chart} birthTimeKnown={profile.birthTimeKnown} size={width} animate wait={!seen} replay={replay} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Share your Sigil" onPress={shareSigil} style={styles.share}>
-          <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-            <Path d="M10 12.5V2.5M6.5 6L10 2.5L13.5 6M5 9H4V17.5H16V9H15" stroke={colors.parchment} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
-          </Svg>
-        </Pressable>
+        <ShareButton label="Share your Sigil" kind="sigil" />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} numberOfLines={longName ? 3 : 1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.name, longName && styles.nameLong]}>
           {fullName}
         </Text>
@@ -165,17 +164,14 @@ export default function Chart() {
 
       <FadeIn delay={100}>
         <TriadCard
-          accent={colors.vehicle}
-          glyph="◆"
+          lens="vehicle"
           metaphor="The Vehicle"
           system="Human Design"
-          drawing={drawing.data ? <MiniBody definedCenters={drawing.data.humanDesign.definedCenters} /> : undefined}
-          drawingCaption="Bodygraph"
           // Type and Profile are the portrait's headline above, so the card carries the rest.
           rows={[
             // The server's wording (one source for every screen) wins over the copy saved on this phone at sign-up.
-            { label: 'Strategy', value: drawing.data?.humanDesign.strategy ?? hd.strategy, labelId: STRATEGY_ID },
-            { label: 'Authority', value: hd.authority, valueId: authorityId(hd.authority), labelId: 'hd:authority' },
+            { label: 'Strategy', value: drawing.data?.humanDesign.strategy ?? hd.strategy, labelId: STRATEGY_ID, words: true },
+            { label: 'Authority', value: hd.authority, valueId: authorityId(hd.authority), labelId: 'hd:authority', words: true },
           ]}
           notes={[profileNote]}
           onOpen={() => openLens('vehicle')}
@@ -199,12 +195,9 @@ export default function Chart() {
 
       <FadeIn delay={200}>
         <TriadCard
-          accent={colors.road}
-          glyph="▲"
+          lens="road"
           metaphor="The Road"
           system="Numerology"
-          drawing={<MiniRoad />}
-          drawingCaption="Pinnacles"
           // Life Path and Destiny are the portrait's headline above.
           rows={[
             { label: 'Soul Urge', value: String(num.soulUrge), labelId: 'num:soulurge', valueId: `num:${num.soulUrge}` },
@@ -226,12 +219,9 @@ export default function Chart() {
 
       <FadeIn delay={300}>
         <TriadCard
-          accent={colors.stoplight}
-          glyph="●"
+          lens="stoplight"
           metaphor="The Stoplight"
           system="Astrology"
-          drawing={<MiniWheel astro={astro} />}
-          drawingCaption="Birth sky"
           // The portrait names the Sun and Moon signs; here they get their exact degrees, with the Rising.
           rows={[
             { label: 'Sun', value: astro.tropicalSun.formatted, labelId: planetId('sun') },
@@ -291,7 +281,7 @@ export default function Chart() {
             view === 'wheel' ? (
               <WheelPanel onFigureTop={onFigureTop} key={ask?.t ?? 'wheel'} ask={ask?.view === 'wheel' && 'point' in ask ? ask : null} tropical={drawing.data.tropical} sidereal={drawing.data.sidereal} sky={skyNow.positions} birthTimeKnown={profile.birthTimeKnown} />
             ) : (
-              <BodygraphPanel onFigureTop={onFigureTop} key={ask?.t ?? 'bodygraph'} center={ask?.view === 'bodygraph' && 'center' in ask ? ask.center : null} earthly={drawing.data.humanDesign} cosmic={drawing.data.cosmic?.vehicle} side={side} onSide={setSide} />
+              <BodygraphPanel onFigureTop={onFigureTop} onPicked={onPicked} key={ask?.t ?? 'bodygraph'} center={ask?.view === 'bodygraph' && 'center' in ask ? ask.center : null} earthly={drawing.data.humanDesign} cosmic={drawing.data.cosmic?.vehicle} side={side} onSide={setSide} />
             )
           ) : drawing.error ? (
             <ErrorState message={drawing.error} onRetry={drawing.retry} />
@@ -315,10 +305,6 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: 4, paddingBottom: space.sm },
   /** Edge to edge: it steps out of the page's side padding and up toward the clock. */
   dial: { marginHorizontal: -space.lg, marginTop: -space.md },
-  share: {
-    position: 'absolute', right: -4, top: -space.md, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(60,64,72,0.5)',
-  },
   name: { alignSelf: 'stretch', textAlign: 'center', fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 40, lineHeight: 50, color: colors.parchment },
   nameLong: { fontSize: 32, lineHeight: 40 },
   meta: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted, textAlign: 'center' },

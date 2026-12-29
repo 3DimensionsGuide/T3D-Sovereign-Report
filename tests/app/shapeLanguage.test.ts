@@ -41,14 +41,13 @@ test('Today opens with a signal block and uses the shared markers for every tran
   for (const word of ['flow', 'friction', 'retrograde']) assert.ok(signal.includes(word));
 });
 
-test('My Chart: the Triad portrait, tappable wheel, and a bodygraph that switches on in layers', () => {
+test('My Chart: the Triad portrait, a tappable wheel, and a bodygraph that lights from the root up', () => {
   assert.match(read('mobile/src/app/(tabs)/chart.tsx'), /<TriadPortrait /);
   const panels = read('mobile/src/components/ChartPanels.tsx');
   assert.match(panels, /scene\.hotspots/);
-  assert.match(panels, /reveal/);
+  assert.match(panels, /<GlassBodygraph hd=\{hd\}/);
   assert.match(panels, /SignalMarker kind=\{ASPECT_SIGNAL/);
-  assert.match(read('mobile/src/charts/bodygraph.ts'), /prim\.layer =/);
-  assert.match(read('mobile/src/components/SceneView.tsx'), /isReduceMotionEnabled/);
+  assert.match(read('mobile/src/components/OpenerArt.tsx'), /if \(reduce\) \{ light\.value = 1; return; \}/);
 });
 
 test('small lens-coloured text uses the lighter AAA tints', () => {

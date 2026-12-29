@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { CURVED_CHANNELS, GATE_ANCHORS } from '@/charts/bodygraphLayout';
+import type { BodygraphData } from '@/charts/chartTypes';
 import type { LensName } from '@/components/Lens';
 import { DURATION, EASE, useReduceMotion } from '@/lib/motion';
 import { channelPath, LIGHT_ORDER, LIT_CENTER, OPENER_H, OPENER_W } from '@/lib/opener';
@@ -70,19 +71,23 @@ function LitCenter({ id, turn, scale, light }: { id: string; turn: number; scale
   );
 }
 
-/** The person's own bodygraph: defined centers and channels in lit amber, everything open left as dark glass. */
-const Body = memo(function Body({ width, still = false }: { width: number; still?: boolean }) {
-  const leadId = useT3DStore((s) => s.chart?.leadId);
-  const hd = useChartData(leadId).data?.humanDesign;
+/**
+ * One bodygraph in glass: defined centers and channels in lit amber, everything open left as dark glass. It lights from
+ * the root up when it appears and whenever a different bodygraph takes its place.
+ */
+export const BodyGlass = memo(function BodyGlass({ hd, width, still = false }: { hd: BodygraphData | undefined; width: number; still?: boolean }) {
   const calm = useReduceMotion();
   const reduce = calm || still;
   const scale = width / OPENER_W;
   const light = useSharedValue(still ? 1 : 0);
-  const ready = hd !== undefined;
+  // What is lit, as one word: a refreshed copy of the same chart does not play the light again.
+  const which = hd ? [...hd.definedCenters, ...hd.channels.map((c) => c.gates.join('-'))].join(' ') : null;
   useEffect(() => {
-    if (!ready) light.value = 0;
-    else light.value = reduce ? 1 : withDelay(200, withTiming(1, { duration: LIGHT_MS }));
-  }, [ready, reduce, light]);
+    if (which === null) { light.value = 0; return; }
+    if (reduce) { light.value = 1; return; }
+    light.value = 0;
+    light.value = withDelay(200, withTiming(1, { duration: LIGHT_MS }));
+  }, [which, reduce, light]);
   const wires = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (light.value - 0.35) / 0.5)) }));
   const paths = useMemo(() => (hd?.channels ?? []).map((c) => channelPath(c.gates, GATE_ANCHORS, CURVED_CHANNELS)).filter(Boolean), [hd]);
   const lit = LIGHT_ORDER.filter((id) => hd?.definedCenters.includes(id));
@@ -102,6 +107,12 @@ const Body = memo(function Body({ width, still = false }: { width: number; still
       {lit.map((id) => <LitCenter key={id} id={id} turn={LIGHT_ORDER.indexOf(id)} scale={scale} light={light} />)}
     </>
   );
+});
+
+/** The bodygraph of the person using the app. */
+const Body = memo(function Body({ width, still = false }: { width: number; still?: boolean }) {
+  const leadId = useT3DStore((s) => s.chart?.leadId);
+  return <BodyGlass hd={useChartData(leadId).data?.humanDesign} width={width} still={still} />;
 });
 
 /** One lens's picture. All three stay drawn, so switching only fades one over another and never waits. */
@@ -151,10 +162,14 @@ const GLASS = { width: 262, height: 390, middle: 250 } as const;
  * One lens's glass in a small window, for cards and share pictures: the person's own bodygraph, Life Path or Sun sign,
  * whole and centered. It does not move.
  */
-export const LensTile = memo(function LensTile({ lens, width, height, square = false }: { lens: LensName; width: number; height: number; square?: boolean }) {
+export const LensTile = memo(function LensTile({ lens, width, height, square = false, room = 0 }: {
+  lens: LensName; width: number; height: number; square?: boolean;
+  /** Clear space kept round the glass, for a small tile. */
+  room?: number;
+}) {
   const lifePath = useT3DStore((s) => s.chart?.numerology.lifePath);
   const sign = useT3DStore((s) => s.chart?.astrology.tropicalSun.sign);
-  const fit = Math.min(width / GLASS.width, height / GLASS.height);
+  const fit = Math.min((width - room * 2) / GLASS.width, (height - room * 2) / GLASS.height);
   const scale = Math.max(fit, width / OPENER_W, height / OPENER_H);
   const w = OPENER_W * scale;
   const h = OPENER_H * scale;

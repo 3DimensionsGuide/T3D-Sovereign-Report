@@ -78,8 +78,6 @@ export function buildBodygraphScene(data: BodygraphData, focus: string | null = 
     }
   }
 
-  const afterStructure = prims.length;
-
   // 2. Active channels.
   for (const ch of data.channels) {
     const [a, b] = ch.gates;
@@ -104,8 +102,6 @@ export function buildBodygraphScene(data: BodygraphData, focus: string | null = 
       draw(c.personality, 0, 5);
     }
   }
-
-  const afterChannels = prims.length;
 
   // 3. Centers, drawn on top of the channel ends.
   for (const shape of CENTER_SHAPES) {
@@ -137,8 +133,6 @@ export function buildBodygraphScene(data: BodygraphData, focus: string | null = 
     }
   }
 
-  const afterCenters = prims.length;
-
   // 4. Gates: tiny dots for every gate, numbered discs for activated ones.
   for (let g = 1; g <= 64; g++) {
     const p = GATE_ANCHORS[g];
@@ -163,11 +157,6 @@ export function buildBodygraphScene(data: BodygraphData, focus: string | null = 
       fill: fill === c.design ? '#FFFFFF' : c.obsidian, font: 'bold', op: gOp,
     });
   }
-
-  // Fade-in order: faint structure, active channels, centers switching on, then the gates.
-  prims.forEach((prim, i) => {
-    prim.layer = i < afterStructure ? 0 : i < afterChannels ? 1 : i < afterCenters ? 2 : 3;
-  });
 
   // One tap target per center, at the middle of its shape.
   const hotspots: Hotspot[] = CENTER_SHAPES.map((shape) => ({
