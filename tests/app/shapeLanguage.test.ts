@@ -1,3 +1,4 @@
+import { POST, STORY } from '../../mobile/src/lib/shareCards';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -104,15 +105,14 @@ test('step 8: glossary is grouped by lens, folds gates and channels, and titles 
   assert.equal(new Set(defs).size, defs.length, 'definition one-liners are distinct');
 });
 
-test('step 9: Stories card is 9:16, uses the Triad portrait, and never shows birth details', () => {
-  const c = read('mobile/src/components/StoryShareCard.tsx');
-  assert.match(c, /STORY_WIDTH = 340/);
-  assert.match(c, /STORY_HEIGHT = 604/);
-  assert.match(c, /<TriadPortrait /);
-  assert.ok(!/birthDate|birthTime\b|\.city|lastName/.test(c.replace(/birthTimeKnown/g, '')));
-  const s = read('mobile/src/app/share-card.tsx');
-  assert.match(s, /height: tall \? 1920 : 1350/);
-  assert.match(read('mobile/src/components/ProfileShareCard.tsx'), /<TriadSeal /);
+test('step 9: Stories are 9:16, posts 4:5, and no share picture reads birth details', () => {
+  assert.deepEqual(STORY, { width: 340, height: 604 });
+  assert.deepEqual(POST, { width: 340, height: 425 });
+  for (const f of ['SignalShareCard', 'VehiclesShareCard', 'SigilShareCard', 'TriadShareCard', 'CarouselShareCard', 'ShareCardParts', 'SharePicker']) {
+    const c = read(`mobile/src/components/${f}.tsx`);
+    assert.ok(!/birthDate|birthTime\b|\.city|lastName|middleName/.test(c.replace(/birthTimeKnown/g, '')), f);
+  }
+  assert.match(read('mobile/src/app/share-card.tsx'), /height: tall \? 1920 : 1350/);
 });
 
 test('pass A: tab bar uses drawn icons that change shape when selected, and loading shows skeleton cards', () => {

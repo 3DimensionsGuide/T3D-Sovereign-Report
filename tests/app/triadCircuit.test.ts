@@ -63,9 +63,8 @@ test('mixHex blends two colours', () => {
 import { readFileSync } from 'node:fs';
 const src = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-test('only My Chart draws the live circuit; share images and Meet the Triad keep the still drawing', () => {
+test('only My Chart draws the live circuit; Meet the Triad keeps the still drawing', () => {
   assert.match(src('mobile/src/app/(tabs)/chart.tsx'), /<TriadPortrait chart=\{chart\} onOpenLens=\{openLens\} live \/>/);
-  assert.ok(!/ live\b/.test(src('mobile/src/components/StoryShareCard.tsx').match(/<TriadPortrait[^>]*>/)![0]));
   assert.ok(!/ live\b/.test(src('mobile/src/app/meet-triad.tsx').match(/<TriadPortrait[^>]*>/)![0]));
 });
 

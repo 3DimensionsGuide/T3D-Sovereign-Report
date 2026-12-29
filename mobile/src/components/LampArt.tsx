@@ -8,12 +8,12 @@ import Animated, {
 import { useReduceMotion } from '@/lib/motion';
 import type { LampState } from '@/lib/triadTypes';
 
-const LIT: Record<LampState, number> = {
+export const LAMP_LIT: Record<LampState, number> = {
   go: require('../../assets/images/lamp/lamp-go.webp'),
   slow: require('../../assets/images/lamp/lamp-slow.webp'),
   pause: require('../../assets/images/lamp/lamp-pause.webp'),
 };
-const DARK: Record<LampState, number> = {
+export const LAMP_DARK: Record<LampState, number> = {
   go: require('../../assets/images/lamp/lamp-go-off.webp'),
   slow: require('../../assets/images/lamp/lamp-slow-off.webp'),
   pause: require('../../assets/images/lamp/lamp-pause-off.webp'),
@@ -71,9 +71,9 @@ export function LampArt({ state, height }: { state: LampState | null; height: nu
 
   return (
     <View style={{ height }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={DARK[shown]} style={StyleSheet.absoluteFill} contentFit="fill" />
+      <Image source={LAMP_DARK[shown]} style={StyleSheet.absoluteFill} contentFit="fill" />
       <Animated.View style={[StyleSheet.absoluteFill, lit]}>
-        <Image source={LIT[shown]} style={StyleSheet.absoluteFill} contentFit="fill" />
+        <Image source={LAMP_LIT[shown]} style={StyleSheet.absoluteFill} contentFit="fill" />
       </Animated.View>
     </View>
   );

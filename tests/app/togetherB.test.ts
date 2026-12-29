@@ -50,8 +50,8 @@ test('the phone splits Dominance, frames the partner question, and fixes the tem
   assert.doesNotMatch(t, /· Together`/);
 });
 
-test('"Send an invite" is outlined on the My Tribe list and stays gold on My Chart', () => {
-  assert.match(readFileSync('mobile/src/components/InviteCard.tsx', 'utf8'), /variant=\{secondary \? 'ghost' : 'gold'\}/);
+test('"Send an invite" is outlined on the My Tribe list and is the main button on My Chart', () => {
+  assert.match(readFileSync('mobile/src/components/InviteCard.tsx', 'utf8'), /variant=\{secondary \? 'ghost' : 'main'\}/);
   assert.match(readFileSync('mobile/src/components/practice/Tribe.tsx', 'utf8'), /<InviteCard secondary \/>/);
   assert.match(readFileSync('mobile/src/app/(tabs)/chart.tsx', 'utf8'), /<InviteCard \/>/);
 });

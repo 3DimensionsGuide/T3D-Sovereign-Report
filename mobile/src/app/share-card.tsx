@@ -6,32 +6,25 @@ import { captureRef } from 'react-native-view-shot';
 import { Screen } from '@/components/Screen';
 import { GoldButton } from '@/components/GoldButton';
 import { KeepChartCard } from '@/components/KeepChartCard';
-import { ProfileShareCard } from '@/components/ProfileShareCard';
 import { ChartRequestError, requestInviteCreate } from '@/lib/api';
 import { cardInviteMessage } from '@/lib/invite';
 import { trackAction } from '@/lib/track';
 import { CarouselShareCard } from '@/components/CarouselShareCard';
+import { SharePicker } from '@/components/SharePicker';
 import { SigilShareCard } from '@/components/SigilShareCard';
+import { SignalShareCard } from '@/components/SignalShareCard';
 import { SigilWallpaper } from '@/components/SigilWallpaper';
+import { TriadShareCard } from '@/components/TriadShareCard';
+import { VehiclesShareCard } from '@/components/VehiclesShareCard';
+import { hasShapes, startKind, type ShareKind } from '@/lib/shareCards';
 import { captureSize, WALLPAPER_CAPTURE, type WallpaperVariant } from '@/lib/wallpaper';
-import { StoryShareCard } from '@/components/StoryShareCard';
-import { TodayShareCard } from '@/components/TodayShareCard';
 import { Segmented } from '@/components/Segmented';
 import { LENSES, type Lens } from '@/lib/carouselSlides';
+import { useChartData } from '@/lib/useChartData';
 import { useNumerology } from '@/lib/useNumerology';
 import { useTriadToday } from '@/lib/useTriadToday';
 import { useT3DStore } from '@/store/useT3DStore';
 import { colors, fonts, space } from '@/theme/tokens';
-
-type Kind = 'profile' | 'sigil' | 'wallpaper' | 'carousel' | 'today';
-
-const KINDS = [
-  { value: 'profile', label: 'My Triad' },
-  { value: 'sigil', label: 'Sigil' },
-  { value: 'wallpaper', label: 'Wallpaper' },
-  { value: 'carousel', label: 'Carousel' },
-  { value: 'today', label: 'Today' },
-] as const;
 
 const SLIDES = [
   { value: 'vehicle', label: '1 Vehicle' },
@@ -41,8 +34,8 @@ const SLIDES = [
 
 type Shape = 'post' | 'story';
 const SHAPES = [
-  { value: 'post', label: 'Post' },
   { value: 'story', label: 'Story' },
+  { value: 'post', label: 'Post' },
 ] as const;
 
 const SCREENS = [
@@ -51,26 +44,44 @@ const SCREENS = [
 ] as const;
 
 /** Each card type carries its own tag, so we can count visits that come from it. */
-const LINKS: Record<Kind, string> = {
+const LINKS: Record<ShareKind, string> = {
   profile: 'https://3dimensions.guide/?ref=card-profile',
   sigil: 'https://3dimensions.guide/?ref=card-sigil',
   wallpaper: 'https://3dimensions.guide/',
+  vehicles: 'https://3dimensions.guide/?ref=card-vehicles',
   carousel: 'https://3dimensions.guide/?ref=card-carousel',
   today: 'https://3dimensions.guide/?ref=card-today',
+};
+
+/** What goes in the message beside each picture. */
+const MESSAGE: Record<ShareKind, string> = {
+  profile: 'My T3D Triad',
+  sigil: 'My T3D Sigil',
+  vehicles: 'My two vehicles',
+  wallpaper: 'My T3D Sigil wallpaper',
+  carousel: 'My T3D Triad',
+  today: 'My signal for today',
+};
+
+/** Only what a picture's name does not already say. */
+const NOTE: Partial<Record<ShareKind, string>> = {
+  carousel: 'Three posts for an Instagram carousel. Save each slide, then post them together.',
+  wallpaper: 'Your Sigil with no words on it. Lock screen leaves room for the clock, and Home screen is dimmer so your icons stay easy to read.',
 };
 
 export default function ShareCard() {
   const chart = useT3DStore((s) => s.chart);
   const profile = useT3DStore((s) => s.profile);
   const cardRef = useRef<View>(null);
-  // My Chart's Sigil button opens this screen on the Sigil card.
-  const { kind: startKind } = useLocalSearchParams<{ kind?: string }>();
-  const [kind, setKind] = useState<Kind>(startKind === 'sigil' ? 'sigil' : startKind === 'wallpaper' ? 'wallpaper' : 'profile');
-  const [shape, setShape] = useState<Shape>('post');
+  // My Chart's Sigil button opens this screen on the Sigil.
+  const { kind: asked } = useLocalSearchParams<{ kind?: string }>();
+  const [kind, setKind] = useState<ShareKind>(() => startKind(asked));
+  const [shape, setShape] = useState<Shape>('story');
   const [screen, setScreen] = useState<WallpaperVariant>('lock');
   const [lens, setLens] = useState<Lens>('vehicle');
-  const tall = (kind === 'profile' || kind === 'sigil') && shape === 'story';
+  const tall = hasShapes(kind) && shape === 'story';
   const triad = useTriadToday(chart?.leadId);
+  const drawing = useChartData(chart?.leadId);
   // The Birth Number comes from the server's numerology reading, so the day of birth never leaves it.
   const numerology = useNumerology(chart?.leadId);
   const birthNumber = numerology.data?.birthday?.number ?? null;
@@ -101,7 +112,7 @@ export default function ShareCard() {
     try {
       const size = captureSize(kind === 'wallpaper' ? WALLPAPER_CAPTURE : { width: 1080, height: tall ? 1920 : 1350 }, Platform.OS === 'ios' ? PixelRatio.get() : 1);
       const uri = await captureRef(cardRef, { format: 'png', quality: 1, ...size, result: 'tmpfile' });
-      const label = kind === 'today' ? 'My frame for today' : kind === 'sigil' ? 'My T3D Sigil' : kind === 'wallpaper' ? 'My T3D Sigil wallpaper' : kind === 'carousel' ? `My T3D Triad, ${LENSES.indexOf(lens) + 1} of 3` : 'My T3D Triad';
+      const label = kind === 'carousel' ? `${MESSAGE.carousel}, ${LENSES.indexOf(lens) + 1} of 3` : MESSAGE[kind];
       const message = await messageFor(label, `${label} · ${LINKS[kind]}`);
       const result = await Share.share(Platform.OS === 'ios' ? { url: uri, message } : { message, url: uri });
       if (result.action === Share.sharedAction) success();
@@ -125,79 +136,65 @@ export default function ShareCard() {
   }
 
   const first = profile.firstName.trim();
+  const name = withName && first ? first : null;
+  const signal = triad.data?.signal ?? null;
+  const cosmic = drawing.data?.cosmic?.vehicle ?? null;
+  const timeKnown = profile.birthTimeKnown;
+
+  /** The chosen picture, or null with a line saying what it is waiting for. */
+  const picture = (() => {
+    switch (kind) {
+      case 'today':
+        return triad.data && signal ? <SignalShareCard data={triad.data} signal={signal} tall={tall} firstName={name} /> : null;
+      case 'vehicles':
+        return drawing.data && cosmic ? <VehiclesShareCard earthly={drawing.data.humanDesign} cosmic={cosmic} tall={tall} firstName={name} /> : null;
+      case 'sigil':
+        return <SigilShareCard chart={chart} tall={tall} firstName={name} birthTimeKnown={timeKnown} />;
+      case 'profile':
+        return <TriadShareCard chart={chart} tall={tall} firstName={name} birthTimeKnown={timeKnown} />;
+      case 'carousel':
+        return <CarouselShareCard lens={lens} chart={chart} birthTimeKnown={timeKnown} firstName={name} birthNumber={birthNumber} />;
+      case 'wallpaper':
+        return <SigilWallpaper chart={chart} variant={screen} birthTimeKnown={timeKnown} />;
+    }
+  })();
+  const waiting = kind === 'today' ? triad.error ?? 'Reading the sky…' : drawing.error ?? 'Drawing your chart…';
+  // Only the pictures that name a Moon or Rising sign, or a second vehicle, depend on the birth time.
+  const timeNote = timeKnown ? null
+    : kind === 'profile' || kind === 'carousel' ? 'Moon and Rising are left off because your birth time is not known.'
+    : kind === 'vehicles' ? 'Both use 12:00 noon because no birth time was entered, so these could change with your real time.'
+    : null;
 
   return (
     <Screen>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>Your T3D card</Text>
-        <Text style={styles.small}>
-          {kind === 'today'
-            ? 'The card shows today’s date, your Type and Authority, your Personal Day and the main sky contact. It never shows your birth date, time, place or last name.'
-            : kind === 'carousel'
-            ? 'Three slides, one for each lens, made for an Instagram carousel. Pick a slide, save it, then post all three together. It never shows your birth date, time, place or last name.'
-            : kind === 'wallpaper'
-            ? 'Your Sigil as a wallpaper, with no text on it. Lock screen leaves room for the clock. Home screen is dimmer so your icons stay easy to read. In the share sheet choose “Save Image”, then set it as wallpaper from Photos.'
-            : kind === 'sigil'
-            ? 'Your Sigil is a drawing made from your chart, so no two are the same. The card shows it with your Type, Life Path and Sun sign. It never shows your birth date, time, place or last name.'
-            : 'The card shows your Type, Life Path and Sun sign. Choose Story for the tall Instagram Stories shape. It never shows your birth date, time, place or last name.'}
-        </Text>
+        <Text accessibilityRole="header" style={styles.title}>Share</Text>
+        <Text style={styles.small}>These pictures never show your birth date, time, place or last name.</Text>
       </View>
 
-      <Segmented options={KINDS} value={kind} onChange={setKind} compact />
+      <SharePicker value={kind} onChange={setKind} chart={chart} birthTimeKnown={timeKnown} lamp={signal?.overall.state ?? null} />
+      {NOTE[kind] ? <Text style={styles.small}>{NOTE[kind]}</Text> : null}
       {kind === 'carousel' ? <Segmented options={SLIDES} value={lens} onChange={setLens} compact /> : null}
       {kind === 'wallpaper' ? <Segmented options={SCREENS} value={screen} onChange={setScreen} compact /> : null}
-      {kind !== 'today' && kind !== 'carousel' && kind !== 'wallpaper' ? <Segmented options={SHAPES} value={shape} onChange={setShape} compact /> : null}
+      {hasShapes(kind) ? <Segmented options={SHAPES} value={shape} onChange={setShape} compact /> : null}
 
       <View style={styles.preview}>
         {/* The saved picture is the inner box, which is square and solid, so no see-through corner or outline is
-            saved with it. The rounded frame around a wallpaper is only for this preview. */}
-        <View style={kind === 'wallpaper' && styles.frame}>
-        <View ref={cardRef} collapsable={false} style={styles.capture}>
-        {kind === 'today' ? (
-          triad.data ? (
-            <TodayShareCard data={triad.data} firstName={withName && first ? first : null} />
-          ) : (
-            <Text accessibilityLiveRegion="polite" style={styles.small}>
-              {triad.error ?? 'Getting today’s frame…'}
-            </Text>
-          )
-        ) : kind === 'carousel' ? (
-          <CarouselShareCard
-            lens={lens}
-            chart={chart}
-            birthTimeKnown={profile.birthTimeKnown}
-            firstName={withName && first ? first : null}
-            birthNumber={birthNumber}
-          />
-        ) : kind === 'wallpaper' ? (
-          <SigilWallpaper chart={chart} variant={screen} birthTimeKnown={profile.birthTimeKnown} />
-        ) : kind === 'sigil' ? (
-          <SigilShareCard
-            chart={chart}
-            tall={tall}
-            firstName={withName && first ? first : null}
-            birthTimeKnown={profile.birthTimeKnown}
-          />
-        ) : tall ? (
-          <StoryShareCard
-            chart={chart}
-            firstName={withName && first ? first : null}
-            birthTimeKnown={profile.birthTimeKnown}
-          />
-        ) : (
-          <ProfileShareCard
-            chart={chart}
-            firstName={withName && first ? first : null}
-            birthTimeKnown={profile.birthTimeKnown}
-          />
-        )}
-        </View>
+            saved with it. The rounded frame around it is only for this preview. */}
+        <View style={picture && styles.frame}>
+          <View ref={cardRef} collapsable={false} style={styles.capture}>
+            {picture ?? <Text accessibilityLiveRegion="polite" style={styles.small}>{waiting}</Text>}
+          </View>
         </View>
       </View>
+      {timeNote ? <Text style={styles.small}>{timeNote}</Text> : null}
 
-      {kind !== 'today' && kind !== 'wallpaper' && !profile.birthTimeKnown ? (
-        <Text style={styles.small}>Moon and Rising are left off because your birth time is not known.</Text>
-      ) : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
+      <GoldButton label={kind === 'carousel' ? `Share or save slide ${LENSES.indexOf(lens) + 1} of 3` : kind === 'wallpaper' ? 'Save wallpaper' : 'Share or save image'} onPress={onShare} loading={busy} disabled={!picture || (kind === 'carousel' && lens === 'road' && numerology.loading && birthNumber === null)} />
+      <Text style={styles.small}>
+        {kind === 'wallpaper' ? 'In the share sheet, choose “Save Image”, then set it as wallpaper from Photos.' : 'In the share sheet, choose “Save Image” to keep it in Photos.'}
+      </Text>
+      {shared ? <KeepChartCard /> : null}
 
       {kind !== 'wallpaper' ? (
       <View style={styles.switchRow}>
@@ -230,10 +227,6 @@ export default function ShareCard() {
         </>
       ) : null}
 
-      {shared ? <KeepChartCard /> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
-      <GoldButton label={kind === 'carousel' ? `Share or save slide ${LENSES.indexOf(lens) + 1} of 3` : kind === 'wallpaper' ? 'Save wallpaper' : 'Share or save image'} onPress={onShare} loading={busy} disabled={(kind === 'today' && !triad.data) || (kind === 'carousel' && lens === 'road' && numerology.loading && birthNumber === null)} />
-      <Text style={styles.small}>In the share sheet, choose “Save Image” to keep it in Photos.</Text>
       {kind !== 'wallpaper' ? (
         <>
       <GoldButton label="Share the link only" variant="ghost" onPress={onShareLink} />

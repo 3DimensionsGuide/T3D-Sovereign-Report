@@ -8,8 +8,8 @@ interface Props {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  /** "ghost" is the quiet soft-white version for secondary actions. */
-  variant?: 'gold' | 'ghost';
+  /** "main" is the one solid ivory button on a screen; "ghost" is the quiet soft-white version for secondary actions. */
+  variant?: 'main' | 'ghost';
   /**
    * For a button in a narrow column (two side by side). Keeps the word on one line, shrinking it a little
    * with large text sizes instead of breaking it mid-word.
@@ -17,11 +17,11 @@ interface Props {
   fit?: boolean;
 }
 
-export function GoldButton({ label, onPress, loading = false, disabled = false, variant = 'gold', fit = false }: Props) {
+export function GoldButton({ label, onPress, loading = false, disabled = false, variant = 'main', fit = false }: Props) {
   const scale = useRef(new Animated.Value(1)).current;
   const inactive = disabled || loading;
   const ghost = variant === 'ghost';
-  const resting = disabled && !loading && !ghost; // a clearly unavailable gold button, not a faded one
+  const resting = disabled && !loading && !ghost; // a clearly unavailable main button, not a faded one
 
   const animateTo = (value: number) =>
     Animated.spring(scale, { toValue: value, speed: 40, bounciness: value < 1 ? 0 : 8, useNativeDriver: true }).start();
@@ -41,7 +41,7 @@ export function GoldButton({ label, onPress, loading = false, disabled = false, 
         onPressOut={() => animateTo(1)}
         style={[
           styles.base,
-          ghost ? styles.ghost : styles.gold,
+          ghost ? styles.ghost : styles.main,
           resting ? styles.resting : inactive && styles.inactive,
           fit && styles.fit,
         ]}
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   fit: { paddingHorizontal: 12 },
-  gold: { backgroundColor: colors.gold },
+  main: { backgroundColor: colors.action },
   ghost: { backgroundColor: colors.quiet },
   resting: { backgroundColor: colors.quiet },
   restingLabel: { color: colors.parchmentMuted },

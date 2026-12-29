@@ -28,8 +28,8 @@ export const colors = {
   /** One step lighter, for a card sitting on a card. */
   surfaceRaised: '#28262D',
   /**
-   * The chosen tab, chip, day or answer: a soft white fill with bold ivory text. Gold is kept for the one main
-   * button on a screen, so a choice never competes with it.
+   * The chosen tab, chip, day or answer: a soft white fill with bold ivory text. The one main button is solid
+   * ivory, so a choice never competes with it.
    */
   picked: 'rgba(245,245,243,0.18)',
   /** The fill of a quiet button, or a row you can choose, on a card. */
@@ -43,6 +43,9 @@ export const colors = {
   /** A fine gold edge for a card that is worth a second look. */
   goldEdge: 'rgba(212,175,55,0.30)',
 
+  /** The one main button on a screen. Ivory, so yellow only ever means Slow or the Vehicle. */
+  action: '#F5F5F3',
+  /** The brand metal: the dial, the monogram, and small "you are here" marks. Never a button. */
   gold: '#D4AF37',
   sun: '#F2C94C',
 

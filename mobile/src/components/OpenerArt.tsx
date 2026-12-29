@@ -71,12 +71,13 @@ function LitCenter({ id, turn, scale, light }: { id: string; turn: number; scale
 }
 
 /** The person's own bodygraph: defined centers and channels in lit amber, everything open left as dark glass. */
-const Body = memo(function Body({ width }: { width: number }) {
+const Body = memo(function Body({ width, still = false }: { width: number; still?: boolean }) {
   const leadId = useT3DStore((s) => s.chart?.leadId);
   const hd = useChartData(leadId).data?.humanDesign;
-  const reduce = useReduceMotion();
+  const calm = useReduceMotion();
+  const reduce = calm || still;
   const scale = width / OPENER_W;
-  const light = useSharedValue(0);
+  const light = useSharedValue(still ? 1 : 0);
   const ready = hd !== undefined;
   useEffect(() => {
     if (!ready) light.value = 0;
@@ -143,6 +144,33 @@ export const OpenerArt = memo(function OpenerArt({ lens, width, lift }: { lens: 
   );
 });
 
+/** The part of each picture that holds the glass, in the picture's own points: how wide, how tall, and its middle. */
+const GLASS = { width: 262, height: 390, middle: 250 } as const;
+
+/**
+ * One lens's glass in a small window, for cards and share pictures: the person's own bodygraph, Life Path or Sun sign,
+ * whole and centered. It does not move.
+ */
+export const LensTile = memo(function LensTile({ lens, width, height, square = false }: { lens: LensName; width: number; height: number; square?: boolean }) {
+  const lifePath = useT3DStore((s) => s.chart?.numerology.lifePath);
+  const sign = useT3DStore((s) => s.chart?.astrology.tropicalSun.sign);
+  const fit = Math.min(width / GLASS.width, height / GLASS.height);
+  const scale = Math.max(fit, width / OPENER_W, height / OPENER_H);
+  const w = OPENER_W * scale;
+  const h = OPENER_H * scale;
+  const top = Math.min(0, Math.max(height - h, height / 2 - GLASS.middle * scale));
+  const source = lens === 'road' ? (lifePath === undefined ? undefined : NUMERAL[lifePath]) : sign === undefined ? undefined : SIGN[sign];
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.tile, !square && styles.tileRound, { width, height }]}>
+      <View style={[styles.at, { left: (width - w) / 2, top, width: w, height: h }]}>
+        {lens === 'vehicle' ? <Body width={w} still /> : source ? <Image source={source} style={StyleSheet.absoluteFill} contentFit="fill" /> : null}
+      </View>
+    </View>
+  );
+});
+
 const styles = StyleSheet.create({
+  tile: { overflow: 'hidden' },
+  tileRound: { borderRadius: 20 },
   at: { position: 'absolute' },
 });

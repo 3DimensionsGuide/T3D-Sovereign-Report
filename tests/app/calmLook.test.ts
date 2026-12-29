@@ -1,5 +1,5 @@
 /**
- * The calm look (Dec 26, 2026): gold means "press this" and is kept for the main button; anything chosen is a soft
+ * The calm look (Dec 26, 2026): one solid ivory button is the thing to press (gold until Dec 28); anything chosen is a soft
  * white fill with bold text; cards are surfaces, not outlined boxes; the tab bar floats and pages scroll clear of it.
  */
 import test from 'node:test';
@@ -16,11 +16,14 @@ const files = (dir: string): string[] => readdirSync(join(ROOT, dir), { withFile
   e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.tsx') ? [`${dir}/${e.name}`] : []);
 const ALL = [...files('app'), ...files('components')].filter((f) => !f.includes('ShareCard'));
 
-test('gold is a button fill in one place only: the main button', () => {
-  // Three small data marks also fill with gold and cannot be pressed: the Sun dot in a legend, the "now" line on a time bar and today's dot on the Timeline.
-  const allowed = ['components/GoldButton.tsx', 'components/BodygraphChip.tsx', 'components/TimeSpine.tsx', 'app/(tabs)/timeline.tsx'];
-  const hits = ALL.filter((f) => /backgroundColor: colors\.gold/.test(read(f)));
-  assert.deepEqual(hits.filter((f) => !allowed.includes(f)), []);
+test('the main button is ivory in one place only, and gold is never a button', () => {
+  assert.equal(colors.action, '#F5F5F3');
+  assert.match(read('components/GoldButton.tsx'), /main: \{ backgroundColor: colors\.action \}/);
+  assert.deepEqual(ALL.filter((f) => /colors\.action/.test(read(f))), ['components/GoldButton.tsx']);
+  // Three small data marks fill with gold and cannot be pressed: the Sun dot in a legend, the "now" line on a time bar and today's dot on the Timeline.
+  const marks = ['components/BodygraphChip.tsx', 'components/TimeSpine.tsx', 'app/(tabs)/timeline.tsx'];
+  assert.deepEqual(ALL.filter((f) => /backgroundColor: colors\.gold/.test(read(f)) && !marks.includes(f)), []);
+  for (const f of ALL) assert.doesNotMatch(read(f), /variant=\{[^}]*'gold'|variant="gold"/, f);
 });
 
 test('links, arrows and outlines are never gold', () => {

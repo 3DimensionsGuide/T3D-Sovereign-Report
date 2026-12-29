@@ -17,7 +17,7 @@ import { startAnalytics } from '@/lib/analytics';
  * because somebody usually lands somewhere else first and the source would be lost by the time
  * they reach it.
  */
-const CARD_REFS = ['card-profile', 'card-today'];
+const CARD_REFS = ['card-profile', 'card-today', 'card-sigil', 'card-vehicles', 'card-carousel'];
 
 export default function RefBeacon(): null {
   useEffect(() => {

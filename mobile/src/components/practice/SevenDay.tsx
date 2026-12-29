@@ -80,7 +80,7 @@ function Today({ data, date, day, onLight }: { data: PracticeData; date: string;
             />
             <GoldButton
               label={done ? '✓  Done (tap to undo)' : 'Mark done'}
-              variant={done ? 'gold' : 'ghost'}
+              variant={done ? 'main' : 'ghost'}
               onPress={() => {
                 toggleCheckin(date, index);
                 if (done) return;

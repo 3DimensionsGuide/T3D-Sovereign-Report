@@ -36,9 +36,9 @@ test('the seal fills only the lenses a person has data for, and stays still in s
   assert.match(seal, /lenses\?: Partial<Record<LensName, boolean>>/);
   assert.match(seal, /outline=\{!has\(l\)\}/, 'a lens with no data is drawn hollow');
   assert.match(seal, /animate = false/, 'still by default');
-  for (const f of ['StoryShareCard', 'TodayShareCard', 'ProfileShareCard']) {
-    assert.doesNotMatch(read(`mobile/src/components/${f}.tsx`), /<TriadSeal[^>]*animate/, `${f} stays a still image`);
-  }
+  // A share picture is saved in one moment, so the glass in it is lit from the start.
+  assert.match(read('mobile/src/components/OpenerArt.tsx'), /<Body width=\{w\} still \/>/);
+  assert.match(read('mobile/src/components/OpenerArt.tsx'), /useSharedValue\(still \? 1 : 0\)/);
 });
 
 test('the lens movement is used where lenses appear', () => {

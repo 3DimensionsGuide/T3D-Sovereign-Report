@@ -43,7 +43,7 @@ test('other Types and the PDF text are unchanged', () => {
 });
 
 test('phone: outlined Mark done, no Open tag, local look-again date, new header, fresh practice copy', () => {
-  assert.match(readFileSync('mobile/src/components/practice/SevenDay.tsx', 'utf8'), /variant=\{done \? 'gold' : 'ghost'\}/);
+  assert.match(readFileSync('mobile/src/components/practice/SevenDay.tsx', 'utf8'), /variant=\{done \? 'main' : 'ghost'\}/);
   const log = readFileSync('mobile/src/components/practice/DecisionLog.tsx', 'utf8');
   assert.doesNotMatch(log, /: 'Open'\}/);
   assert.match(log, /Look again on \{formatDay\(decision\.revisitOn\)\}/);

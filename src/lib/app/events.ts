@@ -17,7 +17,7 @@ export const ACTIONS = [
 ] as const;
 
 /** Tags carried by links on shared cards (?ref=...). */
-export const CARD_REFS = ['card-profile', 'card-today'] as const;
+export const CARD_REFS = ['card-profile', 'card-today', 'card-sigil', 'card-vehicles', 'card-carousel'] as const;
 
 export const SCREEN_EVENTS: readonly string[] = SCREENS.map((s) => `screen_${s}`);
 export const ACTION_EVENTS: readonly string[] = ACTIONS.map((a) => `action_${a}`);

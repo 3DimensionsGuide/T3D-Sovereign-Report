@@ -341,7 +341,7 @@ export function IntroFlow({ welcome = false, startDate }: Props) {
       ) : null}
       <View style={styles.buttons}>
         <GoldButton label="See my day" onPress={finish} disabled={leaving} />
-        <Quiet label="Share my Triad card" onPress={() => router.push('/share-card')} />
+        <Quiet label="Share my Triad card" onPress={() => router.push({ pathname: '/share-card', params: { kind: 'profile' } })} />
       </View>
     </View>
   );

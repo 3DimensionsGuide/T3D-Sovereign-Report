@@ -55,7 +55,7 @@ export function InviteCard({ secondary = false }: { secondary?: boolean } = {}) 
         />
       </View>
       {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{'⚠  '}{error}</Text> : null}
-      <GoldButton label="Send an invite" variant={secondary ? 'ghost' : 'gold'} onPress={() => void onInvite()} loading={busy} />
+      <GoldButton label="Send an invite" variant={secondary ? 'ghost' : 'main'} onPress={() => void onInvite()} loading={busy} />
     </View>
   );
 }
