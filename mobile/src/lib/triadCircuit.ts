@@ -1,14 +1,6 @@
 /**
- * The corners of the still Triad drawing, and small color and timing helpers shared by the logo lights and the glass
- * Triad. Pure numbers (no React), so they can be tested. Functions marked 'worklet' also run on the animation thread.
+ * Small color and timing helpers shared by the logo lights and the glass Triad. Pure numbers (no React), so they can be tested. Functions marked 'worklet' also run on the animation thread.
  */
-
-export interface Pt { x: number; y: number }
-
-/** The three corners, in the same 100 x 100 box the portrait is drawn in. */
-export const CORNER_V: Pt = { x: 50, y: 28 };
-export const CORNER_R: Pt = { x: 17, y: 66 };
-export const CORNER_S: Pt = { x: 83, y: 66 };
 
 /** Keeps a number between 0 and 1. */
 export function clamp01(v: number): number {
@@ -26,12 +18,6 @@ export function stagger(on: number, index: number, count: number, overlap = 0.35
   const span = 1 + (count - 1) * (1 - overlap);
   const start = (index * (1 - overlap)) / span;
   return clamp01((on - start) / (1 / span));
-}
-
-/** A value that repeats from 0 up to 1 and wraps, shifted by `shift`. */
-export function wrap01(v: number): number {
-  'worklet';
-  return v - Math.floor(v);
 }
 
 function hexToRgb(hex: string): [number, number, number] {

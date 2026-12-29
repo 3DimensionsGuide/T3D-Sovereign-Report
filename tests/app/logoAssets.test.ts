@@ -39,8 +39,8 @@ test('no unused image files ship in assets', () => {
   }
 });
 
-test('the empty dial of the first screen carries the wordmark image and the animated lights', () => {
+test('the empty dial of the first screen carries the gold logo and its glass lights', () => {
   const w = readFileSync(`${root}src/components/intro/IntroDial.tsx`, 'utf8');
-  assert.match(w, /logo-t3d-wordmark\.png/);
-  assert.match(w, /<LogoLights reduce=\{reduce\}/);
+  assert.match(w, /<GlassLogo width=\{mine\} reduce=\{reduce\}/);
+  assert.match(w, /aspectRatio: LOGO_RATIO/);
 });

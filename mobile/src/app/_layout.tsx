@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Stack, router, usePathname, type Href } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { useFonts } from 'expo-font';
@@ -13,6 +13,7 @@ import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from '@expo-googl
 import { useReduceMotion } from '@/lib/motion';
 import { colors } from '@/theme/tokens';
 import { ExplainProvider } from '@/components/Explain';
+import { Opening } from '@/components/Opening';
 import { ToastHost } from '@/components/ToastHost';
 import { pruneCache } from '@/lib/persistentCache';
 import { trackScreen } from '@/lib/track';
@@ -56,9 +57,13 @@ function RootLayout() {
     if (fontsLoaded && lastResponse) router.navigate('/today' as Href);
   }, [fontsLoaded, lastResponse]);
 
+  // The loading picture lifts when the opening is standing under it, and in any case soon after the fonts are in.
+  const lift = useCallback(() => { void SplashScreen.hideAsync(); }, []);
   useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hideAsync();
-  }, [fontsLoaded, fontError]);
+    if (!fontsLoaded && !fontError) return undefined;
+    const timer = setTimeout(lift, 1200);
+    return () => clearTimeout(timer);
+  }, [fontsLoaded, fontError, lift]);
 
   if (!fontsLoaded && !fontError) return null;
 
@@ -82,6 +87,7 @@ function RootLayout() {
       </Stack>
       </ExplainProvider>
       <ToastHost />
+      <Opening onReady={lift} />
     </SafeAreaProvider>
   );
 }

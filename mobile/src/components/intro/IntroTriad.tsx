@@ -4,27 +4,21 @@ import { Image, type ImageRef } from 'expo-image';
 import Animated, {
   cancelAnimation, Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withRepeat, withSequence, withTiming, type SharedValue,
 } from 'react-native-reanimated';
-import { LAMP_DARK, LAMP_LIT } from '@/components/LampArt';
+import { LampOpening } from '@/components/LampOpening';
 import { LENS_COLOR, type LensName } from '@/components/Lens';
-import { Coin, COINS, Cut, GEMS, LAYER_ORDER, placed, Pool, PYRAMIDS, Rail, RING_PICTURE, Runner, SIZE, Spoke, STILL, Turning } from '@/components/TriadParts';
+import { BEAD, Coin, COINS, Cut, GEMS, LAYER_ORDER, placed, Pool, PYRAMIDS, Rail, RING_PICTURE, Runner, SIZE, Spoke, STILL, Turning } from '@/components/TriadParts';
 import { answer, CORNER, GEM, LAP_MS, PYRAMID, RING, RUN, RUSH_MS, seen, SIDES } from '@/lib/glassTriad';
 import { lensTap, select } from '@/lib/haptics';
 import {
   BEAD_PICTURE, BEAD_RADIUS, detail, hitAt, isBehind, lampGlass, LIGHT_OF, LINE, LINE_MS, LOCK_MS, pose, ROW, ROW_GAP, setting, stoplight, type Pose,
 } from '@/lib/introTriad';
 import { EASE } from '@/lib/motion';
-import { heroSize } from '@/lib/signalHero';
 import type { LampState } from '@/lib/triadTypes';
 import { useSheet } from '@/lib/useSheet';
 import { colors, fonts, space } from '@/theme/tokens';
 
 const DARK_GEMS: number = require('../../../assets/images/triad/gem-dark-turning.webp');
 const DARK_PYRAMIDS: number = require('../../../assets/images/triad/pyramid-dark-turning.webp');
-const BEAD: Record<LensName, { dark: number; lit: number }> = {
-  vehicle: { dark: require('../../../assets/images/triad/bead-amber-dark.webp'), lit: require('../../../assets/images/triad/bead-amber.webp') },
-  road: { dark: require('../../../assets/images/triad/bead-green-dark.webp'), lit: require('../../../assets/images/triad/bead-green.webp') },
-  stoplight: { dark: require('../../../assets/images/triad/bead-red-dark.webp'), lit: require('../../../assets/images/triad/bead-red.webp') },
-};
 /** The dark pieces turn in wider steps: they are only seen while they circle. */
 const DARK_GEM = { ...GEM, columns: 5, rows: 3, step: 6 } as const;
 const DARK_PYRAMID = { ...PYRAMID, columns: 5, rows: 3, step: 6 } as const;
@@ -157,27 +151,6 @@ function Bead({ lens, chosen, known, unit, line, glassY, radius }: {
   );
 }
 
-/** Today's lamp opening out of the light: its glass first, then the housing round it, exactly where Today has them. */
-function OpeningLamp({ state, chosen, unit, line, width, centerY }: { state: LampState | null; chosen: LensName; unit: number; line: SharedValue<number>; width: number; centerY: number }) {
-  const picture = state ? LAMP_LIT[state] : LAMP_DARK.slow;
-  const { y, radius } = lampGlass(state ?? 'slow', width);
-  const { artHeight } = heroSize(width);
-  const fromY = centerY - (LINE[chosen] - 0.02) * unit;
-  const glass = useAnimatedStyle(() => {
-    const s = stoplight(line.value);
-    return { opacity: s.lamp, transform: [{ translateY: (fromY - y) * (1 - s.near) }, { scale: Math.pow((BEAD_RADIUS * unit) / radius, 1 - s.near) }] };
-  });
-  const room = useAnimatedStyle(() => ({ opacity: stoplight(line.value).room }));
-  return (
-    <>
-      <Animated.View style={[styles.glass, { left: width / 2 - radius, top: y - radius, width: radius * 2, height: radius * 2, borderRadius: radius }, glass]}>
-        <Image source={picture} style={{ position: 'absolute', left: radius - width / 2, top: radius - y, width, height: artHeight }} contentFit="fill" />
-      </Animated.View>
-      <Animated.View style={[styles.room, { width, height: artHeight }, room]}><Still source={picture} /></Animated.View>
-    </>
-  );
-}
-
 /**
  * The person's details become their Triad. See lib/introTriad for the order things happen in. Decorative for a screen
  * reader: every step of it is also said in words. With Reduce Motion the Triad stands still and its lights fade on.
@@ -281,6 +254,8 @@ export function IntroTriad({ centerY, unit, width, prepare, active, details, rea
   });
   const lights = useAnimatedStyle(() => ({ opacity: line.value > 0 ? 0 : 1 }));
 
+  const opening = useDerivedValue(() => stoplight(line.value));
+
   if (!active) return null;
   const chosen = signal ? LIGHT_OF[signal] : 'vehicle';
   const lamp = lampGlass(signal ?? 'slow', width);
@@ -309,7 +284,9 @@ export function IntroTriad({ centerY, unit, width, prepare, active, details, rea
           ))
           : null}
       </Animated.View>
-      {leaving && !reduce ? <OpeningLamp state={signal} chosen={chosen} unit={unit} line={line} width={width} centerY={centerY} /> : null}
+      {leaving && !reduce ? (
+        <LampOpening state={signal} width={width} from={{ x: width / 2, y: centerY - (LINE[chosen] - 0.02) * unit, radius: BEAD_RADIUS * unit }} stage={opening} />
+      ) : null}
     </View>
   );
 }
@@ -319,6 +296,4 @@ const styles = StyleSheet.create({
   point: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
   line: { position: 'absolute' },
   detail: { textAlign: 'center', fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 36, color: colors.parchment },
-  glass: { position: 'absolute', overflow: 'hidden' },
-  room: { position: 'absolute', left: 0, top: 0 },
 });

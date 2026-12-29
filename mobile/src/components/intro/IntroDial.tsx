@@ -5,18 +5,19 @@ import Animated, {
   cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
-import { LogoLights } from '@/components/LogoLights';
+import { GlassLogo } from '@/components/GlassLogo';
 import { Blades, Stone, StoneDefs, stoneReach } from '@/components/SigilParts';
 import { useTilt } from '@/components/intro/useTilt';
 import { select } from '@/lib/haptics';
 import { ENGRAVE_RADIUS, engravedLetters, nearestTurn, type DialSpot } from '@/lib/intro';
 import { EASE } from '@/lib/motion';
+import { dialLogo, LOGO_RATIO } from '@/lib/opening';
+import { useOpeningDone } from '@/lib/useOpeningDone';
 import { roadBlades, SIGIL_CENTER, sunStone, type SigilGeometry } from '@/lib/sigil';
 import { DIAL_REACH, DIAL_VIEWBOX } from '@/lib/sigilMetal';
 import { fonts } from '@/theme/tokens';
 
 const DIAL = require('../../../assets/images/sigil/sigil-dial.webp') as number;
-const LOGO = require('../../../assets/images/logo-t3d-wordmark.png') as number;
 const C = SIGIL_CENTER;
 const VIEW = DIAL_REACH * 2;
 /** The gold rim the light runs round. */
@@ -160,6 +161,9 @@ export function IntroDial({ spot, width, logo, parts, engraved, clock, away, red
   const step = useAnimatedStyle(() => ({ opacity: here.value, transform: [{ scale: 0.86 + 0.14 * here.value }] }));
 
   // ── The logo in the empty middle ──
+  const opened = useOpeningDone();
+  const [met] = useState(!opened);
+  const mine = dialLogo(spot.size);
   const mark = useSharedValue(logo ? 1 : 0);
   useEffect(() => { mark.value = withTiming(logo ? 1 : 0, { duration: reduce ? 0 : 420, easing: EASE }); }, [logo, reduce, mark]);
   const markStyle = useAnimatedStyle(() => ({ opacity: mark.value, transform: [{ scale: 0.8 + 0.2 * mark.value }] }));
@@ -225,9 +229,11 @@ export function IntroDial({ spot, width, logo, parts, engraved, clock, away, red
 
           <Layer depth={0.5} rx={rx} ry={ry}>
             <View style={styles.middle}>
-              <Animated.View style={[styles.logo, markStyle]}>
-                <Image source={LOGO} contentFit="contain" style={StyleSheet.absoluteFill} />
-                <LogoLights reduce={reduce} paused={!focused || !logo} />
+              {/* While the opening is still on its way here, its own logo is the one that shows. */}
+              <Animated.View style={[{ width: mine, aspectRatio: LOGO_RATIO }, markStyle]}>
+                <View style={[StyleSheet.absoluteFill, opened ? null : styles.waiting]}>
+                  <GlassLogo width={mine} reduce={reduce} paused={!focused || !logo} alreadyLit={met} />
+                </View>
               </Animated.View>
             </View>
           </Layer>
@@ -243,6 +249,5 @@ const styles = StyleSheet.create({
   // Just inside the gold rim.
   face: { position: 'absolute', left: '6%', right: '6%', top: '6%', bottom: '6%', borderRadius: 999, overflow: 'hidden' },
   middle: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  // The logo is 694 by 506, so the box keeps that shape and the lettering is never squashed.
-  logo: { width: '50%', aspectRatio: 694 / 506 },
+  waiting: { opacity: 0 },
 });

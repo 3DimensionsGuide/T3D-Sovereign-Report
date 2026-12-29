@@ -4,13 +4,6 @@ import { test } from 'node:test';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-test('the portrait corners are buttons that open their reading and say so', () => {
-  const portrait = read('mobile/src/components/TriadPortrait.tsx');
-  assert.equal((portrait.match(/<Pressable \{\.\.\.open\(/g) ?? []).length, 3);
-  assert.match(portrait, /Opens your \$\{LENS_LABEL\[lens\]\} reading/);
-  assert.match(portrait, /minHeight: 48/);
-});
-
 test('My Chart opens the chosen lens on Readings, and Readings listens for it', () => {
   const chart = read('mobile/src/app/(tabs)/chart.tsx');
   assert.match(chart, /pathname: '\/readings', params: \{ lens, t: String\(Date\.now\(\)\) \}/);

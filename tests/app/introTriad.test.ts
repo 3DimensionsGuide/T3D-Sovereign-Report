@@ -111,7 +111,7 @@ test('the lit lamp is handed to Today once, and Today already has its words', ()
   const lamp = read('components/LampArt.tsx');
   assert.match(lamp, /if \(state && takeLamp\(\) === state\) \{ light\.value = 1; return; \}/);
   // If the signal is not known yet, the lamp opens dark and lights on Today as it always has.
-  assert.match(scene, /state \? LAMP_LIT\[state\] : LAMP_DARK\.slow/);
+  assert.match(read('components/LampOpening.tsx'), /state \? LAMP_LIT\[state\] : LAMP_DARK\.slow/);
 });
 
 test('with Reduce Motion nothing travels: the Triad stands still and lights up', () => {
@@ -129,7 +129,7 @@ test('its pictures are small and only unpacked for the first launch', () => {
     assert.ok(existsSync(at), at);
     bytes += statSync(at).size;
   }
-  assert.ok(bytes > 0 && bytes < 1_200_000, `${bytes}`);
+  assert.ok(bytes > 0 && bytes < 700_000, `${bytes}`);
   assert.match(scene, /const wanted = prepare \|\| active;/);
   assert.match(flow, /prepare=\{scene === 'time' \|\| scene === 'place'\}/);
   assert.ok(CIRCLE_MS + LOCK_MS < 6000);

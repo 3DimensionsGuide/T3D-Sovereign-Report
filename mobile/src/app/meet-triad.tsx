@@ -10,13 +10,13 @@ import { GoldButton } from '@/components/GoldButton';
 import { ErrorState } from '@/components/StatusViews';
 import { LensTile } from '@/components/OpenerArt';
 import { PageHeader } from '@/components/PageHeader';
-import { LENS_LABEL, LensIcon, SIGNAL_COLOR, SignalMarker } from '@/components/Lens';
+import { LENS_LABEL, LensIcon, SIGNAL_COLOR, SignalMarker, type LensName } from '@/components/Lens';
 import { LockIcon } from '@/components/LockIcon';
 import { RoadStrip } from '@/components/RoadStrip';
 import { Screen } from '@/components/Screen';
 import { SignalLamp } from '@/components/SignalLamp';
 import { TransitMiniWheel } from '@/components/TransitMiniWheel';
-import { TriadPortrait } from '@/components/TriadPortrait';
+import { GlassTriad } from '@/components/GlassTriad';
 import { COLOR as LAMP_COLOR, SHAPE as LAMP_SHAPE, WORD as LAMP_WORD } from '@/components/SignalLamp';
 import { select } from '@/lib/haptics';
 import { currentStop, decisionChecks, opensOn, STOPS, statusWord, stopStatus, TOTAL_DAYS, weekRecap, type StopStatus, type TriadStop } from '@/lib/meetTriad';
@@ -79,6 +79,12 @@ export default function MeetYourTriad() {
   const scrollRef = useRef<ScrollView | null>(null);
   const scrollOffset = useRef(0);
   const cardRefs = useRef<Record<number, View | null>>({});
+  /** The glass Triad moves only while it is on the screen, so it is asked again as the page scrolls. */
+  const checkTriad = useRef<(() => void) | null>(null);
+  const onScrollY = useCallback(() => checkTriad.current?.(), []);
+  const openLens = useCallback((lens: LensName) => {
+    router.push({ pathname: '/readings', params: { lens, t: String(Date.now()) } } as unknown as Href);
+  }, []);
 
   /** Bring an opened stop to the top of the screen, once the one above it has folded away. */
   const scrollTo = useCallback((day: number) => {
@@ -242,7 +248,7 @@ export default function MeetYourTriad() {
         return (
           <>
             <Text style={styles.body}>{stop.blurb}</Text>
-            {chart ? <TriadPortrait chart={chart} /> : null}
+            {chart ? <GlassTriad chart={chart} onOpenLens={openLens} checkSeen={checkTriad} /> : null}
             <Text style={styles.body}>{weekRecap(done)}</Text>
             {tail}
             <GoldButton label="Open My Chart" variant="ghost" onPress={() => router.push('/chart' as Href)} />
@@ -252,7 +258,7 @@ export default function MeetYourTriad() {
   }
 
   return (
-    <Screen scrollRef={scrollRef} scrollOffset={scrollOffset}>
+    <Screen scrollRef={scrollRef} scrollOffset={scrollOffset} onScrollY={onScrollY}>
       <PageHeader title="Meet your Triad">
         Seven days, three lenses. One stop opens each day. Day {now} of {TOTAL_DAYS} · {doneCount} done.
       </PageHeader>

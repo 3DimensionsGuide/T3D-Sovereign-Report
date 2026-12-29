@@ -29,6 +29,12 @@ const ROD: readonly number[] = [
 const LIGHT: readonly number[] = [
   require('../../assets/images/triad/light-0.webp'), require('../../assets/images/triad/light-1.webp'), require('../../assets/images/triad/light-2.webp'),
 ];
+/** The round lights: the stoplight the pieces become, and the three lights of the logo. */
+export const BEAD: Record<LensName, { dark: number; lit: number }> = {
+  vehicle: { dark: require('../../assets/images/triad/bead-amber-dark.webp'), lit: require('../../assets/images/triad/bead-amber.webp') },
+  road: { dark: require('../../assets/images/triad/bead-green-dark.webp'), lit: require('../../assets/images/triad/bead-green.webp') },
+  stoplight: { dark: require('../../assets/images/triad/bead-red-dark.webp'), lit: require('../../assets/images/triad/bead-red.webp') },
+};
 export const SIZE = {
   vehicle: { width: GEM.width, height: GEM.height, drop: 0 },
   road: { width: PYRAMID.width, height: PYRAMID.height, drop: PYRAMID.below },

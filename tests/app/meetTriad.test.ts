@@ -121,7 +121,7 @@ test('the screen scrolls an opened stop into view, and Day 6 and 7 show real con
   assert.match(screen, /scrollRef=\{scrollRef\}/);
   assert.match(screen, /if \(!open\) scrollTo\(stop\.day\)/);
   assert.match(screen, /decisionChecks\(/);
-  assert.match(screen, /<TriadPortrait/);
+  assert.match(screen, /<GlassTriad chart=\{chart\} onOpenLens=\{openLens\} checkSeen=\{checkTriad\} \/>/);
   assert.match(screen, /weekRecap\(done\)/);
 });
 

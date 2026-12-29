@@ -33,6 +33,7 @@ import { EASE, useReduceMotion } from '@/lib/motion';
 import { SIGN_LINE } from '@/lib/opener';
 import type { BirthPreview } from '@/lib/previewTypes';
 import { longitudeOf } from '@/lib/sigil';
+import { tellDial } from '@/lib/openingStage';
 import { loadLiveBundle } from '@/lib/todayBundle';
 import { trackAction } from '@/lib/track';
 import type { LampState } from '@/lib/triadTypes';
@@ -233,6 +234,8 @@ export function IntroFlow({ welcome = false, startDate }: Props) {
   const onGlass = isGlass(scene);
   const room = height - top - keys - panel - insets.bottom;
   const spot = dialSpot(width, top, room);
+  // The opening brings the logo to this dial.
+  useEffect(() => { if (welcome && scene === 'date') tellDial({ centerY: spot.centerY, size: spot.size }); }, [welcome, scene, spot.centerY, spot.size]);
   // The glass Triad stands in the same room as the dial, a little smaller where the room is low.
   const made = scene === 'set' || onGlass || scene === 'triad';
   const unit = Math.min(width * 0.25, 112, (height * 0.42) / (ROOM.above + ROOM.below));

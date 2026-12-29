@@ -23,7 +23,7 @@ test('lens text tints are AAA (7:1) on every room surface and raised card', () =
 });
 
 test('headings in Playfair use lining numerals so numbers sit on the line', () => {
-  for (const f of ['TriadPortrait', 'DayDetail', 'RoadToday']) {
+  for (const f of ['TriadMap', 'DayDetail', 'RoadToday']) {
     const s = src(`mobile/src/components/${f}.tsx`);
     for (const line of s.split('\n')) {
       if (/fontFamily: fonts\.display(Regular|Italic)?,/.test(line)) assert.ok(/lining-nums/.test(line), `${f}: ${line.trim().slice(0, 60)}`);

@@ -7,6 +7,7 @@ import Animated, {
 import { RoomPicture } from '@/components/RoomPicture';
 import { carriedLamp, takeLamp } from '@/lib/lampHandoff';
 import { useReduceMotion } from '@/lib/motion';
+import { tellLamp } from '@/lib/openingStage';
 import type { LampState } from '@/lib/triadTypes';
 
 export const LAMP_LIT: Record<LampState, number> = {
@@ -41,6 +42,7 @@ export function LampArt({ state, height }: { state: LampState | null; height: nu
 
   // Lighting up, once for each new signal.
   useEffect(() => {
+    if (state) tellLamp(state);
     // Already lit by the animation that brought the person here.
     const lit = carriedLamp();
     if (lit && !state) { light.value = 1; return; }
