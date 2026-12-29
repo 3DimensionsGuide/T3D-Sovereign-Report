@@ -215,6 +215,7 @@ function LifeView({ data, onTop, onPicked }: { data: NumerologyDetail; onTop: (y
             </Animated.View>
           ) : null}
           <EndFade width={width} height={height} />
+          <Text allowFontScaling={false} style={styles.caption}>Each number is a Pinnacle.</Text>
         </View>
         {Array.from({ length: count }, (_, i) => {
           const b = band(i);
@@ -250,24 +251,37 @@ function LifeView({ data, onTop, onPicked }: { data: NumerologyDetail; onTop: (y
   );
 }
 
+/** The two numbers of a chapter, each named beside its own mark: a round Pinnacle first, then a square Challenge. */
 function Chapter({ pin, challenge, onMore, onChallenge }: { pin: PinnacleCard; challenge?: ChallengeCard; onMore: () => void; onChallenge: () => void }) {
   return (
     <View accessibilityLiveRegion="polite" style={styles.focusCard}>
-      <Text style={styles.meta}>{pin.label} · {agesOf(pin)}</Text>
-      <Text accessibilityRole="header" style={styles.heading}>{pin.theme ? sentence(pin.theme) : `Number ${pin.number}`}</Text>
+      <View accessible accessibilityRole="header" accessibilityLabel={`Pinnacle number ${pin.number}. ${pin.label}, ${agesOf(pin)}.`} style={styles.named}>
+        <View style={[styles.mark, styles.round]}><Text allowFontScaling={false} style={styles.roundText}>{pin.number}</Text></View>
+        <View style={styles.grow}>
+          <Text style={styles.markName}>Pinnacle number {pin.number}</Text>
+          <Text style={styles.meta}>{pin.label} · {agesOf(pin)}</Text>
+        </View>
+      </View>
+      {pin.theme ? <Text style={styles.heading}>{sentence(pin.theme)}</Text> : null}
       {pin.terrain ? <Text style={styles.paragraph}>{pin.terrain}</Text> : null}
-      {challenge ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`The lesson on this stretch: Challenge ${challenge.number}. ${challenge.skill ?? ''}`} accessibilityHint="Opens what a Challenge is" onPress={onChallenge} style={styles.lesson}>
-          <View style={styles.square}><Text allowFontScaling={false} style={styles.squareText}>{challenge.number}</Text></View>
-          <View style={styles.grow}>
-            <Text style={styles.rowName}>The lesson on this stretch</Text>
-            {challenge.skill ? <Text style={styles.rowLine}>{challenge.skill}</Text> : null}
-          </View>
-        </Pressable>
-      ) : null}
       <Pressable accessibilityRole="button" accessibilityLabel="More about Pinnacles" onPress={onMore} style={styles.learnBtn}>
         <More style={styles.learnText}>More about Pinnacles</More>
       </Pressable>
+      {challenge ? (
+        <View style={styles.lesson}>
+          <View accessible accessibilityRole="header" accessibilityLabel={`Challenge number ${challenge.number}. The lesson on this stretch.`} style={styles.named}>
+            <View style={[styles.mark, styles.square]}><Text allowFontScaling={false} style={styles.squareText}>{challenge.number}</Text></View>
+            <View style={styles.grow}>
+              <Text style={styles.markName}>Challenge number {challenge.number}</Text>
+              <Text style={styles.meta}>The lesson on this stretch</Text>
+            </View>
+          </View>
+          {challenge.skill ? <Text style={styles.paragraph}>{challenge.skill}</Text> : null}
+          <Pressable accessibilityRole="button" accessibilityLabel="More about Challenges" onPress={onChallenge} style={styles.learnBtn}>
+            <More style={styles.learnText}>More about Challenges</More>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -420,6 +434,8 @@ const styles = StyleSheet.create({
     position: 'absolute', fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.parchment,
     textShadowColor: colors.obsidian, textShadowRadius: 6, textShadowOffset: { width: 0, height: 0 },
   },
+  /** Written in the night sky, above the hills. */
+  caption: { position: 'absolute', left: space.lg, right: space.lg, top: 6, textAlign: 'center', fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchment },
   here: { position: 'absolute' },
   hereText: {
     fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: colors.parchment,
@@ -442,10 +458,15 @@ const styles = StyleSheet.create({
   meta: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
   heading: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
   paragraph: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchment },
-  lesson: { flexDirection: 'row', gap: 12, minHeight: TOUCH, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
-  /** Challenges are squares and Pinnacles are not, here as in the reading. */
-  square: { width: 34, height: 34, borderRadius: 8, borderWidth: 1.6, borderColor: colors.parchmentMuted, alignItems: 'center', justifyContent: 'center' },
-  squareText: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.parchment },
+  lesson: { gap: 10, paddingTop: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
+  named: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: TOUCH },
+  /** Pinnacles are round and Challenges are square, here as in the reading. */
+  mark: { width: 48, height: 48, borderWidth: 1.6, alignItems: 'center', justifyContent: 'center' },
+  round: { borderRadius: 24, borderColor: LENS_TEXT.road, backgroundColor: 'rgba(31,138,77,0.45)' },
+  roundText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
+  square: { borderRadius: 10, borderColor: colors.parchmentMuted },
+  squareText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },
+  markName: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 24, color: colors.parchment },
   grow: { flex: 1, gap: 2 },
   learnBtn: { minHeight: TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
   learnText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.parchment },

@@ -110,3 +110,15 @@ test('nothing on the Road is said by color or picture alone', () => {
   assert.match(panel, /useSharedValue\(reduce \? 1 : 0\)/);
   assert.doesNotMatch(panel, /useFrameCallback|runOnJS|useAnimatedSensor|exiting=/);
 });
+
+test('the Pinnacle number and the Challenge number are each named beside their own mark', () => {
+  assert.match(panel, />Pinnacle number \{pin\.number\}</);
+  assert.match(panel, />Challenge number \{challenge\.number\}</);
+  assert.ok(panel.indexOf('Pinnacle number {pin.number}') < panel.indexOf('Challenge number {challenge.number}'));
+  assert.match(panel, /Each number is a Pinnacle\./);
+  assert.match(panel, /accessibilityLabel="More about Pinnacles"/);
+  assert.match(panel, /accessibilityLabel="More about Challenges"/);
+  // Round and square, as in the reading, so the two are never told apart by color alone.
+  assert.match(panel, /round: \{ borderRadius: 24/);
+  assert.match(panel, /square: \{ borderRadius: 10/);
+});
