@@ -23,6 +23,7 @@ import { resolveGeoAndTimezone, resolveTimezoneAt, PLACE_LOOKUP_UNAVAILABLE, PLA
 import type { T3DCalculatorInput } from '@/server/engines/types';
 import { limitRequest } from '@/server/rateLimit';
 import { makeAppSessionToken } from '@/server/appTokens';
+import { makeWebEmailToken } from '@/server/webTokens';
 import { ENGINE_VERSION } from '@/server/engines/version';
 import { validateInput } from '@/server/calculatorInput';
 import { sampleDownloadUrl, SAMPLE_EMAILED_LINK_SECONDS, SAMPLE_PAGE_LINK_SECONDS } from '@/server/sampleLinks';
@@ -196,8 +197,10 @@ export async function POST(
     //     for someone else's chart. An app that has lost its token recalculates from the birth
     //     details it already holds, which lands here and gets a fresh one.
     //
-    //     The website's own calculator does not ask for a token and so is not sent one.
+    //     The website's own calculator does not ask for a session and so is not sent one. It gets a pass that
+    //     can do one thing, add an email address to this chart (webTokens.ts), because it shows the results first.
     const sessionToken = body.wantSession === true ? makeAppSessionToken(leadId, sessionEpoch) : null;
+    const emailToken = body.wantSession === true ? null : makeWebEmailToken(leadId, sessionEpoch);
 
     // 5b. Marketing opt-in is only recorded after the person types back an emailed code.
     //     Ticking the box here just sends the code. With no address there is nowhere to send
@@ -243,7 +246,7 @@ export async function POST(
       optInCode,
       ...(sampleUrl ? { sampleUrl } : {}),
       ...(sessionToken ? { sessionToken } : {}),
-      ...(summary ? { summary } : {}),
+      ...(summary ? { summary, emailToken } : {}),
       data: {
         astrology: {
           tropicalSun:       astrologyResults.tropical.sun,

@@ -6,7 +6,10 @@ import type { ResultSummary } from '@/lib/app/resultSummary';
 
 export interface CalculationResults {
   leadId: number;
-  email?: string;
+  /** Null until they give one, after the results. */
+  email: string | null;
+  /** Lets this browser add an email to this chart (src/server/webTokens.ts). */
+  emailToken: string | null;
   firstName: string;
   /** The words and values of the results page. */
   summary: ResultSummary;
@@ -37,6 +40,8 @@ interface T3DStore {
   setError:           (msg: string | null) => void;
   setResults:         (results: CalculationResults) => void;
   setSelectedProduct: (slug: string | null) => void;
+  /** What changes once an email is saved. The chart may move to a lead this person already had. */
+  setLeadEmail:       (saved: Pick<CalculationResults, 'leadId' | 'email' | 'emailToken' | 'optInCode' | 'sampleUrl'>) => void;
   reset:              () => void;
 }
 
@@ -55,6 +60,7 @@ export const useT3DStore = create<T3DStore>()(
       setError:           (msg)     => set({ calculationError: msg }),
       setResults:         (results) => set({ results, currentStep: 4 }),
       setSelectedProduct: (slug)    => set({ selectedProduct: slug }),
+      setLeadEmail:       (saved)   => set((s) => (s.results ? { results: { ...s.results, ...saved } } : {})),
       reset:              ()        => set(initial),
     }),
     { name: 'T3DStore' },

@@ -15,8 +15,9 @@
 import { isUnderMinimumAge, UNDER_AGE_MESSAGE } from '@/lib/ageGate';
 import { rememberFirstTouch } from '@/lib/firstTouch';
 import { track } from '@/lib/analytics';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { isValidElement, useState, useEffect, useRef, useCallback } from 'react';
 import { useT3DStore } from '@/store/useT3DStore';
+import ErrorText from '@/components/ErrorText';
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 interface FormState {
@@ -41,8 +42,6 @@ interface FormState {
    * cases that still need searching for.
    */
   placeAt:     { latitude: number; longitude: number } | null;
-  email:       string;
-  emailOptIn:  boolean;
 }
 
 /** One place the lookup offers back, for a city that was typed rather than picked. */
@@ -78,38 +77,30 @@ const INIT: FormState = {
   birthMonth: '', birthDay: '', birthYear: '',
   birthHour: '', birthMinute: '00', birthPeriod: 'AM',
   city: '', state: '', country: '', placeAt: null,
-  email: '', emailOptIn: false,
 };
 
 const STEP_FIELDS: Record<number, FKey[]> = {
   1: ['firstName', 'lastName'],
   2: ['birthMonth', 'birthDay', 'birthYear', 'city', 'country'],
-  3: ['email'],
 };
 
 // ─── VALIDATION ───────────────────────────────────────────────────────────────
 function validateField(field: FKey, s: FormState): string {
-  const v = s[field] as string | boolean;
+  const v = s[field];
   switch (field) {
-    case 'firstName':  return typeof v === 'string' && v.trim() ? '' : 'First name is required';
-    case 'lastName':   return typeof v === 'string' && v.trim() ? '' : 'Last name is required';
-    case 'birthMonth': return typeof v === 'string' && v ? '' : 'Select birth month';
-    case 'birthDay':   return typeof v === 'string' && v ? '' : 'Select birth day';
+    case 'firstName':  return typeof v === 'string' && v.trim() ? '' : 'Please enter your first name.';
+    case 'lastName':   return typeof v === 'string' && v.trim() ? '' : 'Please enter your last name.';
+    case 'birthMonth': return typeof v === 'string' && v ? '' : 'Please choose the month.';
+    case 'birthDay':   return typeof v === 'string' && v ? '' : 'Please choose the day.';
     case 'birthYear': {
-      if (typeof v !== 'string' || !v) return 'Select birth year';
+      if (typeof v !== 'string' || !v) return 'Please choose the year.';
       if (s.birthMonth && s.birthDay && isUnderMinimumAge(buildDate(s.birthMonth, s.birthDay, v))) {
         return UNDER_AGE_MESSAGE;
       }
       return '';
     }
-    case 'city':    return typeof v === 'string' && v.trim() ? '' : 'Birth city is required';
-    case 'country': return typeof v === 'string' && v.trim() ? '' : 'Country is required';
-    case 'email': {
-      const e = typeof v === 'string' ? v : '';
-      if (!e.trim()) return 'Email is required';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return 'Enter a valid email';
-      return '';
-    }
+    case 'city':    return typeof v === 'string' && v.trim() ? '' : 'Please enter the city you were born in.';
+    case 'country': return typeof v === 'string' && v.trim() ? '' : 'Please enter the country.';
     default: return '';
   }
 }
@@ -144,7 +135,7 @@ function StepBar({ step }: { step: number }) {
         {[
           { n: 1, label: 'IDENTITY'    },
           { n: 2, label: 'COORDINATES' },
-          { n: 3, label: 'RESULTS'     },
+          { n: 3, label: 'CHECK'       },
         ].map(s => (
           <span key={s.n} className="t3d-label" style={{
             color: step === s.n ? 'var(--parchment)' : step > s.n ? 'var(--amber)' : 'var(--parchment-40)',
@@ -173,7 +164,7 @@ function UInput({
     <input
       ref={inputRef as React.RefObject<HTMLInputElement>}
       id={id} name={name} type={type} placeholder={placeholder} value={value}
-      autoComplete={type === 'email' ? 'email' : 'off'}
+      autoComplete="off"
       aria-invalid={!!hasErr}
       aria-describedby={hasErr ? `${id}-err` : undefined}
       onChange={e => onChange(e.target.value)}
@@ -197,7 +188,9 @@ function USelect({
   return (
     <select
       id={id} name={name} value={value}
+      aria-label={placeholder}
       aria-invalid={!!hasErr}
+      aria-describedby={hasErr ? `${id}-err` : undefined}
       onChange={e => onChange(e.target.value)}
       onBlur={onBlur}
       className={`t3d-select ${hasErr ? 'error' : isOk ? 'valid' : ''}`}
@@ -214,18 +207,16 @@ function Field({ label, note, error, touched, children }: {
   label: string; note?: string; error?: string; touched?: boolean; children: React.ReactNode;
 }) {
   const hasErr = touched && error;
+  // The label and the message belong to the box inside, so a screen reader says them with it.
+  const id = isValidElement<{ id?: string }>(children) ? children.props.id : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <label className="t3d-label" style={{ color: 'var(--parchment-40)' }}>
+      {label && <label htmlFor={id} className="t3d-label" style={{ color: 'var(--parchment-40)' }}>
         {label}
         {note && <span style={{ color: 'var(--parchment-40)', textTransform: 'none', fontSize: 10, letterSpacing: '0.05em', marginLeft: 6 }}>{note}</span>}
-      </label>
+      </label>}
       {children}
-      {hasErr && (
-        <p role="alert" className="t3d-label" style={{ color: 'var(--crimson-hi)', letterSpacing: '0.08em' }}>
-          ⚠ {error}
-        </p>
-      )}
+      {hasErr && <ErrorText id={id ? `${id}-err` : undefined}>{error}</ErrorText>}
     </div>
   );
 }
@@ -413,6 +404,25 @@ export default function CalculatorForm() {
 
   useEffect(() => { if (currentStep === 2) setTimeout(initAC, 100); }, [currentStep, initAC]);
 
+  /** Brings the first field with a problem to the middle of the screen, once its message has been drawn. */
+  function showField(field: FKey) {
+    requestAnimationFrame(() => {
+      const el = document.getElementById(field);
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: 'center' });
+    });
+  }
+
+  // A new step starts at its top. On a phone the button that opened it sits far below where the step begins.
+  const panel = useRef<HTMLDivElement>(null);
+  const lastStep = useRef(currentStep);
+  useEffect(() => {
+    if (lastStep.current === currentStep) return;
+    lastStep.current = currentStep;
+    const top = panel.current?.getBoundingClientRect().top;
+    if (top !== undefined && top < 64) panel.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [currentStep]);
+
   function advance() {
     const errs = Object.fromEntries(
       (STEP_FIELDS[currentStep] ?? []).map(f => [f, validateField(f, data)]).filter(([,v]) => v)
@@ -422,6 +432,7 @@ export default function CalculatorForm() {
       const t: Touched = {};
       for (const f of STEP_FIELDS[currentStep] ?? []) t[f] = true;
       setTouched(p => ({ ...p, ...t }));
+      showField((STEP_FIELDS[currentStep] ?? []).find(f => errs[f])!);
       return;
     }
     // A city typed by hand has to be pinned to a real place before going on. One picked from
@@ -510,28 +521,20 @@ export default function CalculatorForm() {
   }
 
   async function submit() {
-    const errs = Object.fromEntries(
-      (STEP_FIELDS[3] ?? []).map(f => [f, validateField(f, data)]).filter(([,v]) => v)
-    ) as Errors;
-    if (Object.keys(errs).length) {
-      setErrors(e => ({ ...e, ...errs }));
-      setTouched(t => ({ ...t, email:true }));
-      return;
-    }
     setIsCalculating(true); setError(null);
     const firstTouch = rememberFirstTouch();
-    track('chart_shown', { optedIn: data.emailOptIn, source: firstTouch?.source });
-    if (data.emailOptIn) track('optin_ticked');
+    track('chart_shown', { source: firstTouch?.source });
     const birthTime = data.birthHour ? buildTime(data.birthHour, data.birthMinute, data.birthPeriod) : undefined;
     try {
       const res  = await fetch('/api/calculate-t3d', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           firstName: data.firstName.trim(), middleName: data.middleName.trim() || undefined,
-          lastName: data.lastName.trim(), email: data.email.toLowerCase().trim(),
+          lastName: data.lastName.trim(),
+          // The results come first. An address is added afterwards, if they want their chart pages or a report.
+          emailLater: true,
           birthDate: buildDate(data.birthMonth, data.birthDay, data.birthYear),
           birthTime,
-          emailOptIn: data.emailOptIn,
           // Where they came from, read from storage rather than from this page: by now they
           // have clicked through three steps and the address bar says nothing useful.
           ...(firstTouch ? { source: firstTouch.source, sourceDetail: firstTouch.detail } : {}),
@@ -546,12 +549,7 @@ export default function CalculatorForm() {
       });
       const json = await res.json();
       if (!res.ok || !json.success || !json.summary) throw new Error(json.error ?? 'Calculation failed.');
-      // Save email + name so checkout page can pre-fill and pass to Stripe
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('t3d_email', data.email.toLowerCase().trim());
-        localStorage.setItem('t3d_name',  [data.firstName, data.lastName].filter(Boolean).join(' '));
-      }
-      setResults({ leadId:json.leadId, firstName:data.firstName.trim(), summary:json.summary, email:data.email.toLowerCase().trim(), optInCode:json.optInCode, sampleUrl: typeof json.sampleUrl === 'string' && json.sampleUrl.startsWith('/api/sample-chart?') ? json.sampleUrl : undefined, astrology:json.data.astrology, numerology:json.data.numerology, humanDesign:json.data.humanDesign });
+      setResults({ leadId:json.leadId, firstName:data.firstName.trim(), summary:json.summary, email:null, emailToken:json.emailToken ?? null, optInCode:'not-requested', astrology:json.data.astrology, numerology:json.data.numerology, humanDesign:json.data.humanDesign });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
       setIsCalculating(false);
@@ -578,7 +576,7 @@ export default function CalculatorForm() {
       @media(max-width:640px) { .calc-2col { grid-template-columns: 1fr !important; } .calc-3col { grid-template-columns: 1fr !important; } }`}</style>
 
       {/* UPGRADE 5 — Thin 3-segment step indicator */}
-      <StepBar step={currentStep} />
+      <div ref={panel} style={{ scrollMarginTop: 96 }}><StepBar step={currentStep} /></div>
 
       <div key={animKey} style={animStyle}>
 
@@ -781,9 +779,7 @@ export default function CalculatorForm() {
               ) : null}
 
               {placeNote ? (
-                <p style={{ margin:'8px 0 0', fontSize:13, lineHeight:1.5, color:'var(--signal-red)' }}>
-                  {placeNote}
-                </p>
+                <ErrorText live={false}>{placeNote}</ErrorText>
               ) : null}
             </div>
 
@@ -809,15 +805,15 @@ export default function CalculatorForm() {
           <div style={{ display:'flex', flexDirection:'column', gap:24 }}>
             <div style={{ marginBottom:8 }}>
               <h2 style={{ fontFamily:"'Playfair Display',serif", fontSize:'clamp(24px,3vw,36px)', fontWeight:400, color:'var(--parchment)', marginBottom:8 }}>
-                Almost there.
+                Check your details.
               </h2>
               <p className="t3d-body" style={{ maxWidth:'42ch' }}>
-                Your profile is free. Enter your email and we&apos;ll calculate and deliver it instantly.
+                Your chart depends on every one of these. If something is wrong, go back and change it.
               </p>
             </div>
 
             {/* Summary */}
-            <div style={{ borderLeft:'3px solid var(--amber)', padding:'16px 20px', background:'var(--card-bg)', display:'flex', flexDirection:'column', gap:8 }}>
+            <div style={{ padding:'16px 20px', background:'var(--card-bg)', display:'flex', flexDirection:'column', gap:8 }}>
               {[
                 { k:'NAME',     v:[data.firstName, data.middleName, data.lastName].filter(Boolean).join(' ') },
                 { k:'DATE',     v:`${MONTHS[parseInt(data.birthMonth)-1] ?? ''} ${parseInt(data.birthDay)}, ${data.birthYear}` },
@@ -831,29 +827,12 @@ export default function CalculatorForm() {
               ))}
             </div>
 
-            <Field label="EMAIL ADDRESS" error={errors.email} touched={touched.email}>
-              <UInput id="email" name="email" type="email" placeholder="Your email address"
-                value={data.email} error={errors.email} touched={touched.email}
-                onChange={v => set('email',v)} onBlur={() => touch('email')} />
-            </Field>
-
-            <label style={{ display:'flex', gap:12, alignItems:'flex-start', cursor:'pointer' }}>
-              <input type="checkbox" checked={data.emailOptIn}
-                onChange={e => { set('emailOptIn', e.target.checked); setTouched(t => ({ ...t, emailOptIn:true })); }} />
-              <span className="t3d-body" style={{ fontSize:14 }}>
-                Optional: email me my free chart pages (Bodygraph, Pinnacles and birth chart) and occasional T3D insights. We will email you a code to confirm. No spam. Unsubscribe anytime.
-              </span>
-            </label>
-            <p className="t3d-body" style={{ fontSize:13, color:'var(--parchment-40)', margin:0 }}>
-              We save your email so we can find your chart and send your report if you buy one.
-              Details are in our <a href="/privacy" style={{ color:'inherit', textDecoration:'underline' }}>privacy policy</a>.
+            <p className="t3d-body" style={{ fontSize:14, margin:0 }}>
+              We save your details so we can find your chart again. Read our{' '}
+              <a href="/privacy" style={{ color:'inherit', textDecoration:'underline', textUnderlineOffset:3 }}>privacy policy</a>.
             </p>
 
-            {calculationError && (
-              <div role="alert" style={{ padding:'12px 16px', border:'1px solid var(--crimson)', background:'rgba(153,27,27,0.08)' }}>
-                <p className="t3d-label" style={{ color:'var(--crimson-hi)' }}>⚠ {calculationError}</p>
-              </div>
-            )}
+            {calculationError && <ErrorText>{calculationError}</ErrorText>}
 
             <div className="calc-2col" style={{ display:'grid', gridTemplateColumns:'1fr 2fr', gap:12, marginTop:8 }}>
               <button type="button" onClick={goBack} className="t3d-ghost">← BACK</button>
@@ -863,7 +842,7 @@ export default function CalculatorForm() {
             </div>
 
             <p className="t3d-label" style={{ textAlign:'center', color:'var(--parchment-40)' }}>
-              FREE · INSTANT · YOUR DATA IS NEVER SOLD
+              FREE. NO EMAIL NEEDED. YOUR DATA IS NEVER SOLD.
             </p>
           </div>
         )}

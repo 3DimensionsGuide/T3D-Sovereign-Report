@@ -1,78 +1,97 @@
 'use client';
 
 /**
- * The free chart pages, offered under the results. They come by email, to a confirmed address: asking for them
- * sends a 6-digit code, and the right code joins the T3D list and brings the pages.
- * Someone who ticked the box on the form already has a code on its way, so they start at the code.
+ * The free chart pages, offered under the results. This is the first time the website asks for an email address.
+ * Asking for the pages sends a 6-digit code; the right code joins the T3D list and brings the pages.
  * The results themselves are never held back by this step.
  */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useT3DStore } from '@/store/useT3DStore';
+import ErrorText from '@/components/ErrorText';
 import { track } from '@/lib/analytics';
+import { rememberedEmail, saveEmail } from '@/lib/saveEmail';
 
-type Phase = 'offer' | 'code' | 'done' | 'mailed';
+type Phase = 'offer' | 'code' | 'done';
 
 export default function EmailOptInConfirm() {
-  const { results } = useT3DStore();
+  const results = useT3DStore((s) => s.results);
+  const setLeadEmail = useT3DStore((s) => s.setLeadEmail);
   const status = results?.optInCode;
-  const onList = status === 'already-opted-in' && !!results?.sampleUrl;
-  const [phase, setPhase] = useState<Phase>(status === 'sent' || status === 'failed' ? 'code' : 'offer');
+  const [phase, setPhase] = useState<Phase>(status === 'sent' ? 'code' : 'offer');
+  const [email, setEmail] = useState(() => results?.email || rememberedEmail());
   const [code, setCode] = useState('');
-  const [message, setMessage] = useState<string | null>(
-    status === 'failed' ? 'We could not send your code yet. Press “Send a new code” to try again.' : null,
-  );
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<'send' | 'confirm' | null>(null);
-  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const box = useRef<HTMLInputElement>(null);
 
-  if (!results || !results.email) return null;
-  const { leadId, email } = results;
+  if (!results) return null;
+  const ready = status === 'already-opted-in' ? results.sampleUrl ?? null : null;
+  const step: Phase = ready ? 'done' : phase;
 
-  async function post(path: string, body: Record<string, unknown>) {
+  async function ask(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy('send'); setError(null); setNote(null);
+    const problem = await saveEmail(email, true);
+    setBusy(null);
+    if (problem) { setError(problem); box.current?.focus(); return; }
+    track('optin_ticked');
+    const now = useT3DStore.getState().results?.optInCode;
+    if (now === 'failed') setError('We could not send your code. Please try again.');
+    else setPhase(now === 'sent' ? 'code' : 'done');
+  }
+
+  async function post(path: string, body: Record<string, unknown>): Promise<Record<string, unknown> & { ok: boolean }> {
     try {
       const res = await fetch(path, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId, email, ...body }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadId: results?.leadId, email: results?.email, ...body }),
       });
       const json = await res.json().catch(() => ({}));
-      return { ok: res.ok && json.success === true, json };
+      return { ...json, ok: res.ok && json.success === true };
     } catch {
-      return { ok: false, json: {} as Record<string, unknown> };
+      return { ok: false };
     }
   }
 
-  async function send(first: boolean) {
-    setBusy('send'); setMessage(null);
-    const { ok, json } = await post('/api/email-optin/send', { wantPages: true });
+  async function again() {
+    setBusy('send'); setError(null); setNote(null);
+    const sent = await post('/api/email-optin/send', {});
     setBusy(null);
-    if (!ok) { setMessage(typeof json.error === 'string' ? json.error : 'Could not send the email. Please try again.'); return; }
-    if (json.status === 'already-opted-in') { setPhase('mailed'); return; }
-    if (first) { track('optin_ticked'); setPhase('code'); } else setMessage('A new code is on its way. Check your email.');
+    if (sent.ok) setNote('A new code is on its way. Check your email.');
+    else setError(typeof sent.error === 'string' ? sent.error : 'We could not send a code. Please try again.');
   }
 
-  async function confirm() {
-    setBusy('confirm'); setMessage(null);
-    const { ok, json } = await post('/api/email-optin/confirm', { code });
+  async function confirm(e: React.FormEvent) {
+    e.preventDefault();
+    if (!code.trim()) { setError('Please enter the 6-digit code.'); return; }
+    setBusy('confirm'); setError(null); setNote(null);
+    const sent = await post('/api/email-optin/confirm', { code });
     setBusy(null);
-    if (!ok) { setMessage(typeof json.error === 'string' ? json.error : 'Something went wrong. Please try again.'); return; }
-    if (typeof json.downloadUrl === 'string' && json.downloadUrl.startsWith('/api/sample-chart?')) setDownloadUrl(json.downloadUrl);
+    if (!sent.ok || !results) { setError(typeof sent.error === 'string' ? sent.error : 'Something went wrong. Please try again.'); return; }
+    const url = typeof sent.downloadUrl === 'string' && sent.downloadUrl.startsWith('/api/sample-chart?') ? sent.downloadUrl : undefined;
+    // Kept with the results, so the download is still here after a look at the checkout page.
+    setLeadEmail({ leadId: results.leadId, email: results.email, emailToken: results.emailToken, optInCode: 'already-opted-in', sampleUrl: url });
     setPhase('done');
   }
 
-  const ready = onList ? results.sampleUrl ?? null : downloadUrl;
-  const words = onList ? 'You are already on the T3D list, so your chart pages are ready. We have emailed you a link too.'
-    : phase === 'done' ? `You are on the T3D list. Thank you.${downloadUrl ? ' Your chart pages are ready, and we have emailed you a link too.' : ''}`
-    : phase === 'mailed' ? `You are already on the T3D list, so we have emailed your chart pages to ${email}.`
-    : phase === 'code' ? `Enter the 6-digit code we emailed to ${email}. It brings your chart pages and adds you to the T3D list.`
-    : 'Your chart pages are free as a PDF: your Bodygraph, your four Pinnacles and your birth chart.';
+  const words = {
+    offer: 'Your chart pages are free as a PDF: your Bodygraph, your four Pinnacles and your birth chart.',
+    code: `Enter the 6-digit code we emailed to ${results.email}. It brings your chart pages and adds you to the T3D list.`,
+    done: ready
+      ? 'You are on the T3D list, and your chart pages are ready. We have emailed you a link too.'
+      : 'You are on the T3D list. Check your email for your chart pages.',
+  }[step];
 
   return (
     <section aria-labelledby="optin-title" className="results__pages">
       <div>
         <h3 id="optin-title" className="results__name">Your chart, on paper</h3>
         <p className="results__intro">{words}</p>
-        {phase === 'offer' && !onList && (
+        {step === 'offer' && (
           <p className="results__small">
-            We will email a code to {email}. Entering it adds you to the T3D list for occasional insights. No spam. Unsubscribe anytime.
+            We will email you a code to confirm. Entering it also adds you to the T3D list for occasional insights. No spam. Unsubscribe anytime.
           </p>
         )}
       </div>
@@ -80,27 +99,41 @@ export default function EmailOptInConfirm() {
         {ready && (
           <a href={ready} download className="t3d-cta results__button" onClick={() => track('sample_downloaded')}>Download my chart pages</a>
         )}
-        {phase === 'offer' && !onList && (
-          <button type="button" className="t3d-cta results__button" onClick={() => void send(true)} disabled={busy !== null}>
-            {busy ? 'Sending…' : 'Email my chart pages'}
-          </button>
-        )}
-        {phase === 'code' && !onList && (
-          <form className="results__code" onSubmit={(e) => { e.preventDefault(); if (code.trim()) void confirm(); }}>
-            <label htmlFor="optin-code">Code</label>
+        {step === 'offer' && (
+          <form className="results__email" onSubmit={(e) => void ask(e)} noValidate>
+            <label htmlFor="pages-email">Email address</label>
             <input
-              id="optin-code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7}
-              value={code} onChange={(e) => setCode(e.target.value)}
+              ref={box} id="pages-email" name="email" type="email" autoComplete="email" className={`t3d-input ${error ? 'error' : ''}`}
+              value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }}
+              aria-invalid={!!error} aria-describedby={error ? 'pages-error' : undefined}
             />
-            <button type="submit" className="t3d-cta results__button" disabled={busy !== null || !code.trim()}>
-              {busy === 'confirm' ? 'Checking…' : 'Confirm'}
-            </button>
-            <button type="button" className="t3d-ghost results__button" onClick={() => void send(false)} disabled={busy !== null}>
-              {busy === 'send' ? 'Sending…' : 'Send a new code'}
-            </button>
+            {error && <ErrorText id="pages-error">{error}</ErrorText>}
+            <button type="submit" className="t3d-cta results__button" disabled={busy !== null}>{busy ? 'Sending…' : 'Email my chart pages'}</button>
           </form>
         )}
-        <p role="status" aria-live="polite" className="results__small">{message}</p>
+        {step === 'code' && (
+          <>
+            <form className="results__code" onSubmit={(e) => void confirm(e)}>
+              <label htmlFor="optin-code">Code</label>
+              <input
+                id="optin-code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7}
+                value={code} onChange={(e) => { setCode(e.target.value); setError(null); }}
+                aria-invalid={!!error} aria-describedby={error ? 'pages-error' : undefined}
+              />
+              <button type="submit" className="t3d-cta results__button" disabled={busy !== null}>{busy === 'confirm' ? 'Checking…' : 'Confirm'}</button>
+            </form>
+            {error && <ErrorText id="pages-error">{error}</ErrorText>}
+            <p className="results__again">
+              <button type="button" className="results__quiet" onClick={() => void again()} disabled={busy !== null}>
+                {busy === 'send' ? 'Sending…' : 'Send a new code'}
+              </button>
+              <button type="button" className="results__quiet" onClick={() => { setPhase('offer'); setCode(''); setError(null); setNote(null); }}>
+                Use another address
+              </button>
+            </p>
+          </>
+        )}
+        <p role="status" aria-live="polite" className="results__small">{note}</p>
       </div>
     </section>
   );

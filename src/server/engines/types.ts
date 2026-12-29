@@ -18,7 +18,7 @@ export interface T3DCalculatorInput {
   // through POST /api/app/email. Only that caller may omit the address; every other one,
   // the website calculator above all, still has to give a valid one, or a mistyped form
   // would quietly write a lead nobody can be reached at.
-  emailLater?: boolean;       // Optional — the address is coming later, under a session token
+  emailLater?: boolean;       // Optional — the address is coming later, after the results are shown
   // Where they came from, worked out in the browser on the first page they landed on and sent
   // with the calculation. Stored once per lead; see src/lib/firstTouch.ts.
   source?: string;            // Optional — 'instagram', 'search', 'direct', or a utm_source

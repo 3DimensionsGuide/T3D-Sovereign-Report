@@ -9,7 +9,7 @@
  * (looked up server-side by product slug) rather than being hardcoded here.
  *
  * Flow:
- *   1. Page mounts → reads email from localStorage (saved by calculator)
+ *   1. No email yet → asks where the report should go (the calculator does not ask)
  *   2. Calls /api/stripe/create-payment-intent → gets clientSecret + product info
  *   3. Stripe Elements renders the payment form
  *   4. User pays → Stripe redirects to /report on success
@@ -28,6 +28,8 @@ import {
 import Link   from 'next/link';
 import Nav    from '@/components/navigation/Nav';
 import Footer from '@/components/navigation/Footer';
+import ErrorText from '@/components/ErrorText';
+import { rememberedEmail, saveEmail } from '@/lib/saveEmail';
 import { useT3DStore } from '@/store/useT3DStore';
 import { AI_NOTE, PRODUCT_DISPLAY, PRODUCT_ORDER } from '@/lib/products/catalog';
 
@@ -163,13 +165,7 @@ function CheckoutForm({ email, leadId, orderId, productSlug, priceLabel }: { ema
       <PaymentElement options={{ layout: 'tabs' }} />
 
       {error && (
-        <div style={{
-          padding: '12px 16px',
-          border: '1px solid var(--crimson)',
-          background: 'rgba(153,27,27,0.08)',
-        }}>
-          <p className="t3d-label" style={{ color: 'var(--crimson-hi)' }}>⚠ {error}</p>
-        </div>
+        <ErrorText>{error}</ErrorText>
       )}
 
       <button
@@ -200,6 +196,41 @@ function CheckoutForm({ email, leadId, orderId, productSlug, priceLabel }: { ema
   );
 }
 
+// ─── Where the report goes ────────────────────────────────────────────────────
+// The calculator shows its results without an address, so this is where a buyer gives one: before the card, never after.
+function EmailStep({ current, onSaved }: { current: string | null; onSaved: () => void }) {
+  // Only ever drawn once there are results, which a page from the server never has, so reading the browser is safe.
+  const [email, setEmail] = useState(() => current || rememberedEmail());
+  const [error, setError] = useState<string | null>(null);
+  const [busy,  setBusy]  = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    const problem = await saveEmail(email, false);
+    setBusy(false);
+    if (problem) { setError(problem); document.getElementById('order-email')?.focus(); return; }
+    onSaved();
+  }
+
+  return (
+    <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <label htmlFor="order-email" className="t3d-body" style={{ color: 'var(--parchment)' }}>Where should we send your report?</label>
+      <input
+        id="order-email" name="email" type="email" autoComplete="email" placeholder="Your email address"
+        className={`t3d-input ${error ? 'error' : ''}`} value={email}
+        onChange={e => { setEmail(e.target.value); setError(null); }}
+        aria-invalid={!!error} aria-describedby={error ? 'order-email-error' : 'order-email-note'}
+      />
+      {error && <ErrorText id="order-email-error">{error}</ErrorText>}
+      <p id="order-email-note" className="t3d-body" style={{ fontSize: 14 }}>
+        Your report and receipt go to this address. It does not add you to our mailing list.
+      </p>
+      <button type="submit" className="t3d-cta" disabled={busy} style={{ marginTop: 10 }}>{busy ? 'SAVING…' : 'CONTINUE TO PAYMENT'}</button>
+    </form>
+  );
+}
+
 // ─── Main checkout page ────────────────────────────────────────────────────────
 // useSearchParams() requires a Suspense boundary in the App Router, or the
 // whole route silently deopts to client-only rendering — so the actual page
@@ -215,6 +246,8 @@ export default function CheckoutPage() {
 function CheckoutPageInner() {
   const { results } = useT3DStore();
   const leadId = results?.leadId ?? null;
+  const email  = results?.email ?? null;
+  const [askEmail, setAskEmail] = useState(!email);
 
   const searchParams = useSearchParams();
   const initialProductSlug = searchParams.get('product') || 'sovereign-report';
@@ -222,7 +255,6 @@ function CheckoutPageInner() {
   const [clientSecret, setClientSecret] = useState('');
   const [loading,      setLoading]      = useState(true);
   const [error,        setError]        = useState('');
-  const [email,        setEmail]        = useState('');
   const [product,      setProduct]      = useState<ProductInfo | null>(null);
   const [orderId,      setOrderId]      = useState<number | null>(null);
   const [productSlug,  setProductSlug]  = useState(initialProductSlug);
@@ -254,6 +286,9 @@ function CheckoutPageInner() {
   const createIntent = useCallback(async () => {
     setLoading(true);
     setError('');
+    // A payment form belongs to one chart, one address and one report. Never leave an old one standing.
+    setClientSecret('');
+    setOrderId(null);
 
     // No leadId at all means they never completed the calculator — that's
     // a real, distinct case from a server/DB failure, and doesn't need a
@@ -264,11 +299,8 @@ function CheckoutPageInner() {
       return;
     }
 
-    // Read from localStorage here (not SSR-safe at module scope, and this
-    // only ever runs client-side anyway).
-    const savedEmail = localStorage.getItem('t3d_email') ?? '';
-    const savedName  = localStorage.getItem('t3d_name')  ?? '';
-    setEmail(savedEmail);
+    // Nobody is asked for a card before we know where the report goes.
+    if (!email) { setLoading(false); return; }
 
     try {
       const res = await fetch('/api/stripe/create-payment-intent', {
@@ -276,8 +308,6 @@ function CheckoutPageInner() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           leadId,
-          email: savedEmail,
-          name:  savedName,
           productSlug,
         }),
       });
@@ -293,7 +323,7 @@ function CheckoutPageInner() {
     } finally {
       setLoading(false);
     }
-  }, [leadId, productSlug]);
+  }, [leadId, email, productSlug]);
 
   useEffect(() => {
     createIntent();
@@ -484,8 +514,21 @@ function CheckoutPageInner() {
                 background: 'rgba(13,13,14,0.88)',
                 padding: 'clamp(24px,3vw,36px)',
               }}>
+                {/* The address first, then the card */}
+                {leadId && askEmail && (
+                  <EmailStep current={email} onSaved={() => setAskEmail(false)} />
+                )}
+                {leadId && email && !askEmail && (
+                  <div style={{ marginBottom: 20 }}>
+                    <p className="t3d-body" style={{ fontSize: 15, overflowWrap: 'anywhere' }}>
+                      Your report goes to <strong style={{ color: 'var(--parchment)', fontWeight: 500 }}>{email}</strong>
+                    </p>
+                    <button type="button" className="results__quiet" onClick={() => setAskEmail(true)}>Use another address</button>
+                  </div>
+                )}
+
                 {/* Loading state */}
-                {loading && (
+                {loading && !askEmail && (
                   <div style={{ textAlign: 'center', padding: '40px 0' }}>
                     <p className="t3d-label" style={{
                       color: 'var(--parchment-40)',
@@ -501,9 +544,9 @@ function CheckoutPageInner() {
                     *was* completed and this is a server/DB-side failure
                     (nothing the visitor can fix by going back); leadId
                     missing means they never got a lead record at all. */}
-                {error && !loading && (
+                {error && !loading && !(leadId && askEmail) && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    <p className="t3d-label" style={{ color: 'var(--crimson-hi)' }}>⚠ {error}</p>
+                    <ErrorText>{error}</ErrorText>
                     {leadId ? (
                       <>
                         <p className="t3d-body" style={{ fontSize: 13 }}>
@@ -536,8 +579,9 @@ function CheckoutPageInner() {
                 )}
 
                 {/* Payment form */}
-                {clientSecret && !loading && (
+                {clientSecret && !loading && email && !askEmail && (
                   <Elements
+                    key={clientSecret}
                     stripe={stripePromise}
                     options={{ clientSecret, ...APPEARANCE }}
                   >

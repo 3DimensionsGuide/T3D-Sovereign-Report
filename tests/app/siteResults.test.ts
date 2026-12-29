@@ -106,10 +106,3 @@ test('the page opens at its title, keeps what was typed, and the app is not sent
   assert.equal(page.match(/onClick=\{reset\}/g)!.length, 1, 'one way to start again');
   assert.doesNotMatch(page, /style=\{\{|flash-/);
 });
-
-test('someone already on the list is emailed their pages, and never handed a link that was not proved', () => {
-  const send = read('src/app/api/email-optin/send/route.ts');
-  assert.match(send, /result === 'already-opted-in' && body\.wantPages === true/);
-  assert.match(send, /sendSampleChartEmail\(\{ to: lead\.email/);
-  assert.doesNotMatch(send, /json\([^)]*url/i);
-});

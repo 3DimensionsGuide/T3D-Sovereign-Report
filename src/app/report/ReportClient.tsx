@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { SUPPORT_EMAIL } from '@/lib/contact';
 import { identifyLead, track } from '@/lib/analytics';
 import { useSearchParams } from 'next/navigation';
+import ErrorText from '@/components/ErrorText';
 import Link from 'next/link';
 import { useT3DStore } from '@/store/useT3DStore';
 import AdvancedReportUpsell from './AdvancedReportUpsell';
@@ -130,7 +131,7 @@ export default function ReportClient() {
         </>
       ) : paymentLikelyFailed ? (
         <>
-          <p className="t3d-label" style={{ color: 'var(--crimson-hi, #B91C1C)', marginBottom: 16 }}>
+          <p className="t3d-label" style={{ color: 'var(--error)', marginBottom: 16 }}>
             Payment not completed
           </p>
           <h1 className="t3d-h2" style={{ marginBottom: 20 }}>
@@ -171,9 +172,7 @@ export default function ReportClient() {
           </button>
 
           {linkError && (
-            <p role="alert" className="t3d-label" style={{ color: 'var(--crimson-hi, #B91C1C)', marginBottom: 16 }}>
-              ⚠ {linkError}
-            </p>
+            <ErrorText>{linkError}</ErrorText>
           )}
 
           <p className="t3d-label" style={{ color: 'var(--parchment-40)', fontSize: 11 }}>

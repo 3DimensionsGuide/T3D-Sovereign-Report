@@ -97,8 +97,8 @@ export default function HomePage() {
 
               <p className="hero-sub" style={{ animation: 'rise 0.8s var(--ease) 0.45s both' }}>
                 Three ancient systems. One precision instrument.<br />
-                Enter your birth details and see your Human Design Type, Life Path and birth chart. Free, in about a minute.<br />
-                Add your email and get your chart pages as a free PDF.
+                Enter your birth details and see your Human Design Type, Life Path and birth chart. Free, in about a minute. No email needed.<br />
+                Afterwards, add your email to get your chart pages as a free PDF.
               </p>
 
               <div className="hero-actions" style={{ animation: 'rise 0.8s var(--ease) 0.55s both', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -158,10 +158,10 @@ export default function HomePage() {
                   Free calculator
                 </h2>
                 <p className="t3d-body" style={{ fontSize: 14 }}>
-                  Free, instant, no credit card required.
+                  Free and instant. No email or credit card needed.
                 </p>
                 <p className="t3d-body" style={{ fontSize: 14, marginTop: 6, color: 'var(--parchment-70)' }}>
-                  Add your email and we will send your free chart pages too: your Bodygraph, your four Pinnacles and your birth chart, as a PDF.
+                  Once you have seen your results, we can email you your free chart pages: your Bodygraph, your four Pinnacles and your birth chart, as a PDF.
                 </p>
               </div>
 
@@ -191,7 +191,7 @@ export default function HomePage() {
               <p className="t3d-label" style={{ color: 'var(--amber)', marginBottom: 14 }}>Free with your calculation</p>
               <h2 id="closing-title" className="t3d-h2" style={{ marginBottom: 16 }}>Your chart, on paper.</h2>
               <p className="t3d-body" style={{ maxWidth: 460, marginBottom: 28 }}>
-                Run the calculator, add your email, and we will send your Bodygraph, your four Pinnacles
+                Run the calculator, then add your email and we will send your Bodygraph, your four Pinnacles
                 and your birth chart as a PDF. Free, and yours to keep.
               </p>
               <Link href="/#calculator" className="t3d-cta" style={{ width: 'auto', display: 'inline-flex', padding: '16px 40px' }}>

@@ -16,7 +16,8 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { db } from '@/server/db';
-import { orders } from '@/server/db/schema';
+import { leads, orders } from '@/server/db/schema';
+import { eq } from 'drizzle-orm';
 import { getProductBySlug } from '@/lib/products/queries';
 import { limitRequest } from '@/server/rateLimit';
 
@@ -30,10 +31,8 @@ export async function POST(request: Request) {
   const limited = await limitRequest(request, 'checkout');
   if (limited) return limited;
   try {
-    const { leadId, email, name, productSlug } = await request.json() as {
+    const { leadId, productSlug } = await request.json() as {
       leadId:      number;
-      email:       string;
-      name:        string;
       productSlug?: string;
     };
 
@@ -44,20 +43,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Unknown or inactive product: ${slug}` }, { status: 404 });
     }
 
+    // The report is emailed to the address on the lead, so nobody can be charged before there is one.
+    const [lead] = Number.isInteger(leadId) ? await db.select({ email: leads.email }).from(leads).where(eq(leads.id, leadId)) : [];
+    const email = lead?.email;
+    if (!email) {
+      return NextResponse.json({ error: 'Please add the email address your report should go to.' }, { status: 400 });
+    }
+
     const paymentIntent = await stripe.paymentIntents.create({
       amount:   product.priceCents,
       currency: 'usd',
 
       // Metadata ties the payment back to the lead and product in our DB.
       metadata: {
-        leadId:      String(leadId ?? ''),
+        leadId:      String(leadId),
         email,
         product:     product.name,
         productSlug: product.slug,
       },
 
       // Stripe sends a receipt email automatically when provided
-      receipt_email: email || undefined,
+      receipt_email: email,
       description:   `T3D ${product.name} — ${product.description}`,
 
       automatic_payment_methods: { enabled: true },

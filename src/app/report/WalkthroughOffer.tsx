@@ -106,7 +106,7 @@ export default function WalkthroughOffer({ leadId }: { leadId: number }) {
             Nothing is charged by asking.
           </p>
           {state === 'error' ? (
-            <p className="t3d-body" style={{ color: 'var(--signal-red)', marginTop: 12, marginBottom: 0 }}>
+            <p className="t3d-body" style={{ color: 'var(--error)', marginTop: 12, marginBottom: 0 }}>
               That did not send. Please try again, or email us.
             </p>
           ) : null}

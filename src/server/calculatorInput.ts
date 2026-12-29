@@ -2,10 +2,9 @@
  * What a calculation request has to contain before anything is computed or written.
  *
  * Kept out of the route so it can be tested on its own, which matters most for the email rule.
- * That rule is the only thing standing between the website calculator and a lead nobody can be
- * reached at: the app may omit an address because it attaches one afterwards through
- * POST /api/app/email, and every other caller may not. A form that quietly stops sending its
- * email field has to fail here rather than succeed.
+ * An address may be left out only by a caller that says it is coming later: the app adds it through
+ * POST /api/app/email and the website through POST /api/lead-email, both after the results are shown.
+ * A form that quietly stops sending its email field has to fail here rather than succeed.
  */
 
 import type { T3DCalculatorInput } from '@/server/engines/types';
@@ -17,8 +16,7 @@ export function validateInput(body: Partial<T3DCalculatorInput>): string | null 
   if (!body.lastName?.trim())   return 'lastName is required';
 
   // An address given has to be a real one whoever is asking. An address left out is allowed only
-  // for a caller that says one is coming later under a session token — the app, which shows the
-  // chart first. The website calculator sends no such flag.
+  // for a caller that says one is coming later. The app and the website both show the chart first.
   const given = body.email?.trim();
   if (given) {
     if (!given.includes('@')) return 'A valid email is required';

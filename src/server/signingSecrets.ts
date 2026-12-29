@@ -1,7 +1,7 @@
 /**
  * Where each signed token gets its key. Every kind of token uses its own secret and nothing else:
  *
- *   APP_SESSION_SECRET   app sign-ins            (appTokens.ts)
+ *   APP_SESSION_SECRET   app sign-ins            (appTokens.ts), and adding an email on the website (webTokens.ts)
  *   REPORT_LINK_SECRET   paid report downloads   (reportLinks.ts), and email codes (emailCode.ts)
  *   SAMPLE_LINK_SECRET   free sample links       (sampleLinks.ts)
  *   INVITE_LINK_SECRET   invite links            (inviteLinks.ts)

@@ -74,7 +74,7 @@ test('it is started once, where the first-touch is also read', () => {
 
 test('the funnel is captured at the points a decision needs', () => {
   assert.match(calculator, /track\('chart_shown'/);
-  assert.match(calculator, /track\('optin_ticked'\)/);
+  assert.match(readFileSync('src/components/calculator/EmailOptInConfirm.tsx', 'utf8'), /track\('optin_ticked'\)/);
   assert.match(report, /track\('purchase_completed'/);
   assert.match(report, /identifyLead\(leadId\)/);
 });

@@ -27,7 +27,7 @@ test('the main action has one name everywhere it appears', () => {
 
 test('the free chart pages are offered in the hero, by the calculator and at the end of the page', () => {
   assert.match(home, /get your chart pages as a free PDF/);
-  assert.match(home, /we will send your free chart pages too/);
+  assert.match(home, /we can email you your free chart pages/);
   assert.match(home, /className="closing-band"/);
   assert.match(home, /\/report\/sample-pages\.webp/);
   assert.ok(existsSync('public/report/sample-pages.webp'));

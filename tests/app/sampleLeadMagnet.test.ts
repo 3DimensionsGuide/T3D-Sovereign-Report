@@ -23,10 +23,10 @@ test('a link is only handed out when a fresh code was just proved, never for an 
   assert.match(route, /already-opted-in'\) return NextResponse\.json\(\{ success: true \}\)/);
 });
 
-test('the sign-up box tells people they get their free chart pages, with confirmation and unsubscribe', () => {
-  const form = read('src/components/calculator/CalculatorForm.tsx');
-  assert.match(form, /email me my free chart pages \(Bodygraph, Pinnacles and birth chart\) and occasional T3D insights/);
-  assert.match(form, /We will email you a code to confirm\. No spam\. Unsubscribe anytime\./);
+test('the offer under the results tells people they get their free chart pages, with confirmation and unsubscribe', () => {
+  const offer = read('src/components/calculator/EmailOptInConfirm.tsx');
+  assert.match(offer, /Your chart pages are free as a PDF: your Bodygraph, your four Pinnacles and your birth chart\./);
+  assert.match(offer, /We will email you a code to confirm\. Entering it also adds you to the T3D list for occasional insights\. No spam\. Unsubscribe anytime\./);
 });
 
 test('the sample pages carry no written readings, no price, no page count and no pointers to report sections', () => {
@@ -62,5 +62,6 @@ test('someone already on the list gets their free chart pages straight away inst
   assert.match(calc, /optInCode === 'already-opted-in'[\s\S]*sampleDownloadUrl\(/);
   assert.match(calc, /sampleUrl/);
   const ui = read('src/components/calculator/EmailOptInConfirm.tsx');
-  assert.match(ui, /status === 'already-opted-in' && !!results\?\.sampleUrl/);
+  assert.match(ui, /status === 'already-opted-in' \? results\.sampleUrl/);
+  assert.match(read('src/app/api/lead-email/route.ts'), /optInCode: 'already-opted-in', \.\.\.\(pageUrl/);
 });

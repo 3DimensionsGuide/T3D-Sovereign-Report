@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           <p style={S.p}>To generate your report, we collect:</p>
           <ul style={{ listStyle: 'disc', paddingLeft: 20, marginBottom: 16 }}>
             <li style={S.li}>Your first and last name (and middle name, if provided)</li>
-            <li style={S.li}>Your email address</li>
+            <li style={S.li}>Your email address, if you give us one. You can see your results without it</li>
             <li style={S.li}>Your date of birth, birth time, and birth location</li>
             <li style={S.li}>Payment information, processed directly by Stripe — we never see or store your card details ourselves</li>
             <li style={S.li}>Your internet address (IP address), used briefly to limit abuse. It is kept in short-lived counters that expire within an hour, and it is not linked to your chart</li>
@@ -203,8 +203,9 @@ export default function PrivacyPage() {
             address and the pages requested, for security and reliability.
           </p>
           <p style={S.p}>
-            When you run the calculator, your browser saves your name and email on your own
-            device (local storage) so the checkout page can fill them in for you. If you open
+            The calculator does not keep your birth details or your chart in your browser. If you
+            give us your email address, your browser keeps that on your own device (local
+            storage) so it can be filled in for you next time. If you open
             a link shared from a T3D card, your browser also notes for the rest of that visit
             that it has been counted, and we count the visit anonymously. You can clear this
             any time in your browser settings.
