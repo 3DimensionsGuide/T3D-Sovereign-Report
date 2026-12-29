@@ -17,7 +17,8 @@ test('every list on the reading pages shows its bullets', () => {
 
 test('the logos carry no black square', () => {
   const nav = read('src/components/navigation/Nav.tsx');
-  assert.match(nav, /T3D_seal\.png"[\s\S]{0,120}borderRadius: '50%'/);
+  assert.match(nav, /T3D_mark\.png/);
+  assert.doesNotMatch(nav, /T3D_seal|Navigation System/, 'one logo, the new one');
   const footer = read('src/components/navigation/Footer.tsx');
   assert.match(footer, /T3D_mark\.png/);
   // Colour type 6 in a PNG's header means it has see-through parts.

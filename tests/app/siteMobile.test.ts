@@ -16,7 +16,7 @@ test('the phone layout of the hero and calculator is set in CSS, so there is no 
 });
 
 test('the Stoplight drawing prints the same numbers on the server and in the browser', () => {
-  assert.match(read('src/components/home/TriadStory.tsx'), /Math\.round\(n \* 100\) \/ 100/);
+  assert.match(read('src/components/home/StoryGlass.tsx'), /Math\.round\(n \* 100\) \/ 100/);
 });
 
 test('the logo in the top bar is a full-size tap target', () => {

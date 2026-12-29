@@ -111,32 +111,13 @@ export default function Nav() {
           <Link
             href="/"
             aria-label="The 3 Dimensions — home"
-            style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', minHeight: 48 }}
+            style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', minHeight: 48 }}
             onClick={closeMenu}
           >
-            <Image
-              src="/logos/T3D_seal.png"
-              alt="T3D Seal"
-              width={36} height={36}
-              style={{ borderRadius: '50%' }}
-              priority
-            />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <span style={{
-                fontFamily: "'Playfair Display', serif",
-                fontSize: '0.95rem', fontWeight: 600,
-                color: 'var(--parchment)', letterSpacing: '0.02em',
-              }}>
-                T3D
-              </span>
-              <span style={{
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: '0.55rem', letterSpacing: '0.18em',
-                color: 'var(--parchment-40)', textTransform: 'uppercase',
-              }}>
-                Navigation System
-              </span>
-            </div>
+            <Image src="/logos/T3D_mark.png" alt="" width={51} height={36} priority />
+            <span className="nav-name" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 17, color: 'var(--parchment)', whiteSpace: 'nowrap' }}>
+              The 3 Dimensions
+            </span>
           </Link>
 
           {/* ── Desktop links ─────────────────────────────────────────────── */}

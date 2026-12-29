@@ -19,8 +19,6 @@
   --color-emerald:     #1F8A4D;
   --color-obsidian:    #0B0B0C;
   --color-charcoal:    #121214;
-  --color-royal:       #2E1A47;
-  --color-amethyst:    #1F1235;
   --color-gold:        #D4AF37;
   --color-sun:         #F2C94C;
 
@@ -49,8 +47,7 @@
   /* 30% structure layer */
   --obsidian:       #0B0B0C;
   --charcoal:       #121214;
-  --royal:          #2E1A47;
-  --amethyst:       #1F1235;
+  --graphite:       #1B1D23; /* the soft light at the top of every page, as in the app */
   /* 10% catalyst: primary buttons, active states, success only */
   --gold:           #D4AF37;
   --sun:            #F2C94C;
@@ -77,7 +74,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 section[id] { scroll-margin-top: 64px; }
 
 body {
-  background: radial-gradient(120% 70% at 50% 0%, var(--amethyst) 0%, var(--base) 60%) fixed no-repeat, var(--base);
+  background: radial-gradient(120% 70% at 50% 0%, var(--graphite) 0%, var(--base) 60%) fixed no-repeat, var(--base);
   color: var(--parchment-70);
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   font-weight: 300;
@@ -236,15 +233,6 @@ main:focus { outline: none; }
 .t3d-step-seg.active { background: var(--amber); }
 .t3d-step-seg.done   { background: rgba(229,169,60,0.45); }
 
-/* ── Lens card edges ─────────────────────────────────────────────────────── */
-@keyframes vehicleFlash   { from { border-left-color: transparent; } to { border-left-color: var(--amber);   } }
-@keyframes roadFlash      { from { border-left-color: transparent; } to { border-left-color: var(--emerald); } }
-@keyframes stoplightFlash { from { border-left-color: transparent; } to { border-left-color: var(--crimson); } }
-
-.flash-vehicle   { animation: vehicleFlash   0.6s var(--ease) 0.2s both; border-left: 3px solid transparent; }
-.flash-road      { animation: roadFlash      0.6s var(--ease) 0.3s both; border-left: 3px solid transparent; }
-.flash-stoplight { animation: stoplightFlash 0.6s var(--ease) 0.4s both; border-left: 3px solid transparent; }
-
 /* ── Base animations ─────────────────────────────────────────────────────── */
 @keyframes rise     { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes spin     { to { transform: rotate(360deg);  } }
@@ -380,7 +368,7 @@ main:focus { outline: none; }
 .hero-sub {
   font-family: 'DM Sans', sans-serif; font-style: italic; font-weight: 300;
   font-size: clamp(15px, 1.5vw, 18px); color: var(--parchment-40);
-  line-height: 1.6; max-width: 40ch; margin: 0 0 26px;
+  line-height: 1.6; max-width: 52ch; text-wrap: pretty; margin: 0 0 26px;
 }
 .hero-actions { max-width: 320px; margin: 0; }
 .calc-section { position: relative; }
@@ -843,3 +831,22 @@ main:focus { outline: none; }
 .results__code input { width: 150px; min-height: 52px; padding: 0 12px; font-size: 18px; letter-spacing: 5px; color: var(--parchment); background: transparent; border: 1px solid var(--input-line); border-radius: 0; }
 @media (max-width: 639px) { .results__button, .results__act { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .glass__wires, .glass__lit { animation: none; } }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   The scroll story's glass. Its edges melt into the page, so each scene is an
+   object in the dark and not a picture in a box.
+   ══════════════════════════════════════════════════════════════════════════ */
+/* Between a phone and a laptop the menu needs the room, and the logo already says the name. */
+@media (min-width: 768px) and (max-width: 959px) { .nav-name { display: none; } }
+
+.story-layer { position: absolute; inset: 0; transition: opacity 0.45s var(--ease); }
+.story-glass { position: relative; width: 100%; aspect-ratio: 390 / 580; container-type: inline-size; }
+.story-glass__sheet { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: var(--melt); mask-image: var(--melt); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.story-glass__sheet--body { --melt: radial-gradient(56% 53% at 50% 47.5%, #000 58%, rgba(0,0,0,0.45) 78%, transparent 100%); }
+.story-glass__sheet--road { --melt: linear-gradient(to right, transparent, #000 32%, #000 68%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+.story-glass__sheet--lamp { --melt: radial-gradient(circle at 50% 51.72%, #000 45.6cqw, transparent 49.8cqw); }
+.story-glass__part { position: absolute; transition: opacity 0.35s var(--ease); }
+.story-glass__draw { inset: 0; width: 100%; height: 100%; }
+.story-glass__draw g, .story-glass__meet { transition: opacity 0.35s var(--ease); }
+.story-glass__number { position: absolute; transform: translate(-50%, -50%); font: 700 14px/1 'DM Sans', sans-serif; color: #fff; transition: opacity 0.35s var(--ease); }
+.story-glass__word { position: absolute; left: 0; right: 0; bottom: 1.5%; text-align: center; font: 400 clamp(26px, 11cqw, 44px)/1 'Playfair Display', Georgia, serif; color: var(--parchment); }
