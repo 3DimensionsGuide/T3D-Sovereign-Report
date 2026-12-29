@@ -18,6 +18,7 @@ import Footer from '@/components/navigation/Footer';
 import { Suspense } from 'react';
 import { useT3DStore } from '@/store/useT3DStore';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
+import CalculatorStage from '@/components/calculator/CalculatorStage';
 import ProductSelectionSync from '@/components/ProductSelectionSync';
 import TriadStory from '@/components/home/TriadStory';
 import HeroStage from '@/components/home/HeroStage';
@@ -149,6 +150,7 @@ export default function HomePage() {
           id="calculator"
           className="calc-section"
         >
+          <CalculatorStage>
           <div className="calc-grid">
             <div className="calc-panel t3d-framed">
               <div style={{ marginBottom: 24 }}>
@@ -168,6 +170,7 @@ export default function HomePage() {
               <CalculatorForm />
             </div>
           </div>
+          </CalculatorStage>
         </section>
 
         <div className="t3d-divider" />

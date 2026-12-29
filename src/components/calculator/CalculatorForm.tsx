@@ -17,7 +17,6 @@ import { rememberFirstTouch } from '@/lib/firstTouch';
 import { track } from '@/lib/analytics';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useT3DStore } from '@/store/useT3DStore';
-import ResultsDashboard from './ResultsDashboard';
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 interface FormState {
@@ -546,20 +545,21 @@ export default function CalculatorForm() {
         }),
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error ?? 'Calculation failed.');
+      if (!res.ok || !json.success || !json.summary) throw new Error(json.error ?? 'Calculation failed.');
       // Save email + name so checkout page can pre-fill and pass to Stripe
       if (typeof window !== 'undefined') {
         localStorage.setItem('t3d_email', data.email.toLowerCase().trim());
         localStorage.setItem('t3d_name',  [data.firstName, data.lastName].filter(Boolean).join(' '));
       }
-      setResults({ leadId:json.leadId, email:data.email.toLowerCase().trim(), optInCode:json.optInCode, sampleUrl: typeof json.sampleUrl === 'string' && json.sampleUrl.startsWith('/api/sample-chart?') ? json.sampleUrl : undefined, astrology:json.data.astrology, numerology:json.data.numerology, humanDesign:json.data.humanDesign });
+      setResults({ leadId:json.leadId, firstName:data.firstName.trim(), summary:json.summary, email:data.email.toLowerCase().trim(), optInCode:json.optInCode, sampleUrl: typeof json.sampleUrl === 'string' && json.sampleUrl.startsWith('/api/sample-chart?') ? json.sampleUrl : undefined, astrology:json.data.astrology, numerology:json.data.numerology, humanDesign:json.data.humanDesign });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
       setIsCalculating(false);
     }
   }
 
-  if (results)       return <ResultsDashboard />;
+  // The results take the whole width in place of this panel (CalculatorStage). What was typed is kept for a second go.
+  if (results)       return null;
   if (isCalculating) return <LoadingScreen />;
 
   const maxDays = daysInMonth(data.birthMonth, data.birthYear);

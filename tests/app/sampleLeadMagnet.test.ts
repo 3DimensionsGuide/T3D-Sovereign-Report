@@ -62,5 +62,5 @@ test('someone already on the list gets their free chart pages straight away inst
   assert.match(calc, /optInCode === 'already-opted-in'[\s\S]*sampleDownloadUrl\(/);
   assert.match(calc, /sampleUrl/);
   const ui = read('src/components/calculator/EmailOptInConfirm.tsx');
-  assert.match(ui, /status === 'already-opted-in' && results\.sampleUrl/);
+  assert.match(ui, /status === 'already-opted-in' && !!results\?\.sampleUrl/);
 });

@@ -1,147 +1,107 @@
 'use client';
 
 /**
- * Asks for the 6-digit code emailed after someone ticks the marketing box.
- * The person is added to the list only when the right code is entered.
- * Results above and below are never held back by this step.
+ * The free chart pages, offered under the results. They come by email, to a confirmed address: asking for them
+ * sends a 6-digit code, and the right code joins the T3D list and brings the pages.
+ * Someone who ticked the box on the form already has a code on its way, so they start at the code.
+ * The results themselves are never held back by this step.
  */
 
 import { useState } from 'react';
 import { useT3DStore } from '@/store/useT3DStore';
 import { track } from '@/lib/analytics';
 
-type Phase = 'ask' | 'checking' | 'done' | 'skipped';
+type Phase = 'offer' | 'code' | 'done' | 'mailed';
 
 export default function EmailOptInConfirm() {
   const { results } = useT3DStore();
+  const status = results?.optInCode;
+  const onList = status === 'already-opted-in' && !!results?.sampleUrl;
+  const [phase, setPhase] = useState<Phase>(status === 'sent' || status === 'failed' ? 'code' : 'offer');
   const [code, setCode] = useState('');
-  const [phase, setPhase] = useState<Phase>('ask');
-  const [message, setMessage] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState<string | null>(
+    status === 'failed' ? 'We could not send your code yet. Press “Send a new code” to try again.' : null,
+  );
+  const [busy, setBusy] = useState<'send' | 'confirm' | null>(null);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 
-  const status = results?.optInCode;
-
-  // Already on the list: no code is needed, so the free chart pages are offered straight away.
-  if (results && results.email && status === 'already-opted-in' && results.sampleUrl) {
-    return (
-      <section aria-labelledby="optin-title" style={{ border: '1px solid var(--card-border)', padding: 'clamp(16px,3vw,24px)', marginBottom: 32 }}>
-        <h3 id="optin-title" className="t3d-label" style={{ color: 'var(--parchment)', marginBottom: 10 }}>YOUR FREE CHART PAGES</h3>
-        <p className="t3d-body" style={{ fontSize: 14, marginBottom: 14 }}>
-          You are already on the T3D list, so there is no code to enter. Your free chart pages are ready, and we have emailed you a link too.
-        </p>
-        <a
-          href={results.sampleUrl} download className="t3d-cta"
-          onClick={() => track('sample_downloaded')}
-          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
-        >
-          DOWNLOAD YOUR FREE CHART PAGES
-        </a>
-      </section>
-    );
-  }
-
-  if (!results || !results.email || (status !== 'sent' && status !== 'failed')) return null;
-  if (phase === 'skipped') return null;
-
+  if (!results || !results.email) return null;
   const { leadId, email } = results;
 
-  async function confirm() {
-    setPhase('checking'); setMessage(null);
+  async function post(path: string, body: Record<string, unknown>) {
     try {
-      const res = await fetch('/api/email-optin/confirm', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ leadId, email, code }),
+      const res = await fetch(path, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId, email, ...body }),
       });
       const json = await res.json().catch(() => ({}));
-      if (res.ok && json.success) {
-        if (typeof json.downloadUrl === 'string' && json.downloadUrl.startsWith('/api/sample-chart?')) setDownloadUrl(json.downloadUrl);
-        setPhase('done');
-        return;
-      }
-      setMessage(json.error ?? 'Something went wrong. Please try again.');
+      return { ok: res.ok && json.success === true, json };
     } catch {
-      setMessage('Something went wrong. Please try again.');
+      return { ok: false, json: {} as Record<string, unknown> };
     }
-    setPhase('ask');
   }
 
-  async function sendNew() {
-    setSending(true); setMessage(null);
-    try {
-      const res = await fetch('/api/email-optin/send', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ leadId, email }),
-      });
-      const json = await res.json().catch(() => ({}));
-      setMessage(res.ok && json.success ? 'A new code is on its way. Check your email.' : (json.error ?? 'Could not send a code.'));
-    } catch {
-      setMessage('Could not send a code. Please try again.');
-    }
-    setSending(false);
+  async function send(first: boolean) {
+    setBusy('send'); setMessage(null);
+    const { ok, json } = await post('/api/email-optin/send', { wantPages: true });
+    setBusy(null);
+    if (!ok) { setMessage(typeof json.error === 'string' ? json.error : 'Could not send the email. Please try again.'); return; }
+    if (json.status === 'already-opted-in') { setPhase('mailed'); return; }
+    if (first) { track('optin_ticked'); setPhase('code'); } else setMessage('A new code is on its way. Check your email.');
   }
+
+  async function confirm() {
+    setBusy('confirm'); setMessage(null);
+    const { ok, json } = await post('/api/email-optin/confirm', { code });
+    setBusy(null);
+    if (!ok) { setMessage(typeof json.error === 'string' ? json.error : 'Something went wrong. Please try again.'); return; }
+    if (typeof json.downloadUrl === 'string' && json.downloadUrl.startsWith('/api/sample-chart?')) setDownloadUrl(json.downloadUrl);
+    setPhase('done');
+  }
+
+  const ready = onList ? results.sampleUrl ?? null : downloadUrl;
+  const words = onList ? 'You are already on the T3D list, so your chart pages are ready. We have emailed you a link too.'
+    : phase === 'done' ? `You are on the T3D list. Thank you.${downloadUrl ? ' Your chart pages are ready, and we have emailed you a link too.' : ''}`
+    : phase === 'mailed' ? `You are already on the T3D list, so we have emailed your chart pages to ${email}.`
+    : phase === 'code' ? `Enter the 6-digit code we emailed to ${email}. It brings your chart pages and adds you to the T3D list.`
+    : 'Your chart pages are free as a PDF: your Bodygraph, your four Pinnacles and your birth chart.';
 
   return (
-    <section
-      aria-labelledby="optin-title"
-      style={{ border: '1px solid var(--card-border)', padding: 'clamp(16px,3vw,24px)', marginBottom: 32 }}
-    >
-      <h3 id="optin-title" className="t3d-label" style={{ color: 'var(--parchment)', marginBottom: 10 }}>
-        {phase === 'done' ? 'EMAIL CONFIRMED' : 'CONFIRM YOUR EMAIL'}
-      </h3>
-
-      {phase === 'done' ? (
-        <>
-          <p className="t3d-body" style={{ fontSize: 14, marginBottom: downloadUrl ? 14 : 0 }}>
-            ✓ You are on the T3D list. Thank you.
-            {downloadUrl && ' Your free chart pages are ready, and we have emailed you a link too.'}
+    <section aria-labelledby="optin-title" className="results__pages">
+      <div>
+        <h3 id="optin-title" className="results__name">Your chart, on paper</h3>
+        <p className="results__intro">{words}</p>
+        {phase === 'offer' && !onList && (
+          <p className="results__small">
+            We will email a code to {email}. Entering it adds you to the T3D list for occasional insights. No spam. Unsubscribe anytime.
           </p>
-          {downloadUrl && (
-            <a
-              href={downloadUrl} download className="t3d-cta"
-              onClick={() => track('sample_downloaded')}
-              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
-            >
-              DOWNLOAD YOUR FREE CHART PAGES
-            </a>
-          )}
-        </>
-      ) : (
-        <>
-          <p className="t3d-body" style={{ fontSize: 14, marginBottom: 14 }}>
-            {status === 'failed'
-              ? 'We could not send your code yet. Press “Send a new code” to try again.'
-              : `We emailed a 6-digit code to ${email}. Enter it to get your free chart pages and join the list. Your results below are yours either way.`}
-          </p>
-          <form
-            onSubmit={e => { e.preventDefault(); if (code.trim()) void confirm(); }}
-            style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
-          >
-            <label htmlFor="optin-code" className="t3d-label" style={{ color: 'var(--parchment-40)' }}>CODE</label>
+        )}
+      </div>
+      <div className="results__act">
+        {ready && (
+          <a href={ready} download className="t3d-cta results__button" onClick={() => track('sample_downloaded')}>Download my chart pages</a>
+        )}
+        {phase === 'offer' && !onList && (
+          <button type="button" className="t3d-cta results__button" onClick={() => void send(true)} disabled={busy !== null}>
+            {busy ? 'Sending…' : 'Email my chart pages'}
+          </button>
+        )}
+        {phase === 'code' && !onList && (
+          <form className="results__code" onSubmit={(e) => { e.preventDefault(); if (code.trim()) void confirm(); }}>
+            <label htmlFor="optin-code">Code</label>
             <input
-              id="optin-code" name="code" inputMode="numeric" autoComplete="one-time-code"
-              maxLength={7} value={code} onChange={e => setCode(e.target.value)}
-              style={{
-                minHeight: 48, width: 140, padding: '0 12px', letterSpacing: 6, fontSize: 18,
-                background: 'transparent', color: 'var(--parchment)',
-                border: '1px solid var(--input-line)', borderRadius: 0,
-              }}
+              id="optin-code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7}
+              value={code} onChange={(e) => setCode(e.target.value)}
             />
-            <button type="submit" className="t3d-ghost" disabled={phase === 'checking' || !code.trim()}>
-              {phase === 'checking' ? 'CHECKING…' : 'CONFIRM'}
+            <button type="submit" className="t3d-cta results__button" disabled={busy !== null || !code.trim()}>
+              {busy === 'confirm' ? 'Checking…' : 'Confirm'}
             </button>
-            <button type="button" className="t3d-ghost" onClick={sendNew} disabled={sending}>
-              {sending ? 'SENDING…' : 'SEND A NEW CODE'}
-            </button>
-            <button type="button" className="t3d-ghost" onClick={() => setPhase('skipped')}>
-              NOT NOW
+            <button type="button" className="t3d-ghost results__button" onClick={() => void send(false)} disabled={busy !== null}>
+              {busy === 'send' ? 'Sending…' : 'Send a new code'}
             </button>
           </form>
-        </>
-      )}
-      <p role="status" aria-live="polite" className="t3d-body" style={{ fontSize: 13, color: 'var(--parchment-70)', marginTop: 10, minHeight: 18 }}>
-        {message}
-      </p>
+        )}
+        <p role="status" aria-live="polite" className="results__small">{message}</p>
+      </div>
     </section>
   );
 }

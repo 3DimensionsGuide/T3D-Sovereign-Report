@@ -2,10 +2,14 @@
 
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
+import type { ResultSummary } from '@/lib/app/resultSummary';
 
 export interface CalculationResults {
   leadId: number;
   email?: string;
+  firstName: string;
+  /** The words and values of the results page. */
+  summary: ResultSummary;
   /** Where the marketing opt-in stands after the calculation. */
   optInCode?: 'not-requested' | 'sent' | 'failed' | 'already-opted-in';
   /** A signed link to the free chart pages, for someone already on the list (no code needed). */

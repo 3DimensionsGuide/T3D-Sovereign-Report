@@ -8,6 +8,8 @@
  */
 
 import { strategyFor } from '@/lib/app/strategy';
+import { buildResultSummary } from '@/lib/app/resultSummary';
+import { computeLifePath } from '@/lib/report/schema/normalize';
 import { NextResponse } from 'next/server';
 import { db }    from '@/server/db';
 import { and, eq, isNull, sql } from 'drizzle-orm';
@@ -225,12 +227,23 @@ export async function POST(
     }
 
     // 6. Return curated response (raw formulas stay server-side)
+    const strategy = strategyFor(humanDesignResults.type, humanDesignResults.strategy);
+    // The website's results page, ready to draw. The app reads the values below and draws its own pages.
+    const summary = body.wantSession === true ? null : buildResultSummary({
+      humanDesign: humanDesignResults,
+      strategy,
+      numerology: numerologyResults,
+      lifePathDisplay: computeLifePath(body.birthDate).display,
+      astrology: astrologyResults,
+      birthTimeKnown: !!body.birthTime?.trim(),
+    });
     return NextResponse.json({
       success: true,
       leadId,
       optInCode,
       ...(sampleUrl ? { sampleUrl } : {}),
       ...(sessionToken ? { sessionToken } : {}),
+      ...(summary ? { summary } : {}),
       data: {
         astrology: {
           tropicalSun:       astrologyResults.tropical.sun,
@@ -253,7 +266,7 @@ export async function POST(
           type:      humanDesignResults.type,
           authority: humanDesignResults.authority,
           profile:   humanDesignResults.profile,
-          strategy:  strategyFor(humanDesignResults.type, humanDesignResults.strategy),
+          strategy,
         },
       },
     }, { status: 200 });

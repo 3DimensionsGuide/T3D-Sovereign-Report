@@ -41,7 +41,7 @@ test('the calculator wording in the engine list matches what the engine actually
 
 test('Today, the new-chart reply and My Chart all ask strategyFor', () => {
   assert.match(read('src/app/api/app/today/route.ts'), /strategy: strategyFor\(results\?\.humanDesign\?\.type, results\?\.humanDesign\?\.strategy\)/);
-  assert.match(read('src/app/api/calculate-t3d/route.ts'), /strategy: +strategyFor\(humanDesignResults\.type, humanDesignResults\.strategy\)/);
+  assert.match(read('src/app/api/calculate-t3d/route.ts'), /const strategy = strategyFor\(humanDesignResults\.type, humanDesignResults\.strategy\);/);
   assert.match(read('src/server/engines/chartData.ts'), /strategy: strategyFor\(humanDesign\.type, humanDesign\.strategy\)/);
   assert.match(read('mobile/src/app/(tabs)/chart.tsx'), /value: drawing\.data\?\.humanDesign\.strategy \?\? hd\.strategy/);
 });
