@@ -67,8 +67,10 @@ export function RoomArtLayer({
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.fill, { opacity }]}
+      style={styles.fill}
     >
+      {/* The fade-in and the resting strength sit on two views, because the fade would otherwise write over it. */}
+      <View style={{ opacity }}>
       <Svg width="100%" height={HEIGHT}>
         <Defs>
           <LinearGradient id={fade} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={HEIGHT}>
@@ -115,6 +117,7 @@ export function RoomArtLayer({
           : null}
         {kind === 'sunpath' ? <SunPath color={color} width={width} /> : null}
       </Svg>
+      </View>
     </Animated.View>
   );
 }
@@ -135,8 +138,9 @@ export function SkySun({ color, width, sun }: { color: string; width: number; su
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.fill, { opacity: sun.opacity }]}
+      style={styles.fill}
     >
+      <View style={{ opacity: sun.opacity }}>
       <Svg width="100%" height={HEIGHT}>
         {/* The sun fades out above the page's first line of text, so its rays never cross a word. */}
         <Defs>
@@ -169,6 +173,7 @@ export function SkySun({ color, width, sun }: { color: string; width: number; su
           <Circle cx={x} cy={sun.y} r={14} fill={color} opacity={0.6} />
         </G>
       </Svg>
+      </View>
     </Animated.View>
   );
 }

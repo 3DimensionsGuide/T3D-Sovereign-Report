@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LensIcon, type LensName } from '@/components/Lens';
-import { curlyQuotes, firstSentence } from '@/lib/copyText';
+import { curlyQuotes, firstSentence, keepEnd } from '@/lib/copyText';
 import { LIFE_PATH_NAME, lifePathLabel, openerLayout, SIGN_LINE, titleSize, TYPE_LINE } from '@/lib/opener';
 import { useNumerology } from '@/lib/useNumerology';
 import { useT3DStore } from '@/store/useT3DStore';
@@ -56,7 +56,7 @@ export function ReadingOpener({ lens }: { lens: LensName }) {
         <Text accessibilityRole="header" maxFontSizeMultiplier={1} style={[styles.title, size === 72 ? styles.t72 : size === 60 ? styles.t60 : styles.t46]}>
           {words.title}
         </Text>
-        <Text maxFontSizeMultiplier={1.3} style={[styles.line, short && styles.lineShort]}>{curlyQuotes(words.line)}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={[styles.line, short && styles.lineShort]}>{keepEnd(curlyQuotes(words.line))}</Text>
       </View>
     </View>
   );

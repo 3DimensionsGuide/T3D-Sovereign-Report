@@ -7,7 +7,7 @@ import {
   disableReminder, enableReminder, formatReminderTime, setReminderTime,
 } from '@/lib/reminder';
 import { useReminderStore } from '@/store/useReminderStore';
-import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 /** First-time card on Today: explains the reminder, then asks. Hidden once answered. */
 export function ReminderPrompt() {
@@ -34,14 +34,14 @@ export function ReminderPrompt() {
             Notifications are turned off for T3D on this iPhone. You can allow them in Settings, then come back
             here and turn the reminder on.
           </Text>
-          <GoldButton label="Open iphone settings" variant="ghost" onPress={() => void Linking.openSettings()} />
+          <GoldButton label="Open iPhone settings" variant="ghost" onPress={() => void Linking.openSettings()} />
         </>
       ) : (
         <>
           <Text style={styles.title}>Want a quiet nudge each day?</Text>
           <Text style={styles.body}>
             One notification at {formatReminderTime(hour, minute)}, saying Today{'’'}s frame is ready. It never
-            says anything about your day. You can change the time or turn it off at any time on the Chart tab.
+            says anything about your day. You can change the time or turn it off at any time in My Chart.
           </Text>
           <GoldButton label="Turn on daily reminder" onPress={() => void turnOn()} loading={busy} />
           <GoldButton
@@ -55,7 +55,7 @@ export function ReminderPrompt() {
   );
 }
 
-/** Settings card: a switch and a time. Lives on the Chart tab. */
+/** Settings card: a switch and a time. Lives in My Chart. */
 export function ReminderCard() {
   const { enabled, hour, minute, hydrated } = useReminderStore();
   const [blocked, setBlocked] = useState(false);
@@ -80,7 +80,7 @@ export function ReminderCard() {
   const pickerValue = new Date(2000, 0, 1, hour, minute, 0);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: themes.chart.surface }]}>
       <Text style={styles.eyebrow}>Daily reminder</Text>
       <View style={styles.row}>
         <Text style={styles.label}>Remind me when Today{'’'}s frame is ready</Text>
@@ -112,7 +112,7 @@ export function ReminderCard() {
           <Text accessibilityLiveRegion="polite" style={styles.body}>
             Notifications are turned off for T3D on this iPhone. Allow them in Settings to use the reminder.
           </Text>
-          <GoldButton label="Open iphone settings" variant="ghost" onPress={() => void Linking.openSettings()} />
+          <GoldButton label="Open iPhone settings" variant="ghost" onPress={() => void Linking.openSettings()} />
         </>
       ) : null}
     </View>

@@ -1,8 +1,8 @@
 import { useEffect, useId } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Defs } from 'react-native-svg';
+import { RoomPicture } from '@/components/RoomPicture';
 import { Beams, Blades, Gem, Stone, StoneDefs } from '@/components/SigilParts';
 import type { ChartResult } from '@/lib/api';
 import { useReduceMotion } from '@/lib/motion';
@@ -64,7 +64,7 @@ export function Sigil({ chart, birthTimeKnown, size = 240, animate = false, wait
       accessibilityRole="image"
       accessibilityLabel="Your T3D Sigil: a drawing made from your chart, with your Vehicle at the center, your Road around it, and your Stoplight on the outer ring."
     >
-      <Image source={DIAL} style={StyleSheet.absoluteFill} contentFit="fill" />
+      <RoomPicture source={DIAL} />
 
       {/* Road: one emerald blade for each step of the Life Path, the largest underneath. */}
       <Animated.View style={[StyleSheet.absoluteFill, roadIn]}>

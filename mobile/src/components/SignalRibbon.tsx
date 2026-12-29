@@ -76,7 +76,7 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
         {ribbonSummary(counts('flow'), counts('friction'), counts('caution'))} The rest are quiet; <Text style={{ color: colors.vehicle }}>◆</Text> marks one with a gate change. The number under each day is your Personal Day. Tap a day to read it.
       </Text>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ribbon}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.ribbon}>
         {days.map((d, i) => {
           const sig = daySignal(d.events);
           const dt = parseDay(d.key);
@@ -121,9 +121,11 @@ export function SignalRibbon({ data, onSelectDay, premium = false }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
+  // Runs to both edges of the phone, so a day slides off the page instead of being cut at the margin.
+  strip: { marginHorizontal: -space.lg },
   title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  ribbon: { gap: 6, paddingVertical: space.sm, paddingRight: space.md },
+  ribbon: { paddingHorizontal: space.lg, gap: 6, paddingVertical: space.sm },
   cell: {
     width: CELL_W, minHeight: 88, alignItems: 'center', justifyContent: 'center', gap: 3,
     borderRadius: radius.md, backgroundColor: T.surface,

@@ -6,6 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glow } from '@/components/Glow';
 import { RoomArtLayer, SkySun } from '@/components/RoomArt';
 import { ParallaxLayer } from '@/components/ParallaxLayer';
+import { PicturesContext, useAppAway } from '@/components/RoomPicture';
 import { TopFade } from '@/components/TopFade';
 import { useReduceMotion } from '@/lib/motion';
 import { PARALLAX } from '@/lib/parallax';
@@ -49,6 +50,7 @@ interface ScreenProps {
 export function Screen({ children, refreshing = false, onRefresh, scrollRef, scrollOffset, onScrollY, overlay, room = 'sky', quietArt = false, sun = false, hero, heroHeight = 0 }: ScreenProps) {
   const { width } = useWindowDimensions();
   const focused = useIsFocused();
+  const away = useAppAway();
   const scrollY = useSharedValue(0);
   const reduce = useReduceMotion();
   // Every page runs to the very bottom of the phone, so nothing is cut at a line above the home bar. It leaves room at
@@ -71,6 +73,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
     : base.glows;
   const artOpacity = (isSky ? sky.starOpacity : 1) * (quietArt ? 0.3 : 1);
   return (
+    <PicturesContext.Provider value={focused || !away}>
     <RoomThemeContext.Provider value={themes[ROOM_THEME[room]]}>
     <View style={styles.root}>
       <ParallaxLayer scrollY={scrollY} factor={reduce ? 0 : PARALLAX.glow}>
@@ -110,6 +113,7 @@ export function Screen({ children, refreshing = false, onRefresh, scrollRef, scr
       </SafeAreaView>
     </View>
     </RoomThemeContext.Provider>
+    </PicturesContext.Provider>
   );
 }
 

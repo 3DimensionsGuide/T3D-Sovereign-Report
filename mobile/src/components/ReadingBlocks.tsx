@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-n
 import { Pressable } from '@/components/Pressable';
 import { LENS_COLOR, LensIcon, type LensName } from '@/components/Lens';
 import { capFirst } from '@/lib/skyText';
-import { curlyQuotes, openingParagraphs, readableParagraphs, sentences, summaryLine } from '@/lib/copyText';
+import { curlyQuotes, keepEnd, openingParagraphs, readableParagraphs, sentences, summaryLine } from '@/lib/copyText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarFade, EdgeFade } from '@/components/BarFade';
 import { GoldButton } from '@/components/GoldButton';
@@ -211,7 +211,7 @@ export function Block({ label, text, opening = false, pull = false }: { label?: 
   return (
     <View style={[styles.block, pull && styles.pullBlock]}>
       {label ? <Text style={styles.blockLabel}>{sentence(label)}</Text> : null}
-      {lead ? <Text style={pull ? [styles.pull, lead.length > 90 && styles.pullLong] : opening ? styles.opening : styles.lead}>{lead}</Text> : null}
+      {lead ? <Text style={pull ? [styles.pull, lead.length > 90 && styles.pullLong] : opening ? styles.opening : styles.lead}>{keepEnd(lead)}</Text> : null}
       {paragraphs.map((p, i) => (
         <Text key={i} style={styles.body}>{p}</Text>
       ))}
@@ -243,6 +243,20 @@ export function Bullets({ label, items }: { label: string; items: readonly strin
         <View key={t} style={styles.bulletRow}>
           <Text style={styles.bulletDot}>•</Text>
           <Text style={[styles.body, styles.bulletText]}>{curlyQuotes(t)}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A list of named things: the name, then where it sits or what it means on a line of its own. */
+export function Facts({ items }: { items: readonly { name: string; detail: string }[] }) {
+  return (
+    <View style={styles.facts}>
+      {items.map((t) => (
+        <View key={t.name} accessible style={styles.fact}>
+          <Text style={styles.factName}>{curlyQuotes(t.name)}</Text>
+          <Text style={styles.factDetail}>{curlyQuotes(t.detail)}</Text>
         </View>
       ))}
     </View>
@@ -281,7 +295,7 @@ export function SectionTitle({ eyebrow, title, note, chip }: { eyebrow: string; 
         <LensIcon lens={lens} size={11} />
         <Text style={styles.eyebrow}>{sentence(eyebrow)}</Text>
       </View>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>{keepEnd(title)}</Text>
       {note ? <ReadMoreNote text={note} /> : null}
     </View>
   );
@@ -515,6 +529,10 @@ const styles = StyleSheet.create({
   bulletRow: { flexDirection: 'row', gap: 8 },
   bulletDot: { fontFamily: fonts.body, fontSize: 17, lineHeight: 27, color: colors.parchmentMuted },
   bulletText: { flex: 1 },
+  facts: { gap: space.md },
+  fact: { gap: 2 },
+  factName: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 25, color: colors.parchment },
+  factDetail: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.parchmentMuted },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingHorizontal: 12,

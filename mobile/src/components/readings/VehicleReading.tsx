@@ -2,7 +2,7 @@ import { useEffect, type ComponentProps } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import {
-  Accordion as BaseAccordion, Block, Bullets, Footnote, NoteCard, Pair, ReadingStatus, SectionTitle,
+  Accordion as BaseAccordion, Block, Bullets, Facts, Footnote, NoteCard, Pair, ReadingStatus, SectionTitle,
 } from '@/components/ReadingBlocks';
 import type { Bridge, VehicleDetail } from '@/lib/vehicleTypes';
 import { CenterIcon } from '@/components/CenterIcon';
@@ -94,8 +94,10 @@ function CenterLink({ id, name }: { id: string; name: string }) {
 function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCenter?: (id: string, open: boolean) => void }) {
   const conscious = data.gates.filter((g) => g.epoch === 'personality');
   const unconscious = data.gates.filter((g) => g.epoch === 'design');
-  const gateRow = (g: VehicleDetail['gates'][number]) =>
-    `${g.planet} · Gate ${g.gate}.${g.line} ${g.ichingName}: ${g.coreMeaning}`;
+  const gateRow = (g: VehicleDetail['gates'][number]) => ({
+    name: `${g.planet}: Gate ${g.gate}.${g.line}, ${g.ichingName}`,
+    detail: g.coreMeaning,
+  });
 
   return (
     <View style={{ gap: space.md }}>
@@ -107,8 +109,8 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
           <Accordion badge={TYPE_BADGE[data.type.name] ?? '◆'} title={data.type.name} subtitle={`Strategy: ${data.type.strategy}`} defaultOpen>
             <Block opening text={data.type.plain} />
             <Pair items={[
-              { label: 'When you are aligned', text: data.type.signature },
-              { label: 'When you are off track', text: data.type.notSelf },
+              { label: 'When aligned', text: data.type.signature },
+              { label: 'When off track', text: data.type.notSelf },
             ]} />
             <Block pull label="Your Strategy in practice" text={data.type.strategyPractice} />
             <Bullets label="YOU MAY RECOGNIZE THIS WHEN…" items={data.type.recognize} />
@@ -215,11 +217,11 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
       </Accordion>
       {data.circuits.channels.length ? (
         <Accordion badge={String(data.circuits.channels.length)} title="Your channels" subtitle="Each one joins two Centers into a steady, lifelong current.">
-          <Bullets
-            label="CHANNELS"
-            items={data.circuits.channels.map(
-              (c) => `${c.name} (${c.gates[0]}–${c.gates[1]}) · ${c.from} to ${c.to}${c.group ? ` · ${c.group}${c.subCircuit && c.subCircuit !== c.group ? `, ${c.subCircuit}` : ''}` : ''}`,
-            )}
+          <Facts
+            items={data.circuits.channels.map((c) => ({
+              name: `${c.name} (${c.gates[0]}–${c.gates[1]})`,
+              detail: `${c.from} to ${c.to}${c.group ? `. ${c.group}${c.subCircuit && c.subCircuit !== c.group ? `, ${c.subCircuit}` : ''}` : ''}`,
+            }))}
           />
         </Accordion>
       ) : null}
@@ -227,12 +229,12 @@ function VehicleBody({ data, onFocusCenter }: { data: VehicleDetail; onFocusCent
       <SectionTitle eyebrow="YOUR ACTIVATIONS" title="Gates" note="The individual themes lit up at your birth. Conscious is what you know about yourself; unconscious is what others see in you." />
       {conscious.length ? (
         <Accordion badge={String(conscious.length)} title="Conscious gates (Personality)" subtitle="Calculated from your birth moment.">
-          <Bullets label="GATE BY PLANET" items={conscious.map(gateRow)} />
+          <Facts items={conscious.map(gateRow)} />
         </Accordion>
       ) : null}
       {unconscious.length ? (
         <Accordion badge={String(unconscious.length)} title="Unconscious gates (Design)" subtitle="Calculated from about 88 days before birth.">
-          <Bullets label="GATE BY PLANET" items={unconscious.map(gateRow)} />
+          <Facts items={unconscious.map(gateRow)} />
         </Accordion>
       ) : null}
 

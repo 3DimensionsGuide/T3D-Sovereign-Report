@@ -111,6 +111,16 @@ export function readableParagraphs(text: string, longAt = 300): { lead: string |
   return { lead: lead ?? null, paragraphs };
 }
 
+/**
+ * Keeps the last two words of a large line together, so it never ends on one short word by itself. Left alone when
+ * the pair would be long, because it could then overflow a narrow screen.
+ */
+export function keepEnd(text: string): string {
+  const at = text.trimEnd().lastIndexOf(' ');
+  const before = text.lastIndexOf(' ', at - 1);
+  return at > 0 && text.length - before <= 18 ? `${text.slice(0, at)}\u00A0${text.slice(at + 1)}` : text;
+}
+
 /** The opening of a card: its first sentence on its own, unless that sentence is long enough to be a paragraph itself. */
 export function openingParagraphs(text: string, longest = 190): { lead: string | null; paragraphs: string[] } {
   const [first = '', ...rest] = sentences(text.trim());

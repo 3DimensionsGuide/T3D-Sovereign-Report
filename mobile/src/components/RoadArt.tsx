@@ -1,8 +1,8 @@
 import { memo, useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import { RoomPicture } from '@/components/RoomPicture';
 import { EASE, useReduceMotion } from '@/lib/motion';
 import { useRoadPick } from '@/store/useRoadPick';
 import { chosenTrail, crossLine, monthLabels, ribbon, ROAD_HEIGHT, ROAD_WIDTH, roadHalfWidth, tipLabels, trailBox, type MonthMark, type Trail } from '@/lib/roadHero';
@@ -159,7 +159,7 @@ export const RoadArt = memo(function RoadArt({ trails, months, width }: Props) {
 
   return (
     <View style={{ width, height }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={NIGHT_ROAD} style={StyleSheet.absoluteFill} contentFit="fill" />
+      <RoomPicture source={NIGHT_ROAD} />
       <Animated.View style={[StyleSheet.absoluteFill, styles.window, windowUp]}>
         <Animated.View style={[StyleSheet.absoluteFill, holdStill]}>
           <RestingRoad trails={trails} months={months} width={width} />

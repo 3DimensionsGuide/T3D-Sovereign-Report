@@ -7,13 +7,13 @@ import { colors, fonts, radius, space, TOUCH, themes } from '@/theme/tokens';
 const T = themes.timeline;
 
 /**
- * Pinned under the status bar while you read down the Timeline: names the month you are in and,
+ * Pinned at the top while you read down the Timeline: names the month you are in and,
  * once you have scrolled well past the start, offers a way back to today.
  */
 export function TimelinePinBar({ month, detail, onJumpToday }: { month: string | null; detail: string | null; onJumpToday: (() => void) | null }) {
   const top = useSafeAreaInsets().top;
   return (
-    <View pointerEvents="box-none" style={[styles.bar, { top }]}>
+    <View pointerEvents="box-none" style={[styles.bar, { paddingTop: top + 6 }]}>
       <View style={styles.text} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={styles.month} numberOfLines={1} maxFontSizeMultiplier={1.2}>{month ?? 'Timeline'}</Text>
         {detail ? <Text style={styles.detail} numberOfLines={1} maxFontSizeMultiplier={1.2}>{detail}</Text> : null}
@@ -35,9 +35,10 @@ export function TimelinePinBar({ month, detail, onJumpToday }: { month: string |
 
 const styles = StyleSheet.create({
   bar: {
-    position: 'absolute', left: 0, right: 0,
+    // From the very top of the phone, like the bar in Readings, so the clock sits on the same color.
+    position: 'absolute', top: 0, left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center', gap: space.md,
-    paddingVertical: 6, paddingHorizontal: space.md, minHeight: TOUCH,
+    paddingBottom: 6, paddingHorizontal: space.lg, minHeight: TOUCH,
     backgroundColor: T.surface,
   },
   // The text column is as tall as the Jump button, so the bar keeps one height whether or not the button shows.

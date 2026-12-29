@@ -17,7 +17,7 @@ import { ErrorState, LoadingState } from '@/components/StatusViews';
 import { Segmented } from '@/components/Segmented';
 import { aspectVerb, bodyName, houseTheme, natalName, ordinal } from '@/lib/skyText';
 import { houseLine } from '@/lib/houseNames';
-import { clockTime } from '@/lib/copyText';
+import { clockTime, keepEnd } from '@/lib/copyText';
 import { LENS_TEXT, LensIcon, TIMING_LABEL, SignalMarker, type LensName, type SignalKind } from '@/components/Lens';
 import { SpineAxis, SpineRow, type SpineSeason } from '@/components/TimeSpine';
 import { SignalRibbon } from '@/components/SignalRibbon';
@@ -124,7 +124,12 @@ function shortDate(isoDay: string): string {
 }
 
 function longDate(isoDay: string): string {
-  return parseDay(isoDay).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  return keepEnd(parseDay(isoDay).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
+}
+
+/** "December 28", kept on one line. Today does not need its weekday. */
+function monthDay(isoDay: string): string {
+  return parseDay(isoDay).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }).replace(/ /g, '\u00A0');
 }
 
 function localKey(d: Date): string {
@@ -173,7 +178,7 @@ function YearCard({ data }: { data: TimelineResult }) {
           <Text style={styles.blockBody}>
             {houseLine(p.house)}, in {p.sign}. Active from{' '}
             {yearRangeLabel(p.startsOn, p.endsOn, (d, withYear) =>
-              d.toLocaleDateString(undefined, withYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' }))}
+              d.toLocaleDateString(undefined, withYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' }).replace(/ /g, '\u00A0'))}
             .
           </Text>
         </View>
@@ -244,8 +249,8 @@ export function contactNote(contact: TimelineEvent['contact'], channel?: string)
   if (!contact) return null;
   // Word joiners either side of the dash keep "5–15" on one line.
   const ch = channel ? channel.replace('-', '\u2060–\u2060') : null;
-  if (contact === 'electromagnetic' && ch) return `Completes your Channel ${ch}`;
-  if (contact === 'companionship' && ch) return `Part of your Channel ${ch}`;
+  if (contact === 'electromagnetic' && ch) return `Completes your Channel\u00A0${ch}`;
+  if (contact === 'companionship' && ch) return `Part of your Channel\u00A0${ch}`;
   return CONTACT_LABEL[contact];
 }
 
@@ -277,7 +282,7 @@ function EventRow({ e, open, onToggle, locked, future, first }: { e: TimelineEve
       <View style={styles.eventHead}>
         <Text style={[styles.eventGlyph, { color: KIND_COLOR[e.kind] }]}>{e.kind === 'lunation' ? lunationGlyph(e.title) : KIND_GLYPH[e.kind]}</Text>
         <View style={styles.eventTitleWrap}>
-          <Text style={styles.eventTitle}>{title}</Text>
+          <Text style={styles.eventTitle}>{keepEnd(title)}</Text>
           <View style={styles.eventMeta}>
             <Text style={styles.eventKind}>{timeOf(e.at)} · {KIND_LABEL[e.kind]}</Text>
             {e.kind === 'transit' || e.kind === 'return' ? <NatureTag nature={e.nature} /> : null}
@@ -421,7 +426,7 @@ export default function Timeline() {
               <View key={day} style={styles.day}>
                 <View style={styles.dayHead}>
                   <View style={[styles.node, day === localKey(new Date()) && styles.nodeFirst]} />
-                  <Text accessibilityRole="header" style={styles.dayTitle}>{day === localKey(new Date()) ? `Today · ${longDate(day)}` : longDate(day)}</Text>
+                  <Text accessibilityRole="header" style={styles.dayTitle}>{day === localKey(new Date()) ? `Today, ${monthDay(day)}` : longDate(day)}</Text>
                   {lens === 'all' && personalByDate.get(day) ? (
                     <Text style={styles.dayBadge}>Personal Day {numLabel(personalByDate.get(day)!)}</Text>
                   ) : null}

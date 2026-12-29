@@ -1,8 +1,8 @@
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
+import { RoomPicture } from '@/components/RoomPicture';
 import { CURVED_CHANNELS, GATE_ANCHORS } from '@/charts/bodygraphLayout';
 import type { BodygraphData } from '@/charts/chartTypes';
 import type { LensName } from '@/components/Lens';
@@ -66,7 +66,7 @@ function LitCenter({ id, turn, scale, light }: { id: string; turn: number; scale
   const on = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (light.value - start) / 0.34)) }));
   return (
     <Animated.View style={[styles.at, { left: x * scale, top: y * scale, width: w * scale, height: h * scale }, on]}>
-      <Image source={LIT[id]} style={StyleSheet.absoluteFill} contentFit="fill" />
+      <RoomPicture source={LIT[id]} />
     </Animated.View>
   );
 }
@@ -93,7 +93,7 @@ export const BodyGlass = memo(function BodyGlass({ hd, width, still = false }: {
   const lit = LIGHT_ORDER.filter((id) => hd?.definedCenters.includes(id));
   return (
     <>
-      <Image source={BODY} style={StyleSheet.absoluteFill} contentFit="fill" />
+      <RoomPicture source={BODY} />
       {paths.length ? (
         <Animated.View style={[StyleSheet.absoluteFill, wires]}>
           <Svg width="100%" height="100%" viewBox={`0 0 ${OPENER_W} ${OPENER_H}`}>
@@ -149,8 +149,8 @@ export const OpenerArt = memo(function OpenerArt({ lens, width, lift }: { lens: 
       importantForAccessibility="no-hide-descendants"
     >
       {all || lens === 'vehicle' ? <Plate shown={lens === 'vehicle'}><Body width={width} /></Plate> : null}
-      {numeral && (all || lens === 'road') ? <Plate shown={lens === 'road'}><Image source={numeral} style={StyleSheet.absoluteFill} contentFit="fill" /></Plate> : null}
-      {glyph && (all || lens === 'stoplight') ? <Plate shown={lens === 'stoplight'}><Image source={glyph} style={StyleSheet.absoluteFill} contentFit="fill" /></Plate> : null}
+      {numeral && (all || lens === 'road') ? <Plate shown={lens === 'road'}><RoomPicture source={numeral} /></Plate> : null}
+      {glyph && (all || lens === 'stoplight') ? <Plate shown={lens === 'stoplight'}><RoomPicture source={glyph} /></Plate> : null}
     </View>
   );
 });
@@ -182,7 +182,7 @@ export const LensTile = memo(function LensTile({ lens, width, height, square = f
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.tile, !square && styles.tileRound, { width, height }]}>
       <View style={[styles.at, { left: (width - w) / 2, top, width: w, height: h }]}>
-        {lens === 'vehicle' ? <Body width={w} still /> : source ? <Image source={source} style={StyleSheet.absoluteFill} contentFit="fill" /> : null}
+        {lens === 'vehicle' ? <Body width={w} still /> : source ? <RoomPicture source={source} /> : null}
       </View>
     </View>
   );

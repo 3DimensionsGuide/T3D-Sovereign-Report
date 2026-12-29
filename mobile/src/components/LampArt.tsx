@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useIsFocused } from 'expo-router';
 import Animated, {
   cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming,
 } from 'react-native-reanimated';
+import { RoomPicture } from '@/components/RoomPicture';
 import { useReduceMotion } from '@/lib/motion';
 import type { LampState } from '@/lib/triadTypes';
 
@@ -71,9 +71,9 @@ export function LampArt({ state, height }: { state: LampState | null; height: nu
 
   return (
     <View style={{ height }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={LAMP_DARK[shown]} style={StyleSheet.absoluteFill} contentFit="fill" />
+      <RoomPicture source={LAMP_DARK[shown]} />
       <Animated.View style={[StyleSheet.absoluteFill, lit]}>
-        <Image source={LAMP_LIT[shown]} style={StyleSheet.absoluteFill} contentFit="fill" />
+        <RoomPicture source={LAMP_LIT[shown]} />
       </Animated.View>
     </View>
   );

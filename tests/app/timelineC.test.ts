@@ -30,6 +30,6 @@ test('the 60-day summary explains quiet days and the diamond', () => {
 test('cycle themes are sentence case, channels stay on one line, and today is named', () => {
   assert.match(screen, /sentenceCase\(p\.theme\)/);
   assert.match(screen, /\\u2060–\\u2060/);
-  assert.match(screen, /`Today · \$\{longDate\(day\)\}`/);
+  assert.match(screen, /`Today, \$\{monthDay\(day\)\}`/);
   assert.match(screen, /day === localKey\(new Date\(\)\) && styles\.nodeFirst/);
 });

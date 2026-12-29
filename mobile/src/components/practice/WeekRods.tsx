@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { RoomPicture } from '@/components/RoomPicture';
 import { GLASS_HEIGHT, GLASS_WIDTH, LABEL_HEIGHT, LIGHT_DELAY_MS } from '@/lib/checkGlass';
 import { useReduceMotion } from '@/lib/motion';
 import { ROD, ROD_CENTER, spokenWeek, THIRDS, type Week } from '@/lib/weekGlass';
@@ -30,7 +30,7 @@ function Third({ source, on, reduce }: { source: number; on: boolean; reduce: bo
   const lit = useAnimatedStyle(() => ({ opacity: light.value }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, lit]}>
-      <Image source={source} style={StyleSheet.absoluteFill} contentFit="fill" />
+      <RoomPicture source={source} />
     </Animated.View>
   );
 }
@@ -41,7 +41,7 @@ export function WeekRods({ week, width }: { week: Week; width: number }) {
   const scale = width / GLASS_WIDTH;
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width, height: GLASS_HEIGHT * scale }}>
-      <Image source={DARK_RODS} style={StyleSheet.absoluteFill} contentFit="fill" />
+      <RoomPicture source={DARK_RODS} />
       {ROD_CENTER.map((x, i) => (
         <View key={x} style={[styles.rod, { left: (x - ROD.width / 2) * scale, top: ROD.top * scale, width: ROD.width * scale, height: ROD.height * scale }]}>
           {THIRDS.map((t) => <Third key={t} source={LIGHT[i]![t - 1]!} on={week.fills[i]! >= t} reduce={reduce} />)}

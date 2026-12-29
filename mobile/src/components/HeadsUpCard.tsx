@@ -5,7 +5,7 @@ import { toast } from '@/lib/toast';
 import { setAlertOn } from '@/lib/reminder';
 import type { AlertKind } from '@/lib/personalAlerts';
 import { useReminderStore } from '@/store/useReminderStore';
-import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 const ROWS: { kind: AlertKind; label: string; detail: string }[] = [
   { kind: 'gate', label: 'The Sun changes gate', detail: 'About every six days. Your gate for the stretch ahead.' },
@@ -59,7 +59,7 @@ export function HeadsUpCard() {
           <Text accessibilityLiveRegion="polite" style={styles.body}>
             Notifications are turned off for T3D on this iPhone. Allow them in Settings to use heads-ups.
           </Text>
-          <GoldButton label="Open iphone settings" variant="ghost" onPress={() => void Linking.openSettings()} />
+          <GoldButton label="Open iPhone settings" variant="ghost" onPress={() => void Linking.openSettings()} />
         </>
       ) : null}
     </View>
@@ -68,7 +68,7 @@ export function HeadsUpCard() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface, borderRadius: radius.lg,
+    backgroundColor: themes.chart.surface, borderRadius: radius.lg,
     padding: space.lg, gap: space.md,
   },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },

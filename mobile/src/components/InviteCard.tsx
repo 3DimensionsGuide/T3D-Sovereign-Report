@@ -7,6 +7,7 @@ import { inviteMessage } from '@/lib/invite';
 import { success } from '@/lib/haptics';
 import { trackAction } from '@/lib/track';
 import { useT3DStore } from '@/store/useT3DStore';
+import { useRoomTheme } from '@/theme/RoomTheme';
 import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
 
 /**
@@ -15,6 +16,7 @@ import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
  */
 /** `secondary` shows the send button outlined, for screens that already have a gold action. */
 export function InviteCard({ secondary = false }: { secondary?: boolean } = {}) {
+  const room = useRoomTheme();
   const chart = useT3DStore((s) => s.chart);
   const profile = useT3DStore((s) => s.profile);
   const [showName, setShowName] = useState(true);
@@ -39,7 +41,7 @@ export function InviteCard({ secondary = false }: { secondary?: boolean } = {}) 
   }
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: room.surface }]}>
       <Text style={styles.eyebrow}>Invite someone</Text>
       <Text accessibilityRole="header" style={styles.title}>See how your charts fit together</Text>
       <Text style={styles.body}>

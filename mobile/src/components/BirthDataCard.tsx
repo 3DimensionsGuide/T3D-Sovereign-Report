@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { GoldButton } from '@/components/GoldButton';
+import { zoneName } from '@/lib/copyText';
 import type { BirthProfile } from '@/lib/api';
-import { labelStyle, colors, fonts, radius, space } from '@/theme/tokens';
+import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
 function formatDate(iso: string): string {
   const d = new Date(`${iso}T12:00:00`);
@@ -47,7 +48,7 @@ export function BirthDataCard({ profile }: { profile: BirthProfile }) {
             label="Coordinates"
             value={`${formatCoord(profile.latitude as number, 'N', 'S')}, ${formatCoord(profile.longitude as number, 'E', 'W')}`}
           />
-          {profile.timezone ? <Row label="Time zone" value={profile.timezone} /> : null}
+          {profile.timezone ? <Row label="Time zone" value={zoneName(profile.timezone)} /> : null}
         </>
       ) : (
         <Text style={styles.note}>
@@ -69,7 +70,7 @@ export function BirthDataCard({ profile }: { profile: BirthProfile }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface, borderRadius: radius.lg,
+    backgroundColor: themes.chart.surface, borderRadius: radius.lg,
     padding: space.lg, gap: 10,
   },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
@@ -77,6 +78,6 @@ const styles = StyleSheet.create({
   rowLabel: { fontFamily: fonts.body, fontSize: 15, color: colors.parchmentMuted, flexShrink: 0 },
   rowValue: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.parchment, textAlign: 'right', flexShrink: 1 },
   note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
-  badge: { padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised },
+  badge: { padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(245,245,243,0.07)' },
   badgeText: { ...labelStyle, lineHeight: 19, color: colors.parchment },
 });

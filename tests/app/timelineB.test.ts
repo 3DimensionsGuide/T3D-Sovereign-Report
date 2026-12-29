@@ -28,7 +28,7 @@ test('Lord of the Year is a heading inside the topic card, not a second big titl
 
 test('gate rows name the gate in the title and the channel on the line under', () => {
   assert.match(screen, /export function gateTitle/);
-  assert.match(screen, /`Completes your Channel \$\{ch\}`/);
-  assert.match(screen, /`Part of your Channel \$\{ch\}`/);
-  assert.match(screen, /<Text style=\{styles\.eventTitle\}>\{title\}<\/Text>/);
+  assert.match(screen, /`Completes your Channel\\u00A0\$\{ch\}`/);
+  assert.match(screen, /`Part of your Channel\\u00A0\$\{ch\}`/);
+  assert.match(screen, /<Text style=\{styles\.eventTitle\}>\{keepEnd\(title\)\}<\/Text>/);
 });
