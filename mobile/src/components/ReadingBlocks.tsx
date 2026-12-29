@@ -2,7 +2,7 @@ import { readMoreSplit } from '@/lib/readMore';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/Pressable';
-import { LENS_COLOR, LensIcon, type LensName } from '@/components/Lens';
+import { LensIcon, type LensName } from '@/components/Lens';
 import { capFirst } from '@/lib/skyText';
 import { curlyQuotes, keepEnd, openingParagraphs, readableParagraphs, sentences, summaryLine } from '@/lib/copyText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -321,14 +321,9 @@ function ReadMoreNote({ text }: { text: string }) {
   );
 }
 
-/** A short paragraph set in from the edge, with the lens's colour beside it. */
+/** A short paragraph standing on its own between sections. */
 export function NoteCard({ text }: { text: string }) {
-  const lens = useReadingLens();
-  return (
-    <View style={[styles.note, { borderLeftColor: LENS_COLOR[lens] }]}>
-      <Text style={styles.body}>{text}</Text>
-    </View>
-  );
+  return <Text style={styles.body}>{text}</Text>;
 }
 
 export function Footnote({ text }: { text: string }) {
@@ -518,7 +513,6 @@ const styles = StyleSheet.create({
   cardSub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
   chevron: { fontSize: 22, color: colors.parchmentMuted, width: 24, marginTop: 2 },
   cardBody: { gap: space.md, paddingBottom: space.lg },
-  note: { borderLeftWidth: 2, paddingLeft: space.md },
   block: { gap: 6 },
   blockLabel: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.parchmentMuted },
   pair: { flexDirection: 'row', gap: space.md, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.edge },

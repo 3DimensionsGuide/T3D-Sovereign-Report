@@ -21,10 +21,9 @@ import { usePartnerStore } from '@/store/usePartnerStore';
 import { useT3DStore } from '@/store/useT3DStore';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
 
-import { AccentView } from '@/components/AccentView';
 import { TypeShape } from '@/components/practice/TypeShape';
 import { spokenPair, typeShapeKind } from '@/lib/typeShapes';
-import { clockTime } from '@/lib/copyText';
+import { clockTime, keepEnd } from '@/lib/copyText';
 import { OTHER_PERSON_FORM } from '@/lib/privacyCopy';
 
 const T = themes.practice;
@@ -220,11 +219,11 @@ function TypePair({ a, b }: { a: TogetherPerson; b: TogetherPerson }) {
 
 function PersonCard({ p }: { p: TogetherPerson }) {
   return (
-    <AccentView style={[styles.person, { borderLeftColor: colors.vehicle }]}>
+    <View style={styles.person}>
       <LensLabel lens="vehicle">{p.label}</LensLabel>
       {p.certainty === 'sure' ? (
         <>
-          <Text style={styles.personTitle}>{p.type ?? 'Type unknown'} · {p.authority ?? 'Authority unknown'}</Text>
+          <Text style={styles.personTitle}>{keepEnd(`${p.type ?? 'Type unknown'} · ${p.authority ?? 'Authority unknown'}`)}</Text>
           {p.strategy ? <Text style={styles.small}>Strategy: {p.strategy}</Text> : null}
           {p.paceText ? <Text style={styles.small}>{p.paceText}.</Text> : null}
           {p.prompt ? <Text style={styles.body}>{p.label === 'You' ? 'First check' : `A question to ask ${p.label}`}: {p.prompt}</Text> : null}
@@ -236,7 +235,7 @@ function PersonCard({ p }: { p: TogetherPerson }) {
           {p.possibilities.map((x) => <Text key={x} style={styles.body}>•  {x}</Text>)}
         </>
       )}
-    </AccentView>
+    </View>
   );
 }
 
@@ -272,13 +271,13 @@ function CentersSection({ e }: { e: CenterEffects }) {
         </View>
       ) : null}
       {e.items.map((i) => (
-        <AccentView key={i.center} style={[styles.person, { borderLeftColor: colors.vehicle }]}>
+        <View key={i.center} style={styles.person}>
           <Text style={styles.personTitle}>{i.center}  <Text style={styles.small}>{i.theme}</Text></Text>
           <Text style={styles.small}>{i.holders}</Text>
           <Text style={styles.body}>{i.brings} {i.feels}</Text>
           <Text style={styles.small}>Worth noticing: {i.watch}</Text>
           <Text style={styles.small}>{i.grows}</Text>
-        </AccentView>
+        </View>
       ))}
       {e.bothDefined.length > 0 ? (
         <View style={styles.rowBox}>
@@ -310,11 +309,11 @@ function HousesSection({ h }: { h: HouseOverlays }) {
         <View key={g.title} style={{ gap: space.md }}>
           <Text accessibilityRole="header" style={styles.personTitle}>{g.title}</Text>
           {g.items.map((i) => (
-            <AccentView key={i.line} style={[styles.person, { borderLeftColor: colors.stoplight }]}>
-              <Text style={styles.personTitle}>{i.line}</Text>
+            <View key={i.line} style={styles.person}>
+              <Text style={styles.personTitle}>{keepEnd(i.line)}</Text>
               <Text style={styles.small}>{i.theme}</Text>
               <Text style={styles.body}>{i.text}</Text>
-            </AccentView>
+            </View>
           ))}
         </View>
       ))}
@@ -364,7 +363,7 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
         </View>
       ) : null}
       {connectionGroups(c).map((g) => (
-        <AccentView key={g.key} style={[styles.person, { borderLeftColor: colors.vehicle }]}>
+        <View key={g.key} style={styles.person}>
           <LensLabel lens="vehicle">{`${g.title} · ${g.mark}`}</LensLabel>
           <Text style={styles.small}>{g.what}</Text>
           <Text style={styles.body}>{g.feels}</Text>
@@ -378,7 +377,7 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
             </View>
           ))}
           <Text style={styles.small}>Worth noticing: {g.watch}</Text>
-        </AccentView>
+        </View>
       ))}
       {e ? <CentersSection e={e} /> : <Text style={styles.small}>{c.closing}</Text>}
     </View>
@@ -388,11 +387,11 @@ function ChannelsView({ c, e, partnerLabel }: { c: HdConnections | null; e: Cent
 function NumbersView({ n }: { n: NumberPair | null }) {
   if (!n) return <Unavailable what="the number reading" />;
   const Block = ({ b }: { b: NumberPair['lifePath'] }) => (
-    <AccentView style={[styles.person, { borderLeftColor: colors.road }]}>
+    <View style={styles.person}>
       <Text style={styles.personTitle}>{b.title}</Text>
       <Text style={styles.body}>{b.text}</Text>
       {b.bring.map((x) => <Text key={x.who} style={styles.small}>•  {x.text}</Text>)}
-    </AccentView>
+    </View>
   );
   return (
     <View style={{ gap: space.md }}>
@@ -424,13 +423,13 @@ function SkyView({ s, h }: { s: Synastry | null; h: HouseOverlays | null }) {
         </View>
       ) : null}
       {s.items.map((i) => (
-        <AccentView key={i.line} style={[styles.person, { borderLeftColor: colors.stoplight }]}>
-          <Text style={styles.personTitle}>{i.line}</Text>
+        <View key={i.line} style={styles.person}>
+          <Text style={styles.personTitle}>{keepEnd(i.line)}</Text>
           <Text style={styles.small}>
             {i.aspect[0].toUpperCase() + i.aspect.slice(1)}, {i.orb.toFixed(1)}° from exact · {i.theme}
           </Text>
           <Text style={styles.body}>{i.text}</Text>
-        </AccentView>
+        </View>
       ))}
       <Text style={styles.small}>{s.closing}</Text>
       {h ? <HousesSection h={h} /> : null}
@@ -464,11 +463,11 @@ export function TogetherReading({ data, partnerLabel, relation }: { data: Decide
       {data.note ? <View style={styles.noteBox}><Text style={styles.body}>{data.note}</Text></View> : null}
 
       {data.tempo ? (
-        <AccentView style={[styles.person, { borderLeftColor: colors.vehicle }]}>
+        <View style={styles.person}>
           <LensLabel lens="vehicle">{sc("YOUR TEMPO")}</LensLabel>
           <Text style={styles.personTitle}>{data.tempo.title}</Text>
           <Text style={styles.body}>{data.tempo.text}</Text>
-        </AccentView>
+        </View>
       ) : null}
 
       {data.approach ? (
@@ -594,7 +593,7 @@ export function Together() {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 12 },
-  person: { backgroundColor: T.surface, borderRadius: radius.lg, borderLeftWidth: 4, padding: space.lg, gap: 8 },
+  person: { backgroundColor: T.surface, borderRadius: radius.lg, padding: space.lg, gap: 8 },
   noteBox: { padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31, color: colors.parchment },

@@ -1,11 +1,10 @@
 import { NumberSigil } from '@/components/NumberSigil';
 import { StyleSheet, Text, View } from 'react-native';
-import { AccentView } from '@/components/AccentView';
 import { Disclosure } from '@/components/Disclosure';
 import type { RoadDay } from '@/lib/roadDay';
 import { cycleLine } from '@/lib/numberWords';
 import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens';
-import { LENS_TEXT } from '@/components/Lens';
+import { LENS_TEXT, LensIcon } from '@/components/Lens';
 
 const T = themes.timeline;
 
@@ -18,7 +17,7 @@ export function RoadToday({ day, dayLabel }: { day: RoadDay; dayLabel?: string |
   const m = day.meaning;
   const title = dayLabel ? `Your Personal Day on ${dayLabel}` : 'Your Personal Day today';
   return (
-    <AccentView
+    <View
       style={styles.card}
       accessibilityLabel={`${title}: ${numberText(m)}, ${m.label}. ${m.theme} Lean in: ${m.leanIn} Watch for: ${m.watchFor}`}
     >
@@ -28,7 +27,10 @@ export function RoadToday({ day, dayLabel }: { day: RoadDay; dayLabel?: string |
           <Text style={styles.badgeText}>{numberText(m)}</Text>
         </View>
         <View style={styles.flex}>
-          <Text style={styles.eyebrow}>{dayLabel ? 'Personal Day' : 'Personal Day today'}</Text>
+          <View style={styles.eyebrowRow}>
+            <LensIcon lens="road" size={13} />
+            <Text style={styles.eyebrow}>{dayLabel ? 'Personal Day' : 'Personal Day today'}</Text>
+          </View>
           <Text style={styles.label}>{m.label}</Text>
         </View>
       </View>
@@ -51,16 +53,16 @@ export function RoadToday({ day, dayLabel }: { day: RoadDay; dayLabel?: string |
           <Text style={styles.body}>{cycleLine('Month', day.month)}</Text>
         </View>
       </Disclosure>
-    </AccentView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: {
-    backgroundColor: T.surface, borderRadius: radius.lg,
-    borderLeftWidth: 4, borderLeftColor: colors.road,
-    padding: space.lg, gap: 12,
+    // One step lighter than the list it opens inside.
+    backgroundColor: T.raised, borderRadius: radius.md,
+    padding: space.md, gap: 12,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   badge: {
@@ -68,7 +70,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, color: colors.parchment },
-  eyebrow: { ...labelStyle, color: LENS_TEXT.road },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  eyebrow: { ...labelStyle, color: colors.parchmentMuted, flexShrink: 1 },
   label: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },

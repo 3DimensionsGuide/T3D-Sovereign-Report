@@ -8,7 +8,6 @@ import { Screen } from '@/components/Screen';
 import { FadeIn } from '@/components/FadeIn';
 import { Field } from '@/components/Field';
 import { GoldButton } from '@/components/GoldButton';
-import { AccentView } from '@/components/AccentView';
 import { TriadLoader } from '@/components/TriadLoader';
 import { TriadSeal } from '@/components/TriadSeal';
 import { LensLabel } from '@/components/Lens';
@@ -144,9 +143,9 @@ export default function InviteScreen() {
             <Text accessibilityRole="header" style={styles.heading}>{who} invited you to see how your charts fit together</Text>
           </View>
           <View style={styles.card}>
-            {preview.type ? <Teaser accent={colors.vehicle} lens="vehicle" label="The Vehicle" value={preview.type} /> : null}
-            {preview.lifePath ? <Teaser accent={colors.road} lens="road" label="The Road" value={`Life Path ${preview.lifePath}`} /> : null}
-            {preview.sunSign ? <Teaser accent={colors.stoplight} lens="stoplight" label="The Stoplight" value={`Sun in ${preview.sunSign}`} /> : null}
+            {preview.type ? <Teaser lens="vehicle" label="The Vehicle" value={preview.type} /> : null}
+            {preview.lifePath ? <Teaser lens="road" label="The Road" value={`Life Path ${preview.lifePath}`} /> : null}
+            {preview.sunSign ? <Teaser lens="stoplight" label="The Stoplight" value={`Sun in ${preview.sunSign}`} /> : null}
           </View>
         </FadeIn>
       ) : null}
@@ -264,12 +263,12 @@ function MakeChartCard({ who, type, birthDate }: { who: string; type: string | n
   );
 }
 
-function Teaser({ accent, lens, label, value }: { accent: string; lens: 'vehicle' | 'road' | 'stoplight'; label: string; value: string }) {
+function Teaser({ lens, label, value }: { lens: 'vehicle' | 'road' | 'stoplight'; label: string; value: string }) {
   return (
-    <AccentView accent={accent} style={styles.teaser} accessible accessibilityLabel={`${label}. ${value}`}>
+    <View style={styles.teaser} accessible accessibilityLabel={`${label}. ${value}`}>
       <LensLabel lens={lens}>{label}</LensLabel>
       <Text style={[styles.teaserValue, { color: colors.parchment }]}>{value}</Text>
-    </AccentView>
+    </View>
   );
 }
 
@@ -277,7 +276,7 @@ const styles = StyleSheet.create({
   head: { alignItems: 'center', gap: space.md, paddingTop: space.lg, paddingBottom: space.md },
   heading: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 28, lineHeight: 36, color: colors.parchment, textAlign: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md },
-  teaser: { gap: 2, paddingVertical: 4 },
+  teaser: { gap: 2 },
   teaserValue: { fontFamily: fonts.display, fontVariant: ['lining-nums'], fontSize: 24, lineHeight: 31 },
   eyebrow: { ...labelStyle, color: colors.parchmentMuted },
   title: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },

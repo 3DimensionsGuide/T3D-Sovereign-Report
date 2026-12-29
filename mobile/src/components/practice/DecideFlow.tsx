@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { Field } from '@/components/Field';
 import { GoldButton } from '@/components/GoldButton';
-import { LENS_COLOR, LensLabel, SignalMarker } from '@/components/Lens';
+import { LensLabel, SignalMarker } from '@/components/Lens';
 import { BreathRing } from '@/components/practice/BreathRing';
 import { ResultLamp } from '@/components/practice/ResultLamp';
 import { COLOR, SHAPE, WORD } from '@/components/SignalLamp';
@@ -19,6 +19,9 @@ import { labelStyle, colors, fonts, radius, space, themes } from '@/theme/tokens
 const T = themes.practice;
 
 const LIGHT_WORD: Record<LightChoice, string> = { green: 'Green', yellow: 'Yellow', red: 'Red' };
+
+/** The server sends "THE VEHICLE". Labels in the app are not in capitals. */
+const lensTitle = (t: string): string => t.toLowerCase().replace(/(^|\s)\w/g, (c) => c.toUpperCase());
 
 export function DecideFlow({ data, flow, from = null, onSaved }: {
   data: PracticeData;
@@ -85,8 +88,8 @@ export function DecideFlow({ data, flow, from = null, onSaved }: {
         />
         <Text style={styles.eyebrow}>Your three checks</Text>
         {steps.map((s) => (
-          <View key={s.key} style={[styles.recap, { borderLeftColor: LENS_COLOR[s.key] }]}>
-            <LensLabel lens={s.key}>{s.system}</LensLabel>
+          <View key={s.key} style={styles.recap}>
+            <LensLabel lens={s.key}>{lensTitle(s.system)}</LensLabel>
             <Text style={styles.body}>{s.choices.find((c) => c.id === answers[s.key])?.label ?? ''}</Text>
           </View>
         ))}
@@ -99,7 +102,7 @@ export function DecideFlow({ data, flow, from = null, onSaved }: {
   return (
     <View style={styles.card}>
       <Text style={styles.progress}>{`Check ${stepIndex + 1} of ${steps.length}`}</Text>
-      <LensLabel lens={step.key}>{step.system}</LensLabel>
+      <LensLabel lens={step.key}>{lensTitle(step.system)}</LensLabel>
       <Text accessibilityRole="header" style={styles.title}>{step.title}</Text>
       <Text style={styles.decisionText}>{text.trim()}</Text>
       <Text style={styles.prompt}>{step.prompt}</Text>
@@ -179,7 +182,7 @@ const styles = StyleSheet.create({
   choiceLamp: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   choiceLampText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.parchmentMuted },
   choiceText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.parchment },
-  recap: { gap: 4, paddingLeft: space.md, borderLeftWidth: 4 },
+  recap: { gap: 4, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.rule },
   today: { gap: 6, padding: space.md, borderRadius: radius.md, backgroundColor: T.raised },
   todayRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayTitle: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 23, color: colors.parchment },

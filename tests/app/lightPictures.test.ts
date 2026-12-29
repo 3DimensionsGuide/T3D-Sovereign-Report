@@ -40,3 +40,9 @@ test('a large line never ends on one short word by itself', () => {
   assert.equal(keepEnd('Authority'), 'Authority');
   assert.equal(keepEnd('Something extraordinarily uncompromising'), 'Something extraordinarily uncompromising');
 });
+
+test('nothing a customer reads calls all four Variables PHS', async () => {
+  const { VARIABLES_MECHANISM, VARIABLE_MEANING } = await import('../../src/lib/report/tokens');
+  assert.doesNotMatch(VARIABLES_MECHANISM + Object.values(VARIABLE_MEANING).join(' '), /PHS|Primary Health/);
+  assert.match(VARIABLES_MECHANISM, /^Variables are four Left\/Right arrows built into every chart: Digestion, Environment, Perspective, and Motivation/);
+});

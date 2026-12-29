@@ -739,7 +739,7 @@ export function calculateGodhead(
   return { godhead, personalitySunGate: pSun.gate };
 }
 
-// ─── VARIABLES (PHS) — Digestion / Environment / Perspective / Motivation ────
+// ─── VARIABLES — Digestion / Environment / Perspective / Motivation ────
 //
 // Each Variable's Left/Right arrow is set by the Tone (1-6) of one chart
 // point's activation — NOT by its Gate or Line. Tone is the third level of
@@ -780,7 +780,7 @@ export interface VariablesResult {
 }
 
 export const VARIABLE_MEANING: Record<'digestion' | 'environment' | 'perspective' | 'motivation', string> = {
-  digestion: 'How you take in and process — food, information, and experience alike. This is your Primary Health System: the conditions under which you digest correctly and nourish the mind that runs your design.',
+  digestion: 'How you take in and process — food, information, and experience alike. These are the conditions under which you digest correctly and nourish the mind that runs your design.',
   environment: 'The physical setting your design actually thrives in — not a place in the abstract, but the conditions your body was built to be grounded by.',
   perspective: 'The vantage point you are here to see from — the specific, correct framework through which your conscious mind is meant to view the world.',
   motivation: 'What drives your conscious mind to act — the frequency underneath your outer, "who I think I am" awareness.',
@@ -792,7 +792,7 @@ export const VARIABLE_MEANING: Record<'digestion' | 'environment' | 'perspective
 // "Introduction to Human Design Variables"; Leann Wolff, "Human Design
 // Storyline | Variables Explained").
 export const VARIABLES_MECHANISM =
-  "Variables — also called PHS, Primary Health System — are four Left/Right arrows built " +
+  "Variables are four Left/Right arrows built " +
   "into every chart: Digestion, Environment, Perspective, and Motivation, each read off a " +
   "different pair of planetary activations. Left is rooted in an older, more strategic, " +
   "focused evolutionary pattern; Right is rooted in a newer, more receptive, peripheral " +

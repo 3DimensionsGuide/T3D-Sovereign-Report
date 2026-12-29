@@ -43,7 +43,7 @@ import { TransitMiniWheel } from '@/components/TransitMiniWheel';
 import { NumberBadge } from '@/components/NumberBadge';
 import { hasWheelPositions, MAX_WHEEL_CHORDS } from '@/lib/transitWheel';
 import { select } from '@/lib/haptics';
-import { TIMING_LABEL, SignalMarker, type SignalKind } from '@/components/Lens';
+import { TIMING_LABEL, SignalMarker, type SignalKind, LensLabel } from '@/components/Lens';
 import type { TriadToday } from '@/lib/triadTypes';
 import { TransitSheet } from '@/components/TransitSheet';
 import { PremiumGate } from '@/components/PremiumGate';
@@ -52,7 +52,6 @@ import { usePremium } from '@/lib/usePremium';
 import { useT3DStore } from '@/store/useT3DStore';
 import { labelStyle, colors, fonts, radius, space, guidance } from '@/theme/tokens';
 
-import { AccentView } from '@/components/AccentView';
 
 const PULLED_KEY = 't3d-today-pulled-v1';
 const MIN_DATE = new Date(1950, 0, 1);
@@ -548,8 +547,8 @@ export default function Today() {
 
           {!triad ? (
           <FadeIn delay={320}>
-            <AccentView style={[styles.card, { borderLeftColor: colors.vehicle }]}>
-              <Text style={styles.cardEyebrow}>Your Vehicle decides</Text>
+            <View style={styles.card}>
+              <LensLabel lens="vehicle">Your Vehicle decides</LensLabel>
               {today.vehicle.type ? (
                 <Text style={styles.cardTitle}>{today.vehicle.type}</Text>
               ) : null}
@@ -560,7 +559,7 @@ export default function Today() {
                 <Text style={styles.body}><Text style={styles.strong}>Authority: </Text>{today.vehicle.authority}</Text>
               ) : null}
               <Text style={styles.body}>{today.reminder}</Text>
-            </AccentView>
+            </View>
           </FadeIn>
           ) : (
             <Text style={styles.body}>{today.reminder}</Text>
@@ -589,9 +588,8 @@ const styles = StyleSheet.create({
   errorText: { fontFamily: fonts.body, fontSize: 15, color: colors.danger },
   card: {
     backgroundColor: colors.surface, borderRadius: radius.lg,
-    borderLeftWidth: 4, padding: space.lg, gap: 10,
+    padding: space.lg, gap: 10,
   },
-  cardEyebrow: { ...labelStyle, color: colors.parchmentMuted },
   cardTitle: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 27, color: colors.parchment },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.parchmentMuted },
   strong: { fontFamily: fonts.bodyBold, color: colors.parchment },

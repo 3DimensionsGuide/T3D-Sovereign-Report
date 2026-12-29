@@ -14,7 +14,6 @@ import { usePremium } from '@/lib/usePremium';
 import { LockIcon } from '@/components/LockIcon';
 import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
-import { AccentView } from '@/components/AccentView';
 import { BarFade } from '@/components/BarFade';
 import { chipTitle } from '@/lib/copyText';
 import { SceneView } from '@/components/SceneView';
@@ -168,10 +167,10 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
                   <Text style={styles.summary}>{entry.summary}</Text>
                   {/* Your own placement comes before the general explanation. */}
                   {entry.yours ? (
-                    <AccentView style={[styles.yours, { borderLeftColor: accent }]}>
+                    <View style={styles.yours}>
                       <Text style={styles.yoursLabel}>{currentId?.startsWith(COSMIC) ? 'In your Cosmic Vehicle' : 'In your chart'}</Text>
                       <Text style={styles.body}>{entry.yours}</Text>
-                    </AccentView>
+                    </View>
                   ) : null}
                   <TermPicture id={entry.id} />
                   {entry.body.map((p) => (
@@ -321,7 +320,6 @@ const styles = StyleSheet.create({
     gap: 6,
     padding: space.md,
     borderRadius: radius.md,
-    borderLeftWidth: 4,
     backgroundColor: colors.surfaceRaised,
   },
   locked: {

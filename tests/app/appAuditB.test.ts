@@ -76,7 +76,14 @@ test('one disclaimer per tab: the Timeline cards no longer repeat it', () => {
   assert.doesNotMatch(read('components/MoonToday.tsx'), /The Moon is weather, not a command/);
 });
 
-test('side stripes stop short of the rounded corners', () => {
-  assert.match(read('components/AccentView.tsx'), /top: corner, bottom: corner/);
-  assert.doesNotMatch(read('components/TriadMap.tsx'), /borderLeftWidth/);
+test('no card in the app has a colored side stripe', () => {
+  const all = readdirSync('mobile/src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
+  assert.ok(all.length > 80);
+  for (const f of all) {
+    const code = read(f);
+    assert.doesNotMatch(code, /AccentView/, f);
+    // The one line kept is Timeline's road, which joins the dated days. A 1 point rule between columns is not a stripe.
+    if (f.endsWith('timeline.tsx')) assert.equal((code.match(/borderLeftWidth/g) ?? []).length, 1, f);
+    else assert.doesNotMatch(code, /border(Left|Right|Start|End)Width: [2-9]/, f);
+  }
 });

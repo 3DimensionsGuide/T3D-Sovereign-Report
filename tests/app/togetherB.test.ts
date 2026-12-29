@@ -46,7 +46,7 @@ test('the phone splits Dominance, frames the partner question, and fixes the tem
   assert.match(t, /function connectionGroups\(/);
   assert.match(t, /k\.bySide && rows\.every\(\(r\) => r\.bringer\)/);
   assert.match(t, /`A question to ask \$\{p\.label\}`/);
-  assert.match(t, /borderLeftColor: colors\.vehicle \}\]\}>\s*<LensLabel lens="vehicle">\{sc\("YOUR TEMPO"\)\}/);
+  assert.match(t, /<View style=\{styles\.person\}>\s*<LensLabel lens="vehicle">\{sc\("YOUR TEMPO"\)\}/);
   assert.doesNotMatch(t, /· Together`/);
 });
 

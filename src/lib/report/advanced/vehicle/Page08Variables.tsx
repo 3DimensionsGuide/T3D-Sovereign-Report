@@ -2,8 +2,8 @@
  * Advanced Sovereign Report — Vehicle Section — Your Variables
  *
  * Sixth "architecture" page (after Definition, Bridges, Circuitry,
- * Incarnation Cross, Godhead + Light/Shadow). Variables (PHS — Primary
- * Health System) are four Left/Right arrows, each read off a different pair
+ * Incarnation Cross, Godhead + Light/Shadow). Variables are
+ * four Left/Right arrows, each read off a different pair
  * of planetary activations: Digestion (Design Sun), Environment (Design
  * Node), Perspective (Personality Node), Motivation (Personality Sun).
  *

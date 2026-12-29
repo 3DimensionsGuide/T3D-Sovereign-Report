@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/Pressable';
 import { BarFade } from '@/components/BarFade';
-import { LENS_TEXT, SignalMarker, TIMING_LABEL } from '@/components/Lens';
+import { LENS_TEXT, LensIcon, SignalMarker, TIMING_LABEL } from '@/components/Lens';
 import { TriadLoader } from '@/components/TriadLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useExplain } from '@/components/Explain';
@@ -11,7 +11,6 @@ import type { TransitCardData, TransitNature } from '@/lib/transitCardTypes';
 import { useT3DStore } from '@/store/useT3DStore';
 import { labelStyle, colors, fonts, radius, space, TOUCH } from '@/theme/tokens';
 
-import { AccentView } from '@/components/AccentView';
 
 /**
  * The same word and icon the list uses (Go, Pause), followed by the server's short description. Older
@@ -108,13 +107,16 @@ export function TransitSheet({ hit, onClose }: { hit: DailyTransitHit | null; on
                 <Section label="How long it lasts">{card.howLong}</Section>
                 <Section label="Worth noticing">{card.invitation}</Section>
 
-                <AccentView style={styles.meet}>
-                  <Text style={styles.meetLabel}>Meet it through your Strategy and Authority</Text>
+                <View style={styles.meet}>
+                  <View style={styles.meetHead}>
+                    <LensIcon lens="vehicle" size={13} />
+                    <Text style={styles.meetLabel}>Meet it through your Strategy and Authority</Text>
+                  </View>
                   <Text style={styles.body}>{card.meetIt.frame}</Text>
                   {card.meetIt.strategy ? <Text style={styles.body}>{card.meetIt.strategy}</Text> : null}
                   {card.meetIt.authority ? <Text style={styles.body}>{card.meetIt.authority}</Text> : null}
                   {card.meetIt.cue ? <Text style={styles.muted}>{card.meetIt.cue}</Text> : null}
-                </AccentView>
+                </View>
 
                 <Text style={styles.muted}>{card.reminder}</Text>
 
@@ -179,11 +181,10 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: space.md,
     borderRadius: radius.md,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.vehicle,
     backgroundColor: colors.surfaceRaised,
   },
-  meetLabel: { ...labelStyle, color: LENS_TEXT.vehicle },
+  meetHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  meetLabel: { ...labelStyle, color: colors.parchmentMuted, flexShrink: 1 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minHeight: TOUCH,
