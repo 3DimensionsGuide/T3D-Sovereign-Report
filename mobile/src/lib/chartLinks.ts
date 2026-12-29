@@ -5,7 +5,7 @@ import type { WheelAspect, WheelBody, WheelPoint } from '../charts/chartTypes';
  * line on the wheel. Plain functions with no React, so they can be tested without a phone.
  */
 export type ChartAsk =
-  | { t: string; view: 'overview' | 'bodygraph' | 'wheel' }
+  | { t: string; view: 'overview' | 'bodygraph' | 'wheel' | 'road' }
   | { t: string; view: 'bodygraph'; center: string }
   | { t: string; view: 'wheel'; point: WheelPoint; zodiac: 'tropical' | 'sidereal'; contact?: Contact };
 
@@ -31,7 +31,7 @@ export function readAsk(p: Params): ChartAsk | null {
       : undefined;
     return { t, view: 'wheel', point: p.point, zodiac: p.zodiac === 'sidereal' ? 'sidereal' : 'tropical', contact };
   }
-  if (p.view === 'bodygraph' || p.view === 'wheel') return { t, view: p.view };
+  if (p.view === 'bodygraph' || p.view === 'wheel' || p.view === 'road') return { t, view: p.view };
   return null;
 }
 

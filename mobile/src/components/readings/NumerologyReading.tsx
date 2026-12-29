@@ -7,6 +7,7 @@ import type {
   ChallengeCard, HiddenPassionContent, LifePathContent, NameNumberContent, NumerologyDetail, PinnacleCard,
 } from '@/lib/numerologyTypes';
 import { RoadPath } from '@/components/readings/RoadPath';
+import { RoomLink } from '@/components/RoomLink';
 import { NameColumns } from '@/components/readings/NameColumns';
 import { useNumerology } from '@/lib/useNumerology';
 import { useT3DStore } from '@/store/useT3DStore';
@@ -159,6 +160,7 @@ function NumerologyBody({ data }: { data: NumerologyDetail }) {
   return (
     <View style={{ gap: space.md }}>
         <RoadPath pinnacles={data.pinnacles} challenges={data.challenges} />
+        <RoomLink label="See your road, and the letters in your name" to="/chart" params={{ view: 'road' }} />
 
         <SectionTitle eyebrow="YOUR MISSION" title="Life Path" note="From your birth date. The direction your whole life leans toward." />
         {data.lifePath.content ? (

@@ -206,7 +206,7 @@ export function tipLabels(trails: readonly Trail[], chosen: number): TipLabel[] 
 export interface MonthLabel { text: string; x: number; y: number }
 
 /** The day whose line is this high up the picture. */
-const dayAt = (y: number): number => (DEPTH * (NEAR - HORIZON)) / (y - HORIZON) - DEPTH;
+export const dayAt = (y: number): number => (DEPTH * (NEAR - HORIZON)) / (y - HORIZON) - DEPTH;
 
 /** The road's outer edge beside a label, on one side (-1 left, 1 right), taking the widest point of the label's height. */
 function roadside(y: number, side: -1 | 1): number {

@@ -22,6 +22,7 @@ import { Sigil } from '@/components/Sigil';
 import { TriadCard } from '@/components/TriadCard';
 import { GlassTriad } from '@/components/GlassTriad';
 import { BodygraphPanel, WheelPanel, type VehicleSide } from '@/components/ChartPanels';
+import { RoadPanel } from '@/components/RoadPanel';
 import { DualVehicleCard } from '@/components/DualVehicleCard';
 import { useSkyNow } from '@/lib/useSkyNow';
 import { OfflineNote } from '@/components/OfflineNote';
@@ -39,6 +40,7 @@ const VIEW_OPTIONS = [
   { value: 'overview', label: 'Overview' },
   { value: 'wheel', label: 'Wheel' },
   { value: 'bodygraph', label: 'Bodygraph' },
+  { value: 'road', label: 'Road' },
 ] as const;
 
 /** "September 30, 1993 · 9:51 AM · Los Angeles": the birth line as a person would say it. */
@@ -56,7 +58,7 @@ export function birthLine(isoDate: string, time: string | null, city: string): s
 export default function Chart() {
   const chart = useT3DStore((state) => state.chart);
   const profile = useT3DStore((state) => state.profile);
-  const [view, setView] = useState<'overview' | 'wheel' | 'bodygraph'>('overview');
+  const [view, setView] = useState<'overview' | 'wheel' | 'bodygraph' | 'road'>('overview');
   /** Which of the two bodygraphs is showing. */
   const [side, setSide] = useState<VehicleSide>('earthly');
   const { width, height } = useWindowDimensions();
@@ -72,9 +74,9 @@ export default function Chart() {
   const checkTriad = useRef<(() => void) | null>(null);
   const scrolledTo = useRef(0);
   const onScrollY = useCallback((y: number) => { scrolledTo.current = y; checkStar.current?.(); checkTriad.current?.(); }, []);
-  /** Where the Overview, Wheel and Bodygraph switch sits on the page. */
+  /** Where the switch between the four views sits on the page. */
   const switchY = useRef(0);
-  /** Where the Wheel or Bodygraph starts on the page. */
+  /** Where the Wheel, Bodygraph or Road starts on the page. */
   const areaY = useRef(0);
   /** True from the moment a link asks for a drawing until the page has moved to it. */
   const bringDrawing = useRef(false);
@@ -154,7 +156,7 @@ export default function Chart() {
       </View>
 
       <View onLayout={(e) => { switchY.current = e.nativeEvent.layout.y; }}>
-        <Segmented options={VIEW_OPTIONS} value={view} onChange={showView} />
+        <Segmented options={VIEW_OPTIONS} value={view} onChange={showView} fitLabels />
       </View>
 
       {view === 'overview' ? (
@@ -276,8 +278,10 @@ export default function Chart() {
       ) : (
         // Tall enough that the switch can reach the top of the screen while the drawing is still loading.
         <View onLayout={(e) => { areaY.current = e.nativeEvent.layout.y; }} style={[styles.chartArea, { minHeight: height * 0.8 }]}>
-          {drawing.offline && drawing.data ? <OfflineNote savedAt={drawing.savedAt} /> : null}
-          {drawing.data ? (
+          {view !== 'road' && drawing.offline && drawing.data ? <OfflineNote savedAt={drawing.savedAt} /> : null}
+          {view === 'road' ? (
+            <RoadPanel onFigureTop={onFigureTop} onPicked={onPicked} key={ask?.t ?? 'road'} leadId={chart.leadId} onRead={() => openLens('road')} />
+          ) : drawing.data ? (
             view === 'wheel' ? (
               <WheelPanel onFigureTop={onFigureTop} key={ask?.t ?? 'wheel'} ask={ask?.view === 'wheel' && 'point' in ask ? ask : null} tropical={drawing.data.tropical} sidereal={drawing.data.sidereal} sky={skyNow.positions} birthTimeKnown={profile.birthTimeKnown} />
             ) : (
