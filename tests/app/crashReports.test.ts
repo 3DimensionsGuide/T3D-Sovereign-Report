@@ -46,6 +46,7 @@ test('crash reports: the app sends nothing without a DSN and drops breadcrumbs, 
   assert.match(src, /sendDefaultPii: false/);
   assert.match(src, /beforeSend: scrubEvent/);
   assert.match(src, /beforeBreadcrumb: \(\) => null/);
+  assert.match(src, /enableAutoSessionTracking: false/, 'the policy describes crash reports, not a record of each opening');
   assert.match(src, /delete event\.user/);
 });
 

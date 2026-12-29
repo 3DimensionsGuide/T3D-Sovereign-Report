@@ -34,6 +34,8 @@ export function initCrashReporting(): void {
     dsn,
     sendDefaultPii: false,
     tracesSampleRate: 0,
+    // Crash reports only. Left on, this would also send a record each time the app is opened.
+    enableAutoSessionTracking: false,
     attachScreenshot: false,
     beforeSend: scrubEvent,
     beforeBreadcrumb: () => null,

@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <main id="main" tabIndex={-1} style={{ paddingTop: 120, paddingBottom: 80 }}>
         <div style={S.wrap}>
           <h1 style={S.h1}>Privacy Policy</h1>
-          <p style={S.meta}>Last updated: October 2026 · The 3 Dimensions (T3D) · 3dimensions.guide</p>
+          <p style={S.meta}>Last updated: December 2026 · The 3 Dimensions (T3D) · 3dimensions.guide</p>
 
           <p style={S.p}>
             This policy explains what information T3D collects when you use the Sovereign
@@ -84,9 +84,9 @@ export default function PrivacyPage() {
             use Decide Together or the relationship views.
           </p>
           <p style={S.p}>
-            The app also keeps a simple count of which screens are opened each day, such as how
-            many times Today was opened. The count holds only the screen name and a number. It is
-            not connected to your name, email, chart, phone or IP address, so it cannot be traced
+            The app also keeps a simple daily count of which screens are opened, such as how many
+            times Today was opened, and of a few moments, such as how many invites were sent. The
+            count holds only the name of a screen or a moment and a number. It is not connected to your name, email, chart, phone or IP address, so it cannot be traced
             to you.
           </p>
           <p style={S.p}>
@@ -109,6 +109,19 @@ export default function PrivacyPage() {
             calculation, and then discarded. We do not save them in our database and we do not
             write them to our logs. You can remove them from your phone at any time in the app.
             Please add someone only if you are comfortable doing so.
+          </p>
+
+          <h2 style={S.h2}>Invite Links</h2>
+          <p style={S.p}>
+            If you invite someone from the app, we make a link that works for 30 days. It stops
+            working sooner if you delete your data. Anyone who opens the link can see your Type,
+            Life Path and Sun sign, and your first name if you chose to show it.
+          </p>
+          <p style={S.p}>
+            If they add their own birth details to compare, they also see how your two charts meet.
+            That includes your Authority and some of your Centers, gates and planet connections. We
+            never show them your birth date, birth time or birth place. We use their details for
+            that reading only and do not save them, unless they go on to make a chart of their own.
           </p>
 
           <h2 style={S.h2}>How We Use It</h2>
