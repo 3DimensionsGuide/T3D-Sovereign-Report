@@ -856,9 +856,14 @@ main:focus { outline: none; }
 .story-layer { position: absolute; inset: 0; transition: opacity 0.45s var(--ease); }
 .story-glass { position: relative; width: 100%; aspect-ratio: 390 / 580; container-type: inline-size; }
 .story-glass__sheet { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: var(--melt); mask-image: var(--melt); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.story-glass__sheet--body { --melt: radial-gradient(56% 53% at 50% 47.5%, #000 58%, rgba(0,0,0,0.45) 78%, transparent 100%); }
+.story-glass__sheet--body { --melt: radial-gradient(50% 49% at 50% 47.5%, #000 58%, rgba(0,0,0,0.45) 78%, transparent 100%); }
 .story-glass__sheet--road { --melt: linear-gradient(to right, transparent, #000 32%, #000 68%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); }
-.story-glass__sheet--lamp { --melt: radial-gradient(circle at 50% 51.72%, #000 45.6cqw, transparent 49.8cqw); }
+.story-glass__sheet--lamp { --melt: none; }
+/* Only the lamp melts away. The wheel round it is drawn whole. */
+.story-glass__lamps { position: absolute; inset: 0; --melt: radial-gradient(circle at 50% 51.72%, #000 43.5cqw, transparent 46.2cqw); -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+/* A short phone (under 616px, less the stage's own padding): the words come first. The scene's own label already says which lens of three this is. */
+.story-stage { container: story / size; }
+@container story (max-height: 490px) and (max-width: 767px) { .story-kicker { display: none !important; } .story-draw { --story-rest: 381px; } }
 .story-glass__part { position: absolute; transition: opacity 0.35s var(--ease); }
 .story-glass__draw { inset: 0; width: 100%; height: 100%; }
 .story-glass__draw g, .story-glass__meet { transition: opacity 0.35s var(--ease); }

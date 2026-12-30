@@ -82,7 +82,7 @@ test('polish: phone headline centred, small labels a size up, Stoplight scene cl
   assert.match(css, /\.hero-h1 \{ font-size: clamp\(34px, 9\.6vw, 50px\); text-align: center; \}/);
   assert.match(css, /\.t3d-label \{[^}]*font-size: 13px/);
   const story = read('src/components/home/TriadStory.tsx');
-  assert.equal((story.match(/className="story-layer" style=\{\{ opacity: active === \d \? 1 : 0 \}\}/g) ?? []).length, 3, 'one scene at a time');
+  assert.equal((story.match(/className="story-layer" style=\{\{ opacity: active === \d \? 1 : 0, \.\.\.layer\(\d\) \}\}/g) ?? []).length, 3, 'one scene at a time');
   const nav = read('src/components/navigation/Nav.tsx');
   assert.match(nav, /'framework', 'system', 'origins', 'calculator', 'inside', 'faq'/);
   assert.doesNotMatch(nav, /id === 'calculator' && section === 'inside'/);

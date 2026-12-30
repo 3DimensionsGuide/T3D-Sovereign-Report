@@ -72,6 +72,15 @@ const SCENES: readonly Scene[] = [
   },
 ] as const;
 
+/**
+ * On a phone the height left over by the words sets how big a drawing can be, so each one is let out past its own sheet:
+ * the sheets have empty margins, widest round the Bodygraph. `zoom` is how much, `lift` moves it up by that share of the
+ * sheet's height so what is drawn stays between the top bar and the words.
+ */
+const PHONE_FIT = [{ zoom: 1.35, lift: 9.5 }, { zoom: 1.14, lift: 8 }, { zoom: 1.21, lift: 17 }] as const;
+/** Everything on the phone stage that is not the drawing: the bar above, the words, the button below. */
+const PHONE_REST = 417;
+
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 function SceneText({ scene, index, compact = false }: { scene: Scene; index: number; compact?: boolean }) {
@@ -199,34 +208,46 @@ export default function TriadStory() {
   const roadBuild = clamp01((progress - 0.34) / 0.26);
   const signalBuild = clamp01((progress - 0.67) / 0.26);
   const scene = SCENES[active];
+  const layer = (i: 0 | 1 | 2): React.CSSProperties => {
+    if (!isMobile) return {};
+    const { zoom, lift } = PHONE_FIT[i];
+    return { inset: `-${lift}% -${(zoom - 1) * 50}% auto` };
+  };
+  const marks = (
+    <div role="presentation" className="story-marks" style={{ display: 'flex', gap: isMobile ? 6 : 8, marginTop: isMobile ? 0 : 36 }}>
+      {SCENES.map((s, i) => (
+        <span key={s.key} style={{ width: isMobile ? 26 : 48, height: 3, background: i <= active ? s.color : 'var(--step-off)', transition: 'background 0.4s var(--ease)' }} />
+      ))}
+    </div>
+  );
 
   return (
     <section id="framework" aria-labelledby="framework-heading" style={{ background: 'var(--base)', position: 'relative' }}>
       <Header />
       <div id="system" ref={sectionRef} style={{ height: isMobile ? '230svh' : '230vh', position: 'relative' }}>
-      <div style={{
+      <div className="story-stage" style={{
         position: 'sticky', top: 0, height: isMobile ? '100svh' : '100vh', overflow: 'hidden',
         background: `radial-gradient(90% 80% at 25% 50%, ${active === 0 ? 'rgba(229,169,60,0.10)' : active === 1 ? 'rgba(31,138,77,0.12)' : 'rgba(217,83,83,0.10)'} 0%, var(--base) 70%)`,
         transition: 'background 0.6s var(--ease)',
         display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gridTemplateRows: isMobile ? 'auto 1fr' : undefined, alignItems: 'center',
-        padding: isMobile ? '72px 20px 76px' : '80px clamp(24px,5vw,80px) 40px', gap: isMobile ? 14 : 'clamp(24px,4vw,64px)',
+        padding: isMobile ? '62px 20px 64px' : '80px clamp(24px,5vw,80px) 40px', gap: isMobile ? 10 : 'clamp(24px,4vw,64px)',
       }}>
-        <div style={{ position: 'relative', width: '100%', maxWidth: isMobile ? `max(125px, min(320px, calc((100svh - 465px) * ${SHEET_W} / ${SHEET_H})))` : `min(470px, calc((100vh - 130px) * ${SHEET_W} / ${SHEET_H}))`, justifySelf: 'center', aspectRatio: `${SHEET_W} / ${SHEET_H}` }}>
-          <div aria-hidden={active !== 0} className="story-layer" style={{ opacity: active === 0 ? 1 : 0 }}><Bodygraph build={vehicleBuild} /></div>
-          <div aria-hidden={active !== 1} className="story-layer" style={{ opacity: active === 1 ? 1 : 0 }}><RoadDrawing build={roadBuild} /></div>
-          <div aria-hidden={active !== 2} className="story-layer" style={{ opacity: active === 2 ? 1 : 0 }}><SignalDrawing build={signalBuild} /></div>
+        <div className="story-draw" style={{ position: 'relative', width: '100%', maxWidth: isMobile ? `max(112px, min(290px, calc((100svh - var(--story-rest, ${PHONE_REST}px)) * ${SHEET_W} / ${SHEET_H})))` : `min(470px, calc((100vh - 130px) * ${SHEET_W} / ${SHEET_H}))`, justifySelf: 'center', aspectRatio: `${SHEET_W} / ${SHEET_H}` }}>
+          <div aria-hidden={active !== 0} className="story-layer" style={{ opacity: active === 0 ? 1 : 0, ...layer(0) }}><Bodygraph build={vehicleBuild} /></div>
+          <div aria-hidden={active !== 1} className="story-layer" style={{ opacity: active === 1 ? 1 : 0, ...layer(1) }}><RoadDrawing build={roadBuild} /></div>
+          <div aria-hidden={active !== 2} className="story-layer" style={{ opacity: active === 2 ? 1 : 0, ...layer(2) }}><SignalDrawing build={signalBuild} /></div>
         </div>
 
-        <div>
-          <p className="t3d-label" style={{ marginBottom: isMobile ? 12 : 28 }}>One journey, three lenses</p>
+        {/* Above the drawing, whose glow reaches down behind these words on a phone. */}
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div className="story-kicker" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: isMobile ? 12 : 28 }}>
+            <p className="t3d-label" style={{ margin: 0 }}>One journey, three lenses</p>
+            {isMobile ? marks : null}
+          </div>
           <div aria-live="polite" key={scene.key} style={{ animation: 'sceneIn 0.5s var(--ease) both' }}>
             <SceneText scene={scene} index={active} compact={isMobile} />
           </div>
-          <div role="presentation" style={{ display: 'flex', gap: 8, marginTop: isMobile ? 18 : 36 }}>
-            {SCENES.map((s, i) => (
-              <span key={s.key} style={{ width: 48, height: 3, background: i <= active ? s.color : 'var(--step-off)', transition: 'background 0.4s var(--ease)' }} />
-            ))}
-          </div>
+          {isMobile ? null : marks}
         </div>
       </div>
       </div>

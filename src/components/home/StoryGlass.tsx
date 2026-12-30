@@ -142,7 +142,9 @@ export function SignalDrawing({ build }: { build: number }) {
   const natal = onWheel(NATAL, WHEEL.r);
   return (
     <Sheet shape="lamp" word={LAMPS[lit]!.label} label="Illustration of a zodiac wheel where a moving planet meets a fixed point, while the signal lamp inside it changes from Pause to Slow to Go">
-      {LAMPS.map((l, i) => <Picture key={l.name} name={l.name} y={WHEEL.y - l.lens} w={390} h={430} opacity={lit === i ? 1 : 0} />)}
+      <div className="story-glass__lamps">
+        {LAMPS.map((l, i) => <Picture key={l.name} name={l.name} y={WHEEL.y - l.lens} w={390} h={430} opacity={lit === i ? 1 : 0} />)}
+      </div>
       <svg className="story-glass__part story-glass__draw" viewBox={`0 0 ${SHEET_W} ${SHEET_H}`} fill="none" stroke="var(--parchment)" aria-hidden="true">
         <circle cx={WHEEL.x} cy={WHEEL.y} r={WHEEL.r} strokeOpacity="0.4" strokeWidth="1.2" />
         {Array.from({ length: 72 }, (_, i) => {
