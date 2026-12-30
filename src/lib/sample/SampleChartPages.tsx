@@ -248,7 +248,7 @@ const arcPoints = (r: number, from: number, to: number, edge: number): string =>
 // Note: react-pdf only loads a font when ordinary (non-SVG) text uses it, and SVG text then reuses it. The
 // wheel page's key line, set in the same symbols font, is what makes the symbols below render; any page
 // that draws <Wheel> must also contain ordinary text in 'T3D Astro Symbols'.
-export function Wheel({ model, theme = 'light', size = 370 }: { model: WheelModel; theme?: WheelTheme; size?: number }) {
+export function Wheel({ model, theme = 'light', size = 370, timeNote: showNote = true }: { model: WheelModel; theme?: WheelTheme; size?: number; timeNote?: boolean }) {
   const P = WHEEL_PALETTE[theme];
   const edge = model.leftEdge;
   const exact = model.ascLongitude !== null;
@@ -312,7 +312,7 @@ export function Wheel({ model, theme = 'light', size = 370 }: { model: WheelMode
         return <Circle key={b.key} cx={p.x} cy={p.y} r={1.5} fill={P.symbol} />;
       })}
 
-      {!exact && (
+      {!exact && showNote && (
         <>
           <Text x={CX} y={CX - 2} {...svgText(6.5, P.faint, 400)}>Birth time not exact:</Text>
           <Text x={CX} y={CX + 8} {...svgText(6.5, P.faint, 400)}>no houses or Ascendant</Text>

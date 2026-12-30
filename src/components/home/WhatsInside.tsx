@@ -79,7 +79,7 @@ const PAGES: readonly Page[] = [
 /** One clause each. The pricing page carries the full copy; this is the arrival, not the catalogue. */
 const DEPTH: Record<string, string> = {
   'base-report': 'All three systems, woven into one guide.',
-  'advanced-sovereign-report': 'The same three at full depth: every gate, every Pinnacle, every transit.',
+  'advanced-sovereign-report': 'The same three at full depth: every gate, every Pinnacle, and your live transits.',
   'sovereign-report': 'Both of them together, for what the two cost separately.',
 };
 

@@ -13,10 +13,6 @@
  *   T3DSystemDiagram     — Visual #4. Three-column system overview.
  *                          Use on Pages 4, 6, 35, 40.
  *
- *   FieldLibraryCallout  — Standard reference for charts requiring accurate
- *                          external calculation (BodyGraph, Natal Chart).
- *                          Use on Vehicle reference pages, Stoplight reference pages.
- *
  *   ChartCaption         — Standard one-sentence caption for any included chart.
  *                          Every visual must have one.
  *
@@ -128,86 +124,6 @@ export function T3DSystemDiagram({ variant = 'full' }: T3DSystemDiagramProps) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Field Library Callout
-// ─────────────────────────────────────────────────────────────────────────────
-/**
- * FieldLibraryCallout
- *
- * Standard reference for charts that require accurate external calculation.
- * Use when a chart cannot be rendered at the required quality within the PDF.
- *
- * Visual #1 (BodyGraph):  Vehicle reference pages
- * Visual #3 (Natal Chart): Stoplight reference pages
- *
- * The callout makes the absence transparent and directs the reader
- * to the correct resource — rather than omitting the chart without explanation.
- */
-
-interface FieldLibraryCalloutProps {
-  chartType:   string;   // e.g., "Human Design BodyGraph"
-  caption:     string;   // the one-sentence "why it is present" explanation
-  link?:       string;   // optional URL
-  accentColor?: string;  // optional left border color
-}
-
-const FLC = StyleSheet.create({
-  outer: {
-    flexDirection: 'row',
-    borderWidth: 0.5, borderStyle: 'solid',    backgroundColor: 'rgba(13,13,14,0.03)',
-    marginVertical: 8,
-  },
-  accentBar: {
-    width: 2, flexShrink: 0,
-  },
-  inner: {
-    flex: 1, padding: 14, gap: 5,
-  },
-  libraryLabel: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 700,
-    letterSpacing: 2.5, textTransform: 'uppercase', color: C.parchmentFaint,
-  },
-  chartName: {
-    fontFamily: F.display, fontSize: 12, fontWeight: 400,
-    color: C.base, lineHeight: 1.2,
-  },
-  captionText: {
-    fontFamily: F.display, fontSize: 10, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.75,
-  },
-  linkText: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 400,
-    letterSpacing: 0.5, color: C.emerald,
-  },
-  noteText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5,
-  },
-});
-
-export function FieldLibraryCallout({
-  chartType,
-  caption,
-  link = '3dimensions.guide/library',
-  accentColor = C.parchmentDim,
-}: FieldLibraryCalloutProps) {
-  return (
-    <View style={[FLC.outer, { borderColor: accentColor }]}>
-      <View style={[FLC.accentBar, { backgroundColor: accentColor }]} />
-      <View style={FLC.inner}>
-        <Text style={FLC.libraryLabel}>Field Library</Text>
-        <Text style={FLC.chartName}>{chartType}</Text>
-        <Text style={FLC.captionText}>"{caption}"</Text>
-        <Text style={FLC.noteText}>
-          This chart requires accurate birth data and time to render correctly.
-          The full chart is available at:
-        </Text>
-        <Text style={FLC.linkText}>{link}</Text>
-      </View>
-    </View>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Chart Caption — standard one-sentence caption
 // ─────────────────────────────────────────────────────────────────────────────
 /**
@@ -292,6 +208,6 @@ export const CHART_CAPTIONS = {
  *  □ Is it free of stock space imagery, chakra infographics,
  *    unrelated sacred geometry, and AI mystical portraits?
  *
- * If any answer is NO → use FieldLibraryCallout instead.
+ * If any answer is NO → leave the chart out.
  * If the visual is decorative only → omit it entirely.
  */

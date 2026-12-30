@@ -66,6 +66,8 @@ export interface ReportData {
   hdDefinedCenters: string[];
   hdChannels:       { name: string; gates: number[]; activatedBy: string; fromCenter: string; toCenter: string }[];
   hdIncarnationCross: string;   // e.g. "Right Angle Cross of Laws (41/31 | 44/24)" or generic fallback
+  /** The Tropical wheel, or null when the saved chart has no planet positions. */
+  wheel?: import('../sample/natalWheel').WheelModel | null;
   hdActiveGates: { gate: number; line: number; center: string; planet: string; epoch: string; longitude: number }[];
 
   // Numerology — core

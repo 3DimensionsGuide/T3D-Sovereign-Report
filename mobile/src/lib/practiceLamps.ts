@@ -9,6 +9,12 @@ import type { LampState } from './triadTypes';
 
 export type CheckKey = 'vehicle' | 'road' | 'stoplight';
 
+/**
+ * The order of a decision: notice the Stoplight, place it on the Road, then the Vehicle decides (Tyler, December 30,
+ * 2026). Everywhere T3D itself is explained the order stays Vehicle, Road, Stoplight.
+ */
+export const CHECK_ORDER: readonly CheckKey[] = ['stoplight', 'road', 'vehicle'];
+
 const CHOICE_LAMP: Record<CheckKey, Record<string, LampState>> = {
   vehicle: { yes: 'go', unclear: 'slow', no: 'pause' },
   road: { toward: 'go', unsure: 'slow', away: 'pause' },
@@ -43,13 +49,13 @@ export const CHECK_NAME: Record<CheckKey, string> = {
 
 /** One plain line for a screen reader: each check and the lamp that is lit. */
 export function spokenLamps(lamps: Record<CheckKey, LampState | null>): string {
-  return (['vehicle', 'road', 'stoplight'] as const)
+  return CHECK_ORDER
     .map((k) => `${CHECK_NAME[k]}: ${lamps[k] ? LAMP_WORD[lamps[k]] : 'not answered'}.`)
     .join(' ');
 }
 
 /**
- * Simple, visible rule: the Authority leads; the Road and the Stoplight add context. A clear yes with a
+ * Simple, visible rule: the Authority decides; the Stoplight and the Road before it are context. A clear yes with a
  * Slow from either of the others is still a yes, but it reads "Go carefully", not "Your checks line up".
  */
 export function verdictFor(vehicle: string, road: string, light: string): VerdictKey {

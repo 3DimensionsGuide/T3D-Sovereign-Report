@@ -92,13 +92,13 @@ test('Today shows the first-week card only for the live day', () => {
   assert.match(today, /isToday && cards\.plan === 'triad' \? <MeetTriadCard \/> : null/);
 });
 
-test('Day 6 checks always run Authority, then Road, then Stoplight, with today\u2019s lamp for each', () => {
+test('Day 6 checks always run Stoplight, then Road, then the Vehicle, with today\u2019s lamp for each', () => {
   const checks = decisionChecks({
     vehicle: { state: 'go', reason: 'v' }, road: { state: 'slow', reason: 'r' }, stoplight: { state: 'pause', reason: 's' },
   });
-  assert.deepEqual(checks.map((c) => c.lens), ['vehicle', 'road', 'stoplight']);
+  assert.deepEqual(checks.map((c) => c.lens), ['stoplight', 'road', 'vehicle']);
   assert.deepEqual(checks.map((c) => c.step), [1, 2, 3]);
-  assert.deepEqual(checks.map((c) => c.state), ['go', 'slow', 'pause']);
+  assert.deepEqual(checks.map((c) => c.state), ['pause', 'slow', 'go']);
   for (const c of checks) assert.ok(c.question.endsWith('?'));
 });
 
@@ -106,7 +106,7 @@ test('Day 6 checks still list all three when the signal is missing', () => {
   const checks = decisionChecks(null);
   assert.equal(checks.length, 3);
   assert.ok(checks.every((c) => c.state === null && c.reason === ''));
-  assert.equal(decisionChecks({ vehicle: null, road: { state: 'go', reason: 'r' }, stoplight: { state: 'go', reason: 's' } })[0]!.state, null);
+  assert.equal(decisionChecks({ vehicle: null, road: { state: 'go', reason: 'r' }, stoplight: { state: 'go', reason: 's' } })[2]!.state, null);
 });
 
 test('the week recap names the stops that were finished', () => {
@@ -125,12 +125,12 @@ test('the screen scrolls an opened stop into view, and Day 6 and 7 show real con
   assert.match(screen, /weekRecap\(done\)/);
 });
 
-test('Day 6 check 1 states the person\u2019s own Authority and Strategy, not the sky', () => {
+test('Day 6 check 3 states the person\u2019s own Authority and Strategy, not the sky', () => {
   const signal = { vehicle: { state: 'go' as const, reason: 'The Sun is in Gate 57' }, road: { state: 'go' as const, reason: 'r' }, stoplight: { state: 'go' as const, reason: 's' } };
-  const first = decisionChecks(signal, { authority: 'Sacral', strategy: 'Wait to respond, then inform' })[0]!;
-  assert.equal(first.reason, 'Your Authority is Sacral, and your Strategy is to wait to respond, then inform. Check the choice against both.');
-  assert.equal(first.state, 'go', 'the lamp is unchanged');
-  assert.match(decisionChecks(signal, { authority: 'Sacral' })[0]!.reason, /^Your Authority is Sacral\./);
-  assert.equal(decisionChecks(signal, null)[0]!.reason, 'The Sun is in Gate 57', 'falls back to the lamp reason');
-  assert.equal(decisionChecks(signal, { authority: ' ', strategy: null })[0]!.reason, 'The Sun is in Gate 57');
+  const own = decisionChecks(signal, { authority: 'Sacral', strategy: 'Wait to respond, then inform' })[2]!;
+  assert.equal(own.reason, 'Your Authority is Sacral, and your Strategy is to wait to respond, then inform. Check the choice against both.');
+  assert.equal(own.state, 'go', 'the lamp is unchanged');
+  assert.match(decisionChecks(signal, { authority: 'Sacral' })[2]!.reason, /^Your Authority is Sacral\./);
+  assert.equal(decisionChecks(signal, null)[2]!.reason, 'The Sun is in Gate 57', 'falls back to the lamp reason');
+  assert.equal(decisionChecks(signal, { authority: ' ', strategy: null })[2]!.reason, 'The Sun is in Gate 57');
 });

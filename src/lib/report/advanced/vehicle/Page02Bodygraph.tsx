@@ -27,7 +27,9 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet, Svg, Polygon, Rect, Line, Circle, G } from '@react-pdf/renderer';
-import { TechnicalLines, ChartPlate } from '../../shared/PageComponents';
+import { TechnicalLines, ChartPlate, PLATE } from '../../shared/PageComponents';
+import { BodygraphDrawing, CONSCIOUS_ON_DARK, UNCONSCIOUS_ON_DARK } from '../../shared/BodygraphDrawing';
+import { PLANET_NAME, PLANET_ORDER } from './planets';
 import { C, F, PAGE, calculateDefinition, calculateSplitBridges } from '../../tokens';
 import { CENTER_DISPLAY_NAME, ALL_CENTERS } from '../../section3/hd-content';
 import { CHANNELS, GATE_KEYNOTES } from '../../section3/gate-content';
@@ -50,35 +52,26 @@ const S = StyleSheet.create({
     fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
     lineHeight: 1.5, marginBottom: 18, maxWidth: 440,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
-  body: { flexDirection: 'row', gap: 24 },
+  body: { flexDirection: 'row', gap: 16 },
   diagramCol: { width: 232 },
-  legendCol: { flex: 1, paddingTop: 4 },
 
   keyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   keySwatch: { width: 8, height: 8 },
   keyText: { fontFamily: F.sans, fontSize: 6.5, color: C.base, opacity: 0.55 },
 
-  legendLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.4,
-    color: C.amberDim, textTransform: 'uppercase', marginBottom: 6, marginTop: 14,
-  },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  pillDefined: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, color: '#FFFFFF',
-    backgroundColor: C.amber, paddingVertical: 4, paddingHorizontal: 9, borderRadius: 2,
-  },
-  pillOpen: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 400, color: C.base, opacity: 0.55,
-    borderWidth: 0.5, borderColor: C.base, paddingVertical: 3.5, paddingHorizontal: 9, borderRadius: 2,
-  },
-  emptyNote: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, opacity: 0.55 },
 
-  bridgeGateRow: { marginBottom: 7 },
-  bridgeGateText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, color: C.base, lineHeight: 1.4 },
-  bridgeGateSub: { fontFamily: F.sans, fontSize: 7.5, fontWeight: 300, color: C.base, opacity: 0.6, lineHeight: 1.4 },
+
+  sideTitle: { fontFamily: F.sans, fontSize: 9, fontWeight: 700, paddingBottom: 5, marginBottom: 3, borderBottomWidth: 0.75 },
+  sideRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.1)' },
+  sidePlanet: { fontFamily: F.sans, fontSize: 8, color: C.base },
+  sideGate: { fontFamily: F.sans, fontSize: 9, fontWeight: 700 },
+  sideNote: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginTop: 10 },
+  key: { marginTop: 12, gap: 5 },
+  keyLine: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  keyBar: { width: 20, height: 10, justifyContent: 'center' },
+  keyWords: { fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.base },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -158,14 +151,14 @@ const CENTER_PAIRS: CenterPairGeo[] = (() => {
 const gateKey = (gates: number[]) => [...gates].sort((x, y) => x - y).join('-');
 
 interface Props {
-  data: Pick<ReportData, 'hdDefinedCenters' | 'hdChannels' | 'hdActiveGates'>;
+  data: Pick<ReportData, 'hdDefinedCenters' | 'hdChannels' | 'hdActiveGates' | 'risingSign'>;
 }
 
 /**
  * What the drawing needs from a chart: which Centers are defined or open, which channel slots are
  * live, and the hanging gates. Shared by the full page below and by the free sample pages.
  */
-export function bodygraphModel(data: Props['data']) {
+export function bodygraphModel(data: Pick<ReportData, 'hdDefinedCenters' | 'hdChannels' | 'hdActiveGates'>) {
   const definedSet = new Set(data.hdDefinedCenters);
   const openCenters = ALL_CENTERS.filter(c => !definedSet.has(c));
   const activeGateKeys = new Set(data.hdChannels.map(ch => gateKey(ch.gates)));
@@ -304,10 +297,26 @@ export function BodygraphDiagram({ model, theme = 'light' }: { model: BodygraphM
   );
 }
 
-export default function Page02Bodygraph({ data }: Props) {
-  const model = bodygraphModel(data);
-  const { openCenters, hangingGates } = model;
+/** One side of the chart: the thirteen planets and the Gate and line each one lit. */
+function Activations({ title, color, epoch, gates }: { title: string; color: string; epoch: 'design' | 'personality'; gates: ReportData['hdActiveGates'] }) {
+  const mine = gates.filter((g) => (g.epoch === 'design') === (epoch === 'design'));
+  return (
+    <View style={{ flex: 1 }}>
+      <Text style={[S.sideTitle, { color, borderBottomColor: color }]}>{title}</Text>
+      {PLANET_ORDER.map((p) => {
+        const g = mine.find((x) => x.planet === p);
+        return g ? (
+          <View key={p} style={S.sideRow}>
+            <Text style={S.sidePlanet}>{PLANET_NAME[p]}</Text>
+            <Text style={[S.sideGate, { color }]}>{`${g.gate}.${g.line}`}</Text>
+          </View>
+        ) : null;
+      })}
+    </View>
+  );
+}
 
+export default function Page02Bodygraph({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page}>
       <TechnicalLines />
@@ -315,51 +324,35 @@ export default function Page02Bodygraph({ data }: Props) {
       <View style={S.amberLine} />
       <View style={S.content}>
         <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
-        <Text style={S.heading}>Your Bodygraph</Text>
+        <Text style={S.heading}>Your Bodygraph, Gate by Gate</Text>
         <Text style={S.subheading}>
-          The same Definition you just read, drawn as the machine it actually describes — filled
-          Centers run consistently, open Centers are where you take in and amplify what&rsquo;s
-          around you, and the lines between them are the specific gates doing the connecting.
+          Every Gate the planets lit in your chart, at two moments: your birth, and about 88 days before it. A Gate lights
+          its half of a channel. Where two halves meet, the channel is complete and both Centers fill.
         </Text>
-        <View style={S.headingRule} />
 
         <View style={S.body}>
-          <ChartPlate padding={16}><BodygraphDiagram model={model} theme="dark" /></ChartPlate>
-
-          <View style={S.legendCol}>
-            <Text style={S.legendLabel}>Defined Centers</Text>
-            <View style={S.pillRow}>
-              {data.hdDefinedCenters.length > 0 ? (
-                data.hdDefinedCenters.map(c => (
-                  <Text key={c} style={S.pillDefined}>{CENTER_DISPLAY_NAME[c] ?? c}</Text>
-                ))
-              ) : (
-                <Text style={S.emptyNote}>None — a Reflector configuration.</Text>
-              )}
+          <ChartPlate padding={12}><BodygraphDrawing data={data} width={286} gates /></ChartPlate>
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <Activations title="Design" color={C.crimson} epoch="design" gates={data.hdActiveGates} />
+              <Activations title="Personality" color={C.base} epoch="personality" gates={data.hdActiveGates} />
             </View>
-
-            <Text style={S.legendLabel}>Open Centers</Text>
-            <View style={S.pillRow}>
-              {openCenters.map(c => (
-                <Text key={c} style={S.pillOpen}>{CENTER_DISPLAY_NAME[c] ?? c}</Text>
-              ))}
-            </View>
-
-            {hangingGates.length > 0 && (
-              <>
-                <Text style={S.legendLabel}>Your Hanging Gates</Text>
-                {hangingGates.map(hg => (
-                  <View key={hg.partnerGate} style={S.bridgeGateRow}>
-                    <Text style={S.bridgeGateText}>Gate {hg.partnerGate}</Text>
-                    <Text style={S.bridgeGateSub}>
-                      Reaches toward {CENTER_DISPLAY_NAME[hg.partnerCenter] ?? hg.partnerCenter} — see &ldquo;Where You Need a Bridge&rdquo;.
-                    </Text>
-                  </View>
-                ))}
-              </>
-            )}
+            <Text style={S.sideNote}>57.3 means Gate 57, line 3.</Text>
           </View>
         </View>
+
+        <View style={S.key}>
+          {([
+            [<View key="k" style={[S.keyBar, { backgroundColor: PLATE, borderWidth: 0.75, borderColor: C.parchmentDim }]}><View style={{ height: 3, backgroundColor: CONSCIOUS_ON_DARK }} /></View>, 'Conscious (Personality): lit at your birth. The side you recognize.'],
+            [<View key="k" style={[S.keyBar, { backgroundColor: PLATE, borderWidth: 0.75, borderColor: C.parchmentDim }]}><View style={{ height: 3, backgroundColor: UNCONSCIOUS_ON_DARK }} /></View>, 'Unconscious (Design): lit about 88 days before. The side others notice.'],
+            [<View key="k" style={[S.keyBar, { backgroundColor: C.amber }]} />, 'Defined Center: works the same way every day. Outlined Centers are open.'],
+          ] as const).map(([mark, words]) => (
+            <View key={words} style={S.keyLine}>{mark}<Text style={S.keyWords}>{words}</Text></View>
+          ))}
+        </View>
+        {data.risingSign === '—' && (
+          <Text style={[S.sideNote, { marginTop: 6 }]}>No birth time was given, so this was drawn from noon. Some Gates could change with the real time.</Text>
+        )}
       </View>
 
       <View style={S.footer} fixed>

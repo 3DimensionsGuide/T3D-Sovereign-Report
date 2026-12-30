@@ -54,7 +54,7 @@ test('a decision on hold says which check asked for it', () => {
 test('a screen reader hears each check and its lamp', () => {
   assert.equal(
     spokenLamps({ vehicle: 'go', road: 'slow', stoplight: null }),
-    'Your Authority: Go. Your Road: Slow. The Stoplight: not answered.',
+    'The Stoplight: not answered. Your Road: Slow. Your Authority: Go.',
   );
 });
 

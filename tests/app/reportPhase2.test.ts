@@ -24,7 +24,7 @@ test('the free sample draws all three hero charts on dark plates, light-on-dark'
 });
 
 test('the Advanced Bodygraph page uses the same plate', () => {
-  assert.match(read('src/lib/report/advanced/vehicle/Page02Bodygraph.tsx'), /<ChartPlate padding=\{16\}><BodygraphDiagram model=\{model\} theme="dark" \/>/);
+  assert.match(read('src/lib/report/advanced/vehicle/Page02Bodygraph.tsx'), /<ChartPlate padding=\{12\}><BodygraphDrawing data=\{data\} width=\{\d+\} gates \/><\/ChartPlate>/);
 });
 
 test('each Base section opener has its own light, its shape, and the reader\'s own answer', () => {

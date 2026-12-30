@@ -9,9 +9,16 @@ const ANSWERS = { vehicle: 'yes', road: 'unsure', stoplight: 'red' };
 test('a lamp lights when its check is finished, in the color of its answer', () => {
   assert.deepEqual(lampsFor(ANSWERS, -1), DARK);
   assert.deepEqual(lampsFor(ANSWERS, 0), DARK, 'an answer being chosen lights nothing yet');
-  assert.deepEqual(lampsFor(ANSWERS, 1), { vehicle: 'go', road: null, stoplight: null });
-  assert.deepEqual(lampsFor(ANSWERS, 2), { vehicle: 'go', road: 'slow', stoplight: null });
+  assert.deepEqual(lampsFor(ANSWERS, 1), { vehicle: null, road: null, stoplight: 'pause' });
+  assert.deepEqual(lampsFor(ANSWERS, 2), { vehicle: null, road: 'slow', stoplight: 'pause' });
   assert.deepEqual(lampsFor(ANSWERS, 3), { vehicle: 'go', road: 'slow', stoplight: 'pause' });
+});
+
+test('the checks run Stoplight, Road, then the Vehicle decides, and the lamps sit in that order from left to right', () => {
+  assert.deepEqual([...CHECKS], ['stoplight', 'road', 'vehicle']);
+  const x = CHECKS.map((k) => LAMP_CENTER[k]);
+  assert.ok(x[0]! < x[1]! && x[1]! < x[2]!);
+  assert.match(read('lib/useDecide.ts'), /CHECK_ORDER\.indexOf/);
 });
 
 test('History shows the latest saved decision, and dark glass before the first', () => {
@@ -28,8 +35,11 @@ test('every lamp has a picture for every answer, inside the one it lies on, and 
   for (const k of CHECKS) {
     const b = LAMP_BOX[k];
     assert.ok(b.x >= 0 && b.x + b.w <= GLASS_WIDTH && b.y + b.h <= GLASS_HEIGHT);
-    assert.ok(LAMP_CENTER[k] > b.x && LAMP_CENTER[k] < b.x + b.w);
+    // The pictures are shown mirrored, so a lamp is seen as far from the right edge as it is drawn from the left.
+    const seen = GLASS_WIDTH - LAMP_CENTER[k];
+    assert.ok(seen > b.x && seen < b.x + b.w);
   }
+  assert.match(read('components/practice/CheckGlass.tsx'), /transform: \[\{ scaleX: -1 \}\]/);
 });
 
 test('the picture is hidden from VoiceOver, still with Reduce Motion, and the words say what it shows', () => {

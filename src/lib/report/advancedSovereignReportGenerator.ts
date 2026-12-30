@@ -46,6 +46,8 @@ import Page01VehicleDivider from '@/lib/report/advanced/vehicle/Page01Divider';
 import Page02Definition from '@/lib/report/advanced/vehicle/Page02Definition';
 import Page02Gates from '@/lib/report/advanced/vehicle/Page02Gates';
 import Page02Bodygraph from '@/lib/report/advanced/vehicle/Page02Bodygraph';
+import Page02cChannels, { hasChannels } from '@/lib/report/advanced/vehicle/Page02cChannels';
+import Page02dGates from '@/lib/report/advanced/vehicle/Page02dGates';
 import Page03Bridges, { hasBridgePage } from '@/lib/report/advanced/vehicle/Page03Bridges';
 import Page04Circuitry from '@/lib/report/advanced/vehicle/Page04Circuitry';
 import Page05IncarnationCross from '@/lib/report/advanced/vehicle/Page05IncarnationCross';
@@ -181,6 +183,8 @@ export async function buildAdvancedPages(lead: Lead): Promise<{ pages: React.Rea
     React.createElement(Page02Gates, { key: 'v2a' }),
     React.createElement(Page02Bodygraph, { data: data as any, key: 'v2b' }),
   ];
+  if (hasChannels(reportData)) pages.push(React.createElement(Page02cChannels, { data: reportData, key: 'v2c' }));
+  pages.push(React.createElement(Page02dGates, { data: reportData, key: 'v2d' }));
   if (hasBridgePage(data as any)) {
     pages.push(React.createElement(Page03Bridges, { data: data as any, key: 'v3' }));
   }

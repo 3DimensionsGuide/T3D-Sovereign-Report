@@ -1,4 +1,4 @@
-import { lampForChoice, type CheckKey } from './practiceLamps';
+import { CHECK_ORDER, lampForChoice, type CheckKey } from './practiceLamps';
 import type { LampState } from './triadTypes';
 
 /**
@@ -6,20 +6,24 @@ import type { LampState } from './triadTypes';
  * The shape says which check it is and the color says how it was answered. The numbers match the pictures in
  * assets/images/checks; change both together or neither. Plain, with no React, so it can be tested without a phone.
  */
-export const CHECKS: readonly CheckKey[] = ['vehicle', 'road', 'stoplight'];
+export const CHECKS: readonly CheckKey[] = CHECK_ORDER;
 export const CHECK_LABEL: Record<CheckKey, string> = { vehicle: 'Authority', road: 'Road', stoplight: 'Stoplight' };
 
 /** The picture, in points, on a phone 390 points wide. It scales with the width. */
 export const GLASS_WIDTH = 390;
 export const GLASS_HEIGHT = 360;
-/** The part of the picture each lamp's light reaches. */
+/**
+ * The pictures were made with the gem on the left. A decision ends with the Authority, so `CheckGlass` shows them
+ * mirrored: the sphere on the left, the gem on the right, and the lamps light from left to right.
+ */
+/** The part of the picture, before mirroring, that each lamp's light reaches. */
 export const LAMP_BOX: Record<CheckKey, { x: number; y: number; w: number; h: number }> = {
   vehicle: { x: 0, y: 40, w: 180, h: 320 },
   road: { x: 90, y: 40, w: 210, h: 320 },
   stoplight: { x: 208, y: 40, w: 182, h: 320 },
 };
-/** The middle of each lamp, where its label is centered. */
-export const LAMP_CENTER: Record<CheckKey, number> = { vehicle: 75, road: 196, stoplight: 314 };
+/** The middle of each lamp as it is seen, after mirroring, where its label is centered. */
+export const LAMP_CENTER: Record<CheckKey, number> = { stoplight: 76, road: 194, vehicle: 315 };
 /** Where the labels start and where the picture ends for the page below it. */
 export const LABEL_TOP = 256;
 export const LABEL_HEIGHT = 44;

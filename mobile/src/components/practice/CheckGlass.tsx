@@ -64,7 +64,8 @@ function Light({ check, state, scale, breath, reduce }: { check: CheckKey; state
 }
 
 /**
- * The gem, the pyramid and the sphere at the top of Practice. Dark until a check is finished, then lit from inside in
+ * The sphere, the pyramid and the gem at the top of Practice, mirrored from the pictures so they run in the order of
+ * the checks. Dark until a check is finished, then lit from inside in
  * the color of the answer. Decorative: the labels under it say everything the picture says.
  */
 export function CheckGlass({ lamps, width }: { lamps: Lamps; width: number }) {
@@ -86,7 +87,7 @@ export function CheckGlass({ lamps, width }: { lamps: Lamps; width: number }) {
   }, [anyLit, reduce, focused, breath]);
 
   return (
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width, height: GLASS_HEIGHT * scale }}>
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width, height: GLASS_HEIGHT * scale, transform: [{ scaleX: -1 }] }}>
       <Image source={DARK_GLASS} style={StyleSheet.absoluteFill} contentFit="fill" />
       {CHECKS.map((k) => <Light key={k} check={k} state={lamps[k]} scale={scale} breath={breath} reduce={reduce} />)}
     </View>

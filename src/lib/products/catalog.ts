@@ -40,9 +40,9 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
     tagline:    'Human Design, Numerology, and Astrology — woven into one navigation guide built from your exact birth data.',
     ctaLabel:   'GET THE BASE REPORT',
     includes: [
-      { label: 'Vehicle',    text: 'Your Type, Strategy, Authority, and Profile' },
+      { label: 'Vehicle',    text: 'Your Bodygraph, Type, Strategy, Authority, and Profile' },
       { label: 'Road',       text: 'Your Life Path, current Pinnacle, and Challenges' },
-      { label: 'Stoplight',  text: 'Your Tropical and Sidereal Big Three, read together' },
+      { label: 'Stoplight',  text: 'Your birth chart wheel, and your Tropical and Sidereal Big Three read together' },
       { label: 'Summary',  text: 'Written for your exact configuration, plus a printable nav card' },
     ],
   },
@@ -51,7 +51,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
     name:       'Advanced Report',
     priceLabel: '$33',
     eyebrow:    'Go deeper',
-    tagline:    'The same three systems, read at full depth instead of summary — every gate, every Pinnacle, every live transit.',
+    tagline:    'The same three systems, read at full depth instead of summary — every gate, every Pinnacle, and the transits you are in now.',
     ctaLabel:   'GET THE ADVANCED REPORT',
     includes: [
       { label: 'Vehicle',      text: 'Every gate, channel, bridge, and your full circuitry' },
@@ -69,7 +69,7 @@ export const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
     ctaLabel:   'GET THE SOVEREIGN REPORT',
     includes: [
       { label: 'Base',      text: 'The full Base Report — all three systems, woven into one guide' },
-      { label: 'Advanced',  text: 'The full Advanced Report — every gate, every Pinnacle, every transit' },
+      { label: 'Advanced',  text: 'The full Advanced Report — every gate, every Pinnacle, and your live transits' },
       { label: 'Format',    text: 'One continuous guide: both books bound in a single PDF' },
       { label: 'Value',     text: 'The same $44 as buying both separately ($11 + $33)' },
     ],

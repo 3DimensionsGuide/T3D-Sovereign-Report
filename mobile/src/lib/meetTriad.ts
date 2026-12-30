@@ -44,7 +44,7 @@ export const STOPS: readonly TriadStop[] = [
   },
   {
     day: 6, lens: 'vehicle', free: false, title: 'Decide with three lamps',
-    blurb: 'Authority, Road and Stoplight checked in order, so a decision gets all three lenses.',
+    blurb: 'Stoplight, then Road, then your Authority. The first two are context. Your Authority decides.',
     tryIt: 'Run one real decision through the three checks.',
   },
   {
@@ -116,7 +116,7 @@ export interface DecisionCheck {
 
 interface LampLike { state: CheckState; reason: string }
 
-/** The three checks for Day 6, always in the same order: Authority, then Road, then Stoplight. */
+/** The three checks for Day 6, always in the same order: Stoplight, then Road, then the Vehicle, which decides. */
 export function decisionChecks(
   signal: { vehicle: LampLike | null; road: LampLike; stoplight: LampLike } | null | undefined,
   vehicle?: { authority?: string | null; strategy?: string | null } | null,
@@ -125,9 +125,9 @@ export function decisionChecks(
     step, lens, question, state: lamp?.state ?? null, reason: lamp?.reason ?? '',
   });
   return [
-    { ...make(1, 'vehicle', 'Does it fit your Strategy and Authority?', signal?.vehicle), reason: vehicleReason(vehicle) ?? signal?.vehicle?.reason ?? '' },
+    make(1, 'stoplight', 'What are today’s conditions?', signal?.stoplight),
     make(2, 'road', 'Does it fit today’s number?', signal?.road),
-    make(3, 'stoplight', 'Do today’s conditions allow it?', signal?.stoplight),
+    { ...make(3, 'vehicle', 'What does your Authority say?', signal?.vehicle), reason: vehicleReason(vehicle) ?? signal?.vehicle?.reason ?? '' },
   ];
 }
 
@@ -140,7 +140,7 @@ export function weekRecap(done: readonly number[]): string {
   return `You finished ${titles.length} stops: ${titles.slice(0, -1).join(', ')} and ${last}.`;
 }
 
-/** Day 6, check 1: what the person's own Authority and Strategy ask, in plain words (not the sky). */
+/** Day 6, check 3: what the person's own Authority and Strategy ask, in plain words (not the sky). */
 function vehicleReason(v?: { authority?: string | null; strategy?: string | null } | null): string | null {
   const authority = v?.authority?.trim();
   const strategy = v?.strategy?.trim();

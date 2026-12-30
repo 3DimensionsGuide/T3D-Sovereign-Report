@@ -29,6 +29,7 @@ import Page9SevenDay         from './section2/Page9SevenDay';
 
 // Section 3
 import Page10VehicleDivider  from './section3/Page10VehicleDivider';
+import PageBodygraph     from './section3/PageBodygraph';
 import Page11TypeStrategy    from './section3/Page11TypeStrategy';
 import Page12Authority       from './section3/Page12Authority';
 import Page13Profile         from './section3/Page13Profile';
@@ -55,6 +56,7 @@ import Page31cActivatedYear      from './section5/Page31cActivatedYear';
 import Page30StoplightSynthesis from './section5/Page30StoplightSynthesis';
 import Page29DualLensProtocol   from './section5/Page29DualLensProtocol';
 import Page28SiderealBigThree  from './section5/Page28SiderealBigThree';
+import PageBirthChart from './section5/PageBirthChart';
 import Page27TropicalBigThree from './section5/Page27TropicalBigThree';
 
 // Section 6
@@ -94,6 +96,7 @@ export function basePageGroups(data: ReportData) {
     <Page9SevenDay key="b9" data={data} />,
     // ── SECTION 3: THE VEHICLE ──────────────────────────────── Pages 10–17
     <Page10VehicleDivider key="b10" data={data} />,
+    <PageBodygraph key="b10b" data={data} />,
     <Page11TypeStrategy key="b11" data={data} />,
     <Page12Authority key="b12" data={data} />,
     <Page13Profile key="b13" data={data} />,
@@ -112,6 +115,7 @@ export function basePageGroups(data: ReportData) {
     <Page25RoadPractice key="b25" data={data} />,
     // ── SECTION 5: THE STOPLIGHT ────────────────────────────── Pages 26–35
     <Page26StoplightDivider key="b26" data={data} />,
+    ...(data.wheel ? [<PageBirthChart key="b26b" data={data} />] : []),
     <Page27TropicalBigThree key="b27" data={data} />,
     <Page28SiderealBigThree key="b28" data={data as any} />,
     <Page29DualLensProtocol key="b29" />,

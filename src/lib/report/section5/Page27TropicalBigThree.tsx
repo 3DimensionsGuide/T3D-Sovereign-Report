@@ -22,7 +22,6 @@ import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
 import { TechnicalLines } from '../shared/PageComponents';
 import { BirthTimeSensitivityBanner } from '../shared/BirthTimeSensitivity';
-import { FieldLibraryCallout } from '../shared/ChartComponents';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
@@ -546,13 +545,6 @@ export default function Page27TropicalBigThree({ data }: Props) {
           How do I recognize this lens in my lived experience?
         </Text>
         <View style={S.rule} />
-
-        {/* Visual Chart Reference — Field Library (Visual #3, Natal Chart) */}
-        <FieldLibraryCallout
-          chartType="Natal Chart"
-          caption="This is your full natal chart. The pages that follow translate the placements most relevant to how you move through time."
-          accentColor={C.crimson}
-        />
 
         {/* Three panels */}
         <View style={S.columns}>

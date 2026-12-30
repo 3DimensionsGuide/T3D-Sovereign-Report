@@ -10,7 +10,7 @@ import { ChartPlate, PLATE_FAINT, PLATE_INK, TechnicalLines } from '../shared/Pa
 import { C, F, PAGE } from '../tokens';
 import { PINNACLE_THEMES } from './road-content';
 import type { ReportData } from '../tokens';
-import { T3DSystemDiagram, ChartCaption, FieldLibraryCallout, CHART_CAPTIONS, NumerologyRoadCaption } from '../shared/ChartComponents';
+import { NumerologyRoadCaption } from '../shared/ChartComponents';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const S = StyleSheet.create({

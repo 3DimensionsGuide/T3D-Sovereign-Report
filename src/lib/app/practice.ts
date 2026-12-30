@@ -2,8 +2,8 @@
  * Practice content for the T3D app (server-side only).
  *
  * Two things:
- *  - the Decision Protocol: the report's three-step check (Authority, then
- *    the Road, then the Stoplight), personalised to the person's Authority;
+ *  - the Decision Protocol: the report's three-step check (the Stoplight,
+ *    then the Road, then Authority, which decides), personalised to the person's Authority;
  *  - the Seven-Day Experiment: the report's Type-specific experiment with
  *    three daily check-ins.
  *
@@ -185,19 +185,19 @@ export function buildPractice(
     authority: vehicle.authority,
     authorityLabel: vehicle.authority ? `${vehicle.authority} Authority` : 'Your Authority',
     decide: {
-      intro: 'When you have to choose, run it through three checks in this order. Your Authority leads. The Road and the Stoplight add context; they do not overrule it.',
+      intro: 'When you have to choose, run it through three checks in this order. The Stoplight and the Road come first because they are context. Your Authority comes last because it decides.',
       pace: pace.text,
       revisitDays: pace.days,
       todaySignal,
       steps: [
         {
-          key: 'vehicle',
-          system: 'THE VEHICLE',
-          title: 'Check your Authority',
-          prompt: protocol.prompt,
-          instruction: (key && APP_INSTRUCTION[key]) ?? protocol.instruction,
-          signal: protocol.signal,
-          choices: VEHICLE_CHOICES,
+          key: 'stoplight',
+          system: 'THE STOPLIGHT',
+          title: 'Read the current signal',
+          prompt: 'What are the current conditions signaling?',
+          instruction: stoplightInstruction,
+          signal: 'Timing is not an excuse to avoid. It is information about when effort will meet the least resistance.',
+          choices: LIGHT_CHOICES,
         },
         {
           key: 'road',
@@ -209,13 +209,13 @@ export function buildPractice(
           choices: ROAD_CHOICES,
         },
         {
-          key: 'stoplight',
-          system: 'THE STOPLIGHT',
-          title: 'Read the current signal',
-          prompt: 'What are the current conditions signaling?',
-          instruction: stoplightInstruction,
-          signal: 'Timing is not an excuse to avoid. It is information about when effort will meet the least resistance.',
-          choices: LIGHT_CHOICES,
+          key: 'vehicle',
+          system: 'THE VEHICLE',
+          title: 'Let your Authority decide',
+          prompt: protocol.prompt,
+          instruction: (key && APP_INSTRUCTION[key]) ?? protocol.instruction,
+          signal: protocol.signal,
+          choices: VEHICLE_CHOICES,
         },
       ],
       verdicts: {

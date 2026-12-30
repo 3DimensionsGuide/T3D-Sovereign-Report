@@ -24,6 +24,7 @@ import {
 } from './normalize';
 import { validateReportData } from './validate';
 import { runIntegrityCheck } from './dataIntegrity';
+import { ascendantFromChart, buildWheelModel } from '../../sample/natalWheel';
 
 // ─── Type helpers ─────────────────────────────────────────────────────────────
 
@@ -381,6 +382,7 @@ export function buildReportData(lead: LeadRecord): ReportData {
     tropicalSunLongitude,
     tropicalMoonLongitude,
     tropicalAscLongitude,
+    wheel: buildWheelModel(tropObj, timeGiven ? ascendantFromChart(tropObj) : null),
 
     // Extracted signs
     sunSign,

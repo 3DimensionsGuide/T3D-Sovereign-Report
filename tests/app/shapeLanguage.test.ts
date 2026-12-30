@@ -78,9 +78,9 @@ test('step 6: readings pieces exist and are wired', async () => {
   assert.match(r('components/readings/StoplightCompare.tsx'), /of 3/);
 });
 
-test('step 7: practice checks follow Triad order and partner form has no fake default date', () => {
+test('step 7: practice checks run in the order of a decision and partner form has no fake default date', () => {
   const d = read('mobile/src/components/practice/DecideFlow.tsx');
-  assert.match(read('mobile/src/lib/useDecide.ts'), /ORDER = \['vehicle', 'road', 'stoplight'\]/);
+  assert.match(read('mobile/src/lib/useDecide.ts'), /CHECK_ORDER\.indexOf\(a\.key\)/);
   assert.match(d, /LensLabel/);
   const t = read('mobile/src/components/practice/Together.tsx');
   assert.match(t, /useState<Date \| null>\(saved \? new Date\(`\$\{saved\.birthDate\}/);
