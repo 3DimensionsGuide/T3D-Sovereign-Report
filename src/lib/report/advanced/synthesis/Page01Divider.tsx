@@ -16,7 +16,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines, TriadSeal } from '../../shared/PageComponents';
+import { TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 import { SECTION } from '../../shared/sections';
@@ -100,7 +100,7 @@ const S = StyleSheet.create({
     fontWeight: 500,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
-    color: C.parchmentFaint,
+    color: C.parchmentDim,
   },
 
   pagesNote: {
@@ -127,26 +127,22 @@ const S = StyleSheet.create({
     fontSize: 8.5,
     fontWeight: 500,
     letterSpacing: 2,
-    color: C.parchmentFaint,
+    color: C.parchmentDim,
     textTransform: 'uppercase',
-    opacity: 0.45,
+    opacity: 0.75,
   },
   pageNum: {
     fontFamily: F.sans,
     fontSize: 8.5,
-    color: C.parchmentFaint,
-    opacity: 0.45,
+    color: C.parchmentDim,
+    opacity: 0.75,
   },
 });
 
 export default function Page01IntegrationDivider() {
   return (
     <Page size="LETTER" style={S.page} id={SECTION.integration.id} bookmark={SECTION.integration.bookmark}>
-      <TechnicalLines variant="dark" />
-      {/* The section's mark drawn large in fine line, as on the Base report's openers. */}
-      <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
-        <TriadSeal size={190} />
-      </View>
+      <TechnicalLines variant="dark" art="triad" />
 
       <View style={S.triLine}>
         <View style={[S.triLineSeg, { backgroundColor: C.amber }]} />
@@ -181,7 +177,7 @@ export default function Page01IntegrationDivider() {
       </View>
 
       <View style={S.bottom} fixed>
-        <Text style={S.typeLabel}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.typeLabel}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

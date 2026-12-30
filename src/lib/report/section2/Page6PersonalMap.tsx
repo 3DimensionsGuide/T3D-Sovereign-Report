@@ -20,6 +20,7 @@ import {
 } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
+import { SECTION } from '../shared/sections';
 
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV,
@@ -253,7 +254,7 @@ export default function Page6PersonalMap({ data }: Props) {
   ];
 
   return (
-    <Page size="LETTER" style={S.page}>
+    <Page size="LETTER" style={S.page} id={SECTION.coordinates.id} bookmark={SECTION.coordinates.bookmark}>
       <TechnicalLines />
 
 

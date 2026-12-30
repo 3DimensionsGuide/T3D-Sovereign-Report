@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       // The astronomy data files. Without them the Nodes drift by several arc-seconds; see src/server/ephemeris.ts.
       './node_modules/swisseph/ephe/sepl_18.se1',
       './node_modules/swisseph/ephe/semo_18.se1',
+      // The pictures the reports draw. Next finds most of them by itself; naming them makes sure none is left behind.
+      './src/lib/report/assets/**/*.jpg',
     ],
   },
   images: {

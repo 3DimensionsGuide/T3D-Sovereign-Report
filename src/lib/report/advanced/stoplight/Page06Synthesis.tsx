@@ -110,7 +110,7 @@ export default function Page06Synthesis({ data }: Props) {
 
       <View style={S.crimsonLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
         <Text style={S.heading}>Your Stoplight, Synthesized</Text>
         <Text style={S.subheading}>
           Everything in this section, read as one pattern: your birth chart and today&rsquo;s sky together.
@@ -155,7 +155,7 @@ export default function Page06Synthesis({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

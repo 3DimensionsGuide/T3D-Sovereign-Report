@@ -323,7 +323,7 @@ export default function Page02Bodygraph({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
         <Text style={S.heading}>Your Bodygraph, Gate by Gate</Text>
         <Text style={S.subheading}>
           Every Gate the planets lit in your chart, at two moments: your birth, and about 88 days before it. A Gate lights
@@ -356,7 +356,7 @@ export default function Page02Bodygraph({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

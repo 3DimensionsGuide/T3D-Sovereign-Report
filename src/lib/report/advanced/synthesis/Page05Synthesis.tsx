@@ -103,7 +103,7 @@ export default function Page05Synthesis({ data }: Props) {
         <View style={[S.triLineSeg, { backgroundColor: C.crimson }]} />
       </View>
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Integration" sovereign="Book Two · The Integration" /></Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Integration" sovereign="Book Two · The Integration" /></Text>
         <Text style={S.heading}>Now, Drive</Text>
         <Text style={S.subheading}>
           Your Vehicle, your Road, and your Stoplight, read as one instrument.
@@ -143,7 +143,7 @@ export default function Page05Synthesis({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

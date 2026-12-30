@@ -73,7 +73,7 @@ export default function Page02dGates({ data }: { data: Data }) {
       <View style={P.amberLine} />
       <View style={P.content}>
         <View fixed>
-          <Text style={P.tag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+          <Text style={P.tag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
           <Text style={P.heading}>Your Gates</Text>
         </View>
         <Text style={[P.sub, { marginBottom: 2 }]}>
@@ -95,7 +95,7 @@ export default function Page02dGates({ data }: { data: Data }) {
         ))}
       </View>
       <View style={P.footer} fixed>
-        <Text style={P.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={P.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={P.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

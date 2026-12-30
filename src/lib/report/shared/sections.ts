@@ -6,6 +6,7 @@
  */
 
 export const SECTION = {
+  glance:         { id: 'glance',          bookmark: 'You, at a Glance' },
   arrival:        { id: 'arrival',         bookmark: 'Arrival' },
   coordinates:    { id: 'coordinates',     bookmark: 'Your Coordinates' },
   vehicle:        { id: 'vehicle',         bookmark: 'The Vehicle' },

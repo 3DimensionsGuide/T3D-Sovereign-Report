@@ -4,8 +4,8 @@
  * T3D's hero product: the complete framework, bound as one continuous PDF (it used to ship as a zip of the Base and
  * Advanced Reports). The same page components as the two standalone reports, in this order:
  *
- *   Book One   — the Base Report's cover, then What's Inside (a linked contents page), then the rest of Book One
- *                (arrival, coordinates, Vehicle, Road, Stoplight, Sovereign OS)
+ *   Book One   — the cover, What's Inside (a linked contents page), the reader's results at a glance, then arrival,
+ *                coordinates, Vehicle, Road, Stoplight and Sovereign OS
  *   Bridge     — "Book Two · Beneath"
  *   Book Two   — every Advanced Report page (the Vehicle, Road and Stoplight deepened, and the Integration)
  *   Back matter — the Navigation Card, Leave, Keep and Data Notes
@@ -25,7 +25,6 @@ import { buildBaseReportData } from '@/lib/report/sovereignReportGenerator';
 import { buildAdvancedPages } from '@/lib/report/advancedSovereignReportGenerator';
 import { basePageGroups } from '@/lib/report/SovereignReport';
 import BookTwoBridge from '@/lib/report/sovereign/BookTwoBridge';
-import ContentsPage from '@/lib/report/sovereign/ContentsPage';
 import { renderInEdition } from '@/lib/report/shared/edition';
 import type { ReportData } from '@/lib/report/tokens';
 
@@ -34,7 +33,7 @@ import type { ReportData } from '@/lib/report/tokens';
  * pages print the bound edition's wording.
  */
 export function sovereignDocument(baseData: ReportData, bookTwo: React.ReactElement[]): React.ReactElement {
-  const { body, backMatter, closingLetter } = basePageGroups(baseData);
+  const { body, backMatter, closingLetter } = basePageGroups(baseData, 'sovereign');
   return React.createElement(
     Document,
     {
@@ -45,9 +44,7 @@ export function sovereignDocument(baseData: ReportData, bookTwo: React.ReactElem
       creator: '3dimensions.guide',
       producer: '@react-pdf/renderer',
     },
-    body[0],
-    React.createElement(ContentsPage, { key: 'contents' }),
-    ...body.slice(1),
+    ...body,
     React.createElement(BookTwoBridge, { key: 'bridge' }),
     ...bookTwo,
     ...backMatter,

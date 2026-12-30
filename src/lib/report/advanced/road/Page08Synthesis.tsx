@@ -94,7 +94,7 @@ export default function Page08Synthesis({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Road" sovereign="Book Two · The Road" /></Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Road" sovereign="Book Two · The Road" /></Text>
         <Text style={S.heading}>Your Road, Synthesized</Text>
         <Text style={S.subheading}>
           Everything in this section, read as one pattern: what your numbers ask of you, together.
@@ -139,7 +139,7 @@ export default function Page08Synthesis({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

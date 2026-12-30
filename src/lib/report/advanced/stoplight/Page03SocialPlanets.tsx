@@ -138,7 +138,7 @@ export default function Page03SocialPlanets({ data }: Props) {
 
       <View style={S.crimsonLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
         <Text style={S.heading}>Your Social Planets</Text>
         <Text style={S.subheading}>
           The last two of the five that are still personal to you: where you naturally
@@ -196,7 +196,7 @@ export default function Page03SocialPlanets({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

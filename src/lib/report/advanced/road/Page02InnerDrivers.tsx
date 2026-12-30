@@ -122,7 +122,7 @@ export default function Page02InnerDrivers({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Road" sovereign="Book Two · The Road" /></Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Road" sovereign="Book Two · The Road" /></Text>
         <Text style={S.heading}>Your Expression, Deepened</Text>
         <Text style={S.subheading}>
           Your full birth name encodes three more layers underneath your Life Path — starting
@@ -178,7 +178,7 @@ export default function Page02InnerDrivers({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

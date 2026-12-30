@@ -132,7 +132,7 @@ export default function Page07Challenges({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Road" sovereign="Book Two · The Road" /></Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Road" sovereign="Book Two · The Road" /></Text>
         <Text style={S.heading}>Your Four Challenges</Text>
         <Text style={S.subheading}>
           Where your Pinnacles are the climate, your Challenges are the internal friction —
@@ -192,7 +192,7 @@ export default function Page07Challenges({ data }: Props) {
       </View>
 
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

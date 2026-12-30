@@ -304,7 +304,7 @@ function TransitsPageShell({ children }: { children: React.ReactNode }) {
       <View style={S.crimsonLine} />
       <View style={S.contentFlushTop}>{children}</View>
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>
@@ -335,7 +335,7 @@ export default function Page05Transits({ data }: Props) {
     <>
       {/* `fixed`: a card that runs on to a second sheet still sits under the page's title, inside the frame. */}
       <View style={S.runningHeader} fixed>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
         <Text style={S.heading}>Your Current Transits</Text>
       </View>
       <Text style={S.subheading}>
@@ -485,7 +485,7 @@ export default function Page05Transits({ data }: Props) {
   // gets when split onto its own page.
   const upcomingRunningHeader = (
     <View style={S.runningHeader} fixed>
-      <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
+      <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
       <Text style={S.heading}>What&rsquo;s Coming Next</Text>
       <View style={S.headingRule} />
     </View>

@@ -18,8 +18,8 @@ test('the Sovereign Report is one PDF, not a zip', () => {
 });
 
 test('pages run Book One, bridge, Book Two, back matter, then the Closing Letter, all in the Sovereign edition', () => {
-  const tree = gen.slice(gen.indexOf('    body[0],'));
-  const order = ['body[0]', 'ContentsPage', '...body.slice(1)', 'BookTwoBridge', '...bookTwo', '...backMatter', 'closingLetter'].map((t) => tree.indexOf(t));
+  const tree = gen.slice(gen.indexOf('    ...body,'));
+  const order = ['...body', 'BookTwoBridge', '...bookTwo', '...backMatter', 'closingLetter'].map((t) => tree.indexOf(t));
   assert.ok(order.every((i) => i >= 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.match(gen, /renderInEdition\('sovereign', \(\) =>\s*renderToBuffer\(/);
@@ -45,7 +45,7 @@ test('no page hard-codes a standalone report name where the bound edition would 
   });
   for (const f of walk('src/lib/report')) {
     const s = read(f);
-    assert.doesNotMatch(s, />(The Base Report|T3D Base Report|T3D Advanced Sovereign Report|The T3D Base Report)</, f);
+    assert.doesNotMatch(s, />(The Base Report|T3D Base Report|T3D Advanced Report|The T3D Base Report)</, f);
   }
   assert.match(read('src/lib/report/shared/edition.tsx'), /SOVEREIGN_FOOTER = 'T3D Sovereign Report'/);
   assert.match(read('src/lib/report/section1/Page1Cover.tsx'), /sovereign="The T3D Sovereign Report"/);
@@ -56,8 +56,8 @@ test('the pricing card no longer promises two files', () => {
 });
 
 test('the bound edition opens with a linked contents page right after the cover', () => {
-  const tree = gen.slice(gen.indexOf('    body[0],'));
-  assert.ok(tree.indexOf('body[0]') < tree.indexOf('ContentsPage') && tree.indexOf('ContentsPage') < tree.indexOf('...body.slice(1)'));
+  assert.match(gen, /basePageGroups\(baseData, 'sovereign'\)/);
+  assert.match(read('src/lib/report/SovereignReport.tsx'), /<Page1Cover [^\n]*\n\s*<ContentsPage [^\n]*report=\{report\}/);
   const contents = read('src/lib/report/sovereign/ContentsPage.tsx');
   assert.match(contents, /<Link src=\{`#\$\{SECTION\[e\.key\]\.id\}`\}/);
   assert.match(contents, /What&rsquo;s Inside/);
@@ -65,7 +65,7 @@ test('the bound edition opens with a linked contents page right after the cover'
 
 test('every section start is a link target and a PDF bookmark', () => {
   const pages = [
-    'section1/Page2Note.tsx', 'section2/Page5Dashboard.tsx', 'section3/Page10VehicleDivider.tsx', 'section4/Page18RoadDivider.tsx',
+    'section1/Page2Note.tsx', 'section1/PageGlance.tsx', 'section2/Page6PersonalMap.tsx', 'section3/Page10VehicleDivider.tsx', 'section4/Page18RoadDivider.tsx',
     'section5/Page26StoplightDivider.tsx', 'section6/Page34SOSDivider.tsx', 'section7/Page40NavigationCard.tsx', 'section7/Pages41to42.tsx',
     'section7/Page43DataNotes.tsx', 'section7/Page44ClosingLetter.tsx', 'advanced/vehicle/Page01Divider.tsx', 'advanced/road/Page01Divider.tsx',
     'advanced/stoplight/Page01Divider.tsx', 'advanced/synthesis/Page01Divider.tsx', 'sovereign/BookTwoBridge.tsx',

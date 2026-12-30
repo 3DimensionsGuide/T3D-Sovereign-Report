@@ -140,7 +140,7 @@ export const CONTENT_CATALOGUE = {
 // Pages must not include content above their designated level.
 export const PAGE_CONTENT_LEVELS: Record<string, ContentLevel> = {
   // Section 2 — Your Coordinates
-  'Page5Dashboard':         'A',  // essential outputs only
+  'PageGlance':             'A',  // essential outputs only, on page 3
   'Page6PersonalMap':       'A',  // one sentence per system
   'Page7DecisionProtocol':  'A',  // decision mechanism
   'Page8CurrentSeason':     'A',  // personal year + seasonal framing

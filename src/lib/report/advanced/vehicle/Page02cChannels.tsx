@@ -58,7 +58,7 @@ export default function Page02cChannels({ data }: { data: Data }) {
       <View style={S.content}>
         {/* `fixed`: a second sheet carries the same title. */}
         <View fixed>
-          <Text style={S.tag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+          <Text style={S.tag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
           <Text style={S.heading}>{many ? 'Your Channels' : 'Your Channel'}</Text>
         </View>
         <Text style={S.sub}>
@@ -92,7 +92,7 @@ export default function Page02cChannels({ data }: { data: Data }) {
         })}
       </View>
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

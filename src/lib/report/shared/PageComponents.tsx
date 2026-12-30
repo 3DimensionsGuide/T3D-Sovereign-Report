@@ -31,7 +31,7 @@
 
 import React from 'react';
 import path from 'path';
-import { View, Image, Text, Svg, Defs, RadialGradient, Stop, Rect, Polygon, Circle, Path, G } from '@react-pdf/renderer';
+import { View, Image, Text, Svg, Rect, Polygon, Circle, Path } from '@react-pdf/renderer';
 
 // ── The page backdrop ─────────────────────────────────────────────────────────
 //
@@ -40,7 +40,7 @@ import { View, Image, Text, Svg, Defs, RadialGradient, Stop, Rect, Polygon, Circ
 //
 //   light — warm ivory paper with a faint grain, a gold hairline frame and a small gold
 //           diamond at each corner.
-//   dark  — deep obsidian with a soft glow behind the content, the same frame and diamonds.
+//   dark  — near-black, the same frame and diamonds. With `art`, one of the app's glass scenes fills the page.
 //
 // The name stays TechnicalLines so the 70-odd pages that use it pick up the new look without
 // each one being edited. It is `fixed`, so a page that runs onto a second sheet keeps its frame.
@@ -53,16 +53,30 @@ const PAGE_W = 612;
 const PAGE_H = 792;
 const GOLD = '#D4AF37';
 const GOLD_INK = '#B8963A';   // a darker gold that reads on ivory
-const OBSIDIAN = '#0E0D10';
+/** The app's own page color. The glass pictures are lit against exactly this, so their edges never show. */
+const NIGHT = '#0B0B0C';
 const PAPER = path.join(process.cwd(), 'src/lib/report/assets/paper.jpg');
+
+/**
+ * The app's glass, rendered for a letter page (612 x 792 pt, edge to edge). Each path is written out in full because
+ * Vercel only ships the files it can see named in the code.
+ */
+const ART = {
+  cover: path.join(process.cwd(), 'src/lib/report/assets/glass/cover.jpg'),
+  triad: path.join(process.cwd(), 'src/lib/report/assets/glass/triad.jpg'),
+  trio: path.join(process.cwd(), 'src/lib/report/assets/glass/trio.jpg'),
+  vehicle: path.join(process.cwd(), 'src/lib/report/assets/glass/vehicle.jpg'),
+  road: path.join(process.cwd(), 'src/lib/report/assets/glass/road.jpg'),
+  stoplight: path.join(process.cwd(), 'src/lib/report/assets/glass/stoplight.jpg'),
+} as const;
 
 interface TechnicalLinesProps {
   variant?: 'light' | 'dark';
-  /** Colour at the centre of a dark page's glow. Defaults to a deep royal purple. */
-  glow?: string;
+  /** A glass scene behind a dark page. */
+  art?: keyof typeof ART;
 }
 
-export function TechnicalLines({ variant = 'light', glow = '#24163A' }: TechnicalLinesProps) {
+export function TechnicalLines({ variant = 'light', art }: TechnicalLinesProps) {
   const dark = variant === 'dark';
   const ink = dark ? GOLD : GOLD_INK;
   const i = FRAME_INSET;
@@ -70,16 +84,10 @@ export function TechnicalLines({ variant = 'light', glow = '#24163A' }: Technica
 
   return (
     <View fixed style={{ position: 'absolute', top: 0, left: 0, width: PAGE_W, height: PAGE_H }}>
-      {dark ? (
-        <Svg viewBox={`0 0 ${PAGE_W} ${PAGE_H}`} width={PAGE_W} height={PAGE_H} style={{ position: 'absolute', top: 0, left: 0 }}>
-          <Defs>
-            <RadialGradient id="t3dGlow" cx={PAGE_W / 2} cy={PAGE_H * 0.42} r={430} gradientUnits="userSpaceOnUse">
-              <Stop offset="0%" stopColor={glow} />
-              <Stop offset="100%" stopColor={OBSIDIAN} />
-            </RadialGradient>
-          </Defs>
-          <Rect x={0} y={0} width={PAGE_W} height={PAGE_H} fill="url(#t3dGlow)" />
-        </Svg>
+      {art ? (
+        <Image src={ART[art]} style={{ position: 'absolute', top: 0, left: 0, width: PAGE_W, height: PAGE_H }} />
+      ) : dark ? (
+        <View style={{ position: 'absolute', top: 0, left: 0, width: PAGE_W, height: PAGE_H, backgroundColor: NIGHT }} />
       ) : (
         <Image src={PAPER} style={{ position: 'absolute', top: 0, left: 0, width: PAGE_W, height: PAGE_H }} />
       )}
@@ -117,58 +125,6 @@ export function ChartPlate({ children, caption, padding = 18 }: { children: Reac
 export type Lens = 'vehicle' | 'road' | 'stoplight';
 /** The lens colors as they read on a dark page (the light tints the app uses for text). */
 export const LENS_ON_DARK: Record<Lens, string> = { vehicle: '#E5A93C', road: '#5BD08F', stoplight: '#F79A95' };
-/** The glow at the center of each section opener: the lens's own light, deep enough to keep the page dark. */
-export const LENS_GLOW: Record<Lens, string> = { vehicle: '#2A1E0B', road: '#0C2317', stoplight: '#2B1013' };
-
-/**
- * The lens's own shape drawn large in fine line, three times nested: a diamond for the Vehicle, a triangle for
- * the Road, a circle for the Stoplight. The signature element of a section opener.
- */
-export function LensMark({ lens, size = 200 }: { lens: Lens; size?: number }) {
-  const c = LENS_ON_DARK[lens];
-  const m = size / 2;
-  const rings = [1, 0.74, 0.48];
-  return (
-    <Svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
-      {rings.map((k, i) => {
-        const r = m * k - 1;
-        const op = [0.75, 0.45, 0.28][i];
-        if (lens === 'stoplight') return <Circle key={i} cx={m} cy={m} r={r} stroke={c} strokeWidth={0.8} strokeOpacity={op} fill="none" />;
-        if (lens === 'vehicle') return <Polygon key={i} points={`${m},${m - r} ${m + r},${m} ${m},${m + r} ${m - r},${m}`} stroke={c} strokeWidth={0.8} strokeOpacity={op} fill="none" />;
-        const h = r * 1.5;
-        const top = m - h * 0.62;
-        const w = h / Math.sqrt(3);
-        return <Polygon key={i} points={`${m},${top} ${m + w},${top + h} ${m - w},${top + h}`} stroke={c} strokeWidth={0.8} strokeOpacity={op} fill="none" />;
-      })}
-      {lens === 'vehicle' ? <Polygon points={`${m},${m - 7} ${m + 7},${m} ${m},${m + 7} ${m - 7},${m}`} fill={c} /> : null}
-      {lens === 'road' ? <Polygon points={`${m},${m - 6} ${m + 6},${m + 5} ${m - 6},${m + 5}`} fill={c} /> : null}
-      {lens === 'stoplight' ? <Circle cx={m} cy={m} r={5.5} fill={c} /> : null}
-    </Svg>
-  );
-}
-
-/** The Triad seal for the cover: a gold ring holding the triangle, with the three lens marks at its corners. */
-export function TriadSeal({ size = 64 }: { size?: number }) {
-  const m = size / 2;
-  const r = m - 1;
-  const top = { x: m, y: m - r * 0.56 };
-  const left = { x: m - r * 0.52, y: m + r * 0.34 };
-  const right = { x: m + r * 0.52, y: m + r * 0.34 };
-  const d = size * 0.07;
-  return (
-    <Svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
-      <Circle cx={m} cy={m} r={r} stroke={GOLD} strokeWidth={0.9} fill="none" />
-      <Circle cx={m} cy={m} r={r - 3} stroke={GOLD} strokeWidth={0.3} strokeOpacity={0.6} fill="none" />
-      <G>
-        <Polygon points={`${top.x},${top.y} ${right.x},${right.y} ${left.x},${left.y}`} stroke={GOLD} strokeWidth={0.6} strokeOpacity={0.8} fill="none" />
-        <Polygon points={`${top.x},${top.y - d} ${top.x + d},${top.y} ${top.x},${top.y + d} ${top.x - d},${top.y}`} fill={LENS_ON_DARK.vehicle} />
-        <Polygon points={`${left.x},${left.y - d} ${left.x + d},${left.y + d * 0.8} ${left.x - d},${left.y + d * 0.8}`} fill="#2FA866" />
-        <Circle cx={right.x} cy={right.y} r={d * 0.85} fill="#D9534F" />
-      </G>
-    </Svg>
-  );
-}
-
 /**
  * AccentRule — a single hairline accent below a heading or data label.
  * Thinner than a standard divider (0.4pt vs 0.5pt), used inside data blocks.

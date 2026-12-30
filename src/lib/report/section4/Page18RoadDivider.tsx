@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines } from '../shared/PageComponents';
+import { LENS_ON_DARK, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -54,10 +54,10 @@ const S = StyleSheet.create({
   },
   typeLabel: {
     fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2, color: C.parchmentFaint,
-    textTransform: 'uppercase', opacity: 0.45,
+    letterSpacing: 2, color: C.parchmentDim,
+    textTransform: 'uppercase', opacity: 0.75,
   },
-  pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentFaint, opacity: 0.45 },
+  pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentDim, opacity: 0.75, },
 });
 
 interface Props {
@@ -67,11 +67,7 @@ interface Props {
 export default function Page18RoadDivider({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page} id={SECTION.road.id} bookmark={SECTION.road.bookmark}>
-      <TechnicalLines variant="dark" glow={LENS_GLOW.road} />
-      {/* The lens's own shape, drawn large in fine line: the signature of the opener. */}
-      <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
-        <LensMark lens="road" size={210} />
-      </View>
+      <TechnicalLines variant="dark" art="road" />
 
       <View style={S.emeraldLine} />
 

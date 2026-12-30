@@ -10,7 +10,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { LENS_GLOW, LENS_ON_DARK, LensMark, TechnicalLines, TriadSeal } from '../../shared/PageComponents';
+import { LENS_ON_DARK, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
@@ -105,15 +105,15 @@ const S = StyleSheet.create({
     fontSize: 8.5,
     fontWeight: 500,
     letterSpacing: 2,
-    color: C.parchmentFaint,
+    color: C.parchmentDim,
     textTransform: 'uppercase',
-    opacity: 0.45,
+    opacity: 0.75,
   },
   pageNum: {
     fontFamily: F.sans,
     fontSize: 8.5,
-    color: C.parchmentFaint,
-    opacity: 0.45,
+    color: C.parchmentDim,
+    opacity: 0.75,
   },
 });
 
@@ -124,11 +124,7 @@ interface Props {
 export default function Page01VehicleDivider({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page} id={SECTION.vehicleDeep.id} bookmark={SECTION.vehicleDeep.bookmark}>
-      <TechnicalLines variant="dark" glow={LENS_GLOW.vehicle} />
-      {/* The section's mark drawn large in fine line, as on the Base report's openers. */}
-      <View style={{ position: 'absolute', top: 92, left: 0, right: 0, alignItems: 'center' }}>
-        <LensMark lens="vehicle" size={210} />
-      </View>
+      <TechnicalLines variant="dark" art="vehicle" />
 
       <View style={S.amberLine} />
 
@@ -147,7 +143,7 @@ export default function Page01VehicleDivider({ data }: Props) {
       </View>
 
       <View style={S.bottom} fixed>
-        <Text style={S.typeLabel}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.typeLabel}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>

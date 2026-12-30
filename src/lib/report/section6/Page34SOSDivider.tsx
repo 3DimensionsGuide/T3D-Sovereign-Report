@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { LENS_ON_DARK, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -17,14 +17,14 @@ const S = StyleSheet.create({
   barAmber:   { flex: 1, height: 3, backgroundColor: C.amber },
   barEmerald: { flex: 1, height: 3, backgroundColor: C.emerald },
   barCrimson: { flex: 1, height: 3, backgroundColor: C.crimson },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, justifyContent: 'center' },
-  sectionNum: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 3, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 20, opacity: 0.5 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, justifyContent: 'flex-end', paddingBottom: 92 },
+  sectionNum: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 3, color: C.parchmentDim, textTransform: 'uppercase', marginBottom: 14, opacity: 0.8 },
   title: { fontFamily: F.display, fontSize: 13, fontWeight: 400, fontStyle: 'italic', color: C.parchmentDim, letterSpacing: 0.3, marginBottom: 10 },
-  mainTitle: { fontFamily: F.display, fontSize: 32, fontWeight: 700, color: C.parchment, lineHeight: 1.05, letterSpacing: -0.3, marginBottom: 40 },
-  rule: { width: 280, height: 0.5, backgroundColor: C.parchment, opacity: 0.15, marginBottom: 32 },
+  mainTitle: { fontFamily: F.display, fontSize: 32, fontWeight: 700, color: C.parchment, lineHeight: 1.05, letterSpacing: -0.3, marginBottom: 24 },
+  rule: { width: 280, height: 0.5, backgroundColor: C.parchment, opacity: 0.15, marginBottom: 24 },
 
   // Three system labels in a row
-  systemRow: { flexDirection: 'row', gap: 0, marginBottom: 40 },
+  systemRow: { flexDirection: 'row', gap: 0, marginBottom: 24 },
   systemBlock: { flexDirection: 'row', alignItems: 'center', gap: 7, marginRight: 24 },
   systemDot: { width: 5, height: 5 },
   systemLabel: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 400, letterSpacing: 1.2, textTransform: 'uppercase' },
@@ -32,11 +32,11 @@ const S = StyleSheet.create({
 
   // The framing statement
   statement: { fontFamily: F.display, fontSize: 16, fontWeight: 400, fontStyle: 'italic', color: C.parchment, lineHeight: 1.5, maxWidth: 380, opacity: 0.85 },
-  pagesNote: { fontFamily: F.sans, fontSize: 7, fontWeight: 400, letterSpacing: 1.8, color: C.parchmentFaint, textTransform: 'uppercase', marginTop: 36, opacity: 0.5 },
+  pagesNote: { fontFamily: F.sans, fontSize: 7, fontWeight: 400, letterSpacing: 1.8, color: C.parchmentDim, textTransform: 'uppercase', marginTop: 20, opacity: 0.8 },
 
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 36, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  footerLeft: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2, color: C.parchmentFaint, textTransform: 'uppercase', opacity: 0.45 },
-  pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentFaint, opacity: 0.45 },
+  footerLeft: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2, color: C.parchmentDim, textTransform: 'uppercase', opacity: 0.75 },
+  pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentDim, opacity: 0.75 },
 });
 
 interface Props {
@@ -46,7 +46,7 @@ interface Props {
 export default function Page34SOSDivider({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page} id={SECTION.sos.id} bookmark={SECTION.sos.bookmark}>
-      <TechnicalLines variant="dark" />
+      <TechnicalLines variant="dark" art="trio" />
 
       <View style={S.triBar}>
         <View style={S.barAmber} />
@@ -57,24 +57,24 @@ export default function Page34SOSDivider({ data }: Props) {
       <View style={S.content}>
         <Text style={S.sectionNum}>Section VI · In Practice</Text>
         <Text style={S.title}>The</Text>
-        <Text style={S.mainTitle}>Sovereign{'\n'}Operating{'\n'}System</Text>
+        <Text style={S.mainTitle}>Sovereign{'\n'}Operating System</Text>
         <View style={S.rule} />
 
         {/* Three system labels */}
         <View style={S.systemRow}>
           <View style={S.systemBlock}>
             <View style={[S.systemDot, { backgroundColor: C.amber }]} />
-            <Text style={[S.systemLabel, { color: C.amber }]}>The Vehicle</Text>
+            <Text style={[S.systemLabel, { color: LENS_ON_DARK.vehicle }]}>The Vehicle</Text>
           </View>
           <Text style={S.systemSep}>×</Text>
           <View style={S.systemBlock}>
             <View style={[S.systemDot, { backgroundColor: C.emerald }]} />
-            <Text style={[S.systemLabel, { color: C.emerald }]}>The Road</Text>
+            <Text style={[S.systemLabel, { color: LENS_ON_DARK.road }]}>The Road</Text>
           </View>
           <Text style={S.systemSep}>×</Text>
           <View style={S.systemBlock}>
             <View style={[S.systemDot, { backgroundColor: C.crimson }]} />
-            <Text style={[S.systemLabel, { color: C.crimson }]}>The Stoplight</Text>
+            <Text style={[S.systemLabel, { color: LENS_ON_DARK.stoplight }]}>The Stoplight</Text>
           </View>
         </View>
 

@@ -3,6 +3,7 @@
  * It uses the AI key in .env.local. It does not touch the database or send any email.
  *
  *   npm run sample-report                 the Base Report
+ *   npm run sample-report -- advanced     the Advanced Report
  *   npm run sample-report -- sovereign    the full Sovereign Report
  *
  * The command in package.json adds --conditions=import: without it, tsx cannot load the PDF package's word-break
@@ -22,7 +23,8 @@ const place = { city: 'Portland, Oregon', country: 'United States', latitude: 45
 const name = { firstName: 'Maya', middleName: 'Elena', lastName: 'Rivers' };
 
 async function main(): Promise<void> {
-  const full = process.argv[2] === 'sovereign';
+  const kind = process.argv[2] === 'sovereign' || process.argv[2] === 'advanced' ? process.argv[2] : 'base';
+  const slug = ({ base: 'base-report', advanced: 'advanced-sovereign-report', sovereign: 'sovereign-report' } as const)[kind];
   const birth = { birthDate, birthTime, latitude: place.latitude, longitude: place.longitude, timezone: place.timezone };
   const lead = {
     id: 0,
@@ -44,13 +46,13 @@ async function main(): Promise<void> {
   console.log = (...parts: unknown[]) => { log.push(parts.map(String).join(' ')); };
   console.warn = console.log;
   console.error = console.log;
-  print(`Making the ${full ? 'Sovereign' : 'Base'} Report for Maya Rivers (an invented person). This can take a minute.`);
-  const report = await getGenerator(full ? 'sovereign-report' : 'base-report').generate(lead);
+  print(`Making the ${kind[0].toUpperCase()}${kind.slice(1)} Report for Maya Rivers (an invented person). This can take a minute.`);
+  const report = await getGenerator(slug).generate(lead);
 
   mkdirSync('sample-reports', { recursive: true });
-  const file = `sample-reports/T3D-sample-${full ? 'sovereign' : 'base'}-report.pdf`;
+  const file = `sample-reports/T3D-sample-${kind}-report.pdf`;
   writeFileSync(file, report.buffer);
-  const total = full ? 6 : 2;
+  const total = { base: 2, advanced: 4, sovereign: 6 }[kind];
   const standard = log.filter((l) => l.includes('using the standard wording')).length;
   const problems = log.filter((l) => /^\[AI\]/.test(l));
   print(`\nPages written by AI: ${total - standard} of ${total}`);

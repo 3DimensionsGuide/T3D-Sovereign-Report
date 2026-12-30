@@ -85,6 +85,10 @@ import Page04Mistakes from '@/lib/report/advanced/synthesis/Page04Mistakes';
 import Page05IntegrationSynthesis from '@/lib/report/advanced/synthesis/Page05Synthesis';
 import { generateIntegrationSynthesis } from '@/lib/report/schema/integrationSynthesisEngine';
 
+import Page1Cover from '@/lib/report/section1/Page1Cover';
+import PageGlance from '@/lib/report/section1/PageGlance';
+import ContentsPage from '@/lib/report/sovereign/ContentsPage';
+
 registerFonts();
 
 /**
@@ -275,7 +279,22 @@ export async function buildAdvancedPages(lead: Lead): Promise<{ pages: React.Rea
 
 async function generate(lead: Lead): Promise<GeneratedDeliverable> {
   const { pages, reportData } = await buildAdvancedPages(lead);
-  const doc = React.createElement(Document, {}, ...pages);
+  const doc = React.createElement(
+    Document,
+    {
+      title: `T3D Advanced Report — ${reportData.firstName} ${reportData.lastName}`,
+      author: 'T3D Studio',
+      subject: 'The Advanced Report — Human Design, Numerology & Astrology',
+      keywords: 'Human Design, Numerology, Astrology, T3D, Advanced Report',
+      creator: '3dimensions.guide',
+      producer: '@react-pdf/renderer',
+    },
+    // Only when it is sold on its own. Inside the Sovereign Report these pages are Book Two and need no second cover.
+    React.createElement(Page1Cover, { key: 'cover', data: reportData, title: 'The T3D Advanced Report' }),
+    React.createElement(ContentsPage, { key: 'contents', report: 'advanced', channels: hasChannels(reportData), bridges: hasBridgePage(reportData as any) }),
+    React.createElement(PageGlance, { key: 'glance', data: reportData, depth: 'advanced' }),
+    ...pages,
+  );
   const pdfBuffer = await renderToBuffer(doc as any);
 
   const safeName = `${reportData.firstName}-${reportData.lastName}`
@@ -284,7 +303,7 @@ async function generate(lead: Lead): Promise<GeneratedDeliverable> {
 
   return {
     buffer:      Buffer.from(pdfBuffer),
-    filename:    `T3D-Advanced-Sovereign-Report-${safeName}.pdf`,
+    filename:    `T3D-Advanced-Report-${safeName}.pdf`,
     contentType: 'application/pdf',
   };
 }

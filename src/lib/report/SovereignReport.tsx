@@ -1,26 +1,19 @@
 /**
- * T3D Base Report — Complete 46-Page Document
- *
- * Section 1 — Arrival              (Pages 1–4)   ✅
- * Section 2 — Your Coordinates     (Pages 5–9)   ✅
- * Section 3 — The Vehicle          (Pages 10–17) ✅
- * Section 4 — The Road             (Pages 18–25) ✅
- * Section 5 — The Stoplight        (Pages 26–35) ✅
- * Section 6 — Sovereign OS         (Pages 36–41) ✅
- * Section 7 — Integration & Close  (Pages 42–46) ✅
+ * T3D Base Report: every page, in reading order.
  */
 
 import React from 'react';
 import { Document } from '@react-pdf/renderer';
+import ContentsPage from './sovereign/ContentsPage';
 
 // Section 1
 import Page1Cover  from './section1/Page1Cover';
+import PageGlance  from './section1/PageGlance';
 import Page2Note   from './section1/Page2Note';
 import Page3HowTo  from './section1/Page3HowTo';
 import Page4Lens   from './section1/Page4Lens';
 
 // Section 2
-import Page5Dashboard        from './section2/Page5Dashboard';
 import Page6PersonalMap      from './section2/Page6PersonalMap';
 import PageSynthesis         from './section2/PageSynthesis';
 import Page7DecisionProtocol from './section2/Page7DecisionProtocol';
@@ -79,22 +72,24 @@ interface Props { data: ReportData; }
  * The Base Report's pages in three groups, so the bound Sovereign Report can put the back matter (Navigation Card,
  * Leave, Keep, Data Notes) and the Closing Letter after Book Two, while the Base Report on its own keeps its order.
  */
-export function basePageGroups(data: ReportData) {
+export function basePageGroups(data: ReportData, report: 'base' | 'sovereign' = 'base') {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const body = [
-    // ── SECTION 1: ARRIVAL ───────────────────────────────────── Pages 1–4
+    // The cover, what is inside, and the reader's own results by page 3
     <Page1Cover key="b1" data={data} />,
+    <ContentsPage key="b1c" report={report} channels={data.hdChannels.length > 0} />,
+    <PageGlance key="b5" data={data} />,
+    // ── SECTION 1: ARRIVAL ─────────────────────────────────────
     <Page2Note key="b2" data={data} />,
     <Page3HowTo key="b3" />,
     <Page4Lens key="b4" />,
-    // ── SECTION 2: YOUR COORDINATES ──────────────────────────── Pages 5–9
-    <Page5Dashboard key="b5" data={data} />,
+    // ── SECTION 2: YOUR COORDINATES ────────────────────────────
     <Page6PersonalMap key="b6" data={data} />,
     <PageSynthesis key="b6s" data={data as any} />,
     <Page7DecisionProtocol key="b7" data={data} />,
     <Page8CurrentSeason key="b8" data={data} />,
     <Page9SevenDay key="b9" data={data} />,
-    // ── SECTION 3: THE VEHICLE ──────────────────────────────── Pages 10–17
+    // ── SECTION 3: THE VEHICLE ────────────────────────────────
     <Page10VehicleDivider key="b10" data={data} />,
     <PageBodygraph key="b10b" data={data} />,
     <Page11TypeStrategy key="b11" data={data} />,
@@ -104,7 +99,7 @@ export function basePageGroups(data: ReportData) {
     <Page15OpenTerrain key="b15" data={data} />,
     <Page16Friction key="b16" data={data} />,
     <Page17VehiclePractice key="b17" data={data} />,
-    // ── SECTION 4: THE ROAD ─────────────────────────────────── Pages 18–25
+    // ── SECTION 4: THE ROAD ───────────────────────────────────
     <Page18RoadDivider key="b18" data={data} />,
     <Page19LifePath key="b19" data={data} />,
     <Page20BirthdayAttitude key="b20" data={data} />,
@@ -113,7 +108,7 @@ export function basePageGroups(data: ReportData) {
     <Page23Challenges key="b23" data={data} />,
     <Page24RoadFriction key="b24" data={data} />,
     <Page25RoadPractice key="b25" data={data} />,
-    // ── SECTION 5: THE STOPLIGHT ────────────────────────────── Pages 26–35
+    // ── SECTION 5: THE STOPLIGHT ──────────────────────────────
     <Page26StoplightDivider key="b26" data={data} />,
     ...(data.wheel ? [<PageBirthChart key="b26b" data={data} />] : []),
     <Page27TropicalBigThree key="b27" data={data} />,
@@ -125,7 +120,7 @@ export function basePageGroups(data: ReportData) {
     <Page31cActivatedYear key="b31c" data={data} />,
     <Page32StoplightFriction key="b32" data={data} />,
     <Page33TwoSkyFieldPractice key="b33" />,
-    // ── SECTION 6: SOVEREIGN OS ─────────────────────────────── Pages 36–41
+    // ── SECTION 6: SOVEREIGN OS ───────────────────────────────
     <Page34SOSDivider key="b34" data={data} />,
     <Page35Decisions key="b35" data={data} />,
     <Page36CreativeWork key="b36" data={data} />,
@@ -133,7 +128,7 @@ export function basePageGroups(data: ReportData) {
     <Page38Recalibration key="b38" data={data} />,
     <Page39SevenDay key="b39" data={data} />,
   ];
-  // ── SECTION 7: INTEGRATION & CLOSE ─────────────────────── Pages 42–46
+  // ── SECTION 7: INTEGRATION & CLOSE ───────────────────────
   const backMatter = [
     <Page40NavigationCard key="b40" data={data} />,
     <Page41Leave key="b41" data={data} />,

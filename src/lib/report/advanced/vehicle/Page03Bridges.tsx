@@ -205,7 +205,7 @@ function BridgesPageShell({ children, flushTop = false }: { children: React.Reac
       <View style={S.amberLine} />
       <View style={flushTop ? S.contentFlushTop : S.content}>{children}</View>
       <View style={S.footer} fixed>
-        <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
+        <Text style={S.footerText}><EditionText standalone="T3D Advanced Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
       </View>
     </Page>
@@ -223,7 +223,7 @@ export default function Page03Bridges({ data }: Props) {
 
   const header = (
     <>
-      <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+      <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
       <Text style={S.heading}>Where You Need a Bridge</Text>
       <Text style={S.subheading}>
         Not every gap is the same. A narrow split means you already hold half of what would
@@ -259,7 +259,7 @@ export default function Page03Bridges({ data }: Props) {
   // to every other page's, not a visibly thinner "continuation" treatment.
   const gateCardsRunningHeader = (
     <View style={S.runningHeader} fixed>
-      <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+      <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
       <Text style={S.heading}>Your Bridge Gates</Text>
       <View style={S.headingRule} />
     </View>

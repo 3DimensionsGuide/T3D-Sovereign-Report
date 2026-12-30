@@ -173,7 +173,7 @@ function buildFallbackSynthesis(data: ReportData): string {
       ? 'an even spread across how you process and share energy'
       : `${circuit.dominant}-dominant circuitry`;
 
-  return `${data.firstName}, the throughline across your Vehicle is consistency under a single condition: everything here works when you let ${data.hdAuthority} Authority decide first, and works against you the moment the mind tries to decide instead. Your ${data.hdType} runs on ${definitionNote}, with ${circuitNote} — mechanics that reward waiting for the correct signal rather than reasoning your way to a decision in advance.
+  return `${data.firstName}, the throughline across your Vehicle is consistency under a single condition: everything here works when you let ${data.hdAuthority} Authority decide, and works against you the moment the mind tries to decide instead. Your ${data.hdType} runs on ${definitionNote}, with ${circuitNote} — mechanics that reward waiting for the correct signal rather than reasoning your way to a decision in advance.
 
 Your ${crossFamily.label} cross and your ${godheadName} Godhead point to the same theme from two directions: a life built to run on your own Strategy (${data.hdStrategy.toLowerCase()}), not around it. The friction has a specific shape: ${godheadShadow.charAt(0).toLowerCase()}${godheadShadow.slice(1)}. It resolves the same way every time, not through more effort, but by handing the decision back to ${data.hdAuthority} Authority before the mind gets a vote.
 
