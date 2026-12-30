@@ -3,15 +3,14 @@
  *
  * Grid type: #5 Reflection — 5 columns prompt (left) + 7 columns writing (right).
  *
- * The key structural insight: the prompt stays visible while writing.
- * Putting the question left and the writing lines right means the reader
- * never has to scroll or flip back to reread the prompt mid-answer.
+ * The question stays beside the box, so the reader never has to flip back to it. The boxes can be typed in.
  */
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE, ink } from '../tokens';
-import { BOX, TechnicalLines } from '../shared/PageComponents';
+import { TechnicalLines } from '../shared/PageComponents';
+import { WRITE_HINT, WriteBox } from '../shared/WriteBox';
 import { GRID } from '../shared/grid';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -23,7 +22,7 @@ const S = StyleSheet.create({
   barA:     { flex: 1, height: 1.5, backgroundColor: C.amber },
   barE:     { flex: 1, height: 1.5, backgroundColor: C.emerald },
   barC:     { flex: 1, height: 1.5, backgroundColor: C.crimson },
-  content:  { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
+  content:  { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40, paddingBottom: 56 },
 
   sectionTag: {
     fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
@@ -45,7 +44,8 @@ const S = StyleSheet.create({
   reflectionRow: {
     flexDirection: 'row',
     gap: GRID.gap,
-    marginBottom: 30,
+    flex: 1,
+    marginBottom: 16,
   },
 
   // Left — 5 cols (prompt zone)
@@ -63,30 +63,7 @@ const S = StyleSheet.create({
   },
 
   // Right — 7 cols (writing space)
-  writingCol: {
-    flex: GRID.reflection.writing,  // flex: 7
-    justifyContent: 'flex-end',
-    gap: 0,
-  },
-  writingLineGroup: {
-    flexDirection: 'column', gap: 25,
-  },
-  writingLine: {
-    width: '100%', height: 0.5,
-    backgroundColor: C.base, opacity: 0.25,
-  },
-
-  // Column divider
-  colDivider: { width: 0.5, backgroundColor: C.base, opacity: 0.1 },
-
-  // Commitment frame (Page 42 only)
-  commitFrame: {
-    padding: '10 14', marginTop: 8,
-    ...BOX,
-  },
-  commitText: {
-    fontFamily: F.display, fontSize: 11, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.5, },
+  writingCol: { flex: GRID.reflection.writing },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
@@ -95,19 +72,6 @@ const S = StyleSheet.create({
   footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
   pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
-
-// Number of writing lines per prompt — more space = more lines
-const LINES_PER_PROMPT = 5;
-
-function WritingLines() {
-  return (
-    <View style={S.writingLineGroup}>
-      {Array.from({ length: LINES_PER_PROMPT }).map((_, i) => (
-        <View key={i} style={S.writingLine} />
-      ))}
-    </View>
-  );
-}
 
 interface Props { data: Pick<ReportData, 'firstName'>; }
 
@@ -141,25 +105,20 @@ export function Page41Leave({ data }: Props) {
         <Text style={S.headingSmall}>The Pattern</Text>
         <Text style={S.heading}>I Am Ready To Leave</Text>
         <Text style={S.sub}>
-          Prompt on the left. Writing space on the right. Three questions. Write without editing.
+          Three questions. Write without editing. {WRITE_HINT}
         </Text>
         <View style={S.rule} />
 
         {prompts.map((p, i) => (
-          <View key={p.num} style={[S.reflectionRow, i === prompts.length - 1 ? { marginBottom: 0 } : {}]}>
+          <View key={p.num} style={S.reflectionRow}>
             {/* Left: 5-col prompt zone */}
             <View style={S.promptCol}>
               <Text style={[S.promptNum, { color: ink(p.color) }]}>{p.num}</Text>
               <Text style={S.promptText}>{p.text}</Text>
             </View>
 
-            {/* Column divider */}
-            <View style={S.colDivider} />
-
             {/* Right: 7-col writing space */}
-            <View style={S.writingCol}>
-              <WritingLines />
-            </View>
+            <WriteBox name={`Ready to leave, question ${i + 1}`} style={S.writingCol} />
           </View>
         ))}
       </View>
@@ -207,29 +166,18 @@ export function Page42Keep({ data }: Props) {
         <View style={S.rule} />
 
         {prompts.map((p, i) => (
-          <View key={p.num} style={[S.reflectionRow, i === prompts.length - 1 ? { marginBottom: 8 } : {}]}>
+          <View key={p.num} style={S.reflectionRow}>
             {/* Left: 5-col prompt zone */}
             <View style={S.promptCol}>
               <Text style={[S.promptNum, { color: ink(p.color) }]}>{p.num}</Text>
               <Text style={S.promptText}>{p.text}</Text>
             </View>
 
-            {/* Column divider */}
-            <View style={S.colDivider} />
-
             {/* Right: 7-col writing space */}
-            <View style={S.writingCol}>
-              <WritingLines />
-            </View>
+            <WriteBox name={`Ready to keep, question ${i + 1}`} style={S.writingCol} />
           </View>
         ))}
 
-        {/* Commitment frame */}
-        <View style={S.commitFrame}>
-          <Text style={S.commitText}>
-            One week. One practice. Not a transformation — a test. The experiment tells you more than the intention ever could.
-          </Text>
-        </View>
       </View>
 
       <View style={S.footer} fixed>

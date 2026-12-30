@@ -90,11 +90,11 @@ const BASE_INCLUDES = [
   { label: 'The Vehicle',   text: 'Human Design — your Type, Strategy, Authority, and Profile, plus the centers that shape how you make decisions.' },
   { label: 'The Road',      text: 'Numerology — your Life Path, current Pinnacle, Challenges, and (with your full name) your complete name-based blueprint.' },
   { label: 'The Stoplight', text: 'Dual-Zodiac Astrology — your Tropical and Sidereal Big Three, read together as two complementary lenses on the same chart.' },
-  { label: 'Synthesis', text: 'A synthesis written specifically for your exact configuration, plus a printable Sovereign Navigation Card for quick reference.' },
+  { label: 'Synthesis', text: 'A synthesis written specifically for your exact configuration, plus a Navigation Card made for your phone.' },
 ] as const;
 
 const ADVANCED_INCLUDES = [
-  { label: 'The Vehicle',     text: 'The Vehicle, deepened — every active gate and channel, your bridges, your full circuitry, your Incarnation Cross, and your Godhead, Light & Shadow.' },
+  { label: 'The Vehicle',     text: 'The Vehicle, deepened — every active gate and channel, your bridges, your full circuitry, your Incarnation Cross, your Godhead, Light & Shadow, and your two Vehicles, Earthly and Cosmic.' },
   { label: 'The Road',        text: 'The Road, deepened — your Hidden Passion and Karmic Lessons, plus all Four Pinnacles and Four Challenges across your whole life, not just your current season.' },
   { label: 'The Stoplight',   text: 'The Stoplight, deepened — Mercury, Venus, Mars, Jupiter, and Saturn by sign; Uranus, Neptune, and Pluto by house; plus your live, currently-active transits.' },
   { label: 'Integration', text: 'The Integration — how all three systems stack into one decision hierarchy, where people usually get the order wrong, and a synthesis written for your exact configuration.' },

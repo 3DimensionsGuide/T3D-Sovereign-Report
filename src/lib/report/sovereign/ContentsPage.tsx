@@ -62,7 +62,7 @@ const BENEATH: Entry = { key: 'bookTwo', label: 'Opening', title: 'Beneath', wha
 const vehicleDeep = (channels: boolean, bridges: boolean): Entry => ({
   key: 'vehicleDeep', label: 'Section I', title: 'The Vehicle, Deepened', dot: C.amber,
   what: channels ? 'Your gates, channels, circuitry and Cross.' : 'Your gates, circuitry and Cross.',
-  pages: `Your Definition, your Bodygraph gate by gate, ${channels ? 'your channels, ' : ''}${bridges ? 'the bridges you look for in others, ' : ''}your circuitry, your Incarnation Cross, your Godhead and your Variables.`,
+  pages: `Your Definition, your Bodygraph gate by gate, ${channels ? 'your channels, ' : ''}${bridges ? 'the bridges you look for in others, ' : ''}your circuitry, your Incarnation Cross, your Godhead, your Variables and your two vehicles.`,
 });
 const DEEPER: Entry[] = [
   { key: 'roadDeep', label: 'Section II', title: 'The Road, Deepened', what: 'Name numbers, Pinnacles and Challenges.', dot: C.emerald,
@@ -73,8 +73,8 @@ const DEEPER: Entry[] = [
     pages: 'How the three lenses stack, which one decides, the common mistakes, and all of it read together for you.' },
 ];
 const TO_KEEP: Entry[] = [
-  { key: 'navigationCard', label: 'Card', title: 'Your Navigation Card', what: 'The one page to keep near your decisions.' },
-  { key: 'leaveKeep', label: 'Reflection', title: 'Leave and Keep', what: 'Two pages to write on.' },
+  { key: 'navigationCard', label: 'Card', title: 'Your Navigation Card', what: 'Sized for your phone. Take a screenshot.' },
+  { key: 'leaveKeep', label: 'Reflection', title: 'Leave and Keep', what: 'Two pages to write or type on.' },
   { key: 'dataNotes', label: 'Notes', title: 'Data, Scope & Reference Notes', what: 'How your charts were calculated.' },
   { key: 'closingLetter', label: 'Letter', title: 'A Closing Letter', what: 'The last word.' },
 ];

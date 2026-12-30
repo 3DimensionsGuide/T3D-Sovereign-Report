@@ -124,7 +124,7 @@ export default function Page16Friction({ data }: Props) {
         <View style={S.resetBlock}>
           <Text style={S.resetLabel}>Recalibration Practice</Text>
           <Text style={S.resetTitle}>{ac.reset.title}</Text>
-          <Text style={S.resetText}>{ac.reset.instruction}</Text>
+          <Text style={S.resetText}>This is the practice from your Authority page. Go back to it whenever you hear one of these sentences. The next page spreads it over seven days, with room to write.</Text>
         </View>
       </View>
 

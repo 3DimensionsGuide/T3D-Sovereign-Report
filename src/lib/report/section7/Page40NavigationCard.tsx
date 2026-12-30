@@ -1,323 +1,127 @@
 /**
- * Page 40 — Your Sovereign Navigation Card
- *
- * Full-page printable summary. Light background (#F5F5F3).
- * Dark pages reserved for cover, four dividers, and close only.
- *
- * UPDATED: Stoplight column now shows compact dual Tropical/Sidereal rows
- * instead of a single Sun/Moon/Rising block, so the reader can screenshot
- * both systems without crowding the card.
+ * Your Navigation Card: the page to keep near a decision, made the size of a phone screen so a screenshot of it reads like
+ * any other screen. It also prints, in the middle of a sheet. What it says is in shared/navCard.ts.
  */
 
 import React from 'react';
-import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE, ink } from '../tokens';
-import { BOX, TechnicalLines } from '../shared/PageComponents';
-import { wholePhrases } from '../shared/fit';
-import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
-import { TYPE_CONTENT } from '../section3/hd-content';
-import { LIFE_PATH_CONTENT } from '../section4/road-content';
+import { Image, Page, Polygon, Rect, StyleSheet, Svg, Text, View } from '@react-pdf/renderer';
+import { C, F } from '../tokens';
 import type { ReportData } from '../tokens';
+import { GOLD, LENS_ON_DARK, NIGHT, TRIO_ART } from '../shared/PageComponents';
+import { CARD, navigationCard } from '../shared/navCard';
 import { SECTION } from '../shared/sections';
 
-const STAR_SLATE = '#6D7797';
+const PAD = 26;
+const FAINT = '#B9B3A6';
+const EDGE = 'rgba(244,239,228,0.16)';
 
 const S = StyleSheet.create({
-  // Inset from the edge so the card sits inside the page frame (FRAME_INSET is 20).
-  page: { paddingTop: 26, paddingBottom: 44, paddingHorizontal: 24, backgroundColor: '#F5F5F3', fontFamily: F.sans },
+  page: { backgroundColor: NIGHT, fontFamily: F.sans, paddingHorizontal: PAD, paddingTop: 26 },
+  name: { fontFamily: F.display, fontSize: 24, color: C.parchment, lineHeight: 1.15 },
+  title: { fontSize: 11, color: FAINT, marginBottom: 3 },
 
-  triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
-  barA:   { flex: 1, height: 3, backgroundColor: C.amber },
-  barE:   { flex: 1, height: 3, backgroundColor: C.emerald },
-  barC:   { flex: 1, height: 3, backgroundColor: C.crimson },
+  lens: { paddingVertical: 10, borderTopWidth: 0.6, borderTopColor: EDGE },
+  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  lensName: { fontSize: 11, fontWeight: 500 },
+  says: { fontSize: 11, color: C.parchment },
+  answer: { fontFamily: F.display, fontSize: 18, color: C.parchment, lineHeight: 1.3 },
+  facts: { flexDirection: 'row', gap: 8, marginTop: 5 },
+  fact: { flex: 1 },
+  key: { fontSize: 9.5, color: FAINT, marginBottom: 1 },
+  val: { fontSize: 11, fontWeight: 500, color: C.parchment },
+  sky: { flexDirection: 'row', gap: 8, marginTop: 5 },
+  skyName: { width: 54, fontSize: 9.5, color: FAINT },
+  skyHead: { flex: 1, fontSize: 9.5, color: FAINT },
+  skyVal: { flex: 1, fontSize: 11, fontWeight: 500, color: C.parchment },
 
-  header: {
-    paddingHorizontal: 36, paddingTop: 18, paddingBottom: 12,
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end',
-    borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.12)',
-  },
-  headerLeft:  { gap: 3 },
-  cardLabel:   { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft },
-  readerName:  { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.1 },
-  headerRight: { gap: 2, alignItems: 'flex-end' },
-  dateText:    { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft },
+  decide: { backgroundColor: '#1B1A1D', borderRadius: 4, borderWidth: 0.6, borderColor: '#3A3833', padding: 14, marginTop: 4, gap: 8 },
+  decideTitle: { fontFamily: F.display, fontSize: 14, color: C.parchment },
+  step: { flexDirection: 'row', gap: 10 },
+  num: { width: 10, fontSize: 11, fontWeight: 700 },
+  stepName: { width: 88, fontSize: 11, fontWeight: 700 },
+  stepSays: { flex: 1, fontSize: 11, color: C.parchment, lineHeight: 1.35 },
+  then: { fontSize: 11, color: FAINT },
 
-  columnsRow: { flexDirection: 'row' },
-  column:     { flex: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 0 },
-  colDivider: { width: 0.5, backgroundColor: C.base, opacity: 0.1 },
-
-  colHeader: {
-    paddingBottom: 8, marginBottom: 8,
-    borderBottomWidth: 0.5, borderBottomStyle: 'solid',  },
-  colSystem: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 2 },
-  colName:   { fontFamily: F.display, fontSize: 14, fontWeight: 400, lineHeight: 1.15 },
-
-  // Vehicle/Road data rows (unchanged)
-  dataRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
-    paddingVertical: 5,
-    borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.07)',
-  },
-  dataRowLast: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'flex-start', paddingVertical: 5,
-  },
-  dataKey: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, maxWidth: 64 },
-  dataVal: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base, textAlign: 'right', flex: 1, paddingLeft: 4, lineHeight: 1.3 },
-  dataValLarge: { fontFamily: F.display, fontSize: 18, fontWeight: 400, textAlign: 'right', lineHeight: 1.1 },
-
-  // ── Stoplight compact dual rows (NEW) ────────────────────────────────────
-  stoplightPair: { gap: 8 },
-  stopSub: {
-    borderTopWidth: 0.5, borderTopStyle: 'solid', borderTopColor: C.hair, paddingTop: 5,
-  },
-  stopTagRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
-  stopSolidLine: { width: 11, height: 1.2 },
-  stopDottedRow: { flexDirection: 'row', gap: 1.5 },
-  stopDash: { width: 2, height: 1.2 },
-  stopTagText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
-  },
-  stopSignLine: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400,
-    color: C.base, lineHeight: 1.4,
-  },
-  stopSignLabel: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 600,
-    color: C.inkSoft,
-  },
-
-  // ── Stoplight principle line ──────────────────────────────────────────────
-  stoplightPrinciple: {
-    marginTop: 8, paddingTop: 8,
-    borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.1)',
-    fontFamily: F.display, fontSize: 9.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.45, },
-
-  moduleDivider: { width: 0.5, backgroundColor: C.base, opacity: 0.1, flexShrink: 0 },
-
-  // Decision Protocol band
-  protocolBand: {
-    marginHorizontal: 20, paddingHorizontal: 16, paddingVertical: 12,
-    ...BOX,
-  },
-  protocolLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 8 },
-  protocolFlow:  { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  protocolStep:  { paddingHorizontal: 8, paddingVertical: 4, borderWidth: 0.5, borderStyle: 'solid',},
-  protocolText:  { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, },
-  protocolArrow: { fontFamily: F.sans, fontSize: 9.5, color: C.inkSoft, },
-  outcomeRow:    { flexDirection: 'row', gap: 4 },
-  outcomePill:   {
-    paddingHorizontal: 8, paddingVertical: 3,
-    ...BOX,
-  },
-  outcomePillText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.base, },
-
-  frictionBand:  { paddingHorizontal: 36, paddingVertical: 10 },
-  frictionLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7 },
-  frictionItems: { flexDirection: 'row', gap: 14 },
-  frictionItem:  { flex: 1, gap: 2 },
-  frictionKey:   { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft },
-  frictionVal:   { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.45, },
-
-  footerStamp: { position: 'absolute', bottom: 0, left: 0, right: 0,
-    paddingHorizontal: 36, paddingBottom: 32, paddingTop: 8,
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.08)',
-  },
-  stampText: { fontFamily: F.sans, fontSize: 8, fontWeight: 400, color: C.inkSoft, },
-  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
+  watch: { marginTop: 12 },
+  watchTitle: { fontSize: 11, fontWeight: 500, color: FAINT, marginBottom: 3 },
+  watchText: { fontSize: 11, color: C.parchment, lineHeight: 1.4, marginBottom: 2 },
+  footer: { position: 'absolute', left: PAD, right: PAD, bottom: 24, flexDirection: 'row', justifyContent: 'space-between' },
+  footerText: { fontSize: 8, color: FAINT },
 });
 
-function getSign(formatted: string): string {
-  if (!formatted || formatted === '—') return '—';
-  return formatted.trim().split(' ').pop() ?? '—';
+function Facts({ facts }: { facts: [string, string][] }) {
+  return (
+    <View style={S.facts}>
+      {facts.map(([k, v]) => <View key={k} style={S.fact}><Text style={S.key}>{k}</Text><Text style={S.val}>{v}</Text></View>)}
+    </View>
+  );
 }
 
-interface Props { data: ReportData & { siderealMoon?: string }; }
-
-export default function Page40NavigationCard({ data }: Props) {
-  const tc = TYPE_CONTENT[data.hdType] ?? TYPE_CONTENT['Generator']!;
-  const lp = LIFE_PATH_CONTENT[data.lifePath] ?? LIFE_PATH_CONTENT[1]!;
-
-  const currentPinnacle = data.pinnacles[data.currentPinnacleIndex];
-  const genDate = new Date(data.generatedAt).toLocaleDateString('en-US', {
-    year: 'numeric', month: 'long', day: 'numeric',
-  });
-
-  const tropSun = data.sunSign, tropMoon = data.moonSign, tropRising = data.risingSign === '—' ? 'needs time' : data.risingSign;
-  const sidSun  = getSign(data.siderealSun);
-  const sidMoon = data.siderealMoon ? getSign(data.siderealMoon) : '—';
-  const sidRising = data.risingSign === '—' ? 'needs time' : getSign(data.siderealAsc);
-
-  const vehicleRows = [
-    { key: 'Type',      val: data.hdType,      large: false },
-    { key: 'Strategy',  val: data.hdStrategy,  large: false },
-    { key: 'Authority', val: data.hdAuthority, large: false },
-    { key: 'Profile',   val: data.hdProfile,   large: false },
-    { key: 'Signature', val: tc.signature,     large: false },
-  ];
-
-  const roadRows = [
-    { key: 'Life Path',     val: data.lifePathDisplay,  large: true },
-    { key: 'Personal Yr',  val: String(data.personalYear), large: false },
-    { key: 'Pinnacle',      val: currentPinnacle
-        ? `${currentPinnacle.number} (${currentPinnacle.startAge}+)` : '—', large: false },
-    { key: 'Direction',     val: lp.name, large: false },
-  ];
-
-  const frictionItems = [
-    { key: 'Vehicle signal',  color: C.amber,   val: `${tc.notSelf}: ${tc.watchFor.split('—')[0]?.trim() ?? tc.watchFor}` },
-    { key: 'Road pattern',    color: C.emerald, val: wholePhrases(lp.shadow, 80) },
-    { key: 'Stoplight check', color: C.crimson, val: 'Use the Stoplight to notice context. Use Authority to decide.' },
-  ];
-
+export default function Page40NavigationCard({ data }: { data: ReportData }) {
+  const card = navigationCard(data);
+  const made = new Date(data.generatedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const full = `${data.firstName} ${data.lastName}`;
+  const i = 12;
+  const corners = [[i, i], [CARD.width - i, i], [i, CARD.height - i], [CARD.width - i, CARD.height - i]];
   return (
-    <Page size="LETTER" style={S.page} id={SECTION.navigationCard.id} bookmark={SECTION.navigationCard.bookmark}>
-      <TechnicalLines />
-
-      <View style={S.triBar}>
-        <View style={S.barA} /><View style={S.barE} /><View style={S.barC} />
+    <Page size={[CARD.width, CARD.height]} style={S.page} id={SECTION.navigationCard.id} bookmark={SECTION.navigationCard.bookmark}>
+      <View fixed style={{ position: 'absolute', top: 0, left: 0, width: CARD.width, height: CARD.height }}>
+        {/* The three pieces of glass from the results page, whole, because their light only fades to black at the picture's edges. */}
+        <Image src={TRIO_ART} style={{ position: 'absolute', left: 0, top: 14, width: CARD.width, height: Math.round((CARD.width * 792) / 612) }} />
+        <Svg viewBox={`0 0 ${CARD.width} ${CARD.height}`} width={CARD.width} height={CARD.height} style={{ position: 'absolute', top: 0, left: 0 }}>
+          <Rect x={i} y={i} width={CARD.width - i * 2} height={CARD.height - i * 2} stroke={GOLD} strokeWidth={0.6} strokeOpacity={0.5} fill="none" />
+          {corners.map(([x, y], k) => <Polygon key={k} points={`${x},${y! - 3} ${x! + 3},${y} ${x},${y! + 3} ${x! - 3},${y}`} fill={GOLD} fillOpacity={0.8} />)}
+        </Svg>
       </View>
 
-      <View style={S.header}>
-        <View style={S.headerLeft}>
-          <Text style={S.cardLabel}>Sovereign Navigation Card · T3D</Text>
-          <Text style={S.readerName}>{data.firstName} {data.lastName}</Text>
-        </View>
-        <View style={S.headerRight}>
-          <Text style={S.dateText}>Generated {genDate}</Text>
-          <Text style={S.dateText}>3dimensions.guide</Text>
-        </View>
+      <Text style={S.title}>Navigation Card</Text>
+      <Text style={S.name}>{full.length <= 24 ? full : data.firstName}</Text>
+      <View style={{ height: 176 }} />
+
+      <View style={[S.lens, { borderTopWidth: 0 }]}>
+        <View style={S.head}><Text style={[S.lensName, { color: LENS_ON_DARK.vehicle }]}>The Vehicle</Text><Text style={S.says}>{card.vehicle.says}</Text></View>
+        <Text style={S.answer}>{card.vehicle.answer}</Text>
+        <Facts facts={card.vehicle.facts} />
       </View>
 
-      <View style={S.columnsRow}>
-
-        {/* ── Vehicle column (unchanged) ────────────────────────────────── */}
-        <View style={S.column}>
-          <View style={[S.colHeader, { borderBottomColor: C.amber }]}>
-            <Text style={[S.colSystem, { color: C.amberInk }]}>The Vehicle · Human Design</Text>
-            <Text style={[S.colName, { color: C.amberInk }]}>Vehicle</Text>
-          </View>
-          {vehicleRows.map((row, ri) => (
-            <View key={row.key} style={ri === vehicleRows.length - 1 ? S.dataRowLast : S.dataRow}>
-              <Text style={S.dataKey}>{row.key}</Text>
-              <Text style={S.dataVal}>{row.val}</Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={S.moduleDivider} />
-
-        {/* ── Road column (unchanged) ───────────────────────────────────── */}
-        <View style={S.column}>
-          <View style={[S.colHeader, { borderBottomColor: C.emerald }]}>
-            <Text style={[S.colSystem, { color: C.emeraldInk }]}>The Road · Numerology</Text>
-            <Text style={[S.colName, { color: C.emeraldInk }]}>Road</Text>
-          </View>
-          {roadRows.map((row, ri) => (
-            <View key={row.key} style={ri === roadRows.length - 1 ? S.dataRowLast : S.dataRow}>
-              <Text style={S.dataKey}>{row.key}</Text>
-              {row.large ? (
-                <Text style={[S.dataVal, { color: C.emeraldInk, fontFamily: F.display, fontSize: 18 }]}>{row.val}</Text>
-              ) : (
-                <Text style={S.dataVal}>{row.val}</Text>
-              )}
-            </View>
-          ))}
-        </View>
-
-        <View style={S.moduleDivider} />
-
-        {/* ── Stoplight column (UPDATED — compact dual rows) ────────────── */}
-        <View style={S.column}>
-          <View style={[S.colHeader, { borderBottomColor: C.crimson }]}>
-            <Text style={[S.colSystem, { color: C.crimsonInk }]}>The Stoplight · Astrology</Text>
-            <Text style={[S.colName, { color: C.crimsonInk }]}>Stoplight</Text>
-          </View>
-
-          <View style={S.stoplightPair}>
-
-            {/* Tropical row */}
-            <View style={S.stopSub}>
-              <View style={S.stopTagRow}>
-                <View style={[S.stopSolidLine, { backgroundColor: C.crimson }]} />
-                <Text style={[S.stopTagText, { color: C.crimsonInk }]}>Tropical</Text>
-              </View>
-              <Text style={S.stopSignLine}>
-                <Text style={S.stopSignLabel}>Sun </Text>{tropSun}{'  /  '}
-                <Text style={S.stopSignLabel}>Moon </Text>{tropMoon}{'  /  '}
-                <Text style={S.stopSignLabel}>Rising </Text>{tropRising}
-              </Text>
-            </View>
-
-            {/* Sidereal row */}
-            <View style={S.stopSub}>
-              <View style={S.stopTagRow}>
-                <View style={S.stopDottedRow}>
-                  {[0,1,2,3].map(i => (
-                    <View key={i} style={[S.stopDash, { backgroundColor: STAR_SLATE }]} />
-                  ))}
-                </View>
-                <Text style={[S.stopTagText, { color: C.slateInk }]}>Sidereal</Text>
-              </View>
-              <Text style={S.stopSignLine}>
-                <Text style={S.stopSignLabel}>Sun </Text>{sidSun}{'  /  '}
-                <Text style={S.stopSignLabel}>Moon </Text>{sidMoon}{'  /  '}
-                <Text style={S.stopSignLabel}>Rising </Text>{sidRising}
-              </Text>
-            </View>
-          </View>
-
-          <Text style={S.stoplightPrinciple}>
-            Use the Stoplight to notice context. Use Authority to decide.
-          </Text>
-        </View>
+      <View style={S.lens}>
+        <View style={S.head}><Text style={[S.lensName, { color: LENS_ON_DARK.road }]}>The Road</Text><Text style={S.says}>{card.road.says}</Text></View>
+        <Text style={S.answer}>{card.road.answer}</Text>
+        <Facts facts={card.road.facts} />
       </View>
 
-      {/* Decision Protocol */}
-      <View style={S.protocolBand}>
-        <Text style={S.protocolLabel}>Decision Protocol — Run In Order</Text>
-        <View style={S.protocolFlow}>
-          {[
-            { label: 'STOPLIGHT', color: C.crimson },
-            { label: 'ROAD',    color: C.emerald },
-            { label: 'VEHICLE DECIDES', color: C.amber },
-          ].map((step, i, arr) => (
-            <React.Fragment key={step.label}>
-              <View style={[S.protocolStep, { borderColor: step.color }]}>
-                <Text style={[S.protocolText, { color: ink(step.color) }]}>{step.label}</Text>
-              </View>
-              {i < arr.length - 1 && <Text style={S.protocolArrow}>→</Text>}
-            </React.Fragment>
-          ))}
-          <Text style={S.protocolArrow}>→</Text>
-          <View style={S.outcomeRow}>
-            {['ACT', 'WAIT', 'DECLINE', 'GATHER'].map(o => (
-              <View key={o} style={S.outcomePill}>
-                <Text style={S.outcomePillText}>{o}</Text>
-              </View>
-            ))}
+      <View style={S.lens}>
+        <Text style={[S.lensName, { color: LENS_ON_DARK.stoplight }]}>The Stoplight</Text>
+        <Text style={S.answer}>{card.stoplight.answer}</Text>
+        <View style={S.sky}><Text style={S.skyName}> </Text>{card.stoplight.skies[0]!.facts.map(([k]) => <Text key={k} style={S.skyHead}>{k}</Text>)}</View>
+        {card.stoplight.skies.map((sky) => (
+          <View key={sky.name} style={[S.sky, { marginTop: 3, alignItems: 'baseline' }]}>
+            <Text style={S.skyName}>{sky.name}</Text>
+            {sky.facts.map(([k, v]) => <Text key={k} style={S.skyVal}>{v}</Text>)}
           </View>
-        </View>
+        ))}
       </View>
 
-      {/* Signature Friction */}
-      <View style={S.frictionBand}>
-        <Text style={S.frictionLabel}>Signature Friction — What To Watch For</Text>
-        <View style={S.frictionItems}>
-          {frictionItems.map(f => (
-            <View key={f.key} style={S.frictionItem}>
-              <Text style={[S.frictionKey, { color: ink(f.color) }]}>{f.key}</Text>
-              <Text style={S.frictionVal}>{f.val}</Text>
-            </View>
-          ))}
-        </View>
+      <View style={S.decide}>
+        <Text style={S.decideTitle}>When you have a choice</Text>
+        {card.decide.map((step, k) => (
+          <View key={step.lens} style={S.step}>
+            <Text style={[S.num, { color: LENS_ON_DARK[step.lens] }]}>{k + 1}</Text>
+            <Text style={[S.stepName, { color: LENS_ON_DARK[step.lens] }]}>{step.name}</Text>
+            <Text style={S.stepSays}>{step.says}</Text>
+          </View>
+        ))}
+        <Text style={S.then}>Then act, wait, decline or gather more.</Text>
       </View>
 
-      <View style={S.footerStamp} fixed>
-        <Text style={S.stampText}><EditionText standalone="T3D Base Report" sovereign={SOVEREIGN_FOOTER} /> · {data.firstName} {data.lastName} · {genDate}</Text>
-        <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
+      <View style={S.watch}>
+        <Text style={S.watchTitle}>Watch for</Text>
+        {card.watch.map((w) => <Text key={w} style={S.watchText}>{w}</Text>)}
+      </View>
+
+      <View style={S.footer} fixed>
+        <Text style={S.footerText}>3dimensions.guide</Text>
+        <Text style={S.footerText}>{made}</Text>
       </View>
     </Page>
   );

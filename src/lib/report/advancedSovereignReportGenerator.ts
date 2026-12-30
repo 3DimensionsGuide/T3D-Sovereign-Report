@@ -54,6 +54,10 @@ import Page05IncarnationCross from '@/lib/report/advanced/vehicle/Page05Incarnat
 import Page06Godhead from '@/lib/report/advanced/vehicle/Page06Godhead';
 import Page07GodheadLightShadow from '@/lib/report/advanced/vehicle/Page07GodheadLightShadow';
 import Page08Variables from '@/lib/report/advanced/vehicle/Page08Variables';
+import Page08bTwoVehicles from '@/lib/report/advanced/vehicle/Page08bTwoVehicles';
+import { cosmicVehicle } from '@/server/engines/cosmicVehicle';
+import { dualVehicleGuide } from '@/lib/app/dualVehicle';
+import type { HumanDesignResult } from '@/server/engines/types';
 import Page09VehicleSynthesis from '@/lib/report/advanced/vehicle/Page09Synthesis';
 import { generateVehicleSynthesis } from '@/lib/report/schema/vehicleSynthesisEngine';
 
@@ -90,6 +94,19 @@ import PageGlance from '@/lib/report/section1/PageGlance';
 import ContentsPage from '@/lib/report/sovereign/ContentsPage';
 
 registerFonts();
+
+/**
+ * The Cosmic Vehicle, in the same shape the pages read the Earthly one. Null for a saved chart that does not carry its two
+ * moments; the page is then left out.
+ */
+function cosmicSide(lead: Lead) {
+  const results = (lead.results ?? {}) as { humanDesign?: Partial<HumanDesignResult> };
+  const cosmic = cosmicVehicle(results.humanDesign);
+  if (!cosmic) return null;
+  const read = buildReportData({ ...lead, results: { ...results, humanDesign: { ...results.humanDesign, ...cosmic } } } as Parameters<typeof buildReportData>[0]);
+  const { hdType, hdStrategy, hdAuthority, hdProfile, hdDefinedCenters, hdActiveGates } = read;
+  return { hdType, hdStrategy, hdAuthority, hdProfile, hdDefinedCenters, hdActiveGates };
+}
 
 /**
  * Every Advanced page for a lead, in section order, with its synthesis paragraphs written. Used by this report on
@@ -179,6 +196,8 @@ export async function buildAdvancedPages(lead: Lead): Promise<{ pages: React.Rea
 
   console.log(`[Advanced Report ${lead.id}] Integration: ${integrationSynthesis.wordCount}w via ${integrationSynthesis.source}`);
 
+  const cosmic = cosmicSide(lead);
+
   // ─── Assemble every page, in section order ─────────────────────────────────
   const pages: React.ReactElement[] = [
     // Section I — The Vehicle
@@ -198,6 +217,10 @@ export async function buildAdvancedPages(lead: Lead): Promise<{ pages: React.Rea
     React.createElement(Page06Godhead, { data: data as any, key: 'v6' }),
     React.createElement(Page07GodheadLightShadow, { data: data as any, key: 'v7' }),
     React.createElement(Page08Variables, { data: data as any, key: 'v8' }),
+    ...(cosmic ? [React.createElement(Page08bTwoVehicles, {
+      key: 'v8b', earthly: reportData, cosmic, timeKnown: reportData.risingSign !== '—',
+      guide: dualVehicleGuide({ type: reportData.hdType, authority: reportData.hdAuthority }, { type: cosmic.hdType, authority: cosmic.hdAuthority }, 'report'),
+    })] : []),
     React.createElement(Page09VehicleSynthesis, {
       data: { ...data, vehicleSynthesis: vehicleSynthesis.text, vehicleSynthesisSource: vehicleSynthesis.source } as any,
       key: 'v9',

@@ -106,6 +106,8 @@ interface Props {
   data: Pick<ReportData, 'pinnacles' | 'challenges' | 'currentPinnacleIndex'>;
 }
 
+const ORDINAL = ['first', 'second', 'third', 'fourth'];
+
 export default function Page07Challenges({ data }: Props) {
   const hasChallenges =
     Array.isArray(data.challenges) && data.challenges.length === 4 &&
@@ -141,6 +143,7 @@ export default function Page07Challenges({ data }: Props) {
                 const content = CHALLENGE_CONTENT[n];
                 const isCurrent = i === data.currentPinnacleIndex;
                 const p = data.pinnacles[i];
+                const before = data.challenges.findIndex((x, j) => j < i && x === n);
                 if (!content || !p) return null;
                 return (
                   <View
@@ -157,11 +160,19 @@ export default function Page07Challenges({ data }: Props) {
                       </View>
                       {isCurrent && <Text style={S.currentBadge}>Now</Text>}
                     </View>
-                    <Text style={S.testText}>{content.test}</Text>
-                    <View style={S.keyRow}>
-                      <Text style={S.keyLabel}>Key</Text>
-                      <Text style={S.keyText}>{content.key}</Text>
-                    </View>
+                    {before === -1 ? (
+                      <>
+                        <Text style={S.testText}>{content.test}</Text>
+                        <View style={S.keyRow}>
+                          <Text style={S.keyLabel}>Key</Text>
+                          <Text style={S.keyText}>{content.key}</Text>
+                        </View>
+                      </>
+                    ) : (
+                      <Text style={S.testText}>
+                        The same Challenge as your {ORDINAL[before]}, above. {i === 2 ? 'It also runs through your whole life.' : 'It comes back in this phase of life, and so does its key.'}
+                      </Text>
+                    )}
                   </View>
                 );
               })}

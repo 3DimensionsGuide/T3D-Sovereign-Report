@@ -13,6 +13,7 @@ import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE, ink } from '../tokens';
 import { BOX, TechnicalLines } from '../shared/PageComponents';
+import { WRITE_HINT, WriteBox } from '../shared/WriteBox';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const STAR_SLATE = '#6D7797';
@@ -123,11 +124,11 @@ const S = StyleSheet.create({
   logRow: {
     flexDirection: 'row',
     borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.08)',
-    minHeight: 34,
+    minHeight: 46,
   },
   logRowLast: {
     flexDirection: 'row',
-    minHeight: 34,
+    minHeight: 46,
   },
   logRowAlt: { backgroundColor: 'rgba(13,13,14,0.015)' },
 
@@ -147,10 +148,6 @@ const S = StyleSheet.create({
   },
   writeCellLast: {
     flex: 1, justifyContent: 'center', paddingHorizontal: 8,
-  },
-  writeLine: {
-    height: 0.5, width: '100%',
-    backgroundColor: C.base, opacity: 0.15,
   },
 
   // ── Closing note ──────────────────────────────────────────────────────────
@@ -203,7 +200,7 @@ export default function Page33TwoSkyFieldPractice() {
         </View>
 
         {/* Seven-day log */}
-        <Text style={S.logLabel}>Seven-Day Log — One Word Or Short Phrase Per Box</Text>
+        <Text style={S.logLabel}>Seven-Day Log, a Few Words Each. {WRITE_HINT}</Text>
         <View style={S.logTable}>
 
           {/* Header row */}
@@ -237,15 +234,9 @@ export default function Page33TwoSkyFieldPractice() {
                 <View style={S.dayCell}>
                   <Text style={S.dayText}>{day}</Text>
                 </View>
-                <View style={S.writeCell}>
-                  <View style={S.writeLine} />
-                </View>
-                <View style={S.writeCell}>
-                  <View style={S.writeLine} />
-                </View>
-                <View style={S.writeCellLast}>
-                  <View style={S.writeLine} />
-                </View>
+                <WriteBox bare size={9.5} name={`${day}, Tropical Notice`} style={S.writeCell} />
+                <WriteBox bare size={9.5} name={`${day}, Sidereal Notice`} style={S.writeCell} />
+                <WriteBox bare size={9.5} name={`${day}, Authority Return`} style={S.writeCellLast} />
               </View>
             );
           })}

@@ -12,6 +12,7 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { PANEL, TechnicalLines } from '../shared/PageComponents';
+import { WRITE_HINT, WriteBox } from '../shared/WriteBox';
 import { C, F, PAGE, TYPE_EXPERIMENT } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -28,6 +29,7 @@ const S = StyleSheet.create({
     flex: 1,
     paddingHorizontal: PAGE.marginH,
     paddingTop: 40,
+    paddingBottom: 62,
   },
 
   // ── Header ────────────────────────────────────────────────────────────────
@@ -165,15 +167,6 @@ const S = StyleSheet.create({
     color: C.inkSoft,
     marginBottom: 10,
   },
-  notesArea: {
-    gap: 24, marginTop: 12,
-  },
-  notesLine: {
-    width: PAGE.contentWidth,
-    height: 0.5,
-    backgroundColor: C.base,
-    opacity: 0.15,
-  },
 
   // ── Footer note ────────────────────────────────────────────────────────────
   footerNote: {
@@ -230,9 +223,6 @@ export default function Page9SevenDay({ data }: Props) {
 
   const experiment = TYPE_EXPERIMENT[experimentKey] ?? TYPE_EXPERIMENT['Generator']!;
 
-  // Enough lines, far enough apart, to write on
-  const noteLines = [0, 1, 2, 3, 4, 5];
-
   return (
     <Page size="LETTER" style={S.page}>
       <TechnicalLines />
@@ -285,12 +275,8 @@ export default function Page9SevenDay({ data }: Props) {
         </View>
 
         {/* Notes area */}
-        <Text style={S.notesLabel}>What I Noticed — Notes</Text>
-        <View style={S.notesArea}>
-          {noteLines.map(i => (
-            <View key={i} style={S.notesLine} />
-          ))}
-        </View>
+        <Text style={S.notesLabel}>What I Noticed. {WRITE_HINT}</Text>
+        <WriteBox name="What I noticed, seven-day experiment" style={{ flexGrow: 1, minHeight: 120 }} />
 
         {/* Footer note — kept inside the flex:1 content block so it stays
             bounded by the page's reserved bottom margin instead of flowing

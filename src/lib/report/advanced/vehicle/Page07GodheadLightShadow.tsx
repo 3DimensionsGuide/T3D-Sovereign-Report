@@ -15,7 +15,6 @@ import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { BOX, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE, calculateGodhead } from '../../tokens';
-import { GATE_KEYNOTES } from '../../section3/gate-content';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
@@ -68,24 +67,6 @@ const S = StyleSheet.create({
   frameText: {
     fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.55, },
 
-  gateGridLabel: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
-    color: C.inkSoft, marginBottom: 10,
-  },
-  gateCard: {
-    padding: 14, ...BOX,
-  },
-  gateCardRole: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk,
-    marginBottom: 5,
-  },
-  gateCardName: {
-    fontFamily: F.display, fontSize: 14, fontStyle: 'italic', color: C.base, marginBottom: 5,
-  },
-  gateCardMeaning: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base, lineHeight: 1.4,
-    paddingTop: 6, borderTopWidth: 0.5, borderTopColor: C.hair, borderTopStyle: 'solid',
-  },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -102,8 +83,7 @@ interface Props {
 
 export default function Page07GodheadLightShadow({ data }: Props) {
   const result = calculateGodhead(data.hdActiveGates);
-  const { godhead, personalitySunGate } = result;
-  const sourceKeynote = personalitySunGate ? GATE_KEYNOTES[personalitySunGate] : undefined;
+  const { godhead } = result;
 
   return (
     <Page size="LETTER" style={S.page}>
@@ -151,13 +131,6 @@ export default function Page07GodheadLightShadow({ data }: Props) {
                 is usually enough, on its own, to loosen the mind&rsquo;s grip and let the gift show up
                 again.
               </Text>
-            </View>
-
-            <Text style={S.gateGridLabel}>The Gate Behind This Reading</Text>
-            <View style={S.gateCard}>
-              <Text style={S.gateCardRole}>Personality Sun · Gate {personalitySunGate}</Text>
-              {sourceKeynote && <Text style={S.gateCardName}>{sourceKeynote.ichingName}</Text>}
-              {sourceKeynote && <Text style={S.gateCardMeaning}>{sourceKeynote.coreMeaning}</Text>}
             </View>
           </>
         ) : (

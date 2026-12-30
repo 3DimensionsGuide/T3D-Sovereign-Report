@@ -256,7 +256,10 @@ export default function Page21InnerDrivers({ data }: Props) {
               <View style={S.karmicBlock}>
                 <Text style={S.karmicLabel}>Hidden Passion — {data.hiddenPassion}</Text>
                 <Text style={S.karmicDesc}>
-                  The most frequently occurring letter value in your name. This number describes a recurring intensity — a talent or theme that surfaces with unusual frequency across your life.
+                  <EditionText
+                    standalone="The most frequently occurring letter value in your name. This number describes a recurring intensity — a talent or theme that surfaces with unusual frequency across your life."
+                    sovereign="The letter value your name repeats most. Book Two reads yours in full, in The Road, Deepened."
+                  />
                 </Text>
               </View>
             )}
@@ -267,7 +270,10 @@ export default function Page21InnerDrivers({ data }: Props) {
                 <Text style={S.karmicLabel}>Karmic Lessons — Missing from Name</Text>
                 <Text style={S.karmicNumbers}>{data.karmicLessons.join('  ·  ')}</Text>
                 <Text style={S.karmicDesc}>
-                  Numbers absent from your birth name. These are recurring terrains — areas where skill and awareness must be developed through direct experience rather than natural inclination.
+                  <EditionText
+                    standalone="Numbers absent from your birth name. These are recurring terrains — areas where skill and awareness must be developed through direct experience rather than natural inclination."
+                    sovereign="The numbers missing from your name. Book Two takes them one at a time, each with a practice."
+                  />
                 </Text>
               </View>
             )}

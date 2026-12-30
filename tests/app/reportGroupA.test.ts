@@ -10,7 +10,7 @@ import { buildReportData } from '../../src/lib/report/schema/buildReportData';
 import { calculateAstrology } from '../../src/server/engines/astrology';
 import { calculateHumanDesign } from '../../src/server/engines/human_design';
 import { calculateNumerology } from '../../src/server/engines/numerology';
-import { coverNameSize, elementInsight, leadingElement, wholePhrases } from '../../src/lib/report/shared/fit';
+import { coverNameSize, elementInsight, leadingElement } from '../../src/lib/report/shared/fit';
 
 const REPORT = 'src/lib/report';
 const read = (p: string) => readFileSync(join(REPORT, p), 'utf8');
@@ -65,7 +65,7 @@ test('a decision runs Stoplight, Road, then the Vehicle decides, on every page t
   };
   inOrder(read('section2/Page7DecisionProtocol.tsx'), 'Read The Current Signal', 'Run The Pattern Check', 'Let Your Authority Decide');
   inOrder(read('section6/Page35Decisions.tsx'), "'Stoplight — Astrology'", "'Road — Numerology'", "'Vehicle — Human Design'");
-  inOrder(read('section7/Page40NavigationCard.tsx'), "label: 'STOPLIGHT'", "label: 'ROAD'", "label: 'VEHICLE DECIDES'");
+  inOrder(read('shared/navCard.ts'), "name: 'Stoplight'", "name: 'Road'", "name: 'Vehicle decides'");
   inOrder(read('advanced/synthesis/Page03Hierarchy.tsx'), 'Notice', 'Place It On The Road', 'Decide Through');
   for (const f of files(REPORT)) {
     assert.doesNotMatch(code(readFileSync(f, 'utf8')), /Vehicle first[,. ](?!and the others)|Run Vehicle →|Authority first|Use first — always|No dimension outranks/, f);
@@ -106,7 +106,6 @@ test('nothing claims "not pulled from a template", or points to chart tables tha
 test('a long name stays on the cover, and the card stops at a whole phrase', () => {
   assert.equal(coverNameSize('Maya'), 56);
   assert.ok(coverNameSize('Maximiliana-Alexandrina') <= 34);
-  assert.equal(wholePhrases('Restlessness, inconsistency, commitment avoidance, using change to escape', 55), 'Restlessness, inconsistency, commitment avoidance');
 });
 
 test('a tie between elements is not called dominant', () => {

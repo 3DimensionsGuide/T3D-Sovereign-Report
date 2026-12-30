@@ -9,18 +9,6 @@ export function coverNameSize(name: string): number {
   return longest <= 14 ? 56 : Math.max(26, Math.floor((56 * 14) / longest));
 }
 
-/** As many whole comma-separated phrases as fit, so the card never stops mid-word. */
-export function wholePhrases(text: string, max: number): string {
-  if (text.length <= max) return text;
-  const parts = text.split(', ');
-  let out = parts[0]!;
-  for (const p of parts.slice(1)) {
-    if (`${out}, ${p}`.length > max) break;
-    out = `${out}, ${p}`;
-  }
-  return out;
-}
-
 export type Element = 'Fire' | 'Earth' | 'Air' | 'Water';
 
 /** The element with the most placements, or null when two or more share the lead: a tie is not a dominant element. */

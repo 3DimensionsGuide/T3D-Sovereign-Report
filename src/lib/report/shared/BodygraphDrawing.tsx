@@ -46,10 +46,12 @@ function half(from: Pt, to: Pt, curve: Pt | undefined, off: number): string {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const type = (fontSize: number, fill: string, fontWeight = 500): any => ({ fontSize, fill, fontWeight, fontFamily: F.sans, textAnchor: 'middle' });
 
-export function BodygraphDrawing({ data, width, gates = false }: {
+export function BodygraphDrawing({ data, width, gates = false, labels = true }: {
   data: Pick<ReportData, 'hdDefinedCenters' | 'hdActiveGates'>;
   width: number;
   gates?: boolean;
+  /** Off for a small drawing, where the Center names would be too small to read. */
+  labels?: boolean;
 }) {
   const defined = new Set(data.hdDefinedCenters);
   const lit = litGates(data.hdActiveGates);
@@ -93,7 +95,7 @@ export function BodygraphDrawing({ data, width, gates = false }: {
               points={s.polygon.map((p) => p.join(',')).join(' ')}
               fill={on ? C.amber : '#131215'} stroke={on ? C.amber : CONSCIOUS_ON_DARK} strokeWidth={1.4} strokeOpacity={on ? 1 : 0.6}
             />
-            <Text x={s.labelAt[0]} y={s.labelAt[1] + 3} {...type(s.id === 'solar_plexus' ? 7.4 : 9, on ? '#131215' : CONSCIOUS_ON_DARK)}>{s.label}</Text>
+            {labels && <Text x={s.labelAt[0]} y={s.labelAt[1] + 3} {...type(s.id === 'solar_plexus' ? 7.4 : 9, on ? '#131215' : CONSCIOUS_ON_DARK)}>{s.label}</Text>}
           </G>
         );
       })}

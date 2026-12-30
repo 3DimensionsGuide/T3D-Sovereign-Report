@@ -7,6 +7,7 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { LENS_ON_DARK, PANEL, TechnicalLines } from '../shared/PageComponents';
+import { WRITE_HINT, WriteBox } from '../shared/WriteBox';
 import { C, F, PAGE } from '../tokens';
 import { CHALLENGE_THEMES } from './road-content';
 import type { ReportData } from '../tokens';
@@ -119,7 +120,7 @@ export function Page23Challenges({ data }: Page23Props) {
 
         <View style={S23.note}>
           <Text style={S23.noteText}>
-            A challenge is recurring terrain, not a verdict. The difficulty is the curriculum.
+            A challenge is recurring terrain, not a verdict. The difficulty is the curriculum.<EditionText standalone="" sovereign=" Book Two gives each one its shadow side and its key." />
           </Text>
         </View>
       </View>
@@ -243,7 +244,7 @@ const S25 = StyleSheet.create({
   premise: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, marginBottom: 20 },
 
   questionsLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 10 },
-  questionsList: { flexDirection: 'column', gap: 0, marginBottom: 26 },
+  questionsList: { flexDirection: 'column', gap: 0, marginBottom: 18 },
   questionRow: {
     paddingVertical: 13, borderBottomWidth: 0.5, borderBottomColor: C.hair,
     borderBottomStyle: 'solid', flexDirection: 'row', gap: 16, alignItems: 'flex-start',
@@ -256,9 +257,6 @@ const S25 = StyleSheet.create({
   },
   questionNum: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk },
   questionText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5 },
-
-  noteLines: { flexDirection: 'column', gap: 24, marginTop: 14, marginBottom: 12 },
-  noteLine: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.12 },
 
   emeraldFooter: {
     backgroundColor: C.emeraldInk, paddingVertical: 14, paddingHorizontal: PAGE.marginH - 20, marginHorizontal: 20.3, marginBottom: 20.3,
@@ -322,10 +320,8 @@ export function Page25RoadPractice({ data }: Page25Props) {
           ))}
         </View>
 
-        <Text style={[S25.questionsLabel, { marginBottom: 10 }]}>Notes — This Week</Text>
-        <View style={S25.noteLines}>
-          {[0,1,2,3].map(i => <View key={i} style={S25.noteLine} />)}
-        </View>
+        <Text style={S25.questionsLabel}>This Week. {WRITE_HINT}</Text>
+        <WriteBox name="Road practice, this week" style={{ flexGrow: 1, minHeight: 90, marginBottom: 18 }} />
       </View>
 
       <View style={S25.emeraldFooter}>

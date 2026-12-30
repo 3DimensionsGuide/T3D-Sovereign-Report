@@ -51,10 +51,10 @@ import { View, Image, Text, Svg, Rect, Polygon, Circle, Path } from '@react-pdf/
 export const FRAME_INSET = 20;
 const PAGE_W = 612;
 const PAGE_H = 792;
-const GOLD = '#D4AF37';
+export const GOLD = '#D4AF37';
 const GOLD_INK = '#B8963A';   // a darker gold that reads on ivory
 /** The app's own page color. The glass pictures are lit against exactly this, so their edges never show. */
-const NIGHT = '#0B0B0C';
+export const NIGHT = '#0B0B0C';
 const PAPER = path.join(process.cwd(), 'src/lib/report/assets/paper.jpg');
 
 /**
@@ -71,6 +71,8 @@ const ART = {
   // Tyler's own painting behind the Closing Letter.
   closing: path.join(process.cwd(), 'src/lib/report/assets/page44-bg.jpg'),
 } as const;
+/** The three pieces side by side, for the Navigation Card, which is not a letter page. */
+export const TRIO_ART = ART.trio;
 
 interface TechnicalLinesProps {
   variant?: 'light' | 'dark';

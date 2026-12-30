@@ -38,7 +38,8 @@ const YES: Record<string, string> = {
 const steer = (type: string): string => STEER[type] ?? 'follow its Strategy';
 const yes = (authority: string): string => YES[pickAuthorityKey(authority) ?? ''] ?? 'a clear yes';
 
-export function dualVehicleGuide(earthly: Side, cosmic: Side): DualVehicleGuide {
+/** `place` is where the reader is: the last line says the rest of it uses the Earthly Vehicle. */
+export function dualVehicleGuide(earthly: Side, cosmic: Side, place: 'app' | 'report' = 'app'): DualVehicleGuide {
   const steps = earthly.type === cosmic.type
     ? [`Both of your vehicles are ${earthly.type}s, so one Strategy works in both parts of your life: ${steer(earthly.type)}.`]
     : [
@@ -53,6 +54,6 @@ export function dualVehicleGuide(earthly: Side, cosmic: Side): DualVehicleGuide 
   return {
     steps,
     balance: 'Neither one leads. Drive only the Cosmic and you lose touch with the ground. Drive only the Earthly and you stay caught in conditioning.',
-    about: 'Standard Human Design has one chart, your Earthly one. T3D adds the Cosmic: the same birth, measured against the stars instead of the seasons. The rest of the app uses your Earthly Vehicle.',
+    about: `Standard Human Design has one chart, your Earthly one. T3D adds the Cosmic: the same birth, measured against the stars instead of the seasons. The rest of the ${place} uses your Earthly Vehicle.`,
   };
 }

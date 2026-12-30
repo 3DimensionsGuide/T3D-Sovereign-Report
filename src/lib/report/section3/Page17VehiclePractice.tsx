@@ -7,6 +7,7 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { LENS_ON_DARK, BOX, PANEL, TechnicalLines } from '../shared/PageComponents';
+import { WRITE_HINT, WriteBox } from '../shared/WriteBox';
 import { C, F, PAGE } from '../tokens';
 import { forAuthority } from '@/lib/report/schema/authority';
 import { TYPE_CONTENT, AUTHORITY_CONTENT } from './hd-content';
@@ -59,16 +60,9 @@ const S = StyleSheet.create({
   trackerLabel: {
     fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 10,
   },
-  trackerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  trackerDay: {
-    width: 65, height: 118, paddingVertical: 10, paddingHorizontal: 8,
-    ...BOX,
-    alignItems: 'center', gap: 4,
-  },
-  trackerDayNum: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
-  },
-  trackerDayLine: { width: 48, height: 0.5, backgroundColor: C.base, opacity: 0.22, marginTop: 22 },
+  tracker: { flexGrow: 1, gap: 6, paddingBottom: 18 },
+  trackerDay: { flexGrow: 1, minHeight: 24, maxHeight: 40, flexDirection: 'row', alignItems: 'center' },
+  trackerDayNum: { width: 48, fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft },
 
   // Amber footer band
   amberFooterBand: {
@@ -138,12 +132,12 @@ export default function Page17VehiclePractice({ data }: Props) {
         </View>
 
         {/* Seven-day tracker */}
-        <Text style={S.trackerLabel}>Seven-Day Tracker — Note One Word Per Day</Text>
-        <View style={S.trackerGrid}>
+        <Text style={S.trackerLabel}>Seven Days, a Few Words Each. {WRITE_HINT}</Text>
+        <View style={S.tracker}>
           {DAYS.map((day) => (
             <View key={day} style={S.trackerDay}>
               <Text style={S.trackerDayNum}>{day}</Text>
-              {[0, 1, 2].map((line) => <View key={line} style={S.trackerDayLine} />)}
+              <WriteBox name={`Vehicle practice, ${day}`} style={{ flex: 1, height: '100%' }} />
             </View>
           ))}
         </View>
