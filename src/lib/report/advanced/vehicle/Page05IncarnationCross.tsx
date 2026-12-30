@@ -29,81 +29,77 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines, CARD_MIN_PRESENCE_AHEAD } from '../../shared/PageComponents';
+import { BOX, CARD_MIN_PRESENCE_AHEAD, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE, calculateCrossFamily, getCrossGates } from '../../tokens';
 import { GATE_KEYNOTES } from '../../section3/gate-content';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 30 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 14, maxWidth: 420,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 14 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // Cross name display — the star of the page
   crossNameBlock: { marginBottom: 12 },
   crossName: {
-    fontFamily: F.display, fontSize: 24, fontWeight: 700, color: C.amber, lineHeight: 1.15,
+    fontFamily: F.display, fontSize: 24, fontWeight: 700, color: C.amberInk, lineHeight: 1.15,
   },
   familyBadge: {
     marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8,
   },
   familyTag: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.2,
-    color: '#FFFFFF', backgroundColor: C.amber, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
+    color: C.base, backgroundColor: C.amber,
     paddingVertical: 3, paddingHorizontal: 8, borderRadius: 2,
   },
   familyKeynote: {
-    fontFamily: F.display, fontSize: 13, fontWeight: 400, fontStyle: 'italic', color: C.base,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, fontStyle: 'italic', color: C.base,
   },
 
   // Family meaning passage
   meaningBlock: {
-    padding: 14, backgroundColor: '#F5F3EE',
-    borderLeftWidth: 2, borderLeftColor: C.amber, borderLeftStyle: 'solid',
-    marginBottom: 14,
+    padding: 11, ...BOX,
+    marginBottom: 10,
   },
   meaningText: {
-    fontFamily: F.sans, fontSize: 10, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.9,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.42 },
 
   // Four cross gates — 2x2 grid
   gateGridLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 1.6,
-    color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 7,
   },
   gateGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   gateCard: {
     width: (PAGE.contentWidth - 8) / 2,
-    padding: 11, backgroundColor: '#FFFFFF',
-    borderWidth: 0.75, borderColor: C.base, borderStyle: 'solid', borderRadius: 3,
+    padding: 9, ...BOX,
   },
   gateCardRole: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1, color: C.amberDim, textTransform: 'uppercase',
-    marginBottom: 5,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk,
+    marginBottom: 3,
   },
   gateCardName: {
-    fontFamily: F.display, fontSize: 13, fontStyle: 'italic', color: C.base, marginBottom: 5,
+    fontFamily: F.display, fontSize: 14, fontStyle: 'italic', color: C.base, marginBottom: 3,
   },
   gateCardBlurb: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, opacity: 0.7, lineHeight: 1.4, marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.35, marginBottom: 4,
   },
   gateCardMeaning: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 400, color: C.base, lineHeight: 1.45,
-    paddingTop: 6, borderTopWidth: 0.5, borderTopColor: C.base, borderTopStyle: 'solid',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base, lineHeight: 1.35,
+    paddingTop: 4, borderTopWidth: 0.5, borderTopColor: C.hair, borderTopStyle: 'solid',
   },
 
   footer: {
@@ -111,8 +107,8 @@ const S = StyleSheet.create({
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -129,8 +125,10 @@ export default function Page05IncarnationCross({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
-        <Text style={S.heading}>Your Incarnation Cross</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+          <Text style={S.heading}>Your Incarnation Cross</Text>
+        </View>
         <Text style={S.subheading}>
           Type and Strategy govern how you&rsquo;re built to move. Your Incarnation Cross is different —
           the fixed, unchosen background theme of your life, set by four gates at birth and
@@ -151,7 +149,7 @@ export default function Page05IncarnationCross({ data }: Props) {
         </View>
 
         <Text style={S.gateGridLabel}>The Four Gates Of Your Cross</Text>
-        <View style={S.gateGrid}>
+        <View style={S.gateGrid} wrap={false}>
           {gates.map(g => {
             const keynote = GATE_KEYNOTES[g.gate];
             return (

@@ -68,6 +68,8 @@ const ART = {
   vehicle: path.join(process.cwd(), 'src/lib/report/assets/glass/vehicle.jpg'),
   road: path.join(process.cwd(), 'src/lib/report/assets/glass/road.jpg'),
   stoplight: path.join(process.cwd(), 'src/lib/report/assets/glass/stoplight.jpg'),
+  // Tyler's own painting behind the Closing Letter.
+  closing: path.join(process.cwd(), 'src/lib/report/assets/page44-bg.jpg'),
 } as const;
 
 interface TechnicalLinesProps {
@@ -109,14 +111,19 @@ export function TechnicalLines({ variant = 'light', art }: TechnicalLinesProps) 
  */
 export const PLATE = '#131215';
 export const PLATE_INK = '#F4EFE4';
-export const PLATE_FAINT = '#9A9488';
+export const PLATE_FAINT = '#B9B3A6';
+
+/** The one box on the ivory pages: a lighter sheet with a hairline edge. No colored fills and no side stripes. */
+export const BOX = { backgroundColor: '#FBF8F1', borderWidth: 0.6, borderColor: '#D8D0BF', borderStyle: 'solid', borderRadius: 4 } as const;
+/** The one dark panel, for the thing to do. The same dark as the chart plates. */
+export const PANEL = { backgroundColor: PLATE, borderRadius: 4 } as const;
 
 export function ChartPlate({ children, caption, padding = 18 }: { children: React.ReactNode; caption?: string; padding?: number }) {
   return (
     <View style={{ backgroundColor: PLATE, borderRadius: 4, borderWidth: 0.6, borderColor: GOLD_INK, padding, alignItems: 'center' }}>
       {children}
       {caption ? (
-        <Text style={{ fontFamily: 'DM Sans', fontSize: 7.5, color: PLATE_FAINT, marginTop: 10, textAlign: 'center' }}>{caption}</Text>
+        <Text style={{ fontFamily: 'DM Sans', fontSize: 9.5, color: PLATE_FAINT, marginTop: 10, textAlign: 'center' }}>{caption}</Text>
       ) : null}
     </View>
   );

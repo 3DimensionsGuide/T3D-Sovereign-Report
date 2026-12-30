@@ -35,13 +35,12 @@ const S = StyleSheet.create({
 
   sectionNum: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
     letterSpacing: 3,
     color: LENS_ON_DARK.stoplight,
     textTransform: 'uppercase',
     marginBottom: 20,
-    opacity: 0.7,
   },
 
   sectionTitle: {
@@ -55,7 +54,7 @@ const S = StyleSheet.create({
   },
   sectionSubtitle: {
     fontFamily: F.display,
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 400,
     fontStyle: 'italic',
     color: LENS_ON_DARK.stoplight,
@@ -84,13 +83,12 @@ const S = StyleSheet.create({
 
   pagesNote: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 400,
     letterSpacing: 1.8,
     color: C.parchmentFaint,
     textTransform: 'uppercase',
     marginTop: 36,
-    opacity: 0.5,
   },
 
   bottom: {
@@ -103,18 +101,18 @@ const S = StyleSheet.create({
   },
   typeLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 8,
     fontWeight: 500,
     letterSpacing: 2,
     color: C.parchmentDim,
     textTransform: 'uppercase',
-    opacity: 0.75,
+    
   },
   pageNum: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 8,
     color: C.parchmentDim,
-    opacity: 0.75,
+    
   },
 });
 
@@ -138,8 +136,8 @@ export default function Page01StoplightDivider({ data }: Props) {
           &ldquo;You already know your Sun, Moon, and Rising.{'\n'}Now: what do the other eight planets reveal — and{'\n'}when does the sky itself signal you to move?&rdquo;
         </Text>
         <View style={{ marginTop: 36 }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.stoplight, opacity: 0.85, marginBottom: 6 }}>Your Stoplight</Text>
-          <Text style={{ fontFamily: F.display, fontSize: 16, color: C.parchment, lineHeight: 1.35 }}>{`${data.sunSign} Sun${data.moonSign ? ` · ${data.moonSign} Moon` : ''}${data.risingSign && data.risingSign !== '—' ? ` · ${data.risingSign} Rising` : ''}`}</Text>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.stoplight, marginBottom: 6 }}>Your Stoplight</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 18, color: C.parchment, lineHeight: 1.35 }}>{`${data.sunSign} Sun${data.moonSign ? ` · ${data.moonSign} Moon` : ''}${data.risingSign && data.risingSign !== '—' ? ` · ${data.risingSign} Rising` : ''}`}</Text>
         </View>
       </View>
 

@@ -20,7 +20,7 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { BirthTimeSensitivityBanner } from '../shared/BirthTimeSensitivity';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -233,27 +233,25 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    paddingTop: 36,
+    paddingTop: 40,
   },
 
   // Page header
   eyebrow: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
   },
   heading: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400,
-    color: C.base, lineHeight: 1.1, marginBottom: 4,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5,
-    marginBottom: 16, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5,
+    marginBottom: 14, maxWidth: 460,
   },
   rule: {
     width: PAGE.contentWidth, height: 0.5,
-    backgroundColor: C.base, opacity: 0.1, marginBottom: 14,
+    backgroundColor: C.base, opacity: 0.1, marginBottom: 20,
   },
 
   // ── Three-column grid ─────────────────────────────────────────────────────
@@ -293,21 +291,17 @@ const S = StyleSheet.create({
   },
   tropicalText: {
     fontFamily: F.sans,
-    fontSize: 6,
+    fontSize: 9.5,
     fontWeight: 700,
-    letterSpacing: 1.8,
-    textTransform: 'uppercase',
-    color: C.crimson,
+    color: C.crimsonInk,
   },
 
   // Role label
   roleLabel: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 1.8,
-    textTransform: 'uppercase',
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     marginBottom: 8,
   },
 
@@ -316,16 +310,15 @@ const S = StyleSheet.create({
     fontFamily: F.display,
     fontSize: 18,
     fontWeight: 400,
-    color: C.crimson,
+    color: C.crimsonInk,
     lineHeight: 1.0,
     marginBottom: 2,
   },
   degreeText: {
     fontFamily: F.sans,
-    fontSize: 7.5,
+    fontSize: 9.5,
     fontWeight: 300,
-    color: C.parchmentFaint,
-    letterSpacing: 0.5,
+    color: C.inkSoft,
     marginBottom: 10,
   },
 
@@ -340,53 +333,48 @@ const S = StyleSheet.create({
   // Section labels within panel
   sectionLabel: {
     fontFamily: F.sans,
-    fontSize: 6.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 1.8,
-    textTransform: 'uppercase',
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     marginBottom: 4,
   },
 
   // In Plain Language body
   bodyText: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.6,
-    opacity: 0.88,
     marginBottom: 8,
   },
 
   // Recognize cue
   recognizeText: {
     fontFamily: F.display,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 400,
     fontStyle: 'italic',
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.78,
     marginBottom: 8,
   },
 
   // Field Question
   questionText: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.85,
-  },
+    },
 
   // Unknown placement text
   unknownText: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 300,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     lineHeight: 1.5,
     fontStyle: 'italic',
     marginBottom: 8,
@@ -397,8 +385,8 @@ const S = StyleSheet.create({
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // ─── Panel component ─────────────────────────────────────────────────────────
@@ -440,18 +428,15 @@ function Panel({ role, sign, formatted, content, birthTimeUncertain, certainty }
           </Text>
           <View style={{
             padding: 8,
-            backgroundColor: '#FDF5E8',
-            borderLeftWidth: 2,
-            borderLeftColor: C.amberDim,
-            borderLeftStyle: 'solid',
+            ...BOX,
             marginBottom: 8,
           }}>
-            <Text style={{ fontFamily: F.sans, fontSize: 7, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase', color: C.amberDim, marginBottom: 4 }}>
+            <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk, marginBottom: 4 }}>
               Birth-Time Notice
             </Text>
-            <Text style={{ fontFamily: F.sans, fontSize: 8, fontWeight: 300, color: C.base, lineHeight: 1.5 }}>
+            <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5 }}>
               The Ascendant shifts approximately every two hours. Without a confirmed birth time, this placement cannot be accurately calculated.{'\n\n'}
-              To add your birth time and receive an updated report:{'\n'}
+              To add your birth time and receive an updated report: {'\n'}
               3dimensions.guide/update-time
             </Text>
           </View>

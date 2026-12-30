@@ -16,8 +16,8 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import type { ReportData } from '../tokens';
 import type { StoplightSynthesis } from '../schema/stoplightSynthesis';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -34,53 +34,46 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    paddingTop: 36,
+    paddingTop: 40,
   },
 
   eyebrow: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
   },
   heading: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400,
-    color: C.base, lineHeight: 1.1, marginBottom: 4,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5,
-    marginBottom: 16, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5,
+    marginBottom: 14, maxWidth: 460,
   },
   pageRule: {
     width: PAGE.contentWidth, height: 0.5,
-    backgroundColor: C.base, opacity: 0.1, marginBottom: 16,
+    backgroundColor: C.base, opacity: 0.1, marginBottom: 12,
   },
 
   // ── Headline thesis ───────────────────────────────────────────────────────
-  thesisBlock: { marginBottom: 14 },
+  thesisBlock: { marginBottom: 8 },
   thesis: {
     fontFamily: F.display,
     fontSize: 14,
     fontWeight: 400,
     fontStyle: 'italic',
     color: C.base,
-    lineHeight: 1.5,
+    lineHeight: 1.35,
     maxWidth: PAGE.contentWidth,
-  },
-  thesisRule: {
-    width: 40, height: 1.5,
-    backgroundColor: C.crimson, marginTop: 10,
   },
 
   // ── Body text ─────────────────────────────────────────────────────────────
   body: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
-    lineHeight: 1.6,
-    opacity: 0.88,
-    marginBottom: 18,
+    lineHeight: 1.36,
+    marginBottom: 9,
     maxWidth: PAGE.contentWidth,
   },
 
@@ -88,19 +81,16 @@ const S = StyleSheet.create({
   calloutRow: {
     flexDirection: 'row',
     gap: 14,
-    marginBottom: 16,
+    marginBottom: 9,
   },
   callout: {
     flex: 1,
-    padding: 12,
-    gap: 5,
-    backgroundColor: 'rgba(13,13,14,0.025)',
-    borderTopWidth: 2,
-    borderTopStyle: 'solid',
+    padding: 10,
+    gap: 3,
+    ...BOX,
   },
   calloutLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
     marginBottom: 2,
   },
   calloutName: {
@@ -108,34 +98,22 @@ const S = StyleSheet.create({
     color: C.base, lineHeight: 1.2, marginBottom: 4,
   },
   calloutDesc: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.55, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.32 },
 
   // ── Sovereign Reminder ────────────────────────────────────────────────────
   reminderBlock: {
-    paddingTop: 14,
+    paddingTop: 7,
     borderTopWidth: 0.5,
     borderTopColor: 'rgba(13,13,14,0.12)',
     flexDirection: 'row',
     gap: 12,
     alignItems: 'flex-start',
   },
-  reminderBadge: {
-    paddingHorizontal: 6, paddingVertical: 3,
-    backgroundColor: C.base,
-    flexShrink: 0, marginTop: 1,
-  },
-  reminderBadgeText: {
-    fontFamily: F.sans, fontSize: 5.5, fontWeight: 700,
-    letterSpacing: 1.8, textTransform: 'uppercase',
-    color: '#F5F5F3',
-  },
   reminderText: {
     flex: 1,
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.8,
-  },
+    fontFamily: F.display, fontSize: 11, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.36 },
 
   // Footer
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -143,10 +121,10 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // ─── Placement summary bar ────────────────────────────────────────────────────
@@ -171,12 +149,11 @@ function PlacementBar({ data }: PlacementBarProps) {
     <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
       {items.map(item => (
         <View key={item.label} style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-            letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchmentFaint }}>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft }}>
             {item.label}
           </Text>
-          <Text style={{ fontFamily: F.sans, fontSize: 7.5, fontWeight: 500,
-            color: item.color }}>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+            color: ink(item.color) }}>
             {item.val}
           </Text>
         </View>
@@ -225,7 +202,6 @@ export default function Page30StoplightSynthesis({ data }: Props) {
         {/* Headline thesis */}
         <View style={S.thesisBlock}>
           <Text style={S.thesis}>{thesis}</Text>
-          <View style={S.thesisRule} />
         </View>
 
         {/* Body */}
@@ -234,8 +210,8 @@ export default function Page30StoplightSynthesis({ data }: Props) {
         {/* Harmony + Productive Tension */}
         <View style={S.calloutRow}>
           {/* Harmony */}
-          <View style={[S.callout, { borderTopColor: C.emerald }]}>
-            <Text style={[S.calloutLabel, { color: C.emerald }]}>
+          <View style={S.callout}>
+            <Text style={[S.calloutLabel, { color: C.emeraldInk }]}>
               Harmony
             </Text>
             <Text style={S.calloutName}>{harmony.name}</Text>
@@ -243,8 +219,8 @@ export default function Page30StoplightSynthesis({ data }: Props) {
           </View>
 
           {/* Productive Tension */}
-          <View style={[S.callout, { borderTopColor: STAR_SLATE }]}>
-            <Text style={[S.calloutLabel, { color: STAR_SLATE }]}>
+          <View style={S.callout}>
+            <Text style={[S.calloutLabel, { color: C.slateInk }]}>
               Productive Tension
             </Text>
             <Text style={S.calloutName}>{tension.name}</Text>
@@ -254,10 +230,10 @@ export default function Page30StoplightSynthesis({ data }: Props) {
 
         {/* Sovereign Reminder */}
         <View style={S.reminderBlock}>
-          <View style={S.reminderBadge}>
-            <Text style={S.reminderBadgeText}>Sovereign Reminder</Text>
-          </View>
-          <Text style={S.reminderText}>{reminder}</Text>
+          <Text style={S.reminderText}>
+            <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontStyle: 'normal', fontWeight: 500, color: C.crimsonInk }}>Sovereign Reminder  </Text>
+            {reminder}
+          </Text>
         </View>
       </View>
 

@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { LIFE_PATH_CONTENT } from './road-content';
 import type { ReportData } from '../tokens';
@@ -22,49 +22,46 @@ const S = StyleSheet.create({
   },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400,
-    color: C.base, lineHeight: 1.15, marginBottom: 16,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.15, marginBottom: 14,
   },
   headingRule: {
     width: PAGE.contentWidth, height: 0.5,
-    backgroundColor: C.base, opacity: 0.1, marginBottom: 16,
+    backgroundColor: C.base, opacity: 0.1, marginBottom: 20,
   },
 
   // Compound number hero
   numberHeroRow: {
-    flexDirection: 'row', alignItems: 'flex-end',
-    gap: 14, marginBottom: 20,
+    flexDirection: 'row', alignItems: 'center',
+    gap: 20, marginBottom: 14,
   },
   compoundNumber: {
-    fontFamily: F.display, fontSize: 64, fontWeight: 700,
-    color: C.emerald, lineHeight: 0.92, letterSpacing: -2,
+    fontFamily: F.display, fontSize: 56, fontWeight: 700,
+    color: C.emeraldInk, lineHeight: 1.1, letterSpacing: -1,
   },
-  numberMeta: { flexDirection: 'column', gap: 4, paddingBottom: 8 },
+  numberMeta: { flexDirection: 'column', flex: 1, gap: 4 },
   numberName: {
     fontFamily: F.display, fontSize: 18, fontWeight: 400,
     fontStyle: 'italic', color: C.base,
   },
   numberNote: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, maxWidth: 220,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5,
   },
 
   // Direction line
   direction: {
     fontFamily: F.display, fontSize: 11, fontWeight: 400,
     fontStyle: 'italic', color: C.base, lineHeight: 1.5,
-    marginBottom: 16, opacity: 0.8,
-  },
+    marginBottom: 16, },
 
   // Plain language
   plainText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85, marginBottom: 14,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, marginBottom: 14,
   },
 
   // Gifts row
@@ -73,17 +70,15 @@ const S = StyleSheet.create({
   },
   giftTag: {
     paddingHorizontal: 10, paddingVertical: 4,
-    backgroundColor: C.emeraldLight,
-    borderWidth: 0.5, borderColor: C.emerald, borderStyle: 'solid',
+    ...BOX,
   },
   giftText: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 400, color: C.emeraldDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.emeraldInk,
   },
 
   // Recognition
   recognizeLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
     marginBottom: 8,
   },
   recognizeList: { gap: 5, marginBottom: 14 },
@@ -93,34 +88,30 @@ const S = StyleSheet.create({
     backgroundColor: C.emerald, marginTop: 5, flexShrink: 0,
   },
   recognizeText: {
-    flex: 1, fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    flex: 1, fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // Watch for / Try this
   promptRow: { flexDirection: 'row', gap: 12 },
   promptBlock: {
-    flex: 1, padding: 12, gap: 4, backgroundColor: '#F0EEE9',
-    borderTopWidth: 1.5, borderTopStyle: 'solid',
+    flex: 1, padding: 12, gap: 4, ...BOX,
   },
   promptLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
   },
   promptText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -182,12 +173,12 @@ export default function Page19LifePath({ data }: Props) {
 
         {/* Watch for / Try this */}
         <View style={S.promptRow}>
-          <View style={[S.promptBlock, { borderTopColor: C.crimson }]}>
-            <Text style={[S.promptLabel, { color: C.crimson }]}>Watch for</Text>
+          <View style={S.promptBlock}>
+            <Text style={[S.promptLabel, { color: C.crimsonInk }]}>Watch for</Text>
             <Text style={S.promptText}>{lp.watchFor}</Text>
           </View>
-          <View style={[S.promptBlock, { borderTopColor: C.emerald }]}>
-            <Text style={[S.promptLabel, { color: C.emerald }]}>Try this</Text>
+          <View style={S.promptBlock}>
+            <Text style={[S.promptLabel, { color: C.emeraldInk }]}>Try this</Text>
             <Text style={S.promptText}>{lp.tryThis}</Text>
           </View>
         </View>

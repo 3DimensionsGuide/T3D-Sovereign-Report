@@ -24,7 +24,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { BOX, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { MERCURY_CONTENT, VENUS_CONTENT, MARS_CONTENT, PERSONAL_PLANETS_MECHANISM, getPlanetHouse } from './stoplight-content';
 import type { ReportData } from '../../tokens';
@@ -33,80 +33,72 @@ import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   crimsonLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.crimson },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 18, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 18 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   mechanismBlock: { marginBottom: 16, gap: 5 },
   mechanismLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2,
-    textTransform: 'uppercase', color: C.crimson,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk,
   },
   mechanismText: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   stack: { gap: 8 },
   card: {
-    padding: 11, backgroundColor: '#FFFFFF',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)', borderStyle: 'solid',
+    padding: 11, ...BOX,
   },
   cardHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 5 },
   planetBadge: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 700, letterSpacing: 1.4,
-    textTransform: 'uppercase', color: '#FFFFFF', backgroundColor: C.crimson,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: '#FFFFFF', backgroundColor: C.crimsonInk,
     paddingVertical: 4, paddingHorizontal: 8, width: 62, textAlign: 'center',
   },
   headerText: { flex: 1 },
   signRow: { flexDirection: 'row', alignItems: 'baseline', gap: 7 },
   signLabel: {
-    fontFamily: F.display, fontSize: 13, fontWeight: 400, color: C.base, lineHeight: 1.2,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base, lineHeight: 1.2,
   },
   housePill: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500, letterSpacing: 1,
-    textTransform: 'uppercase', color: C.crimsonDim, backgroundColor: C.crimsonLight,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk, ...BOX,
     paddingVertical: 2.5, paddingHorizontal: 6,
   },
-  siderealNote: { fontFamily: F.sans, fontSize: 7.5, fontWeight: 300, color: C.parchmentFaint, marginTop: 2 },
+  siderealNote: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft, marginTop: 2 },
 
   themeText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, lineHeight: 1.42, opacity: 0.9, marginBottom: 5,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.42, marginBottom: 5,
   },
   detailRow: { flexDirection: 'row', gap: 6, marginBottom: 3 },
   detailLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500, letterSpacing: 1.2,
-    textTransform: 'uppercase', color: C.crimsonDim, width: 46,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk, width: 46,
   },
-  detailText: { flex: 1, fontFamily: F.sans, fontSize: 8, fontWeight: 300, color: C.base, lineHeight: 1.4, opacity: 0.82 },
+  detailText: { flex: 1, fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.4, },
   detailDivider: { paddingTop: 5, marginTop: 2, borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.08)' },
 
   missingBlock: {
-    padding: 20, backgroundColor: '#F5F3EE',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.1)', gap: 8,
+    padding: 20, ...BOX, gap: 8,
   },
-  missingTitle: { fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.base, lineHeight: 1.2 },
-  missingText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.82 },
+  missingTitle: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.2 },
+  missingText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface PlanetRow {
@@ -155,8 +147,10 @@ export default function Page02PersonalPlanets({ data }: Props) {
 
       <View style={S.crimsonLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
-        <Text style={S.heading}>Your Personal Planets</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
+          <Text style={S.heading}>Your Personal Planets</Text>
+        </View>
         <Text style={S.subheading}>
           Past the Big Three: how you think, what you love, and how you act — three more
           placements that are just as personally yours.

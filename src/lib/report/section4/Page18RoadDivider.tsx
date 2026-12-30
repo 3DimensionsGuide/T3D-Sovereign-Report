@@ -21,16 +21,16 @@ const S = StyleSheet.create({
   },
 
   sectionNum: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
     letterSpacing: 3, color: LENS_ON_DARK.road,
-    textTransform: 'uppercase', marginBottom: 20, opacity: 0.7,
+    textTransform: 'uppercase', marginBottom: 20,
   },
   sectionTitle: {
     fontFamily: F.display, fontSize: 32, fontWeight: 700,
     color: C.parchment, lineHeight: 1.0, letterSpacing: -0.5, marginBottom: 4,
   },
   sectionSubtitle: {
-    fontFamily: F.display, fontSize: 28, fontWeight: 400,
+    fontFamily: F.display, fontSize: 32, fontWeight: 400,
     fontStyle: 'italic', color: LENS_ON_DARK.road, lineHeight: 1.1, marginBottom: 48,
   },
   rule: {
@@ -43,9 +43,9 @@ const S = StyleSheet.create({
     lineHeight: 1.5, maxWidth: 400, opacity: 0.85,
   },
   pagesNote: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 400,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400,
     letterSpacing: 1.8, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginTop: 36, opacity: 0.5,
+    textTransform: 'uppercase', marginTop: 36,
   },
 
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -53,11 +53,11 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end',
   },
   typeLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
+    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
     letterSpacing: 2, color: C.parchmentDim,
-    textTransform: 'uppercase', opacity: 0.75,
+    textTransform: 'uppercase', 
   },
-  pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentDim, opacity: 0.75, },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.parchmentDim,  },
 });
 
 interface Props {
@@ -80,8 +80,8 @@ export default function Page18RoadDivider({ data }: Props) {
           “What pattern of growth{'\n'}keeps calling you forward?”
         </Text>
         <View style={{ marginTop: 36 }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.road, opacity: 0.85, marginBottom: 6 }}>Your Road</Text>
-          <Text style={{ fontFamily: F.display, fontSize: 16, color: C.parchment, lineHeight: 1.35 }}>Life Path {data.lifePathDisplay || data.lifePath}</Text>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.road, marginBottom: 6 }}>Your Road</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 18, color: C.parchment, lineHeight: 1.35 }}>Life Path {data.lifePathDisplay || data.lifePath}</Text>
         </View>
       </View>
 

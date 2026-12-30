@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { ALL_CENTERS, OPEN_CENTER_THEMES } from './hd-content';
 import type { ReportData } from '../tokens';
@@ -18,70 +18,63 @@ const S = StyleSheet.create({
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
-  heading: { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8 },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 400,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // Theme blocks
   themeList: { flexDirection: 'column', gap: 0 },
   themeBlock: {
-    paddingVertical: 16, paddingHorizontal: 0,
-    borderBottomWidth: 0.5, borderBottomColor: C.base, borderBottomStyle: 'solid',
+    paddingVertical: 11, paddingHorizontal: 0,
+    borderBottomWidth: 0.5, borderBottomColor: C.hair, borderBottomStyle: 'solid',
     gap: 8,
   },
-  themeBlockLast: { paddingVertical: 16, paddingHorizontal: 0, gap: 8 },
+  themeBlockLast: { paddingVertical: 11, paddingHorizontal: 0, gap: 7 },
 
   themeHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   themeOpenBadge: {
     paddingHorizontal: 8, paddingVertical: 3,
-    borderWidth: 0.5, borderColor: C.base, borderStyle: 'solid',
-    borderRadius: 1,
+    ...BOX,
   },
   themeOpenText: {
-    fontFamily: F.sans, fontSize: 6, fontWeight: 500,
-    letterSpacing: 1.8, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   themeTitle: { fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base },
 
   // Three rows: sensitivity / wisdom / reframe
-  themeRows: { flexDirection: 'column', gap: 7 },
+  themeRows: { flexDirection: 'column', gap: 5 },
   themeRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   themeRowLabel: {
     width: 70, flexShrink: 0,
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchmentFaint, marginTop: 1,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginTop: 1,
   },
   themeRowText: {
-    flex: 1, fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    flex: 1, fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.42, },
   themeNotDefect: {
-    flex: 1, fontFamily: F.display, fontSize: 10.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.55, opacity: 0.7,
-  },
+    flex: 1, fontFamily: F.display, fontSize: 11, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.55, },
 
   // Closing note
   note: {
-    marginTop: 20, paddingTop: 14,
-    borderTopWidth: 0.5, borderTopColor: C.base, borderTopStyle: 'solid',
+    marginTop: 4, paddingTop: 11,
+    borderTopWidth: 0.5, borderTopColor: C.hair, borderTopStyle: 'solid',
   },
   noteText: {
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic',
-    color: C.base, lineHeight: 1.5, opacity: 0.65,
-  },
+    fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic',
+    color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {

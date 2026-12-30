@@ -11,13 +11,12 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import {
   C, F, PAGE,
   hdTypeSynthesis,
   lifePathSynthesis,
-  sunSignSynthesis,
-} from '../tokens';
+  sunSignSynthesis, ink } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 import { SECTION } from '../shared/sections';
@@ -36,18 +35,16 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    paddingTop: 44,
+    paddingTop: 40,
   },
 
   // ── Header ────────────────────────────────────────────────────────────────
   sectionTag: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.5,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
-    marginBottom: 8,
+    color: C.inkSoft,
+    marginBottom: 7,
   },
   heading: {
     fontFamily: F.display,
@@ -59,17 +56,17 @@ const S = StyleSheet.create({
   },
   subheading: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
-    color: C.parchmentFaint,
-    marginBottom: 28,
+    color: C.inkSoft,
+    marginBottom: 14,
   },
   headingRule: {
     width: PAGE.contentWidth,
     height: 0.5,
     backgroundColor: C.base,
     opacity: 0.1,
-    marginBottom: 32,
+    marginBottom: 20,
   },
 
   // ── The three connected modules ───────────────────────────────────────────
@@ -96,18 +93,14 @@ const S = StyleSheet.create({
   },
   moduleKeyword: {
     fontFamily: F.sans,
-    fontSize: 8,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2,
-    textTransform: 'uppercase',
   },
   moduleSystem: {
     fontFamily: F.sans,
-    fontSize: 6,
+    fontSize: 9.5,
     fontWeight: 400,
-    letterSpacing: 1.2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
     marginBottom: 8,
   },
   moduleRole: {
@@ -136,19 +129,18 @@ const S = StyleSheet.create({
   // Primary value (HD Type / Life Path / Sun Sign)
   primaryValue: {
     fontFamily: F.display,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 400,
     lineHeight: 1.15,
     marginBottom: 8,
   },
   synthesisSentence: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.85,
-  },
+    },
 
   // ── Connector element between modules ────────────────────────────────────
   connector: {
@@ -172,11 +164,9 @@ const S = StyleSheet.create({
   },
   connectorLabel: {
     fontFamily: F.sans,
-    fontSize: 8,
+    fontSize: 9.5,
     fontWeight: 400,
-    letterSpacing: 1.5,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
   },
 
   // ── Synthesis note at bottom ─────────────────────────────────────────────
@@ -194,8 +184,7 @@ const S = StyleSheet.create({
     color: C.base,
     lineHeight: 1.55,
     textAlign: 'center',
-    opacity: 0.7,
-  },
+    },
 
   // ── Footer ────────────────────────────────────────────────────────────────
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -207,17 +196,17 @@ const S = StyleSheet.create({
   },
   footerText: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
     letterSpacing: 1.2,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     textTransform: 'uppercase',
   },
   pageNumber: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
   },
 });
 
@@ -257,7 +246,6 @@ export default function Page6PersonalMap({ data }: Props) {
     <Page size="LETTER" style={S.page} id={SECTION.coordinates.id} bookmark={SECTION.coordinates.bookmark}>
       <TechnicalLines />
 
-
       {/* Three hairline rules */}
       <View style={S.topRuleRow}>
         <View style={S.topRuleAmber}   />
@@ -279,13 +267,11 @@ export default function Page6PersonalMap({ data }: Props) {
             <React.Fragment key={mod.keyword}>
               {/* Module */}
               <View style={[S.module, {
-                backgroundColor: i % 2 === 0 ? '#F5F3EE' : '#F5F5F3',
-                borderWidth: 0.5,
-                borderColor: 'rgba(13,13,14,0.08)',
+                ...BOX,
               }]}>
                 {/* Left — system identity */}
                 <View style={S.moduleLeft}>
-                  <Text style={[S.moduleKeyword, { color: mod.color }]}>{mod.keyword}</Text>
+                  <Text style={[S.moduleKeyword, { color: ink(mod.color) }]}>{mod.keyword}</Text>
                   <Text style={S.moduleSystem}>{mod.system}</Text>
                   <Text style={S.moduleRole}>{mod.role}</Text>
                 </View>
@@ -295,7 +281,7 @@ export default function Page6PersonalMap({ data }: Props) {
 
                 {/* Right — synthesis */}
                 <View style={S.moduleRight}>
-                  <Text style={[S.primaryValue, { color: mod.color }]}>{mod.value}</Text>
+                  <Text style={[S.primaryValue, { color: ink(mod.color) }]}>{mod.value}</Text>
                   <Text style={S.synthesisSentence}>{mod.synthesis}</Text>
                 </View>
               </View>

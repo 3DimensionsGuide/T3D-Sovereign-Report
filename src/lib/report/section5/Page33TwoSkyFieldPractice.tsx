@@ -11,8 +11,8 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const STAR_SLATE = '#6D7797';
@@ -51,20 +51,18 @@ const S = StyleSheet.create({
 
   content: {
     flex: 1, paddingHorizontal: PAGE.marginH,
-    paddingTop: 36,
+    paddingTop: 40,
   },
   eyebrow: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
   },
   heading: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400,
-    color: C.base, lineHeight: 1.1, marginBottom: 4,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 16, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   pageRule: {
     width: PAGE.contentWidth, height: 0.5,
@@ -73,34 +71,29 @@ const S = StyleSheet.create({
 
   // ── Three-step instruction (stated once) ─────────────────────────────────
   stepsLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 8,
   },
   stepsRow: { flexDirection: 'row', gap: 12, marginBottom: 18 },
   stepCard: {
     flex: 1, padding: 10, gap: 4,
-    borderTopWidth: 2, borderTopStyle: 'solid',
-    backgroundColor: 'rgba(13,13,14,0.025)',
+    ...BOX,
   },
   stepNum: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 400,
-    color: C.parchmentFaint, letterSpacing: 1,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400,
+    color: C.inkSoft,
   },
   stepLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 700,
-    letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 3,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, marginBottom: 3,
   },
   stepPrompt: {
-    fontFamily: F.display, fontSize: 8.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.45, opacity: 0.82,
-  },
+    fontFamily: F.display, fontSize: 9.5, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.45, },
 
   // ── Daily log table ───────────────────────────────────────────────────────
   logLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 8,
   },
 
   logTable: {
@@ -117,8 +110,7 @@ const S = StyleSheet.create({
     paddingVertical: 6, paddingHorizontal: 8,
   },
   logHeaderText: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 700,
-    letterSpacing: 1, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
   },
 
   // Column widths — Day label narrow, three prompt columns equal
@@ -145,8 +137,8 @@ const S = StyleSheet.create({
     borderRightWidth: 0.5, borderRightColor: 'rgba(13,13,14,0.1)', borderRightStyle: 'solid',
   },
   dayText: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 500,
-    color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft,
   },
   writeCell: {
     flex: 1, justifyContent: 'center',
@@ -167,9 +159,8 @@ const S = StyleSheet.create({
     borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.1)',
   },
   closingText: {
-    fontFamily: F.display, fontSize: 9.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.75,
-    textAlign: 'center',
+    fontFamily: F.display, fontSize: 11, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.5, textAlign: 'center',
   },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -177,10 +168,10 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 export default function Page33TwoSkyFieldPractice() {
@@ -203,9 +194,9 @@ export default function Page33TwoSkyFieldPractice() {
         <Text style={S.stepsLabel}>Three Prompts — Once Daily, Seven Days</Text>
         <View style={S.stepsRow}>
           {STEPS.map(step => (
-            <View key={step.label} style={[S.stepCard, { borderTopColor: step.color }]}>
+            <View key={step.label} style={S.stepCard}>
               <Text style={S.stepNum}>{step.num} of 3</Text>
-              <Text style={[S.stepLabel, { color: step.color }]}>{step.label}</Text>
+              <Text style={[S.stepLabel, { color: ink(step.color) }]}>{step.label}</Text>
               <Text style={S.stepPrompt}>"{step.prompt}"</Text>
             </View>
           ))}
@@ -218,16 +209,16 @@ export default function Page33TwoSkyFieldPractice() {
           {/* Header row */}
           <View style={S.logHeaderRow}>
             <View style={[S.logHeaderCell, S.colDay]}>
-              <Text style={[S.logHeaderText, { color: C.parchmentFaint }]}>Day</Text>
+              <Text style={[S.logHeaderText, { color: C.inkSoft }]}>Day</Text>
             </View>
             <View style={[S.logHeaderCell, S.colTrop]}>
-              <Text style={[S.logHeaderText, { color: C.crimson }]}>Tropical Notice</Text>
+              <Text style={[S.logHeaderText, { color: C.crimsonInk }]}>Tropical Notice</Text>
             </View>
             <View style={[S.logHeaderCell, S.colSid]}>
-              <Text style={[S.logHeaderText, { color: STAR_SLATE }]}>Sidereal Notice</Text>
+              <Text style={[S.logHeaderText, { color: C.slateInk }]}>Sidereal Notice</Text>
             </View>
             <View style={[S.logHeaderCell, S.colAuth]}>
-              <Text style={[S.logHeaderText, { color: C.amber }]}>Authority Return</Text>
+              <Text style={[S.logHeaderText, { color: C.amberInk }]}>Authority Return</Text>
             </View>
           </View>
 

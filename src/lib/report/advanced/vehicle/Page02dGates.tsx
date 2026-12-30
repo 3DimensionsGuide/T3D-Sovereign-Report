@@ -17,14 +17,14 @@ import { PLANET_NAME, PLANET_ORDER } from './planets';
 import { S as P } from './Page02cChannels';
 
 const S = StyleSheet.create({
-  center: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 12, paddingBottom: 4, borderBottomWidth: 0.75, borderBottomColor: C.amberDim },
+  center: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 9, paddingBottom: 4, borderBottomWidth: 0.75, borderBottomColor: C.amberDim },
   centerName: { fontFamily: F.display, fontSize: 14, color: C.base },
-  centerState: { fontFamily: F.sans, fontSize: 9, color: C.parchmentFaint },
-  row: { flexDirection: 'row', gap: 12, paddingTop: 7, paddingBottom: 6 },
-  num: { width: 34, fontFamily: F.display, fontSize: 19, lineHeight: 1.1, color: C.amberDim },
-  name: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 500, color: C.base, lineHeight: 1.4 },
-  by: { fontWeight: 300, color: C.parchmentFaint },
-  text: { fontFamily: F.sans, fontSize: 10, fontWeight: 300, color: C.base, lineHeight: 1.45 },
+  centerState: { fontFamily: F.sans, fontSize: 9.5, color: C.inkSoft },
+  row: { flexDirection: 'row', gap: 12, paddingTop: 6, paddingBottom: 5 },
+  num: { width: 34, fontFamily: F.display, fontSize: 18, lineHeight: 1.1, color: C.amberInk },
+  name: { fontFamily: F.sans, fontSize: 11, fontWeight: 500, color: C.base, lineHeight: 1.4 },
+  by: { fontSize: 9.5, fontWeight: 300, color: C.inkSoft },
+  text: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.45 },
 });
 
 type Data = Pick<ReportData, 'hdActiveGates' | 'hdDefinedCenters' | 'risingSign'>;

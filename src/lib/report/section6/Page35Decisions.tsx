@@ -13,8 +13,8 @@
  */
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
-import { C, F, PAGE } from '../tokens';
+import { BOX, PANEL, TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
 import { AUTHORITY_PROTOCOL } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -26,57 +26,50 @@ const S = StyleSheet.create({
   barAmber:   { flex: 1, height: 2, backgroundColor: C.amber },
   barEmerald: { flex: 1, height: 2, backgroundColor: C.emerald },
   barCrimson: { flex: 1, height: 2, backgroundColor: C.crimson },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 36,},
-  sectionTag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
-  heading: { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
-  subheading: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 20, maxWidth: 440 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
+  sectionTag: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7 },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
+  subheading: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460 },
   rule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // ── Entry node ────────────────────────────────────────────────────────────
   entryNode: {
-    padding: '10 16', backgroundColor: C.base, marginBottom: 0,
+    padding: '10 16', ...PANEL, marginBottom: 0,
     alignSelf: 'flex-start',
   },
-  entryText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchment },
+  entryText: { fontFamily: F.sans, fontSize: 11, fontWeight: 500, color: C.parchment },
 
   // ── Arrow connector ───────────────────────────────────────────────────────
   arrowContainer: { paddingLeft: 24, paddingVertical: 4 },
-  arrowLine: { width: 0.5, height: 10, backgroundColor: C.base, opacity: 0.2, marginLeft: 10 },
-  arrowHead: { fontFamily: F.sans, fontSize: 10.5, color: C.parchmentFaint, marginLeft: 6 },
+  arrowHead: { fontFamily: F.sans, fontSize: 11, color: C.inkSoft, marginLeft: 6 },
 
   // ── Step block ────────────────────────────────────────────────────────────
   stepBlock: {
-    flexDirection: 'row', gap: 0, marginBottom: 0,
+    flexDirection: 'row', ...BOX,
   },
-  stepLeft: {
-    width: 4, flexShrink: 0, borderRadius: 2,
-  },
-  stepRight: { flex: 1, paddingLeft: 14, paddingVertical: 12, paddingRight: 0, gap: 4 },
-  stepSystem: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, textTransform: 'uppercase' },
+  stepRight: { flex: 1, padding: 12, gap: 4 },
+  stepSystem: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, },
   stepTitle: { fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base, lineHeight: 1.15 },
-  stepQuestion: { fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.4, opacity: 0.8 },
-  stepAnswer: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.8 },
-  stepBorder: { width: PAGE.contentWidth - 18, height: 0.5, backgroundColor: C.base, opacity: 0.08, marginTop: 4 },
+  stepQuestion: { fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.4, },
+  stepAnswer: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   // ── Hierarchy note ────────────────────────────────────────────────────────
   hierarchyNote: {
-    marginTop: 4, padding: '8 12',
-    backgroundColor: '#F5F3EE',
-    borderLeftWidth: 1.5, borderLeftColor: C.amber, borderLeftStyle: 'solid',
+    marginTop: 12, padding: '8 12',
+    ...BOX,
   },
   hierarchyText: {
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic',
-    color: C.base, lineHeight: 1.5, opacity: 0.75,
-  },
+    fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic',
+    color: C.base, lineHeight: 1.5, },
 
   // ── Outcome row ───────────────────────────────────────────────────────────
   outcomeRow: { flexDirection: 'row', gap: 6, marginTop: 8 },
-  outcomeBlock: { flex: 1, padding: '9 10', borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.15)', alignItems: 'center' },
-  outcomeText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 1, textTransform: 'uppercase', color: C.base, textAlign: 'center' },
+  outcomeBlock: { flex: 1, padding: '9 10', ...BOX, alignItems: 'center' },
+  outcomeText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.base, textAlign: 'center' },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 function getAuthorityPrompt(authority: string): string {
@@ -93,7 +86,7 @@ export default function Page35Decisions({ data }: Props) {
   const steps = [
     {
       color:    C.crimson,
-      system:   'STOPLIGHT — Astrology',
+      system:   'Stoplight — Astrology',
       title:    'What conditions need acknowledging?',
       question: `What is the ${data.sunSign} Sun's relationship to this timing? What seasonal or environmental factors are active?`,
       answer:   'The Stoplight informs timing and conditions. It is information, not a vote.',
@@ -101,7 +94,7 @@ export default function Page35Decisions({ data }: Props) {
     },
     {
       color:    C.emerald,
-      system:   'ROAD — Numerology',
+      system:   'Road — Numerology',
       title:    'Does this move honor my deeper pattern?',
       question: `Does this choice align with Life Path ${data.lifePath} and what a Personal Year ${data.personalYear} is asking for?`,
       answer:   'The Road gives the signal its context: which chapter you are in, and what it asks. Still not a vote.',
@@ -109,7 +102,7 @@ export default function Page35Decisions({ data }: Props) {
     },
     {
       color:    C.amber,
-      system:   'VEHICLE — Human Design',
+      system:   'Vehicle — Human Design',
       title:    'What does my Authority say?',
       question: authorityPrompt,
       answer:   `${data.hdType}: ${data.hdStrategy}. Your Authority (${data.hdAuthority}) is the only step with a vote.`,
@@ -139,23 +132,20 @@ export default function Page35Decisions({ data }: Props) {
           <Text style={S.entryText}>A choice appears</Text>
         </View>
 
-        {steps.map((step, i) => (
+        {steps.map((step) => (
           <React.Fragment key={step.system}>
             {/* Arrow */}
             <View style={S.arrowContainer}>
-              <View style={S.arrowLine} />
               <Text style={S.arrowHead}>↓</Text>
             </View>
 
             {/* Step block */}
             <View style={S.stepBlock}>
-              <View style={[S.stepLeft, { backgroundColor: step.color, height: 72 }]} />
               <View style={S.stepRight}>
-                <Text style={[S.stepSystem, { color: step.color }]}>{step.system}</Text>
+                <Text style={[S.stepSystem, { color: ink(step.color) }]}>{step.system}</Text>
                 <Text style={S.stepTitle}>{step.title}</Text>
                 <Text style={S.stepQuestion}>{step.question}</Text>
                 <Text style={S.stepAnswer}>{step.answer}</Text>
-                {i < steps.length - 1 && <View style={S.stepBorder} />}
               </View>
             </View>
           </React.Fragment>
@@ -170,13 +160,12 @@ export default function Page35Decisions({ data }: Props) {
 
         {/* Arrow to outcomes */}
         <View style={S.arrowContainer}>
-          <View style={S.arrowLine} />
           <Text style={S.arrowHead}>↓</Text>
         </View>
 
         {/* Four outcomes */}
         <View style={S.outcomeRow}>
-          {['ACT', 'WAIT', 'DECLINE', 'GATHER MORE'].map(o => (
+          {['Act', 'Wait', 'Decline', 'Gather more'].map(o => (
             <View key={o} style={S.outcomeBlock}>
               <Text style={S.outcomeText}>{o}</Text>
             </View>

@@ -100,7 +100,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines, CARD_MIN_PRESENCE_AHEAD } from '../../shared/PageComponents';
+import { BOX, CARD_MIN_PRESENCE_AHEAD, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { getPlanetHouse } from './stoplight-content';
 import {
@@ -137,10 +137,10 @@ const TRANSITS_PAGE_BOTTOM_PADDING = PAGE.marginV + 30;
 // long enough to already be spilling onto a continuation page, letting
 // the upcoming cards try to flow onto that same continuation page risks
 // a second forced page break in the same pagination pass, which react-pdf
-// does not handle cleanly (it inserts a blank page). 3 is the point where
-// that risk starts — 2 active cards plus the upcoming section have never
-// been observed to need a second break, only 3+.
-const UPCOMING_FORCE_BREAK_AT_ACTIVE_COUNT = 3;
+// does not handle cleanly (it inserts a blank page). 2 is the point where
+// that risk starts at the reading size used since December 30, 2026 (it was 3 when
+// the cards were set smaller).
+const UPCOMING_FORCE_BREAK_AT_ACTIVE_COUNT = 2;
 
 const S = StyleSheet.create({
   // NOTE: no `padding` shorthand here on purpose — it resolves after any
@@ -163,76 +163,67 @@ const S = StyleSheet.create({
   contentFlushTop: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 18, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 18 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   mechanismBlock: { marginBottom: 16, gap: 5 },
   mechanismLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2,
-    textTransform: 'uppercase', color: C.crimson,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk,
   },
   mechanismText: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   card: {
-    padding: 13, marginBottom: 10, backgroundColor: '#FFFFFF',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)', borderStyle: 'solid',
+    padding: 13, marginBottom: 10, ...BOX,
   },
   cardHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' },
   titleText: {
     fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base, lineHeight: 1.2, marginRight: 4,
   },
   targetText: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.parchmentFaint, marginRight: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft, marginRight: 6,
   },
   pill: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500, letterSpacing: 1,
-    textTransform: 'uppercase', paddingVertical: 2.5, paddingHorizontal: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, paddingVertical: 2.5, paddingHorizontal: 6, borderWidth: 0.6, borderStyle: 'solid', borderRadius: 3,
   },
-  pillNature: { color: C.crimsonDim, backgroundColor: C.crimsonLight },
-  pillTiming: { color: C.base, backgroundColor: 'rgba(13,13,14,0.06)', opacity: 0.75 },
-  pillUpcoming: { color: C.base, backgroundColor: 'rgba(13,13,14,0.06)', opacity: 0.75 },
+  pillNature: { color: C.crimsonInk, borderColor: C.crimsonInk },
+  pillTiming: { color: C.inkSoft, borderColor: C.hair },
+  pillUpcoming: { color: C.inkSoft, borderColor: C.hair },
 
   timeframeRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 9 },
   timeframeLabel: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.4,
-    textTransform: 'uppercase', color: C.crimsonDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk,
   },
   timeframeText: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 400, color: C.base, opacity: 0.78,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base, },
 
   interpretationText: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.9, marginBottom: 6,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.45, marginBottom: 6,
   },
   metaRow: { paddingTop: 6, borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.08)' },
   metaText: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 400, letterSpacing: 0.4, color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.inkSoft,
   },
 
   quietBlock: {
-    padding: 24, backgroundColor: '#FFFFFF',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)', borderStyle: 'solid', gap: 10,
+    padding: 24, ...BOX, gap: 10,
   },
-  quietTitle: { fontFamily: F.display, fontSize: 17, fontWeight: 400, color: C.base, lineHeight: 1.2 },
-  quietText: { fontFamily: F.sans, fontSize: 10, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.85, maxWidth: 460 },
+  quietTitle: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.2 },
+  quietText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.55, maxWidth: 460 },
 
   missingBlock: {
-    padding: 20, backgroundColor: '#F5F3EE',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.1)', gap: 8,
+    padding: 20, ...BOX, gap: 8,
   },
-  missingTitle: { fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.base, lineHeight: 1.2 },
-  missingText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.82 },
+  missingTitle: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.2 },
+  missingText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   upcomingSection: { marginTop: 22 },
   // Reuses sectionTag/heading/headingRule verbatim (see UPCOMING_RUNNING_HEADER
@@ -245,35 +236,30 @@ const S = StyleSheet.create({
   runningHeader: { marginTop: 40, marginBottom: 8 },
   upcomingDivider: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 16 },
   upcomingSectionTag: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2,
-    textTransform: 'uppercase', color: C.crimson, marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk, marginBottom: 6,
   },
   upcomingHeading: {
-    fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.base, lineHeight: 1.2, marginBottom: 6,
+    fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.2, marginBottom: 6,
   },
   upcomingSubtext: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.75,
-    marginBottom: 12, maxWidth: 460,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, marginBottom: 12, maxWidth: 460,
   },
   upcomingCard: {
-    backgroundColor: '#F5F3EE',
-    borderStyle: 'dashed', borderColor: 'rgba(13,13,14,0.18)',
+    borderStyle: 'dashed', borderColor: '#B9AE97',
   },
   noneUpcomingBlock: {
-    padding: 18, backgroundColor: '#F5F3EE',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.1)',
+    padding: 18, ...BOX,
   },
   noneUpcomingText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.78,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 const NATAL_TARGET_LABELS: Record<TransitHit['natalTarget'], string> = {

@@ -16,7 +16,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE, AUTHORITY_PROTOCOL, calculateFirdaria } from '../tokens';
 import { FIRDARIA_ANALYSIS } from './firdaria-content';
 import type { ReportData } from '../tokens';
@@ -29,88 +29,79 @@ const S = StyleSheet.create({
   barE:   { flex: 1, height: 1.5, backgroundColor: C.emerald },
   barC:   { flex: 1, height: 1.5, backgroundColor: C.crimson },
 
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 36 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
 
   eyebrow: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
   },
   heading: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400,
-    color: C.base, lineHeight: 1.1, marginBottom: 4,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5,
-    marginBottom: 16, maxWidth: 460,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5,
+    marginBottom: 14, maxWidth: 460,
   },
   pageRule: {
     width: PAGE.contentWidth, height: 0.5,
-    backgroundColor: C.base, opacity: 0.1, marginBottom: 16,
+    backgroundColor: C.base, opacity: 0.1, marginBottom: 12,
   },
 
   // ── Birth-time notice (mirrors Page 31's sensitivityNote) ─────────────────
   sensitivityNote: {
-    padding: 10, gap: 4, marginBottom: 16,
-    backgroundColor: '#FDF5E8',
-    borderLeftWidth: 2, borderLeftColor: C.amberDim, borderLeftStyle: 'solid',
+    padding: 9, gap: 3, marginBottom: 10,
+    ...BOX,
   },
   sensitivityLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 700,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.amberDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk,
   },
   sensitivityText: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 300,
-    color: C.base, lineHeight: 1.5,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.36,
   },
 
   // ── Previous / Current / Next cards ────────────────────────────────────────
-  cardRow: { flexDirection: 'row', gap: 10, marginBottom: 18 },
+  cardRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   card: {
-    flex: 1, borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)',
+    flex: 1, ...BOX,
     padding: 11, gap: 4,
   },
   cardCurrent: {
-    flex: 1.12, borderWidth: 1.5, borderColor: C.crimson,
-    backgroundColor: '#FBEEEE', padding: 11, gap: 4,
+    flex: 1.12,
+    ...BOX, padding: 11, gap: 4,
   },
   cardLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardLabel: {
-    fontFamily: F.sans, fontSize: 6, fontWeight: 500,
-    letterSpacing: 1.8, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   cardLabelCurrent: {
-    fontFamily: F.sans, fontSize: 6, fontWeight: 500,
-    letterSpacing: 1.8, textTransform: 'uppercase', color: C.crimson,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk,
   },
   nowBadge: {
-    backgroundColor: C.crimson, paddingHorizontal: 6, paddingVertical: 2,
+    backgroundColor: C.crimsonInk, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2,
   },
   nowBadgeText: {
-    fontFamily: F.sans, fontSize: 5.5, fontWeight: 700,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchment,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.parchment,
   },
-  cardAges: { fontFamily: F.sans, fontSize: 7, fontWeight: 400, color: C.parchmentFaint },
-  cardPlanet: { fontFamily: F.display, fontSize: 19, fontWeight: 400, color: C.base, lineHeight: 1.05 },
-  cardPlanetCurrent: { fontFamily: F.display, fontSize: 21, fontWeight: 400, color: C.crimsonDim, lineHeight: 1.05 },
-  cardTagline: { fontFamily: F.sans, fontSize: 7.5, fontWeight: 300, fontStyle: 'italic', color: C.parchmentFaint, lineHeight: 1.35 },
+  cardAges: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.inkSoft },
+  cardPlanet: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.05 },
+  cardPlanetCurrent: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.crimsonInk, lineHeight: 1.05 },
+  cardTagline: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, fontStyle: 'italic', color: C.inkSoft, lineHeight: 1.35 },
   remainBadge: {
     alignSelf: 'flex-start', marginTop: 2,
-    backgroundColor: '#F6DADA', paddingHorizontal: 6, paddingVertical: 2,
+    borderRadius: 3, borderWidth: 0.6, borderColor: C.crimsonInk, paddingHorizontal: 6, paddingVertical: 2,
   },
   remainBadgeText: {
-    fontFamily: F.sans, fontSize: 5.5, fontWeight: 700,
-    letterSpacing: 1, textTransform: 'uppercase', color: C.crimsonDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.crimsonInk,
   },
 
   // ── Full 75-year arc ────────────────────────────────────────────────────────
   arcHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
   arcLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 1.6, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
-  arcSect: { fontFamily: F.sans, fontSize: 6.5, color: C.parchmentFaint },
+  arcSect: { fontFamily: F.sans, fontSize: 9.5, color: C.inkSoft },
   arcBar: { flexDirection: 'row', height: 20, marginTop: 4 },
   arcSegment: {
     justifyContent: 'center', alignItems: 'center',
@@ -118,52 +109,46 @@ const S = StyleSheet.create({
   },
   arcSegmentCurrent: {
     justifyContent: 'center', alignItems: 'center',
-    backgroundColor: C.crimson, borderRightWidth: 1, borderRightColor: '#F5F5F3',
+    backgroundColor: C.crimsonInk, borderRightWidth: 1, borderRightColor: '#F5F5F3',
   },
-  arcSegmentText: { fontFamily: F.sans, fontSize: 6, fontWeight: 500, color: C.parchmentFaint },
-  arcSegmentTextCurrent: { fontFamily: F.sans, fontSize: 6, fontWeight: 700, color: C.parchment },
+  arcSegmentText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft },
+  arcSegmentTextCurrent: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.parchment },
   arcFootRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  arcFootText: { fontFamily: F.sans, fontSize: 6.5, color: C.parchmentDim },
-  arcBlock: { marginBottom: 18 },
+  arcFootText: { fontFamily: F.sans, fontSize: 9.5, color: C.inkSoft },
+  arcBlock: { marginBottom: 12 },
 
   // ── Current-period analysis ─────────────────────────────────────────────────
   detailBlock: {
-    padding: 16, gap: 8, marginBottom: 14,
-    borderLeftWidth: 2, borderLeftColor: C.crimson, borderLeftStyle: 'solid',
-    backgroundColor: '#FAFAF7',
+    padding: 11, gap: 6, marginBottom: 9,
+    ...BOX,
   },
   detailLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 500,
-    letterSpacing: 1.6, textTransform: 'uppercase', color: C.crimson,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk,
   },
   detailQuote: {
-    fontFamily: F.display, fontSize: 12.5, fontWeight: 400, fontStyle: 'italic',
-    color: C.base, lineHeight: 1.4, opacity: 0.88,
-  },
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, fontStyle: 'italic',
+    color: C.base, lineHeight: 1.3 },
   detailParagraph: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.base, lineHeight: 1.55, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.4, },
   detailWatch: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 400,
-    color: C.crimsonDim, lineHeight: 1.5, marginTop: 2,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400,
+    color: C.crimsonInk, lineHeight: 1.4,
   },
 
   // ── Methodology note ─────────────────────────────────────────────────────────
   methodNote: {
     padding: 10, gap: 3,
-    backgroundColor: '#FDF5E8',
-    borderLeftWidth: 2, borderLeftColor: C.amberDim, borderLeftStyle: 'solid',
+    ...BOX,
   },
   methodLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 700,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.amberDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk,
   },
   methodText: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.36,
   },
-  methodLink: { color: C.emerald },
+  methodLink: { color: C.emeraldInk },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -171,10 +156,10 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props { data: ReportData; }

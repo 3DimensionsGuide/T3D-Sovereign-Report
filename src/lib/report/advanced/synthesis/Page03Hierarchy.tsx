@@ -19,73 +19,67 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { BOX, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 460,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 22 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   flowRow: { flexDirection: 'row', gap: 10, marginBottom: 22, alignItems: 'stretch' },
   flowStep: {
-    flex: 1, padding: 14, backgroundColor: '#FFFFFF',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)', borderStyle: 'solid',
+    flex: 1, padding: 14, ...BOX,
   },
   flowNum: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400, color: C.amberDim, marginBottom: 6,
+    fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.amberInk, marginBottom: 6,
   },
   flowTitle: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.base, marginBottom: 5,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 700, color: C.base, marginBottom: 5,
   },
   flowText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5, },
   flowArrow: {
     width: 16, alignItems: 'center', justifyContent: 'center',
   },
-  flowArrowText: { fontFamily: F.sans, fontSize: 14, color: C.parchmentFaint },
+  flowArrowText: { fontFamily: F.sans, fontSize: 14, color: C.inkSoft },
 
   ruleBlock: {
     padding: 18,
-    backgroundColor: C.amberLight,
-    borderWidth: 1, borderColor: C.amber, borderStyle: 'solid',
+    ...BOX,
     marginBottom: 16,
   },
   ruleLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.6,
-    textTransform: 'uppercase', color: C.amberDim, marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk, marginBottom: 8,
   },
   ruleText: {
-    fontFamily: F.display, fontSize: 13, fontWeight: 400, fontStyle: 'italic', color: C.base,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, fontStyle: 'italic', color: C.base,
     lineHeight: 1.45,
   },
 
   noteText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.88,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.55, },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -99,8 +93,10 @@ export default function Page03Hierarchy({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Integration" sovereign="Book Two · The Integration" /></Text>
-        <Text style={S.heading}>Which One Actually Decides?</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Integration" sovereign="Book Two · The Integration" /></Text>
+          <Text style={S.heading}>Which One Actually Decides?</Text>
+        </View>
         <Text style={S.subheading}>
           All three systems are real. Only one of them is allowed to make a decision. This is the
           rule that keeps the other two from quietly taking over.

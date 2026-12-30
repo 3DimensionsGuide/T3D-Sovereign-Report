@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
@@ -28,62 +28,60 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    paddingTop: 52,
+    paddingTop: 40,
   },
 
   // ── Header ────────────────────────────────────────────────────────────────
   sectionTag: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.5,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
-    marginBottom: 12,
+    color: C.inkSoft,
+    marginBottom: 7,
   },
   heading: {
     fontFamily: F.display,
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: 400,
     color: C.base,
     lineHeight: 1.15,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   subheading: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     lineHeight: 1.5,
-    marginBottom: 28,
+    marginBottom: 14,
   },
   headingRule: {
     width: PAGE.contentWidth,
     height: 0.5,
     backgroundColor: C.base,
     opacity: 0.12,
-    marginBottom: 28,
+    marginBottom: 20,
   },
 
   // ── Reading modes ─────────────────────────────────────────────────────────
   modesContainer: {
     gap: 0,
-    marginBottom: 28,
+    marginBottom: 14,
   },
 
   // Each mode card
   modeCard: {
-    paddingVertical: 16,
+    paddingVertical: 13,
     paddingHorizontal: 0,
     borderBottomWidth: 0.5,
-    borderBottomColor: C.base,
+    borderBottomColor: C.hair,
     borderBottomStyle: 'solid',
     flexDirection: 'row',
     gap: 16,
     alignItems: 'flex-start',
   },
   modeCardLast: {
-    paddingVertical: 16,
+    paddingVertical: 13,
     paddingHorizontal: 0,
     flexDirection: 'row',
     gap: 16,
@@ -95,7 +93,7 @@ const S = StyleSheet.create({
     width: 22,
     height: 22,
     borderWidth: 0.5,
-    borderColor: C.base,
+    borderColor: C.hair,
     borderStyle: 'solid',
     justifyContent: 'center',
     alignItems: 'center',
@@ -104,7 +102,7 @@ const S = StyleSheet.create({
   },
   modeBadgeText: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 500,
     color: C.base,
   },
@@ -122,54 +120,47 @@ const S = StyleSheet.create({
   },
   modeTitle: {
     fontFamily: F.display,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: 400,
     fontStyle: 'italic',
     color: C.base,
   },
   modePages: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 1.4,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
   },
 
   modeWhen: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 1.2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
     marginTop: 2,
   },
   modeDesc: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.8,
     marginTop: 4,
   },
 
   // ── Three-step path diagram ───────────────────────────────────────────────
   pathLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.5,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
     marginBottom: 14,
   },
   pathContainer: {
     flexDirection: 'row',
     alignItems: 'stretch',
     gap: 0,
-    backgroundColor: '#F0EEE9',
+    ...BOX,
     padding: 0,
   },
 
@@ -186,10 +177,10 @@ const S = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 4,
     borderLeftWidth: 0.5,
-    borderLeftColor: C.base,
+    borderLeftColor: C.hair,
     borderLeftStyle: 'solid',
     borderRightWidth: 0.5,
-    borderRightColor: C.base,
+    borderRightColor: C.hair,
     borderRightStyle: 'solid',
     opacity: 0.15,
   },
@@ -201,39 +192,35 @@ const S = StyleSheet.create({
   },
   pathArrowText: {
     fontFamily: F.sans,
-    fontSize: 10.5,
-    color: C.parchmentFaint,
+    fontSize: 11,
+    color: C.inkSoft,
   },
 
   stepNumber: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
   },
   stepTitle: {
     fontFamily: F.display,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: 700,
     color: C.base,
-    letterSpacing: 0.3,
   },
   stepPages: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 400,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     marginTop: 2,
   },
   stepDesc: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.55,
-    opacity: 0.75,
     marginTop: 4,
   },
 
@@ -247,17 +234,17 @@ const S = StyleSheet.create({
   },
   footerText: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
     letterSpacing: 1.2,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     textTransform: 'uppercase',
   },
   pageNumber: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
   },
 });
 
@@ -290,7 +277,6 @@ export default function Page3HowTo() {
   return (
     <Page size="LETTER" style={S.page}>
       <TechnicalLines />
-
 
       {/* Emerald hairline at top */}
       <View style={S.topRule} />

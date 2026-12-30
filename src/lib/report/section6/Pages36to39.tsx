@@ -8,8 +8,8 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
-import { C, F, PAGE } from '../tokens';
+import { BOX, PANEL, TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
 import { AUTHORITY_PROTOCOL, TYPE_EXPERIMENT, PERSONAL_YEAR_THEMES } from '../tokens';
 import { SIGN_ELEMENT, MOON_SIGN_CONTENT } from '../section5/astro-content';
 import type { ReportData } from '../tokens';
@@ -23,19 +23,19 @@ const BASE = StyleSheet.create({
   barA:     { flex: 1, height: 1.5, backgroundColor: C.amber },
   barE:     { flex: 1, height: 1.5, backgroundColor: C.emerald },
   barC:     { flex: 1, height: 1.5, backgroundColor: C.crimson },
-  content:  { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 38,},
-  tag:      { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
-  heading:  { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
-  sub:      { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 18, maxWidth: 440 },
+  content:  { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
+  tag:      { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 8 },
+  heading:  { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
+  sub:      { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460 },
   rule:     { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 18 },
-  label:    { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, textTransform: 'uppercase' },
-  body:     { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85 },
-  italic:   { fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.7 },
+  label:    { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, },
+  body:     { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
+  italic:   { fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.5, },
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  footerT: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerT: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
   block:    { padding: 14, gap: 5, marginBottom: 12 },
-  darkBlock:{ padding: 14, backgroundColor: C.base, gap: 5, marginBottom: 12 },
+  darkBlock: { padding: 14, ...PANEL, gap: 5, marginBottom: 12 },
   noteLine: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.12 },
 });
 
@@ -177,16 +177,15 @@ export function Page36CreativeWork({ data }: P36Props) {
             borderBottomWidth: i < compass.length - 1 ? 0.5 : 0,
             borderBottomColor: 'rgba(13,13,14,0.1)',
           }}>
-            <View style={{ width: 2, flexShrink: 0, backgroundColor: c.color, borderRadius: 1, height: 64 }} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={[BASE.label, { color: c.color }]}>{c.label} · {c.system}</Text>
-              <Text style={{ fontFamily: F.display, fontSize: 13, fontWeight: 400, color: C.base, lineHeight: 1.2 }}>{c.value}</Text>
+              <Text style={[BASE.label, { color: ink(c.color) }]}>{c.label} · {c.system}</Text>
+              <Text style={{ fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base, lineHeight: 1.2 }}>{c.value}</Text>
               <Text style={BASE.body}>{c.text}</Text>
             </View>
           </View>
         ))}
 
-        <View style={[BASE.block, { backgroundColor: '#F0EEE9', marginTop: 8 }]}>
+        <View style={[BASE.block, { ...BOX, marginTop: 8 }]}>
           <Text style={BASE.italic}>
             When these three elements align — the right cadence, the right kind of work, the right environment — you are not trying to be productive. The output arrives because the conditions are correct.
           </Text>
@@ -245,15 +244,14 @@ export function Page37Relate({ data }: P37Props) {
             borderBottomWidth: i < relationalBlocks.length - 1 ? 0.5 : 0,
             borderBottomColor: 'rgba(13,13,14,0.1)',
           }}>
-            <View style={{ width: 2, flexShrink: 0, backgroundColor: b.color, borderRadius: 1, height: 44 }} />
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[BASE.label, { color: b.color }]}>{b.label} · {b.system}</Text>
+              <Text style={[BASE.label, { color: ink(b.color) }]}>{b.label} · {b.system}</Text>
               <Text style={BASE.body}>{b.text}</Text>
             </View>
           </View>
         ))}
 
-        <View style={[BASE.block, { backgroundColor: '#F0EEE9', marginTop: 12 }]}>
+        <View style={[BASE.block, { ...BOX, marginTop: 12 }]}>
           <Text style={BASE.italic}>
             The most useful relational insight from the T3D system: your Vehicle tells you how to make decisions about relationships, your Moon tells you what you need inside them, and your Sun tells you where you tend to project or over-adapt. These are patterns — not verdicts about what's possible.
           </Text>
@@ -285,26 +283,26 @@ export function Page38Recalibration({ data }: P38Props) {
 
         {states.map((r, i) => (
           <View key={r.state} style={{
-            paddingVertical: 9, flexDirection: 'row', gap: 12,
+            paddingVertical: 8, flexDirection: 'row', gap: 12,
             borderBottomWidth: i < states.length - 1 ? 0.5 : 0,
             borderBottomColor: 'rgba(13,13,14,0.1)',
           }}>
             {/* State badge */}
             <View style={{ width: 66, flexShrink: 0, paddingTop: 2 }}>
-              <View style={{ width: 66, paddingVertical: 6, backgroundColor: r.state === 'CONFUSED' ? C.parchmentFaint : r.color, alignItems: 'center' }}>
-                <Text style={{ fontFamily: F.sans, fontSize: 7, fontWeight: 700, letterSpacing: 0.6, color: r.color === C.amber ? C.base : C.parchment }}>
-                  {r.state}
+              <View style={{ width: 66, paddingVertical: 6, backgroundColor: ink(r.color), borderRadius: 3, alignItems: 'center' }}>
+                <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: '#FFFFFF' }}>
+                  {r.state.charAt(0) + r.state.slice(1).toLowerCase()}
                 </Text>
               </View>
             </View>
 
             {/* Content */}
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={[BASE.label, { color: r.state === 'CONFUSED' ? C.parchmentFaint : r.color }]}>{r.check}</Text>
-              <Text style={BASE.body}>{r.signal}</Text>
-              <Text style={[BASE.body, { fontStyle: 'italic', opacity: 0.7 }]}>{r.protocol}</Text>
-              <View style={{ padding: '6 10', backgroundColor: '#F5F3EE', marginTop: 2 }}>
-                <Text style={{ fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.4, opacity: 0.8 }}>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={[BASE.label, { color: ink(r.color) }]}>{r.check}</Text>
+              <Text style={[BASE.body, { lineHeight: 1.4 }]}>{r.signal}</Text>
+              <Text style={[BASE.body, { fontStyle: 'italic', color: C.inkSoft, lineHeight: 1.4 }]}>{r.protocol}</Text>
+              <View style={{ padding: '4 10', ...BOX, marginTop: 1 }}>
+                <Text style={{ fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.4, }}>
                   "{r.question}"
                 </Text>
               </View>
@@ -339,9 +337,9 @@ export function Page39SevenDay({ data }: P39Props) {
       <View style={BASE.content}>
         <Text style={BASE.tag}>Section VI — The Sovereign Operating System</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 10.5, fontWeight: 400, color: C.parchmentFaint }}>Integrated</Text>
-          <Text style={{ fontFamily: F.sans, fontSize: 10.5, opacity: 0.3, color: C.parchmentFaint }}>·</Text>
-          <Text style={{ fontFamily: F.display, fontSize: 20, fontWeight: 400, color: C.base, lineHeight: 1.15 }}>Your 7-Day Sovereignty Experiment</Text>
+          <Text style={{ fontFamily: F.sans, fontSize: 11, fontWeight: 400, color: C.inkSoft }}>Integrated</Text>
+          <Text style={{ fontFamily: F.sans, fontSize: 11, color: C.inkSoft }}>·</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15 }}>Your 7-Day Sovereignty Experiment</Text>
         </View>
         <Text style={BASE.sub}>
           One experiment, seven days, three instruments. Each day foregrounds one dimension — then integrates.
@@ -359,15 +357,15 @@ export function Page39SevenDay({ data }: P39Props) {
             }}>
               {/* Day badge */}
               <View style={{ width: 28, height: 28, borderWidth: 0.5, borderColor: day.color, borderStyle: 'solid', justifyContent: 'center', alignItems: 'center', flexShrink: 0 }}>
-                <Text style={{ fontFamily: F.sans, fontSize: 7, fontWeight: 500, color: day.color }}>{day.num}</Text>
+                <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: ink(day.color) }}>{day.num}</Text>
               </View>
               {/* Content */}
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                  <Text style={[BASE.label, { color: day.color }]}>{day.title}</Text>
-                  <Text style={{ fontFamily: F.sans, fontSize: 6, letterSpacing: 1, color: C.parchmentFaint, textTransform: 'uppercase' }}>{day.focus}</Text>
+                  <Text style={[BASE.label, { color: ink(day.color) }]}>{day.title}</Text>
+                  <Text style={{ fontFamily: F.sans, fontSize: 9.5, color: C.inkSoft, }}>{day.focus}</Text>
                 </View>
-                <Text style={{ fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.82 }}>{day.instruction}</Text>
+                <Text style={{ fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.45 }}>{day.instruction}</Text>
               </View>
             </View>
           ))}
@@ -377,13 +375,13 @@ export function Page39SevenDay({ data }: P39Props) {
       {/* Tri-color footer band, kept inside the page frame */}
       <View style={{ flexDirection: 'row', marginHorizontal: 20.3, marginBottom: 20.3 }}>
         <View style={{ flex: 1, backgroundColor: C.amber, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center' }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.base, opacity: 0.7 }}>Vehicle</Text>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.base, }}>Vehicle</Text>
         </View>
-        <View style={{ flex: 1, backgroundColor: C.emerald, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center' }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchment, opacity: 0.8 }}>Section VI Complete</Text>
+        <View style={{ flex: 1, backgroundColor: C.emeraldInk, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: '#FFFFFF' }}>Section VI Complete</Text>
         </View>
-        <View style={{ flex: 1, backgroundColor: C.crimson, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center' }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchment, opacity: 0.7 }}>Stoplight</Text>
+        <View style={{ flex: 1, backgroundColor: C.crimsonInk, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: '#FFFFFF' }}>Stoplight</Text>
         </View>
       </View>
     </Page>

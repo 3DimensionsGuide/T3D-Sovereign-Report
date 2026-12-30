@@ -17,15 +17,14 @@ const S14 = StyleSheet.create({
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 380,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
@@ -33,41 +32,38 @@ const S14 = StyleSheet.create({
   capacityList: { flexDirection: 'column', gap: 0 },
   capacityCard: {
     paddingVertical: 18, paddingHorizontal: 0,
-    borderBottomWidth: 0.5, borderBottomColor: C.base, borderBottomStyle: 'solid',
+    borderBottomWidth: 0.5, borderBottomColor: C.hair, borderBottomStyle: 'solid',
     flexDirection: 'row', gap: 14,
   },
   capacityCardLast: {
     paddingVertical: 18, paddingHorizontal: 0, flexDirection: 'row', gap: 14,
   },
-  capacityBar: { width: 2, flexShrink: 0, backgroundColor: C.amber, borderRadius: 1 },
   capacityBody: { flex: 1, gap: 6 },
   capacityTitle: {
-    fontFamily: F.display, fontSize: 15, fontWeight: 400, color: C.base, lineHeight: 1.15,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base, lineHeight: 1.15,
   },
   capacityDesc: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
   capacityCenters: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 400, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase', marginTop: 2,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400,
+    color: C.inkSoft, marginTop: 2,
   },
 
   // Note
   note: {
     marginTop: 20, paddingTop: 14,
-    borderTopWidth: 0.5, borderTopColor: C.base, borderTopStyle: 'solid',
+    borderTopWidth: 0.5, borderTopColor: C.hair, borderTopStyle: 'solid',
   },
   noteText: {
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic',
-    color: C.base, lineHeight: 1.5, opacity: 0.65,
-  },
+    fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic',
+    color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 const CENTER_DISPLAY: Record<string, string> = {
@@ -130,7 +126,6 @@ export function Page14DefinedStrengths({ data }: Page14Props) {
         <View style={S14.capacityList}>
           {capacities.map((cap, i) => (
             <View key={cap.title} style={i === capacities.length - 1 ? S14.capacityCardLast : S14.capacityCard}>
-              <View style={[S14.capacityBar, { height: 52 }]} />
               <View style={S14.capacityBody}>
                 <Text style={S14.capacityTitle}>{cap.title}</Text>
                 <Text style={S14.capacityDesc}>{cap.description}</Text>

@@ -13,88 +13,78 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { BOX, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE, calculateGodhead } from '../../tokens';
 import { GATE_KEYNOTES } from '../../section3/gate-content';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 24 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   godheadRecap: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 22 },
   godheadRecapLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 1.6,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft,
   },
   godheadRecapName: {
-    fontFamily: F.display, fontSize: 18, fontWeight: 700, color: C.amber,
+    fontFamily: F.display, fontSize: 18, fontWeight: 700, color: C.amberInk,
   },
 
   cardsRow: { flexDirection: 'row', gap: 14, marginBottom: 24 },
   card: {
-    flex: 1, padding: 16, backgroundColor: '#FFFFFF',
-    borderWidth: 0.75, borderColor: C.base, borderStyle: 'solid', borderRadius: 3,
-    borderLeftWidth: 3, borderLeftStyle: 'solid',
+    flex: 1, padding: 16, ...BOX,
   },
-  lightCard: { borderLeftColor: C.emerald }, // QA fix: tokenized (was hardcoded hex)
-  shadowCard: { borderLeftColor: C.crimson }, // QA fix: tokenized (was hardcoded hex)
   cardLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.2,
-    textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, marginBottom: 8,
   },
-  lightLabel: { color: C.emerald }, // QA fix: tokenized (was hardcoded hex)
-  shadowLabel: { color: C.crimson }, // QA fix: tokenized (was hardcoded hex)
+  lightLabel: { color: C.emeraldInk }, // QA fix: tokenized (was hardcoded hex)
+  shadowLabel: { color: C.crimsonInk }, // QA fix: tokenized (was hardcoded hex)
   cardText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.9,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   frameBlock: {
-    padding: 18, backgroundColor: '#F5F3EE',
-    borderLeftWidth: 2, borderLeftColor: C.amber, borderLeftStyle: 'solid',
+    padding: 18, ...BOX,
     marginBottom: 24,
   },
   frameLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.2,
-    color: C.amberDim, textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
+    color: C.amberInk, marginBottom: 6,
   },
   frameText: {
-    fontFamily: F.sans, fontSize: 10, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.9,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.55, },
 
   gateGridLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 1.6,
-    color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 10,
   },
   gateCard: {
-    padding: 14, backgroundColor: '#FFFFFF',
-    borderWidth: 0.75, borderColor: C.base, borderStyle: 'solid', borderRadius: 3,
+    padding: 14, ...BOX,
   },
   gateCardRole: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1, color: C.amberDim, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk,
     marginBottom: 5,
   },
   gateCardName: {
-    fontFamily: F.display, fontSize: 12.5, fontStyle: 'italic', color: C.base, marginBottom: 5,
+    fontFamily: F.display, fontSize: 14, fontStyle: 'italic', color: C.base, marginBottom: 5,
   },
   gateCardMeaning: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 400, color: C.base, lineHeight: 1.4,
-    paddingTop: 6, borderTopWidth: 0.5, borderTopColor: C.base, borderTopStyle: 'solid',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base, lineHeight: 1.4,
+    paddingTop: 6, borderTopWidth: 0.5, borderTopColor: C.hair, borderTopStyle: 'solid',
   },
 
   footer: {
@@ -102,8 +92,8 @@ const S = StyleSheet.create({
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -121,8 +111,10 @@ export default function Page07GodheadLightShadow({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
-        <Text style={S.heading}>The Light & The Shadow</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+          <Text style={S.heading}>The Light & The Shadow</Text>
+        </View>
         <Text style={S.subheading}>
           Every Godhead carries two faces: an integrated expression that shows up when you&rsquo;re
           living correctly through your Strategy and Authority, and a distorted one that surfaces
@@ -138,11 +130,11 @@ export default function Page07GodheadLightShadow({ data }: Props) {
             </View>
 
             <View style={S.cardsRow}>
-              <View style={[S.card, S.lightCard]}>
+              <View style={S.card}>
                 <Text style={[S.cardLabel, S.lightLabel]}>The Gift</Text>
                 <Text style={S.cardText}>{godhead.light}</Text>
               </View>
-              <View style={[S.card, S.shadowCard]}>
+              <View style={S.card}>
                 <Text style={[S.cardLabel, S.shadowLabel]}>The Shadow</Text>
                 <Text style={S.cardText}>{godhead.shadow}</Text>
               </View>

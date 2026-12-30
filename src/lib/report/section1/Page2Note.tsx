@@ -15,7 +15,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -35,35 +35,31 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    paddingTop: 52,
+    paddingTop: 40,
   },
 
   // ── Section tag ───────────────────────────────────────────────────────────
   sectionTag: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.5,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
-    marginBottom: 28,
+    color: C.inkSoft,
+    marginBottom: 7,
   },
 
   // ── Heading: "A Note to" ─────────────────────────────────────────────────
   headingSmall: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 400,
-    letterSpacing: 1.8,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
     marginBottom: 6,
   },
 
   // ── Name in Playfair Display italic ──────────────────────────────────────
   headingName: {
     fontFamily: F.display,
-    fontSize: 34,
+    fontSize: 32,
     fontWeight: 400,
     fontStyle: 'italic',
     color: C.base,
@@ -77,56 +73,46 @@ const S = StyleSheet.create({
     height: 0.5,
     backgroundColor: C.base,
     opacity: 0.15,
-    marginBottom: 28,
+    marginBottom: 20,
   },
 
   // ── Body text ─────────────────────────────────────────────────────────────
   body: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
     marginBottom: 14,
-    opacity: 0.85,
-  },
+    },
 
   // ── Pull quote — the single most important sentence ───────────────────────
   pullQuote: {
     fontFamily: F.display,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: 400,
     fontStyle: 'italic',
     color: C.base,
     lineHeight: 1.4,
     marginVertical: 18,
-    paddingLeft: 16,
-    borderLeftWidth: 1.5,
-    borderLeftColor: C.amber,
-    borderLeftStyle: 'solid',
   },
 
   // ── First instruction block ───────────────────────────────────────────────
   instructionBlock: {
     marginTop: 20,
     padding: 16,
-    backgroundColor: '#F0EEE9',
-    borderLeftWidth: 2,
-    borderLeftColor: C.amber,
-    borderLeftStyle: 'solid',
+    ...BOX,
   },
   instructionLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2,
-    color: C.amberDim,
-    textTransform: 'uppercase',
+    color: C.amberInk,
     marginBottom: 6,
   },
   instructionText: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 400,
     color: C.base,
     lineHeight: 1.5,
@@ -139,25 +125,23 @@ const S = StyleSheet.create({
   },
   signatureDash: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     marginBottom: 2,
   },
   signatureName: {
     fontFamily: F.display,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: 400,
     fontStyle: 'italic',
     color: C.base,
   },
   signatureTitle: {
     fontFamily: F.sans,
-    fontSize: 8,
+    fontSize: 9.5,
     fontWeight: 400,
-    letterSpacing: 1.2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
     marginTop: 2,
   },
 
@@ -171,17 +155,17 @@ const S = StyleSheet.create({
   },
   footerText: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
     letterSpacing: 1.2,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     textTransform: 'uppercase',
   },
   pageNumber: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
   },
 });
 
@@ -193,7 +177,6 @@ export default function Page2Note({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page} id={SECTION.arrival.id} bookmark={SECTION.arrival.bookmark}>
       <TechnicalLines />
-
 
       {/* Amber hairline at top */}
       <View style={S.topRule} />

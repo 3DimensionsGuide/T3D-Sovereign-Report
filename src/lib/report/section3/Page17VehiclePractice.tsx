@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { LENS_ON_DARK, BOX, PANEL, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { forAuthority } from '@/lib/report/schema/authority';
 import { TYPE_CONTENT, AUTHORITY_CONTENT } from './hd-content';
@@ -18,64 +18,57 @@ const S = StyleSheet.create({
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  headingPrefix: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 400, color: C.parchmentFaint },
-  heading: { fontFamily: F.display, fontSize: 20, fontWeight: 400, color: C.base, lineHeight: 1.15 },
+  headingPrefix: { fontFamily: F.sans, fontSize: 11, fontWeight: 400, color: C.inkSoft },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15 },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14,
   },
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // Experiment banner
-  banner: { padding: 16, backgroundColor: C.base, marginBottom: 16, gap: 4 },
+  banner: { padding: 16, ...PANEL, marginBottom: 16, gap: 4 },
   bannerLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.amber, opacity: 0.75,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: LENS_ON_DARK.vehicle, },
   bannerTitle: {
-    fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.parchment, lineHeight: 1.2,
+    fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.parchment, lineHeight: 1.2,
   },
 
   // Premise
   premise: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base,
-    lineHeight: 1.5, opacity: 0.85, marginBottom: 20,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base,
+    lineHeight: 1.5, marginBottom: 20,
   },
 
   // Daily observation question
   observeLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.2, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 8,
   },
   observeBlock: {
-    padding: 14, backgroundColor: '#F5F3EE',
-    borderTopWidth: 2, borderTopColor: C.amber, borderTopStyle: 'solid', marginBottom: 20,
+    padding: 14, ...BOX, marginBottom: 20,
   },
   observeText: {
-    fontFamily: F.display, fontSize: 12, fontWeight: 400, fontStyle: 'italic',
+    fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic',
     color: C.base, lineHeight: 1.5,
   },
 
   // Seven-day tracker
   trackerLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.2, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 10,
   },
   trackerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   trackerDay: {
-    width: 60, paddingVertical: 10, paddingHorizontal: 8,
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.15)',
+    width: 65, height: 118, paddingVertical: 10, paddingHorizontal: 8,
+    ...BOX,
     alignItems: 'center', gap: 4,
   },
   trackerDayNum: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, color: C.parchmentFaint, letterSpacing: 1,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
-  trackerDayLine: { width: 36, height: 0.5, backgroundColor: C.base, opacity: 0.2 },
-  trackerDayLine2: { width: 36, height: 0.5, backgroundColor: C.base, opacity: 0.2, marginTop: 8 },
+  trackerDayLine: { width: 48, height: 0.5, backgroundColor: C.base, opacity: 0.22, marginTop: 22 },
 
   // Amber footer band
   amberFooterBand: {
@@ -84,10 +77,10 @@ const S = StyleSheet.create({
   },
   amberFooterLeft: {
     fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.base, opacity: 0.7,
+    letterSpacing: 1.2, textTransform: 'uppercase', color: C.base,
   },
   amberFooterRight: {
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base,
+    fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic', color: C.base,
   },
 });
 
@@ -150,8 +143,7 @@ export default function Page17VehiclePractice({ data }: Props) {
           {DAYS.map((day) => (
             <View key={day} style={S.trackerDay}>
               <Text style={S.trackerDayNum}>{day}</Text>
-              <View style={S.trackerDayLine} />
-              <View style={S.trackerDayLine2} />
+              {[0, 1, 2].map((line) => <View key={line} style={S.trackerDayLine} />)}
             </View>
           ))}
         </View>

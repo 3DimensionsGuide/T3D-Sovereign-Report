@@ -10,15 +10,15 @@ const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
   crimsonLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.crimson },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, justifyContent: 'flex-end', paddingBottom: 118 },
-  sectionNum: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 3, color: LENS_ON_DARK.stoplight, textTransform: 'uppercase', marginBottom: 20, opacity: 0.7 },
+  sectionNum: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, letterSpacing: 3, color: LENS_ON_DARK.stoplight, textTransform: 'uppercase', marginBottom: 20 },
   sectionTitle: { fontFamily: F.display, fontSize: 32, fontWeight: 700, color: C.parchment, lineHeight: 1.0, letterSpacing: -0.5, marginBottom: 4 },
-  sectionSubtitle: { fontFamily: F.display, fontSize: 28, fontWeight: 400, fontStyle: 'italic', color: LENS_ON_DARK.stoplight, lineHeight: 1.1, marginBottom: 48 },
+  sectionSubtitle: { fontFamily: F.display, fontSize: 32, fontWeight: 400, fontStyle: 'italic', color: LENS_ON_DARK.stoplight, lineHeight: 1.1, marginBottom: 48 },
   rule: { width: 280, height: 0.5, backgroundColor: C.parchment, opacity: 0.15, marginBottom: 48 },
-  question: { fontFamily: F.display, fontSize: 16, fontWeight: 400, fontStyle: 'italic', color: C.parchment, lineHeight: 1.55, maxWidth: 400, opacity: 0.85 },
-  pagesNote: { fontFamily: F.sans, fontSize: 7, fontWeight: 400, letterSpacing: 1.8, color: C.parchmentFaint, textTransform: 'uppercase', marginTop: 36, opacity: 0.5 },
+  question: { fontFamily: F.display, fontSize: 18, fontWeight: 400, fontStyle: 'italic', color: C.parchment, lineHeight: 1.55, maxWidth: 400, opacity: 0.85 },
+  pagesNote: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, letterSpacing: 1.8, color: C.parchmentFaint, textTransform: 'uppercase', marginTop: 36 },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 36, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  typeLabel: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2, color: C.parchmentDim, textTransform: 'uppercase', opacity: 0.75, },
-  pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentDim, opacity: 0.75, },
+  typeLabel: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, color: C.parchmentDim, textTransform: 'uppercase',  },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.parchmentDim,  },
 });
 
 interface Props { data: Pick<ReportData, 'sunSign' | 'moonSign' | 'risingSign'>; }
@@ -38,8 +38,8 @@ export default function Page26StoplightDivider({ data }: Props) {
           “What conditions help you{'\n'}move, pause, or recalibrate?”
         </Text>
         <View style={{ marginTop: 36 }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.stoplight, opacity: 0.85, marginBottom: 6 }}>Your Stoplight</Text>
-          <Text style={{ fontFamily: F.display, fontSize: 16, color: C.parchment, lineHeight: 1.35 }}>{`${data.sunSign} Sun · ${data.moonSign} Moon${data.risingSign && data.risingSign !== '—' ? ` · ${data.risingSign} Rising` : ''}`}</Text>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.stoplight, marginBottom: 6 }}>Your Stoplight</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 18, color: C.parchment, lineHeight: 1.35 }}>{`${data.sunSign} Sun · ${data.moonSign} Moon${data.risingSign && data.risingSign !== '—' ? ` · ${data.risingSign} Rising` : ''}`}</Text>
         </View>
       </View>
       <View style={S.bottom} fixed>

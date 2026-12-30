@@ -16,42 +16,37 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { BOX, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE, calculateCircuitBalance } from '../../tokens';
 import { CIRCUIT_GROUP_MEANING, type CircuitGroup } from '../../section3/gate-content';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 420,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 24 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // Dominant badge block (matches Page02Definition's typeBlock)
   typeBlock: { flexDirection: 'row', alignItems: 'baseline', gap: 10, marginBottom: 6 },
-  typeLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 1.8,
-    color: C.parchmentFaint, textTransform: 'uppercase',
-  },
+  typeLabel: { fontFamily: F.sans, fontSize: 11, color: C.inkSoft },
   typeName: {
-    fontFamily: F.display, fontSize: 26, fontWeight: 700, color: C.amber, lineHeight: 1.1,
+    fontFamily: F.display, fontSize: 24, fontWeight: 700, color: C.amberInk, lineHeight: 1.1,
   },
   countNote: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, opacity: 0.55,
-    marginBottom: 22,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, marginBottom: 22,
   },
 
   // Proportion bar: one row, one segment per group present, widths proportional to count
@@ -64,28 +59,26 @@ const S = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
     borderRightWidth: 1, borderRightColor: '#F5F5F3', borderRightStyle: 'solid',
   },
-  barSegmentText: { fontFamily: F.sans, fontSize: 8, fontWeight: 700, letterSpacing: 0.3 },
+  barSegmentText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendDot: { width: 6, height: 6, borderRadius: 3 },
-  legendText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 400, color: C.base, opacity: 0.65 },
+  legendText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base, },
 
   // Meaning block (matches Page02Definition)
   meaningBlock: {
-    padding: 18, backgroundColor: '#F5F3EE',
-    borderLeftWidth: 2, borderLeftColor: C.amber, borderLeftStyle: 'solid',
+    padding: 18, ...BOX,
   },
   meaningText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.9,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.55, },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -97,9 +90,9 @@ const GROUP_ORDER: (CircuitGroup | 'Integration')[] = ['Individual', 'Collective
 
 const GROUP_COLOR: Record<CircuitGroup | 'Integration', string> = {
   Individual: C.amber,
-  Collective: '#1F8A4D',
-  Tribal: '#C83E3E',
-  Integration: '#8A8A8F',
+  Collective: C.emeraldInk,
+  Tribal: C.crimsonInk,
+  Integration: C.inkSoft,
 };
 
 export default function Page04Circuitry({ data }: Props) {
@@ -122,8 +115,10 @@ export default function Page04Circuitry({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
-        <Text style={S.heading}>Your Circuitry</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+          <Text style={S.heading}>Your Circuitry</Text>
+        </View>
         <Text style={S.subheading}>
           Definition showed how your Centers connect. Circuitry shows what kind of energy moves
           through those connections — whether your design is built to mutate (Individual), share
@@ -152,7 +147,7 @@ export default function Page04Circuitry({ data }: Props) {
                     { flexGrow: result.counts[g], backgroundColor: GROUP_COLOR[g] },
                   ]}
                 >
-                  <Text style={[S.barSegmentText, { color: g === 'Integration' ? '#FFFFFF' : '#FFFFFF' }]}>
+                  <Text style={[S.barSegmentText, { color: g === 'Individual' ? C.base : '#FFFFFF' }]}>
                     {result.counts[g]}
                   </Text>
                 </View>

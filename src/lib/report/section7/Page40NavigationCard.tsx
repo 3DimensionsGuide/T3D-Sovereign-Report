@@ -11,8 +11,8 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { wholePhrases } from '../shared/fit';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 import { TYPE_CONTENT } from '../section3/hd-content';
@@ -37,10 +37,10 @@ const S = StyleSheet.create({
     borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.12)',
   },
   headerLeft:  { gap: 3 },
-  cardLabel:   { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint },
-  readerName:  { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.1 },
+  cardLabel:   { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft },
+  readerName:  { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.1 },
   headerRight: { gap: 2, alignItems: 'flex-end' },
-  dateText:    { fontFamily: F.sans, fontSize: 7, fontWeight: 300, letterSpacing: 0.8, color: C.parchmentFaint },
+  dateText:    { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft },
 
   columnsRow: { flexDirection: 'row' },
   column:     { flex: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 0 },
@@ -49,7 +49,7 @@ const S = StyleSheet.create({
   colHeader: {
     paddingBottom: 8, marginBottom: 8,
     borderBottomWidth: 0.5, borderBottomStyle: 'solid',  },
-  colSystem: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 2 },
+  colSystem: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 2 },
   colName:   { fontFamily: F.display, fontSize: 14, fontWeight: 400, lineHeight: 1.15 },
 
   // Vehicle/Road data rows (unchanged)
@@ -62,76 +62,71 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'flex-start', paddingVertical: 5,
   },
-  dataKey: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.2, textTransform: 'uppercase', color: C.parchmentFaint, maxWidth: 64 },
-  dataVal: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 400, color: C.base, textAlign: 'right', flex: 1, paddingLeft: 4, lineHeight: 1.3 },
-  dataValLarge: { fontFamily: F.display, fontSize: 16, fontWeight: 400, textAlign: 'right', lineHeight: 1.0 },
+  dataKey: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, maxWidth: 64 },
+  dataVal: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base, textAlign: 'right', flex: 1, paddingLeft: 4, lineHeight: 1.3 },
+  dataValLarge: { fontFamily: F.display, fontSize: 18, fontWeight: 400, textAlign: 'right', lineHeight: 1.1 },
 
   // ── Stoplight compact dual rows (NEW) ────────────────────────────────────
   stoplightPair: { gap: 8 },
   stopSub: {
-    borderTopWidth: 1.5, borderTopStyle: 'solid', paddingTop: 5,
+    borderTopWidth: 0.5, borderTopStyle: 'solid', borderTopColor: C.hair, paddingTop: 5,
   },
   stopTagRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
   stopSolidLine: { width: 11, height: 1.2 },
   stopDottedRow: { flexDirection: 'row', gap: 1.5 },
   stopDash: { width: 2, height: 1.2 },
   stopTagText: {
-    fontFamily: F.sans, fontSize: 6, fontWeight: 700,
-    letterSpacing: 1.2, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
   },
   stopSignLine: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 400,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400,
     color: C.base, lineHeight: 1.4,
   },
   stopSignLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 600,
-    color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 600,
+    color: C.inkSoft,
   },
 
   // ── Stoplight principle line ──────────────────────────────────────────────
   stoplightPrinciple: {
     marginTop: 8, paddingTop: 8,
     borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.1)',
-    fontFamily: F.display, fontSize: 8, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.45, opacity: 0.75,
-  },
+    fontFamily: F.display, fontSize: 9.5, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.45, },
 
   moduleDivider: { width: 0.5, backgroundColor: C.base, opacity: 0.1, flexShrink: 0 },
 
   // Decision Protocol band
   protocolBand: {
-    paddingHorizontal: 36, paddingVertical: 12,
-    borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.1)',
-    borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.1)',
-    backgroundColor: 'rgba(13,13,14,0.03)',
+    marginHorizontal: 20, paddingHorizontal: 16, paddingVertical: 12,
+    ...BOX,
   },
-  protocolLabel: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.8, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 8 },
+  protocolLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 8 },
   protocolFlow:  { flexDirection: 'row', alignItems: 'center', gap: 4 },
   protocolStep:  { paddingHorizontal: 8, paddingVertical: 4, borderWidth: 0.5, borderStyle: 'solid',},
-  protocolText:  { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.2, textTransform: 'uppercase' },
-  protocolArrow: { fontFamily: F.sans, fontSize: 8, color: C.parchmentFaint, opacity: 0.5 },
+  protocolText:  { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, },
+  protocolArrow: { fontFamily: F.sans, fontSize: 9.5, color: C.inkSoft, },
   outcomeRow:    { flexDirection: 'row', gap: 4 },
   outcomePill:   {
     paddingHorizontal: 8, paddingVertical: 3,
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.2)',
-    backgroundColor: 'rgba(13,13,14,0.04)',
+    ...BOX,
   },
-  outcomePillText: { fontFamily: F.sans, fontSize: 6.5, fontWeight: 500, letterSpacing: 1.2, textTransform: 'uppercase', color: C.base, opacity: 0.55 },
+  outcomePillText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.base, },
 
   frictionBand:  { paddingHorizontal: 36, paddingVertical: 10 },
-  frictionLabel: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.8, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 7 },
+  frictionLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7 },
   frictionItems: { flexDirection: 'row', gap: 14 },
   frictionItem:  { flex: 1, gap: 2 },
-  frictionKey:   { fontFamily: F.sans, fontSize: 6, fontWeight: 500, letterSpacing: 1.2, textTransform: 'uppercase', color: C.parchmentFaint },
-  frictionVal:   { fontFamily: F.sans, fontSize: 8, fontWeight: 300, color: C.base, lineHeight: 1.45, opacity: 0.82 },
+  frictionKey:   { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft },
+  frictionVal:   { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.45, },
 
   footerStamp: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: 36, paddingBottom: 32, paddingTop: 8,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.08)',
   },
-  stampText: { fontFamily: F.sans, fontSize: 6.5, fontWeight: 400, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  stampText: { fontFamily: F.sans, fontSize: 8, fontWeight: 400, color: C.inkSoft, },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 function getSign(formatted: string): string {
@@ -201,8 +196,8 @@ export default function Page40NavigationCard({ data }: Props) {
         {/* ── Vehicle column (unchanged) ────────────────────────────────── */}
         <View style={S.column}>
           <View style={[S.colHeader, { borderBottomColor: C.amber }]}>
-            <Text style={[S.colSystem, { color: C.amber }]}>The Vehicle · Human Design</Text>
-            <Text style={[S.colName, { color: C.amber }]}>Vehicle</Text>
+            <Text style={[S.colSystem, { color: C.amberInk }]}>The Vehicle · Human Design</Text>
+            <Text style={[S.colName, { color: C.amberInk }]}>Vehicle</Text>
           </View>
           {vehicleRows.map((row, ri) => (
             <View key={row.key} style={ri === vehicleRows.length - 1 ? S.dataRowLast : S.dataRow}>
@@ -217,14 +212,14 @@ export default function Page40NavigationCard({ data }: Props) {
         {/* ── Road column (unchanged) ───────────────────────────────────── */}
         <View style={S.column}>
           <View style={[S.colHeader, { borderBottomColor: C.emerald }]}>
-            <Text style={[S.colSystem, { color: C.emerald }]}>The Road · Numerology</Text>
-            <Text style={[S.colName, { color: C.emerald }]}>Road</Text>
+            <Text style={[S.colSystem, { color: C.emeraldInk }]}>The Road · Numerology</Text>
+            <Text style={[S.colName, { color: C.emeraldInk }]}>Road</Text>
           </View>
           {roadRows.map((row, ri) => (
             <View key={row.key} style={ri === roadRows.length - 1 ? S.dataRowLast : S.dataRow}>
               <Text style={S.dataKey}>{row.key}</Text>
               {row.large ? (
-                <Text style={[S.dataVal, { color: C.emerald, fontFamily: F.display, fontSize: 16 }]}>{row.val}</Text>
+                <Text style={[S.dataVal, { color: C.emeraldInk, fontFamily: F.display, fontSize: 18 }]}>{row.val}</Text>
               ) : (
                 <Text style={S.dataVal}>{row.val}</Text>
               )}
@@ -237,17 +232,17 @@ export default function Page40NavigationCard({ data }: Props) {
         {/* ── Stoplight column (UPDATED — compact dual rows) ────────────── */}
         <View style={S.column}>
           <View style={[S.colHeader, { borderBottomColor: C.crimson }]}>
-            <Text style={[S.colSystem, { color: C.crimson }]}>The Stoplight · Astrology</Text>
-            <Text style={[S.colName, { color: C.crimson }]}>Stoplight</Text>
+            <Text style={[S.colSystem, { color: C.crimsonInk }]}>The Stoplight · Astrology</Text>
+            <Text style={[S.colName, { color: C.crimsonInk }]}>Stoplight</Text>
           </View>
 
           <View style={S.stoplightPair}>
 
             {/* Tropical row */}
-            <View style={[S.stopSub, { borderTopColor: C.crimson }]}>
+            <View style={S.stopSub}>
               <View style={S.stopTagRow}>
                 <View style={[S.stopSolidLine, { backgroundColor: C.crimson }]} />
-                <Text style={[S.stopTagText, { color: C.crimson }]}>Tropical</Text>
+                <Text style={[S.stopTagText, { color: C.crimsonInk }]}>Tropical</Text>
               </View>
               <Text style={S.stopSignLine}>
                 <Text style={S.stopSignLabel}>Sun </Text>{tropSun}{'  /  '}
@@ -257,14 +252,14 @@ export default function Page40NavigationCard({ data }: Props) {
             </View>
 
             {/* Sidereal row */}
-            <View style={[S.stopSub, { borderTopColor: STAR_SLATE }]}>
+            <View style={S.stopSub}>
               <View style={S.stopTagRow}>
                 <View style={S.stopDottedRow}>
                   {[0,1,2,3].map(i => (
                     <View key={i} style={[S.stopDash, { backgroundColor: STAR_SLATE }]} />
                   ))}
                 </View>
-                <Text style={[S.stopTagText, { color: STAR_SLATE }]}>Sidereal</Text>
+                <Text style={[S.stopTagText, { color: C.slateInk }]}>Sidereal</Text>
               </View>
               <Text style={S.stopSignLine}>
                 <Text style={S.stopSignLabel}>Sun </Text>{sidSun}{'  /  '}
@@ -291,7 +286,7 @@ export default function Page40NavigationCard({ data }: Props) {
           ].map((step, i, arr) => (
             <React.Fragment key={step.label}>
               <View style={[S.protocolStep, { borderColor: step.color }]}>
-                <Text style={[S.protocolText, { color: step.color }]}>{step.label}</Text>
+                <Text style={[S.protocolText, { color: ink(step.color) }]}>{step.label}</Text>
               </View>
               {i < arr.length - 1 && <Text style={S.protocolArrow}>→</Text>}
             </React.Fragment>
@@ -313,7 +308,7 @@ export default function Page40NavigationCard({ data }: Props) {
         <View style={S.frictionItems}>
           {frictionItems.map(f => (
             <View key={f.key} style={S.frictionItem}>
-              <Text style={[S.frictionKey, { color: f.color }]}>{f.key}</Text>
+              <Text style={[S.frictionKey, { color: ink(f.color) }]}>{f.key}</Text>
               <Text style={S.frictionVal}>{f.val}</Text>
             </View>
           ))}

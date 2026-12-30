@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { ATTITUDE_DESCRIPTIONS, BIRTHDAY_DESCRIPTIONS } from './road-content';
 import type { ReportData } from '../tokens';
@@ -21,21 +21,19 @@ const S = StyleSheet.create({
     paddingTop: 40,
   },
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400,
-    color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.15, marginBottom: 6,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 20, maxWidth: 420,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   headingRule: {
     width: PAGE.contentWidth, height: 0.5,
-    backgroundColor: C.base, opacity: 0.1, marginBottom: 24,
+    backgroundColor: C.base, opacity: 0.1, marginBottom: 20,
   },
 
   // ── Two number blocks side by side ────────────────────────────────────────
@@ -43,13 +41,11 @@ const S = StyleSheet.create({
 
   numberBlock: {
     flex: 1, padding: 20,
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)',
-    backgroundColor: '#F5F3EE', gap: 8,
+    ...BOX, gap: 8,
   },
 
   numberBlockLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
 
   // Compound display (e.g., "30/3")
@@ -57,61 +53,54 @@ const S = StyleSheet.create({
     flexDirection: 'row', alignItems: 'baseline', gap: 4,
   },
   compoundMain: {
-    fontFamily: F.display, fontSize: 40, fontWeight: 700,
-    color: C.emerald, lineHeight: 1.0,
+    fontFamily: F.display, fontSize: 32, fontWeight: 700,
+    color: C.emeraldInk, lineHeight: 1.0,
   },
   compoundSep: {
     fontFamily: F.sans, fontSize: 18, fontWeight: 300,
     color: C.parchmentDim,
   },
   compoundReduced: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400,
-    color: C.emeraldDim,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.emeraldInk,
   },
 
   numberName: {
-    fontFamily: F.display, fontSize: 13, fontWeight: 400,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400,
     fontStyle: 'italic', color: C.base, lineHeight: 1.2,
   },
 
   // ── Description blocks ────────────────────────────────────────────────────
   descBlock: {
     marginBottom: 20, gap: 8,
-    borderLeftWidth: 2, borderLeftColor: C.emerald, borderLeftStyle: 'solid',
-    paddingLeft: 14,
   },
   descLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.emerald,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk,
   },
   descText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // ── Calculation note ──────────────────────────────────────────────────────
   calcNote: {
-    padding: 12, backgroundColor: '#EEF5EE',
-    borderWidth: 0.5, borderColor: C.emerald, borderStyle: 'solid',
+    padding: 12, ...BOX,
   },
   calcNoteLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.emeraldDim, marginBottom: 5,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk, marginBottom: 5,
   },
   calcNoteText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.8,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // Get description for birthday (day of birth, 1–31)

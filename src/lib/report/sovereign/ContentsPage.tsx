@@ -14,23 +14,22 @@ import { SOVEREIGN_FOOTER } from '../shared/edition';
 import { SECTION, type SectionKey } from '../shared/sections';
 import { C, F, PAGE } from '../tokens';
 
-const GOLD_INK = '#9A7A2A';
 
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
   topRule: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   seg: { flex: 1, height: 2 },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
-  tag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
-  heading: { fontFamily: F.display, fontSize: 24, color: C.base, lineHeight: 1.15, marginBottom: 8 },
-  sub: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 18, maxWidth: 420 },
-  rule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 14 },
-  book: { fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 2.2, color: GOLD_INK, textTransform: 'uppercase', marginTop: 12, marginBottom: 4 },
-  row: { flexDirection: 'row', alignItems: 'baseline', paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.08)', textDecoration: 'none' },
+  tag: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 8 },
+  heading: { fontFamily: F.display, fontSize: 24, color: C.base, lineHeight: 1.15, marginBottom: 6 },
+  sub: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460 },
+  rule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
+  book: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.amberInk, marginTop: 9, marginBottom: 3 },
+  row: { flexDirection: 'row', alignItems: 'baseline', paddingVertical: 4.6, borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.08)', textDecoration: 'none' },
   dot: { width: 5, height: 5, borderRadius: 2.5, marginRight: 10, marginBottom: 1 },
-  label: { width: 64, fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  title: { width: 210, fontFamily: F.display, fontSize: 13, color: C.base },
-  what: { flex: 1, fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.4 },
+  label: { width: 58, fontFamily: F.sans, fontSize: 9.5, color: C.inkSoft },
+  title: { width: 212, fontFamily: F.display, fontSize: 14, color: C.base },
+  what: { flex: 1, fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft, lineHeight: 1.4 },
   // One book alone leaves room on the page, so its lines stand further apart.
   roomyRow: { paddingVertical: 9.5 },
   roomyBook: { marginTop: 18, marginBottom: 6 },
@@ -38,11 +37,11 @@ const S = StyleSheet.create({
   tall: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 17, borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.12)', textDecoration: 'none' },
   tallDot: { width: 7, height: 7, borderRadius: 3.5, marginRight: 12, marginTop: 9 },
   tallTitle: { fontFamily: F.display, fontSize: 18, color: C.base, lineHeight: 1.25 },
-  tallWhat: { fontFamily: F.sans, fontSize: 10.5, color: '#4A4A48', lineHeight: 1.55, marginTop: 5 },
-  tallLabel: { width: 76, fontFamily: F.sans, fontSize: 9, fontWeight: 500, color: C.parchmentFaint, marginTop: 7 },
+  tallWhat: { fontFamily: F.sans, fontSize: 11, color: C.inkSoft, lineHeight: 1.55, marginTop: 5 },
+  tallLabel: { width: 76, fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginTop: 7 },
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 type Entry = { key: SectionKey; label: string; title: string; what: string; dot?: string; pages?: string };
@@ -50,7 +49,7 @@ type Entry = { key: SectionKey; label: string; title: string; what: string; dot?
 const GLANCE: Entry = { key: 'glance', label: 'Start here', title: 'You, at a Glance', what: 'What each lens found, on one page.', pages: 'Your main results from all three lenses, on one page.' };
 const BOOK_ONE: Entry[] = [
   { key: 'arrival', label: 'Section I', title: 'Arrival', what: 'A note to you, and how to read this guide.' },
-  { key: 'coordinates', label: 'Section II', title: 'Your Coordinates', what: 'Your map, your signature and your current season.' },
+  { key: 'coordinates', label: 'Section II', title: 'Your Coordinates', what: 'Your map, signature and current season.' },
   { key: 'vehicle', label: 'Section III', title: 'The Vehicle', what: 'Human Design: how you are built to decide.', dot: C.amber },
   { key: 'road', label: 'Section IV', title: 'The Road', what: 'Numerology: the arc you are walking.', dot: C.emerald },
   { key: 'stoplight', label: 'Section V', title: 'The Stoplight', what: 'Astrology: the conditions around you.', dot: C.crimson },
@@ -66,7 +65,7 @@ const vehicleDeep = (channels: boolean, bridges: boolean): Entry => ({
   pages: `Your Definition, your Bodygraph gate by gate, ${channels ? 'your channels, ' : ''}${bridges ? 'the bridges you look for in others, ' : ''}your circuitry, your Incarnation Cross, your Godhead and your Variables.`,
 });
 const DEEPER: Entry[] = [
-  { key: 'roadDeep', label: 'Section II', title: 'The Road, Deepened', what: 'Your name’s numbers, Pinnacles and Challenges.', dot: C.emerald,
+  { key: 'roadDeep', label: 'Section II', title: 'The Road, Deepened', what: 'Name numbers, Pinnacles and Challenges.', dot: C.emerald,
     pages: 'Your Destiny number, your Soul Urge and Personality, your Hidden Passion, your Karmic Lessons, and all four Pinnacles and Challenges.' },
   { key: 'stoplightDeep', label: 'Section III', title: 'The Stoplight, Deepened', what: 'Every planet, and the transits you are in now.', dot: C.crimson,
     pages: 'Your personal, social and outer planets, the transits touching your chart now, and the next ones on their way.' },

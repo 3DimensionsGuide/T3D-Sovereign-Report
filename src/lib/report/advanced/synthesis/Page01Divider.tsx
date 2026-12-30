@@ -40,13 +40,12 @@ const S = StyleSheet.create({
 
   sectionNum: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
     letterSpacing: 3,
     color: C.amber,
     textTransform: 'uppercase',
     marginBottom: 20,
-    opacity: 0.7,
   },
 
   sectionTitle: {
@@ -60,7 +59,7 @@ const S = StyleSheet.create({
   },
   sectionSubtitle: {
     fontFamily: F.display,
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 400,
     fontStyle: 'italic',
     color: C.amber,
@@ -96,7 +95,7 @@ const S = StyleSheet.create({
   triadDot: { width: 6, height: 6, borderRadius: 3 },
   triadLabel: {
     fontFamily: F.sans,
-    fontSize: 7.5,
+    fontSize: 9.5,
     fontWeight: 500,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
@@ -105,13 +104,12 @@ const S = StyleSheet.create({
 
   pagesNote: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 400,
     letterSpacing: 1.8,
     color: C.parchmentFaint,
     textTransform: 'uppercase',
     marginTop: 20,
-    opacity: 0.5,
   },
 
   bottom: {
@@ -124,18 +122,18 @@ const S = StyleSheet.create({
   },
   typeLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 8,
     fontWeight: 500,
     letterSpacing: 2,
     color: C.parchmentDim,
     textTransform: 'uppercase',
-    opacity: 0.75,
+    
   },
   pageNum: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 8,
     color: C.parchmentDim,
-    opacity: 0.75,
+    
   },
 });
 

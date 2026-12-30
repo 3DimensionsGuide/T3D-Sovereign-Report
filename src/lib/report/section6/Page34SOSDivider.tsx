@@ -18,8 +18,8 @@ const S = StyleSheet.create({
   barEmerald: { flex: 1, height: 3, backgroundColor: C.emerald },
   barCrimson: { flex: 1, height: 3, backgroundColor: C.crimson },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, justifyContent: 'flex-end', paddingBottom: 92 },
-  sectionNum: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 3, color: C.parchmentDim, textTransform: 'uppercase', marginBottom: 14, opacity: 0.8 },
-  title: { fontFamily: F.display, fontSize: 13, fontWeight: 400, fontStyle: 'italic', color: C.parchmentDim, letterSpacing: 0.3, marginBottom: 10 },
+  sectionNum: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, letterSpacing: 3, color: C.parchmentDim, textTransform: 'uppercase', marginBottom: 14 },
+  title: { fontFamily: F.display, fontSize: 14, fontWeight: 400, fontStyle: 'italic', color: C.parchmentDim, letterSpacing: 0.3, marginBottom: 10 },
   mainTitle: { fontFamily: F.display, fontSize: 32, fontWeight: 700, color: C.parchment, lineHeight: 1.05, letterSpacing: -0.3, marginBottom: 24 },
   rule: { width: 280, height: 0.5, backgroundColor: C.parchment, opacity: 0.15, marginBottom: 24 },
 
@@ -27,16 +27,16 @@ const S = StyleSheet.create({
   systemRow: { flexDirection: 'row', gap: 0, marginBottom: 24 },
   systemBlock: { flexDirection: 'row', alignItems: 'center', gap: 7, marginRight: 24 },
   systemDot: { width: 5, height: 5 },
-  systemLabel: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 400, letterSpacing: 1.2, textTransform: 'uppercase' },
-  systemSep: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint, opacity: 0.3, marginRight: 24 },
+  systemLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, letterSpacing: 1.2, textTransform: 'uppercase' },
+  systemSep: { fontFamily: F.sans, fontSize: 9.5, color: C.parchmentFaint, opacity: 0.3, marginRight: 24 },
 
   // The framing statement
-  statement: { fontFamily: F.display, fontSize: 16, fontWeight: 400, fontStyle: 'italic', color: C.parchment, lineHeight: 1.5, maxWidth: 380, opacity: 0.85 },
-  pagesNote: { fontFamily: F.sans, fontSize: 7, fontWeight: 400, letterSpacing: 1.8, color: C.parchmentDim, textTransform: 'uppercase', marginTop: 20, opacity: 0.8 },
+  statement: { fontFamily: F.display, fontSize: 18, fontWeight: 400, fontStyle: 'italic', color: C.parchment, lineHeight: 1.5, maxWidth: 380, opacity: 0.85 },
+  pagesNote: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, letterSpacing: 1.8, color: C.parchmentDim, textTransform: 'uppercase', marginTop: 20 },
 
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 36, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  footerLeft: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2, color: C.parchmentDim, textTransform: 'uppercase', opacity: 0.75 },
-  pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentDim, opacity: 0.75 },
+  footerLeft: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, color: C.parchmentDim, textTransform: 'uppercase',  },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.parchmentDim,  },
 });
 
 interface Props {

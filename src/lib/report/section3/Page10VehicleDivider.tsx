@@ -31,13 +31,12 @@ const S = StyleSheet.create({
   // Section number
   sectionNum: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
     letterSpacing: 3,
     color: LENS_ON_DARK.vehicle,
     textTransform: 'uppercase',
     marginBottom: 20,
-    opacity: 0.7,
   },
 
   // Section title
@@ -52,7 +51,7 @@ const S = StyleSheet.create({
   },
   sectionSubtitle: {
     fontFamily: F.display,
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 400,
     fontStyle: 'italic',
     color: LENS_ON_DARK.vehicle,
@@ -84,13 +83,12 @@ const S = StyleSheet.create({
   // Pages range
   pagesNote: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 400,
     letterSpacing: 1.8,
     color: C.parchmentFaint,
     textTransform: 'uppercase',
     marginTop: 36,
-    opacity: 0.5,
   },
 
   // Bottom — reader's type
@@ -103,18 +101,18 @@ const S = StyleSheet.create({
   },
   typeLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 8,
     fontWeight: 500,
     letterSpacing: 2,
     color: C.parchmentDim,
     textTransform: 'uppercase',
-    opacity: 0.75,
+    
   },
   pageNum: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 8,
     color: C.parchmentDim,
-    opacity: 0.75,
+    
   },
 });
 
@@ -139,8 +137,8 @@ export default function Page10VehicleDivider({ data }: Props) {
           “How is your energy{'\n'}designed to enter life?”
         </Text>
         <View style={{ marginTop: 36 }}>
-          <Text style={{ fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.vehicle, opacity: 0.85, marginBottom: 6 }}>Your Vehicle</Text>
-          <Text style={{ fontFamily: F.display, fontSize: 16, color: C.parchment, lineHeight: 1.35 }}>{data.hdType} · {data.hdAuthority} Authority</Text>
+          <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, letterSpacing: 2.4, textTransform: 'uppercase', color: LENS_ON_DARK.vehicle, marginBottom: 6 }}>Your Vehicle</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 18, color: C.parchment, lineHeight: 1.35 }}>{data.hdType} · {data.hdAuthority} Authority</Text>
         </View>
       </View>
 

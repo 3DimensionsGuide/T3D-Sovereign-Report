@@ -21,79 +21,71 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines, CARD_MIN_PRESENCE_AHEAD } from '../../shared/PageComponents';
+import { BOX, CARD_MIN_PRESENCE_AHEAD, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { PINNACLE_CONTENT } from './road-content';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 30 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 12, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 12 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 13 },
 
   mechanismBlock: { marginBottom: 10, gap: 4 },
   mechanismLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2,
-    textTransform: 'uppercase', color: C.emerald,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk,
   },
   mechanismText: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.42, },
 
-  stack: { gap: 7 },
+  stack: { gap: 6 },
   card: {
-    padding: 10, backgroundColor: '#FFFFFF',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)', borderStyle: 'solid',
+    padding: 8, ...BOX,
   },
   cardCurrent: { borderColor: C.emerald, borderWidth: 1 },
-  cardHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  numberBadge: { fontFamily: F.display, fontSize: 20, fontWeight: 700, color: C.emerald, width: 34 },
+  cardHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 3 },
+  numberBadge: { fontFamily: F.display, fontSize: 18, fontWeight: 700, color: C.emeraldInk, width: 34 },
   headerText: { flex: 1 },
   phaseLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.4,
-    textTransform: 'uppercase', color: C.base, opacity: 0.55,
-  },
-  ageRange: { fontFamily: F.sans, fontSize: 8, fontWeight: 300, color: C.parchmentFaint, marginTop: 1 },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.base, },
+  ageRange: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft, marginTop: 1 },
   currentBadge: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase',
-    color: '#FFFFFF', backgroundColor: C.emerald, paddingVertical: 3, paddingHorizontal: 7,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
+    color: '#FFFFFF', backgroundColor: C.emeraldInk, paddingVertical: 3, paddingHorizontal: 7,
   },
   mandateText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, lineHeight: 1.45, opacity: 0.9, marginBottom: 4,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.36, marginBottom: 4,
   },
   phaseText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, lineHeight: 1.45, opacity: 0.75,
-    paddingTop: 5, borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.08)',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.36, paddingTop: 5, borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.08)',
   },
 
   missingBlock: {
-    padding: 20, backgroundColor: '#F5F3EE',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.1)', gap: 8,
+    padding: 20, ...BOX, gap: 8,
   },
-  missingTitle: { fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.base, lineHeight: 1.2 },
-  missingText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.82 },
+  missingTitle: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.2 },
+  missingText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 const PHASE_NAMES = ['Time of Attainment', 'Time of Obligation', 'Time of Foundation', 'Time of Culmination'];
@@ -115,8 +107,10 @@ export default function Page06Pinnacles({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Road" sovereign="Book Two · The Road" /></Text>
-        <Text style={S.heading}>Your Four Pinnacles</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Road" sovereign="Book Two · The Road" /></Text>
+          <Text style={S.heading}>Your Four Pinnacles</Text>
+        </View>
         <Text style={S.subheading}>
           Your life runs through four distinct phases, each with its own governing number — the
           environment, the opportunity set, the &ldquo;degree program&rdquo; you&rsquo;re enrolled in.

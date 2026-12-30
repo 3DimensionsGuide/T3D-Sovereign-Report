@@ -16,8 +16,8 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 import { forAuthority } from '@/lib/report/schema/authority';
@@ -182,20 +182,18 @@ const S = StyleSheet.create({
 
   content: {
     flex: 1, paddingHorizontal: PAGE.marginH,
-    paddingTop: 36,
+    paddingTop: 40,
   },
   eyebrow: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
   },
   heading: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400,
-    color: C.base, lineHeight: 1.1, marginBottom: 4,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 14, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   pageRule: {
     width: PAGE.contentWidth, height: 0.5,
@@ -204,9 +202,9 @@ const S = StyleSheet.create({
 
   // ── Central principle ─────────────────────────────────────────────────────
   principle: {
-    fontFamily: F.display, fontSize: 12, fontWeight: 400,
+    fontFamily: F.display, fontSize: 11, fontWeight: 400,
     fontStyle: 'italic', color: C.base, lineHeight: 1.6,
-    opacity: 0.82, marginBottom: 14, maxWidth: PAGE.contentWidth,
+    marginBottom: 14, maxWidth: PAGE.contentWidth,
   },
   principleRule: {
     height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 14,
@@ -214,72 +212,63 @@ const S = StyleSheet.create({
 
   // ── Friction pattern block ────────────────────────────────────────────────
   frictionLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 6,
   },
   frictionText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.65, opacity: 0.88,
-    marginBottom: 16, maxWidth: PAGE.contentWidth,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.65, marginBottom: 16, maxWidth: PAGE.contentWidth,
   },
 
   // ── PAUSE / LOCATE / RETURN steps ────────────────────────────────────────
   stepsLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 8,
   },
   stepsRow: {
     flexDirection: 'row', gap: 12, marginBottom: 14,
   },
   step: {
     flex: 1, padding: 11, gap: 4,
-    borderTopWidth: 2, borderTopStyle: 'solid',
-    backgroundColor: 'rgba(13,13,14,0.025)',
+    ...BOX,
   },
   stepNum: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 400,
-    color: C.parchmentFaint, letterSpacing: 1, marginBottom: 2,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400,
+    color: C.inkSoft, marginBottom: 2,
   },
   stepLabel: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 700,
-    letterSpacing: 2.5, textTransform: 'uppercase', marginBottom: 5,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, marginBottom: 5,
   },
   stepQuestion: {
-    fontFamily: F.display, fontSize: 8.5, fontWeight: 400,
+    fontFamily: F.display, fontSize: 9.5, fontWeight: 400,
     fontStyle: 'italic', color: C.base, lineHeight: 1.5,
-    marginBottom: 5, opacity: 0.7,
-  },
+    marginBottom: 5, },
   stepNote: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 300,
-    color: C.base, lineHeight: 1.55, opacity: 0.82,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.55, },
 
   // ── Regulating practice ───────────────────────────────────────────────────
   practiceBlock: {
     padding: 12, gap: 5,
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)',
+    ...BOX,
   },
   practiceLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
-    color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft,
   },
   practiceText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.6, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.6, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // ─── Page component ───────────────────────────────────────────────────────────
@@ -343,9 +332,9 @@ export default function Page32StoplightFriction({ data }: Props) {
         <Text style={S.stepsLabel}>Reset Sequence — Run In Order</Text>
         <View style={S.stepsRow}>
           {steps.map((step, i) => (
-            <View key={step.label} style={[S.step, { borderTopColor: step.color }]}>
+            <View key={step.label} style={S.step}>
               <Text style={S.stepNum}>{i + 1} of 3</Text>
-              <Text style={[S.stepLabel, { color: step.color }]}>{step.label}</Text>
+              <Text style={[S.stepLabel, { color: ink(step.color) }]}>{step.label}</Text>
               <Text style={S.stepQuestion}>{step.question}</Text>
               <Text style={S.stepNote}>{step.note}</Text>
             </View>

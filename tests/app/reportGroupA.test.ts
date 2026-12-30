@@ -64,7 +64,7 @@ test('a decision runs Stoplight, Road, then the Vehicle decides, on every page t
     at.forEach((a, i) => assert.ok(a >= 0 && (i === 0 || a > at[i - 1]!), `${marks[i]} is out of order`));
   };
   inOrder(read('section2/Page7DecisionProtocol.tsx'), 'Read The Current Signal', 'Run The Pattern Check', 'Let Your Authority Decide');
-  inOrder(read('section6/Page35Decisions.tsx'), "'STOPLIGHT — Astrology'", "'ROAD — Numerology'", "'VEHICLE — Human Design'");
+  inOrder(read('section6/Page35Decisions.tsx'), "'Stoplight — Astrology'", "'Road — Numerology'", "'Vehicle — Human Design'");
   inOrder(read('section7/Page40NavigationCard.tsx'), "label: 'STOPLIGHT'", "label: 'ROAD'", "label: 'VEHICLE DECIDES'");
   inOrder(read('advanced/synthesis/Page03Hierarchy.tsx'), 'Notice', 'Place It On The Road', 'Decide Through');
   for (const f of files(REPORT)) {

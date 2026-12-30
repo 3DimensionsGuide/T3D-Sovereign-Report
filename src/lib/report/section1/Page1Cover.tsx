@@ -18,7 +18,7 @@ const S = StyleSheet.create({
   report: { fontFamily: F.display, fontSize: 18, fontStyle: 'italic', color: '#D4AF37', lineHeight: 1.2 },
   rule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.parchment, opacity: 0.22, marginTop: 34, marginBottom: 14 },
   foot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  meta: { fontFamily: F.sans, fontSize: 9, color: C.parchmentDim, lineHeight: 1.6 },
+  meta: { fontFamily: F.sans, fontSize: 9.5, color: C.parchmentDim, lineHeight: 1.6 },
 });
 
 interface Props {

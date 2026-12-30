@@ -17,63 +17,60 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { BOX, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 24 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   synthesisContainer: {
     padding: 20,
-    borderLeftWidth: 3, borderLeftStyle: 'solid', borderLeftColor: C.amber,
-    backgroundColor: '#F5F3EE',
+    ...BOX,
     marginBottom: 16,
   },
   synthesisText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.65,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.52,
   },
 
   sourceNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 24 },
   sourceText: {
-    flex: 1, fontFamily: F.sans, fontSize: 8, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, fontStyle: 'italic',
+    flex: 1, fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, fontStyle: 'italic',
   },
 
   configRef: {
-    paddingTop: 14, borderTopWidth: 0.5, borderTopColor: C.base,
-    flexDirection: 'row', gap: 28,
+    paddingTop: 14, borderTopWidth: 0.5, borderTopColor: C.hair,
+    flexDirection: 'row', gap: 20,
   },
   configItem: { gap: 3 },
   configKey: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500, letterSpacing: 1.5,
-    textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
-  configVal: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base },
+  configVal: { fontFamily: F.sans, fontSize: 11, fontWeight: 400, color: C.base },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -92,8 +89,10 @@ export default function Page09Synthesis({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
-        <Text style={S.heading}>Your Vehicle, Synthesized</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+          <Text style={S.heading}>Your Vehicle, Synthesized</Text>
+        </View>
         <Text style={S.subheading}>
           Everything in this section, read as one pattern: how your design works when you let it.
         </Text>
@@ -112,7 +111,7 @@ export default function Page09Synthesis({ data }: Props) {
           </View>
         )}
 
-        <View style={S.configRef}>
+        <View style={S.configRef} wrap={false}>
           <View style={S.configItem}>
             <Text style={S.configKey}>Type · Authority</Text>
             <Text style={S.configVal}>{data.hdType} · {data.hdAuthority}</Text>

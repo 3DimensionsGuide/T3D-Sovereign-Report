@@ -13,7 +13,7 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { T3DSystemDiagram, ChartCaption, CHART_CAPTIONS } from '../shared/ChartComponents';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
@@ -25,19 +25,18 @@ const S = StyleSheet.create({
   barE:   { flex: 1, height: 1.5, backgroundColor: C.emerald },
   barC:   { flex: 1, height: 1.5, backgroundColor: C.crimson },
 
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 44,},
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
     color: C.base, lineHeight: 1.15, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 20, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   rule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
@@ -51,36 +50,31 @@ const S = StyleSheet.create({
   },
   keyItem: { flex: 1, gap: 4 },
   keyNumber: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 700,
-    letterSpacing: 1.5, color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.inkSoft,
   },
   keyText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.82,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // Tone of report note
   toneBlock: {
     marginTop: 20, padding: 14,
-    backgroundColor: 'rgba(13,13,14,0.03)',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.1)',
+    ...BOX,
     gap: 5,
   },
   toneLabel: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   toneText: {
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.8,
-  },
+    fontFamily: F.display, fontSize: 11, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 export default function Page4Lens() {

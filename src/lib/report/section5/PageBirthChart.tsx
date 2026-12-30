@@ -13,21 +13,21 @@ import type { ReportData } from '../tokens';
 const S = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans },
   line: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.crimson },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 38 },
-  tag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
-  heading: { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
-  sub: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 14, maxWidth: 450 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  tag: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 8 },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
+  sub: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 3.1, borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.1)' },
-  sym: { width: 20, fontFamily: 'T3D Astro Symbols', fontSize: 11, color: C.crimson },
-  ac: { width: 20, fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, color: C.crimson },
+  sym: { width: 20, fontFamily: 'T3D Astro Symbols', fontSize: 11, color: C.crimsonInk },
+  ac: { width: 20, fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk },
   body: { width: 74, fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.base },
   place: { width: 112, fontFamily: F.sans, fontSize: 9.5, color: C.base },
-  house: { width: 66, fontFamily: F.sans, fontSize: 9.5, color: C.base, opacity: 0.75 },
+  house: { width: 66, fontFamily: F.sans, fontSize: 9.5, color: C.base, },
   about: { flex: 1, fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base },
-  key: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginTop: 8 },
+  key: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft, lineHeight: 1.5, marginTop: 7 },
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 /** What each body speaks for, in the same words the Advanced Report uses. */
@@ -56,7 +56,7 @@ export default function PageBirthChart({ data }: { data: Pick<ReportData, 'wheel
           ones that shape your days most.
         </Text>
 
-        <ChartPlate padding={12}><Wheel model={wheel} theme="dark" size={timed ? 296 : 306} timeNote={false} /></ChartPlate>
+        <ChartPlate padding={12}><Wheel model={wheel} theme="dark" size={timed ? 272 : 290} timeNote={false} /></ChartPlate>
 
         <View style={{ marginTop: 10 }}>
           {timed && (

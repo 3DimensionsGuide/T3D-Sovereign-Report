@@ -17,8 +17,8 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
@@ -31,24 +31,23 @@ const S = StyleSheet.create({
 
   content: {
     flex: 1, paddingHorizontal: PAGE.marginH,
-    paddingTop: 36,
+    paddingTop: 40,
   },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
     color: C.base, lineHeight: 1.15, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 20, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   rule: {
     width: PAGE.contentWidth, height: 0.5,
-    backgroundColor: C.base, opacity: 0.1, marginBottom: 16,
+    backgroundColor: C.base, opacity: 0.1, marginBottom: 20,
   },
 
   // ── System identifier bar ─────────────────────────────────────────────────
@@ -58,25 +57,20 @@ const S = StyleSheet.create({
   },
   systemDot: { width: 4, height: 4 },
   systemLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 500,
-    letterSpacing: 1.8, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   systemSep: {
-    fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint, opacity: 0.3,
-  },
+    fontFamily: F.sans, fontSize: 9.5, color: C.inkSoft, },
 
   // ── The synthesis paragraph ───────────────────────────────────────────────
   synthesisContainer: {
     padding: 18,
-    borderLeftWidth: 3,
-    borderLeftStyle: 'solid',
-    borderLeftColor: 'rgba(13,13,14,0.12)',
-    backgroundColor: 'rgba(13,13,14,0.025)',
+    ...BOX,
     marginBottom: 14,
   },
   synthesisText: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.6,
@@ -89,8 +83,8 @@ const S = StyleSheet.create({
   },
   sourceText: {
     flex: 1,
-    fontFamily: F.sans, fontSize: 8, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, fontStyle: 'italic',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, fontStyle: 'italic',
   },
 
   // ── Configuration reference (small) ──────────────────────────────────────
@@ -101,11 +95,10 @@ const S = StyleSheet.create({
   },
   configItem: { gap: 2 },
   configKey: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   configVal: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 400, color: C.base,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base,
   },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -113,10 +106,10 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -152,7 +145,7 @@ export default function PageSynthesis({ data }: Props) {
             <React.Fragment key={s.label}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                 <View style={[S.systemDot, { backgroundColor: s.color }]} />
-                <Text style={[S.systemLabel, { color: s.color }]}>{s.label}</Text>
+                <Text style={[S.systemLabel, { color: ink(s.color) }]}>{s.label}</Text>
               </View>
               {i < arr.length - 1 && <Text style={S.systemSep}>×</Text>}
             </React.Fragment>

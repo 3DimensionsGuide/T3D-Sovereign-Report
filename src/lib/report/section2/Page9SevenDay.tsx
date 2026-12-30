@@ -11,7 +11,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { PANEL, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE, TYPE_EXPERIMENT } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -33,12 +33,10 @@ const S = StyleSheet.create({
   // ── Header ────────────────────────────────────────────────────────────────
   sectionTag: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.5,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
-    marginBottom: 8,
+    color: C.inkSoft,
+    marginBottom: 7,
   },
   headingRow: {
     flexDirection: 'row',
@@ -48,24 +46,23 @@ const S = StyleSheet.create({
   },
   headingPrefix: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 400,
-    color: C.parchmentFaint,
-    letterSpacing: 0.5,
+    color: C.inkSoft,
   },
   heading: {
     fontFamily: F.display,
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: 400,
     color: C.base,
     lineHeight: 1.15,
   },
   subheading: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
-    color: C.parchmentFaint,
-    marginBottom: 20,
+    color: C.inkSoft,
+    marginBottom: 14,
   },
   headingRule: {
     width: PAGE.contentWidth,
@@ -81,44 +78,38 @@ const S = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 14,
-    backgroundColor: C.base,
+    ...PANEL,
     marginBottom: 16,
   },
   experimentBannerLabel: {
     fontFamily: F.sans,
-    fontSize: 8,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.parchmentDim,
   },
   experimentBannerTitle: {
     fontFamily: F.display,
     fontSize: 14,
     fontWeight: 400,
     color: C.parchment,
-    letterSpacing: 0.3,
   },
 
   // ── Premise ────────────────────────────────────────────────────────────────
   premise: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.85,
     marginBottom: 20,
   },
 
   // ── Daily check-ins ────────────────────────────────────────────────────────
   checkinsLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
     marginBottom: 10,
   },
   checkinsContainer: {
@@ -130,7 +121,7 @@ const S = StyleSheet.create({
     gap: 12,
     paddingVertical: 10,
     borderBottomWidth: 0.5,
-    borderBottomColor: C.base,
+    borderBottomColor: C.hair,
     borderBottomStyle: 'solid',
     alignItems: 'flex-start',
   },
@@ -144,42 +135,38 @@ const S = StyleSheet.create({
     width: 18,
     height: 18,
     borderWidth: 0.5,
-    borderColor: C.base,
+    borderColor: C.hair,
     borderStyle: 'solid',
     justifyContent: 'center',
     alignItems: 'center',
     flexShrink: 0,
-    opacity: 0.4,
     marginTop: 1,
   },
   checkinBadgeText: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 500,
     color: C.base,
   },
   checkinText: {
     flex: 1,
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.85,
-  },
+    },
 
   // ── Notes area ─────────────────────────────────────────────────────────────
   notesLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
     marginBottom: 10,
   },
   notesArea: {
-    gap: 10,
+    gap: 24, marginTop: 12,
   },
   notesLine: {
     width: PAGE.contentWidth,
@@ -197,10 +184,10 @@ const S = StyleSheet.create({
   },
   footerNoteText: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 300,
     fontStyle: 'italic',
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     lineHeight: 1.5,
   },
 
@@ -214,17 +201,17 @@ const S = StyleSheet.create({
   },
   footerText: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
     letterSpacing: 1.2,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     textTransform: 'uppercase',
   },
   pageNumber: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
   },
 });
 
@@ -243,13 +230,12 @@ export default function Page9SevenDay({ data }: Props) {
 
   const experiment = TYPE_EXPERIMENT[experimentKey] ?? TYPE_EXPERIMENT['Generator']!;
 
-  // 4 notes lines
-  const noteLines = [0, 1, 2, 3];
+  // Enough lines, far enough apart, to write on
+  const noteLines = [0, 1, 2, 3, 4, 5];
 
   return (
     <Page size="LETTER" style={S.page}>
       <TechnicalLines />
-
 
       {/* Dark top rule */}
       <View style={[S.topRule]} />
@@ -311,7 +297,7 @@ export default function Page9SevenDay({ data }: Props) {
             past it into the fixed footer's zone. */}
         <View style={S.footerNote}>
           <Text style={S.footerNoteText}>
-            After seven days, return to your Dashboard at the start of Section II. Notice what shifted. That is more useful data than any insight written in this report.
+            After seven days, return to your results on the first pages. Notice what shifted. That is more useful data than any insight written in this report.
           </Text>
         </View>
       </View>

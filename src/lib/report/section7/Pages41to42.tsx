@@ -10,8 +10,8 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { GRID } from '../shared/grid';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -23,22 +23,21 @@ const S = StyleSheet.create({
   barA:     { flex: 1, height: 1.5, backgroundColor: C.amber },
   barE:     { flex: 1, height: 1.5, backgroundColor: C.emerald },
   barC:     { flex: 1, height: 1.5, backgroundColor: C.crimson },
-  content:  { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 44,},
+  content:  { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   headingSmall: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.parchmentFaint, marginBottom: 3,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft, marginBottom: 3,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
     color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 20, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   rule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
@@ -46,7 +45,7 @@ const S = StyleSheet.create({
   reflectionRow: {
     flexDirection: 'row',
     gap: GRID.gap,
-    marginBottom: 20,
+    marginBottom: 30,
   },
 
   // Left — 5 cols (prompt zone)
@@ -56,12 +55,11 @@ const S = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   promptNum: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, marginBottom: 8,
   },
   promptText: {
-    fontFamily: F.display, fontSize: 12, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.45,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.4,
   },
 
   // Right — 7 cols (writing space)
@@ -71,11 +69,11 @@ const S = StyleSheet.create({
     gap: 0,
   },
   writingLineGroup: {
-    flexDirection: 'column', gap: 16,
+    flexDirection: 'column', gap: 25,
   },
   writingLine: {
     width: '100%', height: 0.5,
-    backgroundColor: C.base, opacity: 0.14,
+    backgroundColor: C.base, opacity: 0.25,
   },
 
   // Column divider
@@ -84,20 +82,18 @@ const S = StyleSheet.create({
   // Commitment frame (Page 42 only)
   commitFrame: {
     padding: '10 14', marginTop: 8,
-    backgroundColor: 'rgba(31,138,77,0.06)',
-    borderLeftWidth: 2, borderLeftColor: C.emerald, borderLeftStyle: 'solid',
+    ...BOX,
   },
   commitText: {
-    fontFamily: F.display, fontSize: 10, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.75,
-  },
+    fontFamily: F.display, fontSize: 11, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // Number of writing lines per prompt — more space = more lines
@@ -153,7 +149,7 @@ export function Page41Leave({ data }: Props) {
           <View key={p.num} style={[S.reflectionRow, i === prompts.length - 1 ? { marginBottom: 0 } : {}]}>
             {/* Left: 5-col prompt zone */}
             <View style={S.promptCol}>
-              <Text style={[S.promptNum, { color: p.color }]}>{p.num}</Text>
+              <Text style={[S.promptNum, { color: ink(p.color) }]}>{p.num}</Text>
               <Text style={S.promptText}>{p.text}</Text>
             </View>
 
@@ -214,7 +210,7 @@ export function Page42Keep({ data }: Props) {
           <View key={p.num} style={[S.reflectionRow, i === prompts.length - 1 ? { marginBottom: 8 } : {}]}>
             {/* Left: 5-col prompt zone */}
             <View style={S.promptCol}>
-              <Text style={[S.promptNum, { color: p.color }]}>{p.num}</Text>
+              <Text style={[S.promptNum, { color: ink(p.color) }]}>{p.num}</Text>
               <Text style={S.promptText}>{p.text}</Text>
             </View>
 

@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { LENS_ON_DARK, PANEL, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { CHALLENGE_THEMES } from './road-content';
 import type { ReportData } from '../tokens';
@@ -15,14 +15,14 @@ const S23 = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV + 40, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
   emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
-  sectionTag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
-  heading: { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8 },
-  subheading: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 20, maxWidth: 440 },
+  sectionTag: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7 },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
+  subheading: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460 },
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   challengeList: { flexDirection: 'column', gap: 0 },
   challengeRow: {
-    paddingVertical: 8, borderBottomWidth: 0.5, borderBottomColor: C.base,
+    paddingVertical: 8, borderBottomWidth: 0.5, borderBottomColor: C.hair,
     borderBottomStyle: 'solid', flexDirection: 'row', gap: 14, alignItems: 'flex-start',
   },
   challengeRowLast: { paddingVertical: 8, flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
@@ -33,21 +33,21 @@ const S23 = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(13,13,14,0.2)',
     justifyContent: 'center', alignItems: 'center',
   },
-  challengeNumText: { fontFamily: F.display, fontSize: 20, fontWeight: 400, color: C.base },
-  challengePhaseLabel: { fontFamily: F.sans, fontSize: 6, fontWeight: 500, letterSpacing: 1, textTransform: 'uppercase', color: C.parchmentFaint, textAlign: 'center' },
+  challengeNumText: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base },
+  challengePhaseLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, textAlign: 'center' },
 
-  challengeBody: { flex: 1, gap: 4 },
-  challengeTerrain: { fontFamily: F.display, fontSize: 12, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.3 },
-  challengeSkillLabel: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.8, textTransform: 'uppercase', color: C.emerald },
-  challengeSkillText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85 },
-  challengeReframe: { fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.65 },
+  challengeBody: { flex: 1, gap: 3 },
+  challengeTerrain: { fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.3 },
+  challengeSkillLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk },
+  challengeSkillText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.42 },
+  challengeReframe: { fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.38 },
 
-  note: { marginTop: 10, paddingTop: 10, borderTopWidth: 0.5, borderTopColor: C.base, borderTopStyle: 'solid' },
-  noteText: { fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.65 },
+  note: { marginTop: 5, paddingTop: 9, borderTopWidth: 0.5, borderTopColor: C.hair, borderTopStyle: 'solid' },
+  noteText: { fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 const PHASE_LABELS = ['First Challenge', 'Second Challenge', 'Third Challenge · Lifelong', 'Fourth Challenge'];
@@ -91,7 +91,7 @@ export function Page23Challenges({ data }: Page23Props) {
               <View key={i} style={i === challenges.length - 1 ? S23.challengeRowLast : S23.challengeRow}>
                 <View style={S23.challengeLeft}>
                   <View style={isCurrent ? [S23.challengeNumber, { borderColor: 'rgba(31,138,77,1)',}] : S23.challengeNumber}>
-                    <Text style={isCurrent ? [S23.challengeNumText, { color: C.emerald }] : S23.challengeNumText}>{num}</Text>
+                    <Text style={isCurrent ? [S23.challengeNumText, { color: C.emeraldInk }] : S23.challengeNumText}>{num}</Text>
                   </View>
                   <Text style={S23.challengePhaseLabel}>{PHASE_LABELS[i]}</Text>
                 </View>
@@ -141,30 +141,30 @@ const S24 = StyleSheet.create({
   page: { paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
   emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
-  sectionTag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
-  heading: { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 20 },
+  sectionTag: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7 },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 6 },
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   frictionList: { flexDirection: 'column', gap: 0, marginBottom: 20 },
   frictionBlock: {
-    paddingVertical: 14, borderBottomWidth: 0.5, borderBottomColor: C.base,
+    paddingVertical: 14, borderBottomWidth: 0.5, borderBottomColor: C.hair,
     borderBottomStyle: 'solid', gap: 5,
   },
   frictionBlockLast: { paddingVertical: 14, gap: 5 },
   frictionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   frictionDot: { width: 6, height: 6, backgroundColor: C.emeraldDim },
-  frictionLabel: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint },
-  frictionTitle: { fontFamily: F.display, fontSize: 13, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.2 },
-  frictionText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85 },
+  frictionLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft },
+  frictionTitle: { fontFamily: F.display, fontSize: 14, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.2 },
+  frictionText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
-  resetBlock: { padding: 16, backgroundColor: C.base, gap: 6 },
-  resetLabel: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, textTransform: 'uppercase', color: C.emerald, opacity: 0.8 },
-  resetTitle: { fontFamily: F.display, fontSize: 13, fontWeight: 400, color: C.parchment },
-  resetText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchment, lineHeight: 1.5, opacity: 0.75 },
+  resetBlock: { padding: 16, ...PANEL, gap: 6 },
+  resetLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: LENS_ON_DARK.road, },
+  resetTitle: { fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.parchment },
+  resetText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.parchment, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 import { LIFE_PATH_CONTENT } from './road-content';
@@ -229,43 +229,43 @@ const S25 = StyleSheet.create({
   page: { paddingBottom: 20, backgroundColor: '#F5F5F3', padding: 0, fontFamily: F.sans },
   emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
-  sectionTag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
+  sectionTag: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7 },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  headingPrefix: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 400, color: C.parchmentFaint },
-  heading: { fontFamily: F.display, fontSize: 20, fontWeight: 400, color: C.base, lineHeight: 1.15 },
-  subheading: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 20 },
+  headingPrefix: { fontFamily: F.sans, fontSize: 11, fontWeight: 400, color: C.inkSoft },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15 },
+  subheading: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft, lineHeight: 1.5, marginBottom: 14 },
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
-  banner: { padding: 16, backgroundColor: C.base, marginBottom: 16, gap: 4 },
-  bannerLabel: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, textTransform: 'uppercase', color: C.emerald, opacity: 0.75 },
-  bannerTitle: { fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.parchment, lineHeight: 1.2 },
+  banner: { padding: 16, ...PANEL, marginBottom: 16, gap: 4 },
+  bannerLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: LENS_ON_DARK.road, },
+  bannerTitle: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.parchment, lineHeight: 1.2 },
 
-  premise: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85, marginBottom: 20 },
+  premise: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, marginBottom: 20 },
 
-  questionsLabel: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.2, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 10 },
+  questionsLabel: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 10 },
   questionsList: { flexDirection: 'column', gap: 0, marginBottom: 26 },
   questionRow: {
-    paddingVertical: 18, borderBottomWidth: 0.5, borderBottomColor: C.base,
+    paddingVertical: 13, borderBottomWidth: 0.5, borderBottomColor: C.hair,
     borderBottomStyle: 'solid', flexDirection: 'row', gap: 16, alignItems: 'flex-start',
   },
-  questionRowLast: { paddingVertical: 18, flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
+  questionRowLast: { paddingVertical: 13, flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
   questionBadge: {
     width: 22, height: 22,
     borderWidth: 0.5, borderColor: C.emerald, borderStyle: 'solid',
     justifyContent: 'center', alignItems: 'center', flexShrink: 0, marginTop: 1,
   },
-  questionNum: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, color: C.emerald },
-  questionText: { flex: 1, fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.85 },
+  questionNum: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk },
+  questionText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5 },
 
-  noteLines: { flexDirection: 'column', gap: 12, marginBottom: 12 },
+  noteLines: { flexDirection: 'column', gap: 24, marginTop: 14, marginBottom: 12 },
   noteLine: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.12 },
 
   emeraldFooter: {
-    backgroundColor: C.emerald, paddingVertical: 14, paddingHorizontal: PAGE.marginH - 20, marginHorizontal: 20.3, marginBottom: 20.3,
+    backgroundColor: C.emeraldInk, paddingVertical: 14, paddingHorizontal: PAGE.marginH - 20, marginHorizontal: 20.3, marginBottom: 20.3,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  emeraldFooterLeft: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: C.base, opacity: 0.7 },
-  emeraldFooterRight: { fontFamily: F.display, fontSize: 10.5, fontWeight: 400, fontStyle: 'italic', color: C.base },
+  emeraldFooterLeft: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.5, textTransform: 'uppercase', color: '#FFFFFF' },
+  emeraldFooterRight: { fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic', color: '#FFFFFF' },
 });
 
 const AUDIT_QUESTIONS = [
@@ -313,7 +313,7 @@ export function Page25RoadPractice({ data }: Page25Props) {
                 <Text style={S25.questionNum}>{i + 1}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[S25.questionText, { fontWeight: 500, fontSize: 7, letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 7 }]}>
+                <Text style={{ fontFamily: F.sans, fontWeight: 500, fontSize: 9.5, color: C.inkSoft, marginBottom: 4 }}>
                   {q.label}
                 </Text>
                 <Text style={S25.questionText}>{q.text}</Text>

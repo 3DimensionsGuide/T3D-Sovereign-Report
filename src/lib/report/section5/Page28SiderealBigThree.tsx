@@ -20,7 +20,7 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
@@ -235,26 +235,24 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    paddingTop: 36,
+    paddingTop: 40,
   },
 
   eyebrow: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
   },
   heading: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400,
-    color: C.base, lineHeight: 1.1, marginBottom: 4,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5,
-    marginBottom: 16, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5,
+    marginBottom: 14, maxWidth: 460,
   },
   rule: {
     width: PAGE.contentWidth, height: 0.5,
-    backgroundColor: C.base, opacity: 0.1, marginBottom: 14,
+    backgroundColor: C.base, opacity: 0.1, marginBottom: 20,
   },
 
   columns: { flexDirection: 'row', gap: 14, flex: 1 },
@@ -285,51 +283,47 @@ const S = StyleSheet.create({
     borderStyle: 'solid',
   },
   siderealText: {
-    fontFamily: F.sans, fontSize: 6, fontWeight: 700,
-    letterSpacing: 1.8, textTransform: 'uppercase',
-    color: STAR_SLATE,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
+    color: C.slateInk,
   },
 
   roleLabel: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 1.8, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 8,
   },
 
   // Sign name in Star Slate (not crimson — key visual differentiator from Page 27)
   signName: {
     fontFamily: F.display, fontSize: 18, fontWeight: 400,
-    color: STAR_SLATE, lineHeight: 1.0, marginBottom: 2,
+    color: C.slateInk, lineHeight: 1.0, marginBottom: 2,
   },
   degreeText: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 300,
-    color: C.parchmentFaint, letterSpacing: 0.5, marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, marginBottom: 10,
   },
   panelDivider: {
     height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 8,
   },
 
   sectionLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 1.8, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 4,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 4,
   },
   bodyText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.6, opacity: 0.88, marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.6, marginBottom: 8,
   },
   recognizeText: {
-    fontFamily: F.display, fontSize: 8.5, fontWeight: 400,
+    fontFamily: F.display, fontSize: 9.5, fontWeight: 400,
     fontStyle: 'italic', color: C.base, lineHeight: 1.5,
-    opacity: 0.78, marginBottom: 8,
+    marginBottom: 8,
   },
   questionText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.base, lineHeight: 1.5, },
   unknownText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, fontStyle: 'italic', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, fontStyle: 'italic', marginBottom: 8,
   },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -337,10 +331,10 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // ─── Dotted line for panel top ────────────────────────────────────────────────
@@ -391,18 +385,15 @@ function Panel({ role, sign, formatted, content, isMissingDueToBirthTime }: Pane
           </Text>
           <View style={{
             padding: 8,
-            backgroundColor: 'rgba(109,119,151,0.08)',
-            borderLeftWidth: 2,
-            borderLeftColor: STAR_SLATE,
-            borderLeftStyle: 'solid',
+            ...BOX,
             marginBottom: 8,
           }}>
-            <Text style={{ fontFamily: F.sans, fontSize: 7, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase', color: STAR_SLATE, marginBottom: 4 }}>
+            <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.slateInk, marginBottom: 4 }}>
               Birth-Time Notice
             </Text>
-            <Text style={{ fontFamily: F.sans, fontSize: 8, fontWeight: 300, color: C.base, lineHeight: 1.5 }}>
+            <Text style={{ fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5 }}>
               The Ascendant shifts approximately every two hours. Both Tropical and Sidereal Rising share the same birth-time requirement.{'\n\n'}
-              Add your birth time at:{'\n'}
+              Add your birth time at: {'\n'}
               3dimensions.guide/update-time
             </Text>
           </View>

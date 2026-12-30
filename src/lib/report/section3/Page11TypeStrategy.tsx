@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { TYPE_CONTENT } from './hd-content';
 import type { ReportData } from '../tokens';
@@ -27,13 +27,11 @@ const S = StyleSheet.create({
   },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400,
-    color: C.base, lineHeight: 1.15, marginBottom: 20,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.15, marginBottom: 14,
   },
   headingRule: {
     width: PAGE.contentWidth, height: 0.5,
@@ -46,12 +44,11 @@ const S = StyleSheet.create({
   },
   headerBlock: { flex: 1, gap: 4 },
   headerLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   headerValue: {
-    fontFamily: F.display, fontSize: 16, fontWeight: 400,
-    color: C.amber, lineHeight: 1.15,
+    fontFamily: F.display, fontSize: 18, fontWeight: 400,
+    color: C.amberInk, lineHeight: 1.15,
   },
   headerValueSmall: {
     fontFamily: F.sans, fontSize: 11, fontWeight: 400,
@@ -67,33 +64,28 @@ const S = StyleSheet.create({
   },
   sigBlockGreen: {
     flex: 1, padding: 12, gap: 4,
-    backgroundColor: C.emeraldLight,
-    borderLeftWidth: 2, borderLeftColor: C.emerald, borderLeftStyle: 'solid',
+    ...BOX,
   },
   sigBlockRed: {
     flex: 1, padding: 12, gap: 4,
-    backgroundColor: C.crimsonLight,
-    borderLeftWidth: 2, borderLeftColor: C.crimson, borderLeftStyle: 'solid',
+    ...BOX,
   },
   sigLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 1.8, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   sigValue: {
-    fontFamily: F.display, fontSize: 13, fontWeight: 400, color: C.base,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base,
   },
 
   // ── Plain language block ──────────────────────────────────────────────────
   plainBlock: { marginBottom: 16 },
   plainText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // ── Recognition list ──────────────────────────────────────────────────────
   recognizeLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
     marginBottom: 8,
   },
   recognizeList: { gap: 6, marginBottom: 16 },
@@ -103,35 +95,31 @@ const S = StyleSheet.create({
     backgroundColor: C.amber, marginTop: 5, flexShrink: 0,
   },
   recognizeText: {
-    flex: 1, fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    flex: 1, fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // ── Watch for / Try this ──────────────────────────────────────────────────
   promptRow: { flexDirection: 'row', gap: 12, marginBottom: 0 },
   promptBlock: {
     flex: 1, padding: 14, gap: 5,
-    backgroundColor: '#F0EEE9',
-    borderTopWidth: 1.5, borderTopStyle: 'solid',
+    ...BOX,
   },
   promptLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
   },
   promptText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -194,12 +182,12 @@ export default function Page11TypeStrategy({ data }: Props) {
 
         {/* Watch for / Try this */}
         <View style={S.promptRow}>
-          <View style={[S.promptBlock, { borderTopColor: C.crimson }]}>
-            <Text style={[S.promptLabel, { color: C.crimson }]}>Watch for</Text>
+          <View style={S.promptBlock}>
+            <Text style={[S.promptLabel, { color: C.crimsonInk }]}>Watch for</Text>
             <Text style={S.promptText}>{tc.watchFor}</Text>
           </View>
-          <View style={[S.promptBlock, { borderTopColor: C.emerald }]}>
-            <Text style={[S.promptLabel, { color: C.emerald }]}>Try this</Text>
+          <View style={S.promptBlock}>
+            <Text style={[S.promptLabel, { color: C.emeraldInk }]}>Try this</Text>
             <Text style={S.promptText}>{tc.tryThis}</Text>
           </View>
         </View>

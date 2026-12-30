@@ -16,88 +16,79 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { BOX, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { KARMIC_LESSONS_MECHANISM, KARMIC_LESSON_CONTENT } from './road-content';
 import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   emeraldLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.emerald },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 24 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
-  mechanismBlock: { marginBottom: 22, gap: 6 },
+  mechanismBlock: { marginBottom: 14, gap: 5 },
   mechanismLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2,
-    textTransform: 'uppercase', color: C.emerald,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk,
   },
   mechanismText: {
-    fontFamily: F.sans, fontSize: 10, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.45, },
 
-  lessonsStack: { gap: 12 },
+  lessonsStack: { gap: 8 },
   lessonCard: {
     flexDirection: 'row', gap: 14,
-    padding: 15, backgroundColor: '#FFFFFF',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)', borderStyle: 'solid',
+    padding: 11, ...BOX,
   },
   lessonNumberWrap: { width: 34, alignItems: 'center' },
-  lessonNumber: { fontFamily: F.display, fontSize: 22, fontWeight: 700, color: C.emerald, lineHeight: 1.0 },
-  lessonBody: { flex: 1, gap: 6 },
-  lessonTheme: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.88 },
+  lessonNumber: { fontFamily: F.display, fontSize: 24, fontWeight: 700, color: C.emeraldInk, lineHeight: 1.0 },
+  lessonBody: { flex: 1, gap: 5 },
+  lessonTheme: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
   practiceRow: { flexDirection: 'row', gap: 6, paddingTop: 6, borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.08)' },
   practiceLabel: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.4,
-    textTransform: 'uppercase', color: C.emeraldDim, width: 62,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk, width: 62,
   },
-  practiceText: { flex: 1, fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.base, lineHeight: 1.45, opacity: 0.8 },
+  practiceText: { flex: 1, fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.45, },
 
   // Zero-lessons state
   clearBlock: {
-    padding: 20, backgroundColor: '#EFF5EF',
-    borderLeftWidth: 2, borderLeftColor: C.emerald, borderLeftStyle: 'solid', gap: 8,
+    padding: 20, ...BOX, gap: 8,
   },
-  clearTitle: { fontFamily: F.display, fontSize: 15, fontWeight: 400, color: C.base, lineHeight: 1.2 },
-  clearText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.85 },
+  clearTitle: { fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base, lineHeight: 1.2 },
+  clearText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.55, },
 
   sourceCard: {
-    padding: 14, marginTop: 20, backgroundColor: '#FFFFFF',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)', borderStyle: 'solid',
+    padding: 11, marginTop: 10, ...BOX,
   },
   sourceLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 500, letterSpacing: 1.8,
-    textTransform: 'uppercase', color: C.emeraldDim, marginBottom: 4,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk, marginBottom: 4,
   },
-  sourceText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.8 },
+  sourceText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   missingBlock: {
-    padding: 20, backgroundColor: '#F5F3EE',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.1)', gap: 8,
+    padding: 20, ...BOX, gap: 8,
   },
-  missingTitle: { fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.base, lineHeight: 1.2 },
-  missingText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.82 },
+  missingTitle: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.2 },
+  missingText: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -113,8 +104,10 @@ export default function Page05KarmicLessons({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Road" sovereign="Book Two · The Road" /></Text>
-        <Text style={S.heading}>Your Karmic Lessons</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Road" sovereign="Book Two · The Road" /></Text>
+          <Text style={S.heading}>Your Karmic Lessons</Text>
+        </View>
         <Text style={S.subheading}>
           Not every energy is handed to you at birth. What&rsquo;s missing from your name is its
           own kind of information — the specific ground you&rsquo;re here to build on purpose.
@@ -150,7 +143,7 @@ export default function Page05KarmicLessons({ data }: Props) {
               const c = KARMIC_LESSON_CONTENT[n];
               if (!c) return null;
               return (
-                <View style={S.lessonCard} key={n}>
+                <View style={S.lessonCard} key={n} wrap={false}>
                   <View style={S.lessonNumberWrap}>
                     <Text style={S.lessonNumber}>{n}</Text>
                   </View>
@@ -168,7 +161,7 @@ export default function Page05KarmicLessons({ data }: Props) {
         )}
 
         {data.hasFullName && (
-          <View style={S.sourceCard}>
+          <View style={S.sourceCard} wrap={false}>
             <Text style={S.sourceLabel}>Where This Comes From</Text>
             <Text style={S.sourceText}>
               Every letter of your full birth name converts to a Pythagorean digit 1–9. A Karmic

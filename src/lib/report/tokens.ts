@@ -27,7 +27,27 @@ export const C = {
   pageLight:     '#FAFAF9',
   rule:          '#DDDBD8',
   ruleFaint:     '#EDEBE8',
+  // For words on the ivory pages. The lens colors above are for shapes: as text on ivory, amber is only 1.8 to 1.
+  // Each of these is at least 7 to 1.
+  amberInk:      '#6E4806',
+  emeraldInk:    '#14592F',
+  crimsonInk:    '#952323',
+  slateInk:      '#434E75',
+  inkSoft:       '#514E47',
+  hair:          '#CDC5B4',
 } as const;
+
+/** A lens color, as it should be printed in words on ivory. Any other color is returned as it came. */
+export function ink(color: string): string {
+  const words: Record<string, string> = {
+    [C.amber]: C.amberInk, [C.amberDim]: C.amberInk, [C.emerald]: C.emeraldInk, [C.emeraldDim]: C.emeraldInk,
+    [C.crimson]: C.crimsonInk, [C.crimsonDim]: C.crimsonInk, [C.parchmentFaint]: C.inkSoft, [C.parchmentDim]: C.inkSoft, '#6D7797': C.slateInk,
+  };
+  return words[color] ?? color;
+}
+
+/** The only text sizes in the reports: footer, small, reading, lead, heading, page title, opener, cover. */
+export const TYPE = { footer: 8, small: 9.5, body: 11, lead: 14, heading: 18, title: 24, opener: 32, cover: 56 } as const;
 
 export const F = {
   display: 'Playfair Display',

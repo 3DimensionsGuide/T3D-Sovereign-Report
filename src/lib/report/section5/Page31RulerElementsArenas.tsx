@@ -19,7 +19,7 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
-import { DrawnMark, TechnicalLines } from '../shared/PageComponents';
+import { BOX, DrawnMark, TechnicalLines } from '../shared/PageComponents';
 import { elementInsight, leadingElement } from '../shared/fit';
 import { GRID } from '../shared/grid';
 import type { ReportData } from '../tokens';
@@ -142,21 +142,19 @@ const S = StyleSheet.create({
 
   content: {
     flex: 1, paddingHorizontal: PAGE.marginH,
-    paddingTop: 36,
+    paddingTop: 40,
   },
   eyebrow: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
   },
   heading: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400,
-    color: C.base, lineHeight: 1.1, marginBottom: 4,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5,
-    marginBottom: 16, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5,
+    marginBottom: 14, maxWidth: 460,
   },
   pageRule: {
     width: PAGE.contentWidth, height: 0.5,
@@ -170,9 +168,8 @@ const S = StyleSheet.create({
 
   // Shared block styles
   blockLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 6,
   },
   blockRule: {
     height: 0.5, backgroundColor: C.base, opacity: 0.1,
@@ -183,71 +180,64 @@ const S = StyleSheet.create({
   // ── Chart Ruler ──────────────────────────────────────────────────────────
   rulerPlanet: {
     fontFamily: F.display, fontSize: 18, fontWeight: 400,
-    color: C.crimson, lineHeight: 1.1, marginBottom: 2,
+    color: C.crimsonInk, lineHeight: 1.1, marginBottom: 2,
   },
   rulerSource: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 300,
-    color: C.parchmentFaint, letterSpacing: 0.5, marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, marginBottom: 10,
   },
   rulerTheme: {
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400,
+    fontFamily: F.display, fontSize: 11, fontWeight: 400,
     fontStyle: 'italic', color: C.base, lineHeight: 1.5,
-    marginBottom: 8, opacity: 0.85,
-  },
+    marginBottom: 8, },
   rulerNote: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.6, opacity: 0.82,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.6, },
 
   // ── Life Arenas ──────────────────────────────────────────────────────────
   arenaItem: { marginBottom: 12, gap: 3 },
   arenaHeader: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   arenaHouseNum: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 700,
-    color: C.crimson,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
+    color: C.crimsonInk,
   },
   arenaHouseName: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    color: C.base, letterSpacing: 0.3,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.base,
   },
   arenaTheme: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.55, opacity: 0.82,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.55, },
   arenaPlanet: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 500,
-    color: C.parchmentFaint, letterSpacing: 1,
-    textTransform: 'uppercase', marginBottom: 2,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 2,
   },
 
   // ── Sensitivity notice (inline compact) ──────────────────────────────────
   sensitivityNote: {
     padding: 10, gap: 4,
-    backgroundColor: '#FDF5E8',
-    borderLeftWidth: 2, borderLeftColor: C.amberDim, borderLeftStyle: 'solid',
+    ...BOX,
   },
   sensitivityLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 700,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.amberDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk,
   },
   sensitivityText: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 300,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
     color: C.base, lineHeight: 1.5,
   },
 
   // ── Element/Modality comparison card (right col) ─────────────────────────
   compCard: {
     padding: 12, gap: 0,
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)',
-    backgroundColor: 'rgba(13,13,14,0.02)',
+    ...BOX,
   },
   compTitle: {
     fontFamily: F.display, fontSize: 11, fontWeight: 400,
     color: C.base, lineHeight: 1.2, marginBottom: 4,
   },
   compMethod: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.4, marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.4, marginBottom: 10,
   },
   compTableHeader: {
     flexDirection: 'row',
@@ -255,8 +245,7 @@ const S = StyleSheet.create({
     paddingBottom: 4, marginBottom: 4,
   },
   compColLabel: {
-    fontFamily: F.sans, fontSize: 6, fontWeight: 700,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.inkSoft,
   },
   compRow: {
     flexDirection: 'row', paddingVertical: 4,
@@ -265,7 +254,7 @@ const S = StyleSheet.create({
   compRowLast: { flexDirection: 'row', paddingVertical: 4 },
   compName: {
     flex: 3,
-    fontFamily: F.sans, fontSize: 8, fontWeight: 300,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
     color: C.base,
   },
   compCardRule: {
@@ -273,13 +262,12 @@ const S = StyleSheet.create({
     marginVertical: 10,
   },
   compInsight: {
-    fontFamily: F.display, fontSize: 9, fontWeight: 400,
+    fontFamily: F.display, fontSize: 9.5, fontWeight: 400,
     fontStyle: 'italic', color: C.base, lineHeight: 1.5,
-    opacity: 0.78,
-  },
+    },
   compNote: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.4, marginTop: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.4, marginTop: 6,
   },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
@@ -287,10 +275,10 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -337,8 +325,8 @@ function ElementModalityCard({ tropSigns, sidSigns, risingKnown, ayanamsha }: Co
       {/* Element table */}
       <View style={S.compTableHeader}>
         <Text style={[S.compColLabel, { flex: 3 }]}>Element</Text>
-        <Text style={[S.compColLabel, { flex: 2, textAlign: 'center', color: C.crimson }]}>Tropical</Text>
-        <Text style={[S.compColLabel, { flex: 2, textAlign: 'center', color: STAR_SLATE }]}>Sidereal</Text>
+        <Text style={[S.compColLabel, { flex: 2, textAlign: 'center', color: C.crimsonInk }]}>Tropical</Text>
+        <Text style={[S.compColLabel, { flex: 2, textAlign: 'center', color: C.slateInk }]}>Sidereal</Text>
       </View>
       {elements.map((el, i) => {
         const isLast = i === elements.length - 1;
@@ -358,8 +346,8 @@ function ElementModalityCard({ tropSigns, sidSigns, risingKnown, ayanamsha }: Co
       {/* Modality table */}
       <View style={S.compTableHeader}>
         <Text style={[S.compColLabel, { flex: 3 }]}>Modality</Text>
-        <Text style={[S.compColLabel, { flex: 2, textAlign: 'center', color: C.crimson }]}>Tropical</Text>
-        <Text style={[S.compColLabel, { flex: 2, textAlign: 'center', color: STAR_SLATE }]}>Sidereal</Text>
+        <Text style={[S.compColLabel, { flex: 2, textAlign: 'center', color: C.crimsonInk }]}>Tropical</Text>
+        <Text style={[S.compColLabel, { flex: 2, textAlign: 'center', color: C.slateInk }]}>Sidereal</Text>
       </View>
       {modes.map((mo, i) => {
         const isLast = i === modes.length - 1;

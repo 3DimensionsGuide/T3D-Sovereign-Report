@@ -17,74 +17,66 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../../shared/PageComponents';
+import { BOX, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 460,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   stack: { gap: 14 },
   card: {
-    padding: 16, backgroundColor: '#FFFFFF',
-    borderLeftWidth: 3, borderLeftStyle: 'solid',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.12)', borderStyle: 'solid',
+    padding: 16, ...BOX,
   },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
   cardName: {
-    fontFamily: F.display, fontSize: 14.5, fontWeight: 400, color: C.base,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base,
   },
   cardAnswers: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 700, letterSpacing: 1.4,
-    textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
   },
   cardText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.88,
-    marginBottom: 10,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.55, marginBottom: 10,
   },
   yoursRow: {
     paddingTop: 9, borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.1)', borderTopStyle: 'solid',
     flexDirection: 'row', gap: 6, alignItems: 'baseline',
   },
   yoursLabel: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 700, letterSpacing: 1.2,
-    textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.inkSoft,
   },
   yoursText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.base, flex: 1,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 400, color: C.base, flex: 1,
   },
 
   closer: {
-    marginTop: 14, padding: 14, backgroundColor: '#F5F3EE',
-    borderLeftWidth: 2, borderLeftColor: C.base, borderLeftStyle: 'solid',
+    marginTop: 14, padding: 14, ...BOX,
   },
   closerText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, fontStyle: 'italic', color: C.base,
-    lineHeight: 1.55, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, fontStyle: 'italic', color: C.base,
+    lineHeight: 1.55, },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 export interface Page02StackData {
@@ -108,8 +100,10 @@ export default function Page02Stack({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Integration" sovereign="Book Two · The Integration" /></Text>
-        <Text style={S.heading}>The Three-System Stack</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Integration" sovereign="Book Two · The Integration" /></Text>
+          <Text style={S.heading}>The Three-System Stack</Text>
+        </View>
         <Text style={S.subheading}>
           Three different questions, answered by three different systems. Each one is complete
           on its own terms — none of them replaces either of the other two.
@@ -117,10 +111,10 @@ export default function Page02Stack({ data }: Props) {
         <View style={S.headingRule} />
 
         <View style={S.stack}>
-          <View style={[S.card, { borderLeftColor: C.amber }]}>
+          <View style={S.card}>
             <View style={S.cardTop}>
               <Text style={S.cardName}>The Vehicle</Text>
-              <Text style={[S.cardAnswers, { color: C.amberDim }]}>Answers: How</Text>
+              <Text style={[S.cardAnswers, { color: C.amberInk }]}>Answers: How</Text>
             </View>
             <Text style={S.cardText}>
               Human Design describes the operating mechanics — how you&rsquo;re actually built to
@@ -135,10 +129,10 @@ export default function Page02Stack({ data }: Props) {
             </View>
           </View>
 
-          <View style={[S.card, { borderLeftColor: C.emerald }]}>
+          <View style={S.card}>
             <View style={S.cardTop}>
               <Text style={S.cardName}>The Road</Text>
-              <Text style={[S.cardAnswers, { color: C.emeraldDim }]}>Answers: Why</Text>
+              <Text style={[S.cardAnswers, { color: C.emeraldInk }]}>Answers: Why</Text>
             </View>
             <Text style={S.cardText}>
               Numerology describes the macro trajectory — the long arc your Life Path traces, and
@@ -153,10 +147,10 @@ export default function Page02Stack({ data }: Props) {
             </View>
           </View>
 
-          <View style={[S.card, { borderLeftColor: C.crimson }]}>
+          <View style={S.card}>
             <View style={S.cardTop}>
               <Text style={S.cardName}>The Stoplight</Text>
-              <Text style={[S.cardAnswers, { color: C.crimsonDim }]}>Answers: When</Text>
+              <Text style={[S.cardAnswers, { color: C.crimsonInk }]}>Answers: When</Text>
             </View>
             <Text style={S.cardText}>
               Astrology describes today&rsquo;s actual weather — the moving sky against your fixed

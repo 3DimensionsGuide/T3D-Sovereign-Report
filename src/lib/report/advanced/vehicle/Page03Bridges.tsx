@@ -63,7 +63,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines, CARD_MIN_PRESENCE_AHEAD } from '../../shared/PageComponents';
+import { BOX, CARD_MIN_PRESENCE_AHEAD, TechnicalLines } from '../../shared/PageComponents';
 import { C, F, PAGE, calculateDefinition, calculateSplitBridges } from '../../tokens';
 import { CENTER_DISPLAY_NAME } from '../../section3/hd-content';
 import { GATE_KEYNOTES, HANGING_GATE_AURIC_DETAIL } from '../../section3/gate-content';
@@ -71,9 +71,9 @@ import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
   // Used only by the gate-cards shell below, together with `runningHeader`'s
   // own marginTop. content's normal paddingTop:40 is a page-fragment edge —
   // react-pdf only honors a View's top padding on the FIRST physical-page
@@ -89,17 +89,16 @@ const S = StyleSheet.create({
   contentFlushTop: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 20, maxWidth: 420,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
-  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 24 },
+  headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // Running header for the gate-cards shell — rendered `fixed`, so it
   // repeats at the top of every physical page that shell produces, paired
@@ -109,69 +108,62 @@ const S = StyleSheet.create({
   // `heading` + `headingRule` verbatim (see gateCardsRunningHeader below)
   // so it reads as identical page chrome to every other page in the
   // report, not a distinct, smaller "continuation" treatment.
-  runningHeader: { marginTop: 40 },
+  runningHeader: { marginTop: 0 },
 
   mechanismBlock: {
-    padding: 16, backgroundColor: '#F5F3EE',
-    borderLeftWidth: 2, borderLeftColor: C.amber, borderLeftStyle: 'solid',
+    padding: 16, ...BOX,
     marginBottom: 20,
   },
   mechanismLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.2,
-    color: C.amberDim, textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
+    color: C.amberInk, marginBottom: 6,
   },
   mechanismText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.88,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   // Intro card: tag + title + body only, for one bridge pairing. Always
   // short/bounded regardless of a reader's data (just description text),
   // so wrap={false} on it is always safe.
   introCard: {
     marginBottom: 14,
-    padding: 18, backgroundColor: '#FFFFFF',
-    borderWidth: 0.75, borderColor: C.base, borderStyle: 'solid', borderRadius: 3,
+    padding: 18, ...BOX,
   },
   introCardHeader: {
     flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10,
   },
   introCardTag: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.2,
-    color: '#FFFFFF', backgroundColor: C.amber, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
+    color: C.base, backgroundColor: C.amber,
     paddingVertical: 3, paddingHorizontal: 8, borderRadius: 2,
   },
   introCardTitle: {
-    fontFamily: F.display, fontSize: 13, fontWeight: 400, fontStyle: 'italic', color: C.base,
+    flex: 1, fontFamily: F.display, fontSize: 14, fontWeight: 400, fontStyle: 'italic', color: C.base,
   },
   introCardBody: {
-    fontFamily: F.sans, fontSize: 10, fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.88,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.55, },
 
   gateCardsLabel: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.4,
-    color: C.amberDim, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
+    color: C.amberInk, marginBottom: 8,
   },
 
   // One card per hanging gate — its own border, so it always carries its
   // own identification whichever page it lands on.
   gateCard: {
     marginBottom: 12,
-    padding: 16, backgroundColor: '#FFFFFF',
-    borderWidth: 0.75, borderColor: C.base, borderStyle: 'solid', borderRadius: 3,
+    padding: 16, ...BOX,
   },
   gateCardTag: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 700, letterSpacing: 1, color: C.amberDim,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.amberInk, marginBottom: 6,
   },
   hangingGateText: {
-    fontFamily: F.sans, fontSize: 10, fontWeight: 400, color: C.base, lineHeight: 1.5,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 400, color: C.base, lineHeight: 1.5,
   },
   auricSubLabel: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 700, letterSpacing: 0.8, color: C.base, opacity: 0.5,
-    textTransform: 'uppercase', marginTop: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.base, marginTop: 8,
   },
   auricText: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.88, marginTop: 3,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, marginTop: 3,
   },
 
   footer: {
@@ -179,8 +171,8 @@ const S = StyleSheet.create({
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {
@@ -223,8 +215,10 @@ export default function Page03Bridges({ data }: Props) {
 
   const header = (
     <>
-      <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
-      <Text style={S.heading}>Where You Need a Bridge</Text>
+      <View fixed>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+        <Text style={S.heading}>Where You Need a Bridge</Text>
+      </View>
       <Text style={S.subheading}>
         Not every gap is the same. A narrow split means you already hold half of what would
         connect two islands — one specific gate is the difference, and the psychology tends
@@ -259,8 +253,10 @@ export default function Page03Bridges({ data }: Props) {
   // to every other page's, not a visibly thinner "continuation" treatment.
   const gateCardsRunningHeader = (
     <View style={S.runningHeader} fixed>
-      <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
-      <Text style={S.heading}>Your Bridge Gates</Text>
+      <View fixed>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+        <Text style={S.heading}>Your Bridge Gates</Text>
+      </View>
       <View style={S.headingRule} />
     </View>
   );

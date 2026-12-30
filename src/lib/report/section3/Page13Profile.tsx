@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { PROFILE_CONTENT } from './hd-content';
 import type { ReportData } from '../tokens';
@@ -22,17 +22,15 @@ const S = StyleSheet.create({
   },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   headingRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginBottom: 6 },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15,
   },
   profileBadge: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 700,
-    color: C.amber,
+    fontFamily: F.display, fontSize: 24, fontWeight: 700,
+    color: C.amberInk,
   },
   headingRule: {
     width: PAGE.contentWidth, height: 0.5,
@@ -41,20 +39,18 @@ const S = StyleSheet.create({
 
   // Plain language block
   plainBlock: {
-    padding: 16, backgroundColor: '#F5F3EE',
-    borderLeftWidth: 2, borderLeftColor: C.amber, borderLeftStyle: 'solid',
+    padding: 16, ...BOX,
     marginBottom: 20,
   },
   plainText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.9,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // Three characteristic blocks
   charBlocks: { flexDirection: 'column', gap: 0 },
   charBlock: {
     paddingVertical: 16, paddingHorizontal: 0,
-    borderBottomWidth: 0.5, borderBottomColor: C.base,
+    borderBottomWidth: 0.5, borderBottomColor: C.hair,
     borderBottomStyle: 'solid', gap: 6,
   },
   charBlockLast: {
@@ -65,40 +61,37 @@ const S = StyleSheet.create({
     width: 56, flexShrink: 0, gap: 2,
   },
   charBadgeLabel: {
-    fontFamily: F.sans, fontSize: 6, fontWeight: 500,
-    letterSpacing: 1.5, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   charBadgeName: {
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.amber, lineHeight: 1.2,
+    fontFamily: F.display, fontSize: 11, fontWeight: 400,
+    fontStyle: 'italic', color: C.amberInk, lineHeight: 1.2,
   },
   charDivider: {
     width: 0.5, height: 48, backgroundColor: C.base, opacity: 0.12, flexShrink: 0,
   },
   charText: {
-    flex: 1, fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    flex: 1, fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // Framing note
   framingNote: {
     marginTop: 16, paddingTop: 14,
-    borderTopWidth: 0.5, borderTopColor: C.base, borderTopStyle: 'solid',
+    borderTopWidth: 0.5, borderTopColor: C.hair, borderTopStyle: 'solid',
   },
   framingText: {
-    fontFamily: F.display, fontSize: 10.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.65,
-  },
+    fontFamily: F.display, fontSize: 11, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {

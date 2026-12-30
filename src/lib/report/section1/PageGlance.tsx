@@ -15,23 +15,23 @@ import type { ReportData } from '../tokens';
 const S = StyleSheet.create({
   page: { backgroundColor: C.base, padding: 0, fontFamily: F.sans },
   top: { position: 'absolute', top: 50, left: PAGE.marginH, right: PAGE.marginH },
-  heading: { fontFamily: F.display, fontSize: 26, color: C.parchment, lineHeight: 1.15 },
-  sub: { fontFamily: F.sans, fontSize: 10.5, color: C.parchmentDim, lineHeight: 1.5, marginTop: 5 },
+  heading: { fontFamily: F.display, fontSize: 24, color: C.parchment, lineHeight: 1.15 },
+  sub: { fontFamily: F.sans, fontSize: 11, color: C.parchmentDim, lineHeight: 1.5, marginTop: 5 },
   // Each column stands under its own piece of glass, so it is a little wider than the usual text column.
   columns: { position: 'absolute', top: 372, left: 58, right: 58, flexDirection: 'row', gap: 20 },
   column: { flex: 1 },
-  lens: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 500, textAlign: 'center' },
-  asks: { fontFamily: F.sans, fontSize: 9, color: C.parchmentDim, textAlign: 'center', marginTop: 3 },
+  lens: { fontFamily: F.sans, fontSize: 11, fontWeight: 500, textAlign: 'center' },
+  asks: { fontFamily: F.sans, fontSize: 9.5, color: C.parchmentDim, textAlign: 'center', marginTop: 3 },
   answer: { fontFamily: F.display, fontSize: 18, color: C.parchment, lineHeight: 1.2, textAlign: 'center' },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 7, borderTopWidth: 0.5, borderTopColor: 'rgba(245,245,243,0.16)' },
   key: { fontFamily: F.sans, fontSize: 9.5, color: C.parchmentDim, lineHeight: 1.35 },
   val: { flex: 1, fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.parchment, textAlign: 'right', lineHeight: 1.35 },
   close: { position: 'absolute', left: PAGE.marginH, right: PAGE.marginH, bottom: 68 },
-  say: { fontFamily: F.display, fontSize: 12.5, fontStyle: 'italic', color: C.parchment, lineHeight: 1.5, textAlign: 'center' },
-  note: { fontFamily: F.sans, fontSize: 9, color: C.parchmentDim, lineHeight: 1.5, textAlign: 'center', marginBottom: 12 },
+  say: { fontFamily: F.display, fontSize: 14, fontStyle: 'italic', color: C.parchment, lineHeight: 1.5, textAlign: 'center' },
+  note: { fontFamily: F.sans, fontSize: 9.5, color: C.parchmentDim, lineHeight: 1.5, textAlign: 'center', marginBottom: 12 },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 36, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentDim, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentDim },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.parchmentDim, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.parchmentDim },
 });
 
 export default function PageGlance({ data, depth = 'base' }: { data: ReportData; depth?: 'base' | 'advanced' }) {

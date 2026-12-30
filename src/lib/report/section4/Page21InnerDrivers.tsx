@@ -15,7 +15,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, PANEL, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -28,17 +28,15 @@ const S = StyleSheet.create({
     paddingTop: 40,
   },
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400,
-    color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.15, marginBottom: 6,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5, marginBottom: 20, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
   headingRule: {
     width: PAGE.contentWidth, height: 0.5,
@@ -49,7 +47,7 @@ const S = StyleSheet.create({
   driversList: { flexDirection: 'column', gap: 0 },
   driverRow: {
     paddingVertical: 14,
-    borderBottomWidth: 0.5, borderBottomColor: C.base,
+    borderBottomWidth: 0.5, borderBottomColor: C.hair,
     borderBottomStyle: 'solid', flexDirection: 'row', gap: 16, alignItems: 'flex-start',
   },
   driverRowLast: {
@@ -57,46 +55,40 @@ const S = StyleSheet.create({
   },
   driverLeft: { width: 100, flexShrink: 0, gap: 3 },
   driverLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 1.8, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
   },
   driverValue: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.emerald, lineHeight: 1.0,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.emeraldInk, lineHeight: 1.0,
   },
   driverDivider: {
     width: 0.5, height: 48, backgroundColor: C.base, opacity: 0.12, flexShrink: 0,
   },
   driverBody: { flex: 1, gap: 3 },
   driverName: {
-    fontFamily: F.display, fontSize: 13, fontWeight: 400, color: C.base,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.base,
   },
   driverDesc: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.82,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // Karmic lessons row (different format)
   karmicBlock: {
     marginTop: 16, padding: 14,
-    backgroundColor: '#F0EEE9',
-    borderLeftWidth: 2, borderLeftColor: C.emeraldDim, borderLeftStyle: 'solid',
+    ...BOX,
     gap: 5,
   },
   karmicLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.emeraldDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk,
   },
   karmicNumbers: {
     fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.2,
   },
   karmicDesc: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.8,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
 
   // ── VERSION B: Road in Daily Choice ──────────────────────────────────────
   missingBlock: {
-    padding: 20, backgroundColor: '#F5F3EE',
-    borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.1)',
+    padding: 20, ...BOX,
     marginBottom: 24, gap: 8,
   },
   missingIcon: {
@@ -104,41 +96,35 @@ const S = StyleSheet.create({
     borderWidth: 1, borderColor: C.emeraldDim, borderStyle: 'solid',
     justifyContent: 'center', alignItems: 'center', marginBottom: 6,
   },
-  missingIconText: { fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.emeraldDim },
+  missingIconText: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.emeraldInk },
   missingLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 4,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 4,
   },
-  missingTitle: { fontFamily: F.display, fontSize: 16, fontWeight: 400, color: C.base, lineHeight: 1.2 },
+  missingTitle: { fontFamily: F.display, fontSize: 18, fontWeight: 400, color: C.base, lineHeight: 1.2 },
   missingText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.82,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, },
   missingCTA: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 0.5, color: C.emerald, marginTop: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk, marginTop: 6,
   },
 
   // Road in Daily Choice exercise (Version B alternative content)
   exerciseLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.2, textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 10,
   },
   exerciseBanner: {
-    backgroundColor: C.base, padding: 14, marginBottom: 16, gap: 4,
+    ...PANEL, padding: 14, marginBottom: 16, gap: 4,
   },
   exerciseBannerLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.emerald, opacity: 0.75,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk, },
   exerciseBannerTitle: {
-    fontFamily: F.display, fontSize: 15, fontWeight: 400, color: C.parchment, lineHeight: 1.2,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400, color: C.parchment, lineHeight: 1.2,
   },
   exercisePromise: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85, marginBottom: 16,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.base, lineHeight: 1.5, marginBottom: 16,
   },
   exerciseQuestions: { flexDirection: 'column', gap: 0 },
   exerciseQ: {
-    paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: C.base,
+    paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: C.hair,
     borderBottomStyle: 'solid', flexDirection: 'row', gap: 12, alignItems: 'flex-start',
   },
   exerciseQLast: {
@@ -149,18 +135,17 @@ const S = StyleSheet.create({
     borderWidth: 0.5, borderColor: C.emerald, borderStyle: 'solid',
     justifyContent: 'center', alignItems: 'center', flexShrink: 0, marginTop: 1,
   },
-  exerciseQNum: { fontFamily: F.sans, fontSize: 7, fontWeight: 500, color: C.emerald },
+  exerciseQNum: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.emeraldInk },
   exerciseQText: {
-    flex: 1, fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    flex: 1, fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // One-sentence interpretations for name-based numbers

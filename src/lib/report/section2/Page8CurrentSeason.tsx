@@ -10,7 +10,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE, PERSONAL_YEAR_THEMES } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -29,18 +29,16 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    paddingTop: 44,
+    paddingTop: 40,
   },
 
   // ── Header ────────────────────────────────────────────────────────────────
   sectionTag: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.5,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
-    marginBottom: 8,
+    color: C.inkSoft,
+    marginBottom: 7,
   },
   heading: {
     fontFamily: F.display,
@@ -52,17 +50,17 @@ const S = StyleSheet.create({
   },
   subheading: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
-    color: C.parchmentFaint,
-    marginBottom: 24,
+    color: C.inkSoft,
+    marginBottom: 14,
   },
   headingRule: {
     width: PAGE.contentWidth,
     height: 0.5,
     backgroundColor: C.base,
     opacity: 0.1,
-    marginBottom: 24,
+    marginBottom: 20,
   },
 
   // ── Personal Year block ────────────────────────────────────────────────────
@@ -77,17 +75,18 @@ const S = StyleSheet.create({
   pyNumberBlock: {
     width: 72,
     height: 72,
-    backgroundColor: C.emerald,
+    backgroundColor: C.emeraldInk,
+    borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',
     flexShrink: 0,
   },
   pyNumber: {
     fontFamily: F.display,
-    fontSize: 36,
+    fontSize: 32,
     fontWeight: 700,
-    color: C.parchment,
-    lineHeight: 1,
+    color: '#FFFFFF',
+    lineHeight: 1.1,
   },
 
   pyContent: {
@@ -96,37 +95,32 @@ const S = StyleSheet.create({
   },
   pyLabel: {
     fontFamily: F.sans,
-    fontSize: 8,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
   },
   pyTitle: {
     fontFamily: F.display,
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: 400,
     color: C.base,
     lineHeight: 1.2,
   },
   pyEssence: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.85,
     marginTop: 4,
   },
 
   // ── Four themes ────────────────────────────────────────────────────────────
   themesLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2.2,
-    color: C.parchmentFaint,
-    textTransform: 'uppercase',
+    color: C.inkSoft,
     marginBottom: 10,
   },
   themesRow: {
@@ -138,39 +132,31 @@ const S = StyleSheet.create({
   themeTag: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    backgroundColor: '#EFF4F0',
-    borderWidth: 0.5,
-    borderColor: C.emerald,
-    borderStyle: 'solid',
+    ...BOX,
   },
   themeText: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 400,
-    color: C.emeraldDim,
+    color: C.emeraldInk,
   },
 
   // ── Caution note ──────────────────────────────────────────────────────────
   cautionBlock: {
     padding: 14,
-    backgroundColor: '#F5F2EC',
-    borderLeftWidth: 2,
-    borderLeftColor: C.amberDim,
-    borderLeftStyle: 'solid',
+    ...BOX,
     marginBottom: 20,
   },
   cautionLabel: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 1.8,
-    color: C.amberDim,
-    textTransform: 'uppercase',
+    color: C.amberInk,
     marginBottom: 5,
   },
   cautionText: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
@@ -179,32 +165,29 @@ const S = StyleSheet.create({
   // ── Astrological context note ─────────────────────────────────────────────
   astroSection: {
     borderTopWidth: 0.5,
-    borderTopColor: C.base,
+    borderTopColor: C.hair,
     borderTopStyle: 'solid',
     paddingTop: 16,
     gap: 8,
   },
   astroLabel: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 2,
-    color: C.crimson,
-    textTransform: 'uppercase',
+    color: C.crimsonInk,
   },
   astroText: {
     fontFamily: F.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.82,
-  },
+    },
   astroDisclaimer: {
     fontFamily: F.sans,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 400,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     lineHeight: 1.55,
     fontStyle: 'italic',
   },
@@ -219,17 +202,17 @@ const S = StyleSheet.create({
   },
   footerText: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
     letterSpacing: 1.2,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
     textTransform: 'uppercase',
   },
   pageNumber: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 400,
-    color: C.parchmentFaint,
+    color: C.inkSoft,
   },
 });
 
@@ -244,7 +227,6 @@ export default function Page8CurrentSeason({ data }: Props) {
   return (
     <Page size="LETTER" style={S.page}>
       <TechnicalLines />
-
 
       {/* Three hairline rules */}
       <View style={S.topRuleRow}>

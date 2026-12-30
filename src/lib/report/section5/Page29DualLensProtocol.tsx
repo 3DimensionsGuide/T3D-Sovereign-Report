@@ -15,8 +15,8 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { C, F, PAGE, ink } from '../tokens';
+import { BOX, TechnicalLines } from '../shared/PageComponents';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 
 const STAR_SLATE = '#6D7797';
@@ -82,22 +82,20 @@ const S = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: PAGE.marginH,
-    paddingTop: 36,
+    paddingTop: 40,
   },
 
   eyebrow: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
   },
   heading: {
-    fontFamily: F.display, fontSize: 20, fontWeight: 400,
-    color: C.base, lineHeight: 1.1, marginBottom: 4,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400,
+    color: C.base, lineHeight: 1.1, marginBottom: 6,
   },
   sub: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 300,
-    color: C.parchmentFaint, lineHeight: 1.5,
-    marginBottom: 18, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.inkSoft, lineHeight: 1.5,
+    marginBottom: 14, maxWidth: 460,
   },
   pageRule: {
     width: PAGE.contentWidth, height: 0.5,
@@ -127,8 +125,7 @@ const S = StyleSheet.create({
     gap: 4,
   },
   headerLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 700,
-    letterSpacing: 2, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
   },
   // Small visual indicator lines in column headers
   headerIndicatorSolid: {
@@ -169,21 +166,17 @@ const S = StyleSheet.create({
     paddingHorizontal: 10,
   },
   questionText: {
-    fontFamily: F.display, fontSize: 8.5, fontWeight: 400,
-    fontStyle: 'italic', color: C.base, lineHeight: 1.5, opacity: 0.88,
-  },
+    fontFamily: F.display, fontSize: 9.5, fontWeight: 400,
+    fontStyle: 'italic', color: C.base, lineHeight: 1.5, },
   tropicalText: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 300,
-    color: C.base, lineHeight: 1.55, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.55, },
   siderealText: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 300,
-    color: C.base, lineHeight: 1.55, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.55, },
   t3dText: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    color: C.base, lineHeight: 1.55, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.base, lineHeight: 1.55, },
 
   // ── Three-step protocol ───────────────────────────────────────────────────
   protocolContainer: {
@@ -191,9 +184,8 @@ const S = StyleSheet.create({
     gap: 0,
   },
   protocolLabel: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 10,
   },
   protocolRow: {
     flexDirection: 'row',
@@ -202,24 +194,20 @@ const S = StyleSheet.create({
   protocolStep: {
     flex: 1,
     padding: 12,
-    borderTopWidth: 2,
-    borderTopStyle: 'solid',
+    ...BOX,
     gap: 4,
   },
   stepNum: {
-    fontFamily: F.sans, fontSize: 6.5, fontWeight: 500,
-    letterSpacing: 1.5, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 2,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, marginBottom: 2,
   },
   stepLabel: {
-    fontFamily: F.sans, fontSize: 9, fontWeight: 700,
-    letterSpacing: 2.5, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
     marginBottom: 4,
   },
   stepBody: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.55, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.55, },
 
   // ── Closing statement ─────────────────────────────────────────────────────
   closingRule: {
@@ -227,10 +215,9 @@ const S = StyleSheet.create({
     backgroundColor: C.base, opacity: 0.1, marginBottom: 14,
   },
   closingStatement: {
-    fontFamily: F.display, fontSize: 13, fontWeight: 400,
+    fontFamily: F.display, fontSize: 14, fontWeight: 400,
     fontStyle: 'italic', color: C.base,
-    lineHeight: 1.5, opacity: 0.8,
-    textAlign: 'center',
+    lineHeight: 1.5, textAlign: 'center',
     maxWidth: PAGE.contentWidth,
   },
 
@@ -240,10 +227,10 @@ const S = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 export default function Page29DualLensProtocol() {
@@ -269,13 +256,13 @@ export default function Page29DualLensProtocol() {
           {/* Header row */}
           <View style={S.headerRow}>
             <View style={[S.headerCell, S.colQuestion]}>
-              <Text style={[S.headerLabel, { color: C.parchmentFaint }]}>
+              <Text style={[S.headerLabel, { color: C.inkSoft }]}>
                 Reader Question
               </Text>
             </View>
 
             <View style={[S.headerCell, S.colTropical]}>
-              <Text style={[S.headerLabel, { color: C.crimson }]}>
+              <Text style={[S.headerLabel, { color: C.crimsonInk }]}>
                 Tropical Lens
               </Text>
               {/* Solid crimson indicator */}
@@ -283,7 +270,7 @@ export default function Page29DualLensProtocol() {
             </View>
 
             <View style={[S.headerCell, S.colSidereal]}>
-              <Text style={[S.headerLabel, { color: STAR_SLATE }]}>
+              <Text style={[S.headerLabel, { color: C.slateInk }]}>
                 Sidereal Lens
               </Text>
               {/* Dashed slate indicator */}
@@ -293,7 +280,7 @@ export default function Page29DualLensProtocol() {
             </View>
 
             <View style={[S.headerCell, S.colT3D]}>
-              <Text style={[S.headerLabel, { color: C.base, opacity: 0.6 }]}>
+              <Text style={[S.headerLabel, { color: C.base }]}>
                 T3D Use
               </Text>
             </View>
@@ -335,10 +322,10 @@ export default function Page29DualLensProtocol() {
             {PROTOCOL_STEPS.map(step => (
               <View
                 key={step.label}
-                style={[S.protocolStep, { borderTopColor: step.color }]}
+                style={S.protocolStep}
               >
                 <Text style={S.stepNum}>{step.num} of 3</Text>
-                <Text style={[S.stepLabel, { color: step.color }]}>
+                <Text style={[S.stepLabel, { color: ink(step.color) }]}>
                   {step.label}
                 </Text>
                 <Text style={S.stepBody}>{step.body}</Text>

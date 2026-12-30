@@ -11,7 +11,7 @@ import { PRIVACY_EMAIL } from '@/lib/contact';
 import React from 'react';
 import { DataQualityBlock, BirthTimeSensitivityBanner } from '../shared/BirthTimeSensitivity';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { LENS_ON_DARK, PANEL, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -26,31 +26,30 @@ const S = StyleSheet.create({
   barE: { flex: 1, height: 1.5, backgroundColor: C.emerald },
   barC: { flex: 1, height: 1.5, backgroundColor: C.crimson },
   content: { flex: 1, paddingHorizontal: PAGE.marginH },
-  tag: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8 },
-  heading: { fontFamily: F.display, fontSize: 20, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 20 },
+  tag: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 8 },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 14 },
   rule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // Two-column layout
   twoCol: { flexDirection: 'row', gap: 24 },
   col: { flex: 1, flexDirection: 'column', gap: 0 },
 
-  section: { marginBottom: 12 },
+  section: { marginBottom: 8 },
   sectionLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2,
-    textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 6,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 6,
     paddingBottom: 4, borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.1)',
   },
-  dataRow: { flexDirection: 'row', gap: 8, paddingVertical: 3 },
-  dataKey: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, color: C.parchmentFaint, width: 88, flexShrink: 0 },
-  dataVal: { flex: 1, fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, lineHeight: 1.5 },
+  dataRow: { flexDirection: 'row', gap: 8, paddingVertical: 2 },
+  dataKey: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, width: 88, flexShrink: 0 },
+  dataVal: { flex: 1, fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.38 },
 
-  bodyText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.82 },
-  linkText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 400, color: C.emerald, lineHeight: 1.5 },
-  smallText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, opacity: 0.8 },
+  bodyText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base, lineHeight: 1.38, },
+  linkText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 400, color: C.emeraldInk, lineHeight: 1.38 },
+  smallText: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft, lineHeight: 1.38, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 38, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  footerT: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerT: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props { data: ReportData; }
@@ -64,7 +63,6 @@ export default function Page43DataNotes({ data }: Props) {
                     'July','August','September','October','November','December'];
     return `${months[(m ?? 1) - 1]} ${d}, ${y}`;
   })();
-
 
   const systemsRows = [
     { key: 'Human Design', val: 'Ra Uru Hu\'s original system, read at your birth and 88 degrees of the Sun\'s path earlier (about 88 days).' },
@@ -88,30 +86,26 @@ export default function Page43DataNotes({ data }: Props) {
 
         {/* ── Ethical Scope Note ───────────────────────────────────────── */}
         <View style={{
-          padding: 13,
-          backgroundColor: C.base,
+          padding: 11,
+          ...PANEL,
           marginBottom: 14,
           gap: 6,
         }}>
           <Text style={{
             fontFamily: F.sans,
-            fontSize: 7,
+            fontSize: 9.5,
             fontWeight: 700,
-            letterSpacing: 2.5,
-            textTransform: 'uppercase',
-            color: C.amber,
-            opacity: 0.85,
+            color: LENS_ON_DARK.vehicle,
             marginBottom: 4,
           }}>
             Ethical Scope Note
           </Text>
           <Text style={{
             fontFamily: F.sans,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: 300,
             color: C.parchment,
-            lineHeight: 1.6,
-            maxWidth: 460,
+            lineHeight: 1.45,
           }}>
             <EditionText standalone="The Base Report" sovereign="The Sovereign Report" /> combines interpretive traditions—Human Design, Numerology, and
             Astrology—as reflective tools for self-inquiry. It is not medical, psychological,
@@ -120,7 +114,6 @@ export default function Page43DataNotes({ data }: Props) {
             test it in your lived experience, and retain your own judgment.
           </Text>
         </View>
-
 
         {/* Data Quality Report */}
         {data.dataQuality && (
@@ -138,7 +131,7 @@ export default function Page43DataNotes({ data }: Props) {
                 certainty={data.dataQuality.birthTimeStatus}
               />
             )}
-            <View style={[S.rule, { marginTop: 10, marginBottom: 14 }]} />
+            <View style={[S.rule, { marginTop: 8, marginBottom: 10 }]} />
           </>
         )}
 
@@ -151,7 +144,7 @@ export default function Page43DataNotes({ data }: Props) {
               {systemsRows.map(r => (
                 <View key={r.key} style={[S.dataRow, { alignItems: 'flex-start' }]}>
                   <Text style={[S.dataKey, { width: 66 }]}>{r.key}</Text>
-                  <Text style={[S.dataVal, { fontSize: 8 }]}>{r.val}</Text>
+                  <Text style={[S.dataVal, { fontSize: 9.5 }]}>{r.val}</Text>
                 </View>
               ))}
             </View>

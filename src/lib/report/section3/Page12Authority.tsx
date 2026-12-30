@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { DrawnMark, TechnicalLines } from '../shared/PageComponents';
+import { LENS_ON_DARK, BOX, DrawnMark, PANEL, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { forAuthority } from '@/lib/report/schema/authority';
 import { AUTHORITY_CONTENT } from './hd-content';
@@ -23,59 +23,52 @@ const S = StyleSheet.create({
   },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint,
-    textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   headingRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginBottom: 6 },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15,
   },
   authorityBadge: {
     fontFamily: F.display, fontSize: 14, fontWeight: 400, fontStyle: 'italic',
-    color: C.amber,
+    color: C.amberInk,
   },
   headingRule: {
     width: PAGE.contentWidth, height: 0.5,
-    backgroundColor: C.base, opacity: 0.1, marginBottom: 18,
+    backgroundColor: C.base, opacity: 0.1, marginBottom: 20,
   },
 
   // ── Most important label ────────────────────────────────────────────────
   importantBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    marginBottom: 16, opacity: 0.7,
+    marginBottom: 16,
   },
   importantLine: { width: 24, height: 0.5, backgroundColor: C.amberDim },
   importantText: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.amberDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.amberInk,
   },
 
   // ── Mechanism block ───────────────────────────────────────────────────────
   blockLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.parchmentFaint,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft,
     marginBottom: 6,
   },
   bodyText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85, marginBottom: 14,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, marginBottom: 14,
   },
 
   // ── False urgency block ───────────────────────────────────────────────────
   urgencyBlock: {
     padding: 14, marginBottom: 16,
-    backgroundColor: '#FDF5E8',
-    borderLeftWidth: 2, borderLeftColor: C.amberDim, borderLeftStyle: 'solid',
+    ...BOX,
   },
   urgencyLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.amberDim, marginBottom: 5,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.amberInk, marginBottom: 5,
   },
   urgencyText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.9,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // ── Do / Do Not table ─────────────────────────────────────────────────────
   tableRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
@@ -84,11 +77,10 @@ const S = StyleSheet.create({
     padding: '8 12', marginBottom: 0,
     flexDirection: 'row', alignItems: 'center', gap: 6,
   },
-  tableHeaderDo: { backgroundColor: C.emerald },
-  tableHeaderDoNot: { backgroundColor: C.crimson },
+  tableHeaderDo: { backgroundColor: C.emeraldInk },
+  tableHeaderDoNot: { backgroundColor: C.crimsonInk },
   tableHeaderText: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 700,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.parchment,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, color: C.parchment,
   },
   tableItem: {
     flexDirection: 'row', gap: 8, padding: '7 12',
@@ -100,35 +92,31 @@ const S = StyleSheet.create({
   },
   tableMark: { width: 10, paddingTop: 3, flexShrink: 0 },
   tableText: {
-    flex: 1, fontFamily: F.sans, fontSize: 10.5,
-    fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.85,
-  },
+    flex: 1, fontFamily: F.sans, fontSize: 11,
+    fontWeight: 300, color: C.base, lineHeight: 1.55, },
 
   // ── Reset practice ─────────────────────────────────────────────────────────
   resetBlock: {
-    padding: 14, backgroundColor: C.base, gap: 6,
+    padding: 14, ...PANEL, gap: 6,
   },
   resetLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.amber, opacity: 0.8,
-  },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: LENS_ON_DARK.vehicle, },
   resetTitle: {
-    fontFamily: F.display, fontSize: 12, fontWeight: 400, color: C.parchment,
+    fontFamily: F.display, fontSize: 11, fontWeight: 400, color: C.parchment,
   },
   resetText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.parchment, lineHeight: 1.5, opacity: 0.75,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.parchment, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   footerText: {
-    fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2,
-    color: C.parchmentFaint, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2,
+    color: C.inkSoft, textTransform: 'uppercase',
   },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {

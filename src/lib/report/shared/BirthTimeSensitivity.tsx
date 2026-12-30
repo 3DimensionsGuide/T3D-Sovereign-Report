@@ -14,6 +14,7 @@
 
 import React from 'react';
 import { View, Text, StyleSheet } from '@react-pdf/renderer';
+import { BOX } from './PageComponents';
 import { C, F } from '../tokens';
 import type { BirthTimeCertainty } from '../schema/dataIntegrity';
 
@@ -23,14 +24,7 @@ const S = StyleSheet.create({
   banner: {
     flexDirection: 'row',
     marginBottom: 14,
-    borderWidth: 0.5,
-    borderColor: 'rgba(229,169,60,0.6)',
-    backgroundColor: '#FDF5E8',
-  },
-  accentBar: {
-    width: 3,
-    backgroundColor: C.amberDim,
-    flexShrink: 0,
+    ...BOX,
   },
   content: {
     flex: 1,
@@ -47,22 +41,19 @@ const S = StyleSheet.create({
   },
   headerLabel: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 700,
-    letterSpacing: 2,
-    textTransform: 'uppercase',
-    color: C.amberDim,
+    color: C.amberInk,
   },
 
   // Notice text
   noticeText: {
     fontFamily: F.sans,
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.55,
-    opacity: 0.85,
-  },
+    },
 
   // Affected/stable columns
   twoCol: {
@@ -73,10 +64,8 @@ const S = StyleSheet.create({
   col: { flex: 1, gap: 3 },
   colLabel: {
     fontFamily: F.sans,
-    fontSize: 6.5,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
     marginBottom: 2,
   },
   listItem: {
@@ -86,19 +75,18 @@ const S = StyleSheet.create({
   },
   bullet: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     marginTop: 1,
     flexShrink: 0,
   },
   listText: {
     flex: 1,
     fontFamily: F.sans,
-    fontSize: 7.5,
+    fontSize: 9.5,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
-    opacity: 0.8,
-  },
+    },
 
   // Rectification pathway link
   pathway: {
@@ -112,18 +100,15 @@ const S = StyleSheet.create({
   },
   pathwayLabel: {
     fontFamily: F.sans,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 500,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    color: C.amberDim,
+    color: C.amberInk,
   },
   pathwayLink: {
     fontFamily: F.sans,
-    fontSize: 7.5,
+    fontSize: 9.5,
     fontWeight: 400,
-    color: C.emerald,
-    letterSpacing: 0.3,
+    color: C.emeraldInk,
   },
 
   // Compact inline notice (for use within existing content blocks)
@@ -131,16 +116,13 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     gap: 6,
     padding: '7 10',
-    backgroundColor: '#FDF5E8',
-    borderLeftWidth: 2,
-    borderLeftColor: C.amberDim,
-    borderLeftStyle: 'solid',
+    ...BOX,
     marginBottom: 10,
   },
   compactText: {
     flex: 1,
     fontFamily: F.sans,
-    fontSize: 8,
+    fontSize: 9.5,
     fontWeight: 300,
     color: C.base,
     lineHeight: 1.5,
@@ -195,7 +177,7 @@ export function BirthTimeSensitivityBanner({
   if (compact) {
     return (
       <View style={S.compact}>
-        <Text style={[S.compactText, { color: C.amberDim, fontWeight: 500, fontSize: 6.5 }]}>
+        <Text style={[S.compactText, { color: C.amberInk, fontWeight: 500, fontSize: 9.5 }]}>
           !
         </Text>
         <Text style={S.compactText}>
@@ -208,7 +190,6 @@ export function BirthTimeSensitivityBanner({
 
   return (
     <View style={S.banner}>
-      <View style={S.accentBar} />
       <View style={S.content}>
         {/* Header */}
         <View style={S.headerRow}>
@@ -222,19 +203,19 @@ export function BirthTimeSensitivityBanner({
         {pageOutputs && (
           <View style={S.twoCol}>
             <View style={S.col}>
-              <Text style={[S.colLabel, { color: C.crimson }]}>May be inaccurate</Text>
+              <Text style={[S.colLabel, { color: C.crimsonInk }]}>May be inaccurate</Text>
               {pageOutputs.affected.map((item, i) => (
                 <View key={i} style={S.listItem}>
-                  <Text style={[S.bullet, { color: C.crimson }]}>–</Text>
+                  <Text style={[S.bullet, { color: C.crimsonInk }]}>–</Text>
                   <Text style={S.listText}>{item}</Text>
                 </View>
               ))}
             </View>
             <View style={S.col}>
-              <Text style={[S.colLabel, { color: C.emerald }]}>Reliable regardless</Text>
+              <Text style={[S.colLabel, { color: C.emeraldInk }]}>Reliable regardless</Text>
               {pageOutputs.stable.map((item, i) => (
                 <View key={i} style={S.listItem}>
-                  <Text style={[S.bullet, { color: C.emerald }]}>+</Text>
+                  <Text style={[S.bullet, { color: C.emeraldInk }]}>+</Text>
                   <Text style={S.listText}>{item}</Text>
                 </View>
               ))}
@@ -277,16 +258,16 @@ const DQ = StyleSheet.create({
   },
   rowLast: { flexDirection: 'row', gap: 8, paddingVertical: 4 },
   key: {
-    fontFamily: F.sans, fontSize: 7.5, fontWeight: 500,
-    color: C.parchmentFaint, width: 130, flexShrink: 0,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500,
+    color: C.inkSoft, width: 130, flexShrink: 0,
   },
   val: {
-    flex: 1, fontFamily: F.sans, fontSize: 7.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5,
+    flex: 1, fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.base, lineHeight: 1.4,
   },
-  valGood: { color: C.emerald, fontWeight: 500 },
-  valWarn: { color: C.amberDim, fontWeight: 500 },
-  valError: { color: C.crimson, fontWeight: 500 },
+  valGood: { color: C.emeraldInk, fontWeight: 500 },
+  valWarn: { color: C.amberInk, fontWeight: 500 },
+  valError: { color: C.crimsonInk, fontWeight: 500 },
 });
 
 const CERTAINTY_LABELS: Record<BirthTimeCertainty, { label: string; style: { color: string; fontWeight: number } }> = {
@@ -321,12 +302,14 @@ export function DataQualityBlock({
 
   return (
     <View style={DQ.container}>
-      {rows.map((row, i) => (
-        <View key={row.key} style={i === rows.length - 1 ? DQ.rowLast : DQ.row}>
-          <Text style={DQ.key}>{row.key}</Text>
-          <Text style={[DQ.val, row.style]}>{row.val}</Text>
-        </View>
-      ))}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {rows.map((row) => (
+          <View key={row.key} style={[DQ.rowLast, { width: '50%', paddingRight: 12 }]}>
+            <Text style={[DQ.key, { width: 88 }]}>{row.key}</Text>
+            <Text style={[DQ.val, row.style]}>{row.val}</Text>
+          </View>
+        ))}
+      </View>
       {/* The birth-time warning has its own notice under this table, so it is not said twice. */}
       {warnings.filter((w) => !w.startsWith('No exact birth time')).map((w, i) => (
         <View key={i} style={DQ.row}>

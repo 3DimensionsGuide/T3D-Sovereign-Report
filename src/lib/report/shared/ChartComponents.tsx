@@ -21,29 +21,26 @@
 
 import React from 'react';
 import { View, Text, StyleSheet } from '@react-pdf/renderer';
-import { C, F, PAGE } from '../tokens';
+import { C, F, PAGE, ink } from '../tokens';
 
 // ─── Shared type styles ───────────────────────────────────────────────────────
 const T = StyleSheet.create({
   eyebrow: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', marginBottom: 3,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, marginBottom: 3,
   },
   system: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 300,
-    letterSpacing: 1.2, textTransform: 'uppercase',
-    color: C.parchmentFaint, marginBottom: 10,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+    color: C.inkSoft, marginBottom: 10,
   },
   job: {
-    fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85, marginBottom: 10,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, marginBottom: 10,
   },
   rule: {
-    height: 0.5, backgroundColor: C.base, opacity: 0.12, marginBottom: 8,
+    height: 0.5, backgroundColor: C.base, opacity: 0.12, marginBottom: 20,
   },
   role: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 700,
-    letterSpacing: 2.5, textTransform: 'uppercase',
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 700,
   },
 });
 
@@ -109,13 +106,13 @@ export function T3DSystemDiagram({ variant = 'full' }: T3DSystemDiagramProps) {
 
           {/* Content */}
           <View style={{ padding: 14 }}>
-            <Text style={[T.eyebrow, { color: p.color }]}>{p.label}</Text>
+            <Text style={[T.eyebrow, { color: ink(p.color) }]}>{p.label}</Text>
             <Text style={T.system}>{p.system}</Text>
             {variant === 'full' && (
               <Text style={T.job}>{p.job}</Text>
             )}
             <View style={T.rule} />
-            <Text style={[T.role, { color: p.color }]}>{p.role}</Text>
+            <Text style={[T.role, { color: ink(p.color) }]}>{p.role}</Text>
           </View>
         </View>
       ))}
@@ -143,8 +140,8 @@ export function ChartCaption({ text, align = 'left' }: ChartCaptionProps) {
   return (
     <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 0.5, borderTopColor: 'rgba(13,13,14,0.1)',}}>
       <Text style={{
-        fontFamily: F.sans, fontSize: 8, fontWeight: 300,
-        color: C.parchmentFaint, lineHeight: 1.5, fontStyle: 'italic',
+        fontFamily: F.sans, fontSize: 9.5, fontWeight: 300,
+        color: C.inkSoft, lineHeight: 1.5, fontStyle: 'italic',
         textAlign: align,
       }}>
         {text}

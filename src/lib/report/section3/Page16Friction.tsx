@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { LENS_ON_DARK, BOX, PANEL, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { forAuthority } from '@/lib/report/schema/authority';
 import { NOT_SELF_VOICE, AUTHORITY_DISTORTION, AUTHORITY_CONTENT } from './hd-content';
@@ -19,29 +19,25 @@ const S = StyleSheet.create({
   content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40,},
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
-  heading: { fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 20 },
+  heading: { fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 14 },
   headingRule: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 20 },
 
   // "When the vehicle is forced" section
   forcedLabel: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.2, textTransform: 'uppercase', color: C.crimson,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.crimsonInk,
     marginBottom: 10,
   },
   forcedIntro: {
-    fontFamily: F.display, fontSize: 12, fontWeight: 400, fontStyle: 'italic',
-    color: C.base, lineHeight: 1.4, marginBottom: 14, opacity: 0.8,
-  },
+    fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic',
+    color: C.base, lineHeight: 1.4, marginBottom: 14, },
 
   // Voice examples
   voiceList: { gap: 8, marginBottom: 20 },
   voiceItem: {
     padding: '10 14',
-    backgroundColor: '#FBF0EE',
-    borderLeftWidth: 2, borderLeftColor: C.crimson, borderLeftStyle: 'solid',
+    ...BOX,
   },
   voiceText: {
     fontFamily: F.display, fontSize: 11, fontWeight: 400, fontStyle: 'italic',
@@ -51,43 +47,37 @@ const S = StyleSheet.create({
   // Authority distortion block
   distortionBlock: {
     padding: 14,
-    backgroundColor: '#F5F2EC',
-    borderLeftWidth: 2, borderLeftColor: C.amberDim, borderLeftStyle: 'solid',
+    ...BOX,
     marginBottom: 20,
     gap: 5,
   },
   distortionLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.amberDim,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.amberInk,
   },
   distortionTitle: {
-    fontFamily: F.display, fontSize: 12, fontWeight: 400, color: C.base,
+    fontFamily: F.display, fontSize: 11, fontWeight: 400, color: C.base,
   },
   distortionText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.base, lineHeight: 1.5, opacity: 0.85,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.base, lineHeight: 1.5, },
 
   // Reset block
   resetBlock: {
-    padding: 16, backgroundColor: C.base, gap: 6,
+    padding: 16, ...PANEL, gap: 6,
   },
   resetLabel: {
-    fontFamily: F.sans, fontSize: 8, fontWeight: 500,
-    letterSpacing: 2, textTransform: 'uppercase', color: C.amber, opacity: 0.8,
-  },
-  resetTitle: { fontFamily: F.display, fontSize: 12, fontWeight: 400, color: C.parchment },
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: LENS_ON_DARK.vehicle, },
+  resetTitle: { fontFamily: F.display, fontSize: 11, fontWeight: 400, color: C.parchment },
   resetText: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300,
-    color: C.parchment, lineHeight: 1.5, opacity: 0.75,
-  },
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300,
+    color: C.parchment, lineHeight: 1.5, },
 
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 interface Props {

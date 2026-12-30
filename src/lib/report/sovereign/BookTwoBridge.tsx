@@ -18,15 +18,15 @@ const S = StyleSheet.create({
   triLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   triSeg: { flex: 1, height: 2 },
   content: { flex: 1, paddingHorizontal: PAGE.marginH, justifyContent: 'flex-end', paddingBottom: 118 },
-  bookNum: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 3, color: '#D4AF37', textTransform: 'uppercase', marginBottom: 20, opacity: 0.8 },
+  bookNum: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, letterSpacing: 3, color: '#D4AF37', textTransform: 'uppercase', marginBottom: 20 },
   title: { fontFamily: F.display, fontSize: 32, fontWeight: 700, color: C.parchment, lineHeight: 1.0, letterSpacing: -0.5, marginBottom: 4 },
-  subtitle: { fontFamily: F.display, fontSize: 28, fontWeight: 400, fontStyle: 'italic', color: '#D4AF37', lineHeight: 1.1, marginBottom: 36 },
+  subtitle: { fontFamily: F.display, fontSize: 32, fontWeight: 400, fontStyle: 'italic', color: '#D4AF37', lineHeight: 1.1, marginBottom: 36 },
   rule: { width: 280, height: 0.5, backgroundColor: C.parchment, opacity: 0.15, marginBottom: 32 },
-  lead: { fontFamily: F.display, fontSize: 17, fontStyle: 'italic', color: C.parchment, lineHeight: 1.45, maxWidth: 400, marginBottom: 18, opacity: 0.92 },
-  body: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchment, lineHeight: 1.6, maxWidth: 400, marginBottom: 12, opacity: 0.82 },
+  lead: { fontFamily: F.display, fontSize: 18, fontStyle: 'italic', color: C.parchment, lineHeight: 1.45, maxWidth: 400, marginBottom: 18, opacity: 0.92 },
+  body: { fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.parchment, lineHeight: 1.6, maxWidth: 400, marginBottom: 12, opacity: 0.82 },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: PAGE.marginH, paddingBottom: 36, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  footerText: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 500, letterSpacing: 2, color: C.parchmentDim, textTransform: 'uppercase', opacity: 0.75, },
-  pageNum: { fontFamily: F.sans, fontSize: 8.5, color: C.parchmentDim, opacity: 0.75, },
+  footerText: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2, color: C.parchmentDim, textTransform: 'uppercase',  },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.parchmentDim,  },
 });
 
 export default function BookTwoBridge() {

@@ -37,20 +37,19 @@ import type { ReportData } from '../../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../../shared/edition';
 
 const S = StyleSheet.create({
-  page: { paddingTop: 0, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
+  page: { paddingTop: 40, paddingLeft: 0, paddingRight: 0, paddingBottom: PAGE.marginV, backgroundColor: '#F5F5F3', fontFamily: F.sans }, // QA fix: explicit edges, no padding shorthand (see Page05Transits.tsx)
   amberLine: { position: 'absolute', top: 18.75, left: PAGE.marginH, width: 44, height: 2.5, backgroundColor: C.amber },
-  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 40 },
+  content: { flex: 1, paddingHorizontal: PAGE.marginH, paddingTop: 0 },
 
   sectionTag: {
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    letterSpacing: 2.5, color: C.parchmentFaint, textTransform: 'uppercase', marginBottom: 8,
+    fontFamily: F.sans, fontSize: 9.5, fontWeight: 500, color: C.inkSoft, marginBottom: 7,
   },
   heading: {
-    fontFamily: F.display, fontSize: 22, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 8,
+    fontFamily: F.display, fontSize: 24, fontWeight: 400, color: C.base, lineHeight: 1.15, marginBottom: 9,
   },
   subheading: {
-    fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.parchmentFaint,
-    lineHeight: 1.5, marginBottom: 18, maxWidth: 440,
+    fontFamily: F.sans, fontSize: 11, fontWeight: 300, color: C.inkSoft,
+    lineHeight: 1.5, marginBottom: 14, maxWidth: 460,
   },
 
   body: { flexDirection: 'row', gap: 16 },
@@ -59,27 +58,25 @@ const S = StyleSheet.create({
   keyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   keySwatch: { width: 8, height: 8 },
-  keyText: { fontFamily: F.sans, fontSize: 6.5, color: C.base, opacity: 0.55 },
+  keyText: { fontFamily: F.sans, fontSize: 9.5, color: C.base, },
 
-
-
-  sideTitle: { fontFamily: F.sans, fontSize: 9, fontWeight: 700, paddingBottom: 5, marginBottom: 3, borderBottomWidth: 0.75 },
+  sideTitle: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 700, paddingBottom: 5, marginBottom: 3, borderBottomWidth: 0.75 },
   sideRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: 'rgba(13,13,14,0.1)' },
-  sidePlanet: { fontFamily: F.sans, fontSize: 8, color: C.base },
-  sideGate: { fontFamily: F.sans, fontSize: 9, fontWeight: 700 },
-  sideNote: { fontFamily: F.sans, fontSize: 8.5, fontWeight: 300, color: C.parchmentFaint, lineHeight: 1.5, marginTop: 10 },
+  sidePlanet: { fontFamily: F.sans, fontSize: 9.5, color: C.base },
+  sideGate: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 700 },
+  sideNote: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.inkSoft, lineHeight: 1.5, marginTop: 10 },
   key: { marginTop: 12, gap: 5 },
   keyLine: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   keyBar: { width: 20, height: 10, justifyContent: 'center' },
-  keyWords: { fontFamily: F.sans, fontSize: 9, fontWeight: 300, color: C.base },
+  keyWords: { fontFamily: F.sans, fontSize: 9.5, fontWeight: 300, color: C.base },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     paddingHorizontal: PAGE.marginH, paddingBottom: 38,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  footerText: { fontFamily: F.sans, fontSize: 7, letterSpacing: 1.2, color: C.parchmentFaint, textTransform: 'uppercase' },
-  pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
+  footerText: { fontFamily: F.sans, fontSize: 8, letterSpacing: 1.2, color: C.inkSoft, textTransform: 'uppercase' },
+  pageNum: { fontFamily: F.sans, fontSize: 8, color: C.inkSoft },
 });
 
 // ─── BODYGRAPH GEOMETRY — classic schematic layout, fixed regardless of chart ─
@@ -323,8 +320,10 @@ export default function Page02Bodygraph({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
-        <Text style={S.heading}>Your Bodygraph, Gate by Gate</Text>
+        <View fixed>
+          <Text style={S.sectionTag}><EditionText standalone="Advanced Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
+          <Text style={S.heading}>Your Bodygraph, Gate by Gate</Text>
+        </View>
         <Text style={S.subheading}>
           Every Gate the planets lit in your chart, at two moments: your birth, and about 88 days before it. A Gate lights
           its half of a channel. Where two halves meet, the channel is complete and both Centers fill.
@@ -334,7 +333,7 @@ export default function Page02Bodygraph({ data }: Props) {
           <ChartPlate padding={12}><BodygraphDrawing data={data} width={286} gates /></ChartPlate>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <Activations title="Design" color={C.crimson} epoch="design" gates={data.hdActiveGates} />
+              <Activations title="Design" color={C.crimsonInk} epoch="design" gates={data.hdActiveGates} />
               <Activations title="Personality" color={C.base} epoch="personality" gates={data.hdActiveGates} />
             </View>
             <Text style={S.sideNote}>57.3 means Gate 57, line 3.</Text>
