@@ -258,7 +258,7 @@ function ReportsClosed() {
             <Link href="/pricing" className="t3d-ghost">See the three reports</Link>
           </div>
         </div>
-        <Image src="/report/tier-sovereign-report.webp" alt="Pages from the Sovereign Report" width={900} height={651} sizes="(max-width: 860px) 92vw, 480px" style={{ width: '100%', height: 'auto' }} />
+        <Image src="/report-pages/tier-sovereign-report.webp" alt="Pages from the Sovereign Report" width={900} height={651} sizes="(max-width: 860px) 92vw, 480px" style={{ width: '100%', height: 'auto' }} />
       </main>
       <Footer />
     </>
@@ -361,7 +361,7 @@ function CheckoutPageInner() {
               <Link href="/pricing" className="t3d-ghost">See the three reports</Link>
             </div>
           </div>
-          <Image src={`/report/tier-${productSlug}.webp`} alt={`Pages from the ${productName}`} width={900} height={651} sizes="(max-width: 860px) 92vw, 480px" style={{ width: '100%', height: 'auto' }} />
+          <Image src={`/report-pages/tier-${productSlug}.webp`} alt={`Pages from the ${productName}`} width={900} height={651} sizes="(max-width: 860px) 92vw, 480px" style={{ width: '100%', height: 'auto' }} />
         </main>
         <Footer />
       </>

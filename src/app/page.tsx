@@ -201,7 +201,7 @@ export default function HomePage() {
               </Link>
             </div>
             <Image
-              src="/report/sample-pages.webp"
+              src="/report-pages/sample-pages.webp"
               alt="The three free chart pages: a Bodygraph, the four Pinnacles and a birth chart wheel"
               width={1399}
               height={1000}

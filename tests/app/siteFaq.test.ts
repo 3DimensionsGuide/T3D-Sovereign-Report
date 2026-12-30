@@ -46,8 +46,8 @@ test('the report section shows real pages, labelled as fact, and works without p
   const src = read('src/components/home/WhatsInside.tsx');
   // Six real pages: a section opener and a chart page for each of the three lenses.
   for (const f of ['vehicle-spread', 'vehicle-chart', 'road-spread', 'road-chart', 'stoplight-spread', 'stoplight-chart']) {
-    assert.ok(src.includes(`/report/${f}.webp`), f);
-    assert.ok(existsSync(`public/report/${f}.webp`), `public/report/${f}.webp exists`);
+    assert.ok(src.includes(`/report-pages/${f}.webp`), f);
+    assert.ok(existsSync(`public/report-pages/${f}.webp`), `public/report-pages/${f}.webp exists`);
   }
   // Every page carries alt text and a label.
   assert.equal((src.match(/alt: '/g) ?? []).length, 6);

@@ -29,8 +29,8 @@ test('the free chart pages are offered in the hero, by the calculator and at the
   assert.match(home, /get your chart pages as a free PDF/);
   assert.match(home, /we can email you your free chart pages/);
   assert.match(home, /className="closing-band"/);
-  assert.match(home, /\/report\/sample-pages\.webp/);
-  assert.ok(existsSync('public/report/sample-pages.webp'));
+  assert.match(home, /\/report-pages\/sample-pages\.webp/);
+  assert.ok(existsSync('public/report-pages/sample-pages.webp'));
 });
 
 test('the orbit loop appears once, as a halo behind the hero seal, not fixed behind every page', () => {
@@ -54,9 +54,9 @@ test('the calculator owns its section; the intro video opens from the hero link 
 
 test('each pricing card shows real pages from its report, and the cards line up', () => {
   const pricing = read('src/app/pricing/page.tsx');
-  assert.match(pricing, /src=\{`\/report\/tier-\$\{display\.slug\}\.webp`\}/);
+  assert.match(pricing, /src=\{`\/report-pages\/tier-\$\{display\.slug\}\.webp`\}/);
   for (const slug of ['base-report', 'advanced-sovereign-report', 'sovereign-report']) {
-    assert.ok(existsSync(`public/report/tier-${slug}.webp`), slug);
+    assert.ok(existsSync(`public/report-pages/tier-${slug}.webp`), slug);
   }
   assert.match(pricing, /alignItems: 'stretch'/);
   assert.match(pricing, /position: 'absolute',\s*top: -15,/);

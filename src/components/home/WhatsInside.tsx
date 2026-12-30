@@ -33,46 +33,46 @@ type Page = {
 
 const PAGES: readonly Page[] = [
   {
-    src: '/report/vehicle-spread.webp',
+    src: '/report-pages/vehicle-spread.webp',
     title: 'Beneath the Surface',
     spec: 'The Vehicle. Section opener.',
     lens: 'vehicle',
-    alt: 'A dark full-page section opener headed Beneath the Surface, opening the Vehicle section of the report.',
+    alt: 'A dark full-page section opener with an amber glass gem, headed Beneath the Surface, opening the Vehicle section of the report.',
   },
   {
-    src: '/report/vehicle-chart.webp',
-    title: 'Your Bodygraph',
-    spec: 'Nine centers, drawn from the chart. Defined, open, and the gates that connect them.',
+    src: '/report-pages/vehicle-chart.webp',
+    title: 'Your Bodygraph, Gate by Gate',
+    spec: 'Nine centers and every active gate, drawn from the chart, with the planet that lit each one.',
     lens: 'vehicle',
-    alt: 'A report page showing a Human Design bodygraph, with four filled centers in amber, five open centers outlined, and a list of defined and open centers beside it.',
+    alt: 'A report page showing a Human Design bodygraph on a dark plate, with five filled centers in amber, four open centers outlined, numbered gates, and a table of the planets beside it.',
   },
   {
-    src: '/report/road-spread.webp',
+    src: '/report-pages/road-spread.webp',
     title: 'Beneath the Terrain',
     spec: 'The Road. Section opener.',
     lens: 'road',
-    alt: 'A dark full-page section opener headed Beneath the Terrain, opening the Road section of the report.',
+    alt: 'A dark full-page section opener with a green glass pyramid, headed Beneath the Terrain, opening the Road section of the report.',
   },
   {
-    src: '/report/road-chart.webp',
-    title: 'Your Four Pinnacles',
+    src: '/report-pages/road-chart.webp',
+    title: 'Your Pinnacles',
     spec: 'Each life stage, its number, and the years it covers.',
     lens: 'road',
-    alt: 'A report page laying out four numbered life pinnacles in sequence, each with its age range and a short reading.',
+    alt: 'A report page with four numbered life pinnacles in a row on a dark plate, each with its age range. The current one is lit green.',
   },
   {
-    src: '/report/stoplight-spread.webp',
+    src: '/report-pages/stoplight-spread.webp',
     title: 'Beneath the Sky',
     spec: 'The Stoplight. Section opener.',
     lens: 'stoplight',
-    alt: 'A dark full-page section opener headed Beneath the Sky, opening the Stoplight section of the report.',
+    alt: 'A dark full-page section opener with a red glass sphere, headed Beneath the Sky, opening the Stoplight section of the report.',
   },
   {
-    src: '/report/stoplight-chart.webp',
-    title: 'Your Personal Planets',
-    spec: 'Mercury, Venus and Mars by sign, each with its gift and its friction.',
+    src: '/report-pages/stoplight-chart.webp',
+    title: 'Your Birth Chart',
+    spec: 'The birth chart wheel, with every planet by sign and house.',
     lens: 'stoplight',
-    alt: 'A report page tabulating the personal planets by sign, each row marked with a gift and a friction.',
+    alt: 'A report page showing a birth chart wheel on a dark plate, above a table of the planets with their signs and houses.',
   },
 ];
 
@@ -192,7 +192,7 @@ export default function WhatsInside() {
             height={1320}
             sizes="(max-width: 900px) 82vw, 34vw"
             className="inside-page__img"
-            /* All six load up front. They come to 240 KB in total, and lazy loading
+            /* All six load up front. They come to about 330 KB in total, and lazy loading
                inside a clipped rail means a card arrives blank as it travels in. */
             loading="eager"
             priority={i < 2}

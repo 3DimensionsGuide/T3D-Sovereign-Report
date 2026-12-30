@@ -158,7 +158,7 @@ export default async function PricingPage() {
 
                 {/* What you are buying: real pages from this report, made for an invented person. */}
                 <Image
-                  src={`/report/tier-${display.slug}.webp`}
+                  src={`/report-pages/tier-${display.slug}.webp`}
                   alt={`Pages from the ${display.name}`}
                   width={900}
                   height={651}

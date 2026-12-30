@@ -103,7 +103,7 @@ export default function ResultsDashboard() {
             <ComingSoon />
           )}
         </div>
-        <Image src={`/report/tier-${product.slug}.webp`} alt={`Pages from the ${product.name}`} width={900} height={651} sizes="(min-width: 900px) 560px, 92vw" className="results__cover" />
+        <Image src={`/report-pages/tier-${product.slug}.webp`} alt={`Pages from the ${product.name}`} width={900} height={651} sizes="(min-width: 900px) 560px, 92vw" className="results__cover" />
       </section>
 
       <button type="button" onClick={reset} className="t3d-ghost results__button">Use different birth details</button>
