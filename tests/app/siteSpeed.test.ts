@@ -27,6 +27,20 @@ test('nothing of the intro video is fetched until somebody opens it', () => {
   assert.match(page, /preload="metadata"/);
 });
 
+test('the intro film has a lighter copy for phones, captions, and its credit', () => {
+  const page = read('src/app/page.tsx');
+  const phone = page.indexOf('/videos/t3d-intro-phone.mp4');
+  assert.ok(phone > 0 && phone < page.indexOf('/videos/t3d-intro.mp4'), 'the phone copy is listed first');
+  assert.match(page, /t3d-intro-phone\.mp4" type="video\/mp4" media="\(max-width: 767px\)"/);
+  assert.match(page, /<track kind="captions" src="\/videos\/t3d-intro\.vtt" srcLang="en"/);
+  assert.match(page, /by Eric Chadwick, Darmstadt Graphics Group GmbH/);
+  assert.match(page, /creativecommons\.org\/licenses\/by\/4\.0/);
+  assert.ok(read('public/videos/t3d-intro.vtt').startsWith('WEBVTT'));
+  assert.ok(statSync('public/videos/t3d-intro-phone.mp4').size < 22_000_000, 'phone copy under 22 MB');
+  assert.ok(statSync('public/videos/t3d-intro.mp4').size < 50_000_000, 'full copy under 50 MB');
+  assert.ok(!existsSync('public/videos/launchvideo.mp4'), 'the old intro is gone');
+});
+
 test('the fonts come from this site, and every file they name is here', () => {
   const css = read('src/app/globals.css');
   const layout = read('src/app/layout.tsx');

@@ -28,7 +28,7 @@ test('the scroll story leaves room for the sticky button on phones', () => {
 });
 
 test('the intro video has a poster, a link near the top, and an anchor to land on', () => {
-  assert.match(page, /poster="\/videos\/launchvideo-poster\.jpg"/);
+  assert.match(page, /poster="\/videos\/t3d-intro-poster\.webp"/);
   assert.match(page, /href="#intro"[\s\S]*Watch the 3-minute intro/);
   assert.match(page, /id="intro"/);
 });

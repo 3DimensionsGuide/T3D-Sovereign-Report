@@ -226,12 +226,19 @@ export default function HomePage() {
               controls
               playsInline
               preload="metadata"
-              poster="/videos/launchvideo-poster.jpg"
+              poster="/videos/t3d-intro-poster.webp"
               style={{ width: '100%', display: 'block', aspectRatio: '16/9', background: '#000' }}
             >
-              <source src="/videos/launchvideo.mp4" type="video/mp4" />
+              {/* A lighter copy for phones. It comes first, because the first match wins. */}
+              <source src="/videos/t3d-intro-phone.mp4" type="video/mp4" media="(max-width: 767px)" />
+              <source src="/videos/t3d-intro.mp4" type="video/mp4" />
+              <track kind="captions" src="/videos/t3d-intro.vtt" srcLang="en" label="English" />
             </video>
           )}
+          {/* The car model's licence asks for this line wherever the film is shown. */}
+          <p className="intro-credit">
+            Car model: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener noreferrer">Car Concept</a> by Eric Chadwick, Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Changed for this film.
+          </p>
         </dialog>
       </main>
 

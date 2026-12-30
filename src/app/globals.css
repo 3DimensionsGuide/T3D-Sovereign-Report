@@ -751,6 +751,9 @@ main:focus { outline: none; }
   background: transparent; color: var(--parchment); border: 0; cursor: pointer;
 }
 .intro-close:focus-visible { outline: 2px solid var(--amber); outline-offset: -4px; }
+.intro-credit { margin: 0; padding: 12px 20px 14px; font-size: 13px; line-height: 1.6; color: var(--parchment-70); }
+.intro-credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.intro-credit a:hover { color: var(--parchment); }
 
 /* The reports' frame, carried onto the site: a gold hairline set just inside the card's edge,
    with a small gold diamond at each corner. Decorative only; it never takes clicks. */
