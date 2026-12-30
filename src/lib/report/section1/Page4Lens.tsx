@@ -106,7 +106,7 @@ export default function Page4Lens() {
       <View style={S.triBar}><View style={S.barA} /><View style={S.barE} /><View style={S.barC} /></View>
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 1 — Arrival</Text>
+        <Text style={S.sectionTag}>Section I — Arrival</Text>
         <Text style={S.heading}>How To Use The T3D Lens</Text>
         <Text style={S.sub}>
           Three systems. Three distinct questions. One navigation instrument.

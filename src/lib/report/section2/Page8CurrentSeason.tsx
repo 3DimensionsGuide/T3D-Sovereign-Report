@@ -254,7 +254,7 @@ export default function Page8CurrentSeason({ data }: Props) {
       </View>
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 2 — Your Coordinates</Text>
+        <Text style={S.sectionTag}>Section II — Your Coordinates</Text>
         <Text style={S.heading}>Your Current Season</Text>
         <Text style={S.subheading}>
           What the current period is asking for — not what it promises.
@@ -296,7 +296,7 @@ export default function Page8CurrentSeason({ data }: Props) {
             Your {data.sunSign} Sun ({data.tropicalSun}) shapes how the season's themes arrive for you specifically. Where the Personal Year sets the broader energetic weather, your natal chart describes the coat you're wearing in it — your natural way of moving through whatever the year is asking for.
           </Text>
           <Text style={S.astroDisclaimer}>
-            Astrological transits are available in the reference layer of this report. The synthesis on this page intentionally remains at the level of theme — precise transit data is most useful in context, not in isolation.
+            <EditionText standalone="This page stays at the level of theme. The dated transits touching your chart now are read in the Advanced Report." sovereign="This page stays at the level of theme. The dated transits touching your chart now are in Book Two, under The Stoplight, Deepened." />
           </Text>
         </View>
       </View>

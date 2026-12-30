@@ -312,9 +312,8 @@ export default function Page31bTimeLord({ data }: Props) {
             ruling periods across a 75-year cycle. The starting planet and period order are set
             by sect — day charts (Sun above the horizon) begin with the Sun; night charts begin
             with the Moon. Yours is a {firdaria.isDayChart ? 'day' : 'night'} chart. Each major period
-            above subdivides into seven minor sub-periods; the complete sub-period calendar is
-            available at <Text style={S.methodLink}>3dimensions.guide/library</Text>. This year's
-            single-year reading continues on the next page.
+            above also divides into seven shorter ones, which this report does not list. This
+            year's reading continues on the next page.
           </Text>
         </View>
       </View>

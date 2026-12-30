@@ -121,6 +121,7 @@ export async function POST(
     const birthData = {
       date:  body.birthDate,
       time:  birthTime,
+      timeKnown: !!body.birthTime?.trim(),
       place: {
         city:      body.birthPlace.city,
         country:   body.birthPlace.country,

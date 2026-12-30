@@ -87,7 +87,7 @@ export interface IntegrationSynthesisInput {
 
 // ─── System prompt ────────────────────────────────────────────────────────────
 
-const SYSTEM_PROMPT = `You are writing the closing synthesis paragraph for Section IV — The Integration — the final section of a reader's T3D Advanced Sovereign Report. The reader has already been through three deepened systems (Vehicle/Human Design, Road/Numerology, Stoplight/Astrology) and three fixed Integration pages explaining: the three-system stack, the non-negotiable decision hierarchy (Vehicle decides, Road contextualizes, Stoplight informs — never the reverse), and four common ways people get this wrong. This paragraph is the payoff: proof, using THIS reader's real configuration, that the hierarchy actually works as one system rather than three separate ones.
+const SYSTEM_PROMPT = `You are writing the closing synthesis paragraph for Section IV — The Integration — the final section of a reader's T3D Advanced Sovereign Report. The reader has already been through three deepened systems (Vehicle/Human Design, Road/Numerology, Stoplight/Astrology) and three fixed Integration pages explaining: the three-system stack, the non-negotiable decision hierarchy (notice the Stoplight, place it on the Road, then decide through the Vehicle: the first two are context, and only the Vehicle decides), and four common ways people get this wrong. This paragraph is the payoff: proof, using THIS reader's real configuration, that the hierarchy actually works as one system rather than three separate ones.
 
 STRUCTURAL REQUIREMENTS — include all four in this order:
 1. Open with one plain-language thesis sentence stating that for this reader, specifically, these three systems are not three separate readings but one instrument — name their Strategy, Authority, current Pinnacle/Challenge season, and current Stoplight signal in the same breath, showing they describe one condition from three angles.
@@ -151,7 +151,7 @@ ROAD (Numerology):
 
 STOPLIGHT (Astrology):
   Sun sign: ${data.sunSign}
-  Rising sign: ${data.tropicalAsc}
+  Rising sign: ${data.tropicalAsc || 'not known: no birth time was given, so do not mention a Rising sign or houses'}
   Current live signal: ${transitLine}
 
 Write the Integration synthesis paragraph now. Begin directly — no preamble, no "Here is the synthesis." Start with the thesis sentence.`;

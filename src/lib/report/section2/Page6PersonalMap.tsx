@@ -265,7 +265,7 @@ export default function Page6PersonalMap({ data }: Props) {
       </View>
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 2 — Your Coordinates</Text>
+        <Text style={S.sectionTag}>Section II — Your Coordinates</Text>
         <Text style={S.heading}>Your Personal Map</Text>
         <Text style={S.subheading}>
           Three systems. Three questions answered. One person described.
@@ -314,7 +314,7 @@ export default function Page6PersonalMap({ data }: Props) {
         {/* Synthesis note */}
         <View style={S.synthesisNote}>
           <Text style={S.synthesisNoteText}>
-            No dimension outranks the others. Each answers a different question about the same person.
+            Each dimension answers a different question about the same person. When there is a choice to make, the Vehicle decides.
           </Text>
         </View>
       </View>

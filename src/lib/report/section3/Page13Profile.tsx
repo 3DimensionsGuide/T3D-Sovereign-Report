@@ -121,7 +121,7 @@ export default function Page13Profile({ data }: Props) {
       <View style={S.amberLine} />
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 3 — The Vehicle</Text>
+        <Text style={S.sectionTag}>Section III — The Vehicle</Text>
         <View style={S.headingRow}>
           <Text style={S.heading}>Your Profile:</Text>
           <Text style={S.profileBadge}>{data.hdProfile}</Text>

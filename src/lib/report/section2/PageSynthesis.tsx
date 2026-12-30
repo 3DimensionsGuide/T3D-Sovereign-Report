@@ -135,7 +135,7 @@ export default function PageSynthesis({ data }: Props) {
       </View>
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 2 — Your Coordinates</Text>
+        <Text style={S.sectionTag}>Section II — Your Coordinates</Text>
         <Text style={S.heading}>Your T3D Signature</Text>
         <Text style={S.sub}>
           The pattern across all three systems — written for this configuration.
@@ -179,7 +179,7 @@ export default function PageSynthesis({ data }: Props) {
           {[
             { key: 'Vehicle',   val: `${data.hdType} · ${data.hdAuthority}` },
             { key: 'Road',      val: `LP ${data.lifePathDisplay} · PY ${data.personalYear}` },
-            { key: 'Stoplight', val: `${data.sunSign} · ${data.moonSign} · ${data.risingSign}` },
+            { key: 'Stoplight', val: [data.sunSign, data.moonSign, data.risingSign].filter((s) => s && s !== '—').join(' · ') },
           ].map(item => (
             <View key={item.key} style={S.configItem}>
               <Text style={S.configKey}>{item.key}</Text>

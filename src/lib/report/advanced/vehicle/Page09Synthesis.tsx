@@ -95,8 +95,7 @@ export default function Page09Synthesis({ data }: Props) {
         <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Vehicle" sovereign="Book Two · The Vehicle" /></Text>
         <Text style={S.heading}>Your Vehicle, Synthesized</Text>
         <Text style={S.subheading}>
-          Eight pages, one throughline — written specifically for this configuration, not
-          pulled from a template.
+          Everything in this section, read as one pattern: how your design works when you let it.
         </Text>
         <View style={S.headingRule} />
 

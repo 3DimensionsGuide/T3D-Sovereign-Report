@@ -19,7 +19,8 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
-import { TechnicalLines } from '../shared/PageComponents';
+import { DrawnMark, TechnicalLines } from '../shared/PageComponents';
+import { elementInsight, leadingElement } from '../shared/fit';
 import { GRID } from '../shared/grid';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -267,16 +268,6 @@ const S = StyleSheet.create({
     fontFamily: F.sans, fontSize: 8, fontWeight: 300,
     color: C.base,
   },
-  compTrop: {
-    flex: 2, textAlign: 'center',
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    color: C.crimson,
-  },
-  compSide: {
-    flex: 2, textAlign: 'center',
-    fontFamily: F.sans, fontSize: 8.5, fontWeight: 500,
-    color: STAR_SLATE,
-  },
   compCardRule: {
     height: 0.5, backgroundColor: C.base, opacity: 0.1,
     marginVertical: 10,
@@ -311,6 +302,17 @@ interface CompCardProps {
   ayanamsha:   string;
 }
 
+/** One dot per placement; an empty ring for none. */
+function BalanceDots({ count, color }: { count: number; color: string }) {
+  return (
+    <View style={{ flex: 2, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 1.5 }}>
+      {count > 0
+        ? Array.from({ length: count }, (_, i) => <DrawnMark key={i} kind="dot" color={color} size={7} />)
+        : <View style={{ opacity: 0.45 }}><DrawnMark kind="ring" color={color} size={7} /></View>}
+    </View>
+  );
+}
+
 function ElementModalityCard({ tropSigns, sidSigns, risingKnown, ayanamsha }: CompCardProps) {
   const trop = countBalance(tropSigns.filter(s => s !== '—'));
   const sid  = countBalance(sidSigns.filter(s => s !== '—'));
@@ -318,13 +320,7 @@ function ElementModalityCard({ tropSigns, sidSigns, risingKnown, ayanamsha }: Co
   const elements: Element[]  = ['Fire','Earth','Air','Water'];
   const modes: Modality[]    = ['Cardinal','Fixed','Mutable'];
 
-  const dominantTropEl  = elements.reduce((a,b) => trop.elements[a] >= trop.elements[b] ? a : b);
-  const dominantSidEl   = elements.reduce((a,b) => sid.elements[a]  >= sid.elements[b]  ? a : b);
-  const sameEl = dominantTropEl === dominantSidEl;
-
-  const insight = sameEl
-    ? `Both reference systems emphasize ${dominantTropEl} as the dominant element — a consistent elemental quality across both lenses.`
-    : `The Tropical lens emphasizes ${dominantTropEl} while the Sidereal lens shifts toward ${dominantSidEl} — two angles on the same person's elemental range.`;
+  const insight = elementInsight(leadingElement(trop.elements), leadingElement(sid.elements));
 
   const methodNote = risingKnown
     ? `Tropical: Sun, Moon, Rising (Whole Sign Houses)\nSidereal: Sun, Moon, Rising (${ayanamsha} ayanamsha)`
@@ -351,12 +347,8 @@ function ElementModalityCard({ tropSigns, sidSigns, risingKnown, ayanamsha }: Co
         return (
           <View key={el} style={isLast ? S.compRowLast : S.compRow}>
             <Text style={S.compName}>{el}</Text>
-            <Text style={[S.compTrop, tVal === 0 ? { opacity: 0.3 } : {}]}>
-              {tVal > 0 ? '●'.repeat(tVal) : '○'}
-            </Text>
-            <Text style={[S.compSide, sVal === 0 ? { opacity: 0.3 } : {}]}>
-              {sVal > 0 ? '●'.repeat(sVal) : '○'}
-            </Text>
+            <BalanceDots count={tVal} color={C.crimson} />
+            <BalanceDots count={sVal} color={STAR_SLATE} />
           </View>
         );
       })}
@@ -376,12 +368,8 @@ function ElementModalityCard({ tropSigns, sidSigns, risingKnown, ayanamsha }: Co
         return (
           <View key={mo} style={isLast ? S.compRowLast : S.compRow}>
             <Text style={S.compName}>{mo}</Text>
-            <Text style={[S.compTrop, tVal === 0 ? { opacity: 0.3 } : {}]}>
-              {tVal > 0 ? '●'.repeat(tVal) : '○'}
-            </Text>
-            <Text style={[S.compSide, sVal === 0 ? { opacity: 0.3 } : {}]}>
-              {sVal > 0 ? '●'.repeat(sVal) : '○'}
-            </Text>
+            <BalanceDots count={tVal} color={C.crimson} />
+            <BalanceDots count={sVal} color={STAR_SLATE} />
           </View>
         );
       })}
@@ -470,11 +458,10 @@ export default function Page31RulerElementsArenas({ data }: Props) {
               <View style={S.sensitivityNote}>
                 <Text style={S.sensitivityLabel}>Birth-Time Notice</Text>
                 <Text style={S.sensitivityText}>
-                  House placements require a confirmed birth time. The arenas below
-                  reflect the natural emphasis of your Sun and Moon signs rather than
-                  calculated house positions.{'\n\n'}
-                  Add your birth time at 3dimensions.guide/update-time to receive
-                  personalized house placements.
+                  Life arenas are the houses your Sun and Moon sit in, and houses need an
+                  exact birth time. None was given, so they are left out rather than
+                  guessed.{'\n\n'}
+                  When you find your time, go to 3dimensions.guide/update-time.
                 </Text>
               </View>
             ) : (

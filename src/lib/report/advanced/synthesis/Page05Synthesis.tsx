@@ -106,8 +106,7 @@ export default function Page05Synthesis({ data }: Props) {
         <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Integration" sovereign="Book Two · The Integration" /></Text>
         <Text style={S.heading}>Now, Drive</Text>
         <Text style={S.subheading}>
-          Your Vehicle, your Road, and your Stoplight — read as one instrument, written
-          specifically for this configuration, not pulled from a template.
+          Your Vehicle, your Road, and your Stoplight, read as one instrument.
         </Text>
         <View style={S.headingRule} />
 

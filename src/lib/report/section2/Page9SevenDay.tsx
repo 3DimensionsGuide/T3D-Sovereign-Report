@@ -255,7 +255,7 @@ export default function Page9SevenDay({ data }: Props) {
       <View style={[S.topRule]} />
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 2 — Your Coordinates</Text>
+        <Text style={S.sectionTag}>Section II — Your Coordinates</Text>
 
         <View style={S.headingRow}>
           <Text style={S.headingPrefix}>Start Here</Text>
@@ -311,7 +311,7 @@ export default function Page9SevenDay({ data }: Props) {
             past it into the fixed footer's zone. */}
         <View style={S.footerNote}>
           <Text style={S.footerNoteText}>
-            After seven days, return to your Dashboard at the start of Section 2. Notice what shifted. That is more useful data than any insight written in this report.
+            After seven days, return to your Dashboard at the start of Section II. Notice what shifted. That is more useful data than any insight written in this report.
           </Text>
         </View>
       </View>

@@ -118,7 +118,7 @@ export default function Page17VehiclePractice({ data }: Props) {
       <View style={S.amberLine} />
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 3 — The Vehicle</Text>
+        <Text style={S.sectionTag}>Section III — The Vehicle</Text>
         <View style={S.headingRow}>
           <Text style={S.headingPrefix}>Vehicle</Text>
           <Text style={[S.headingPrefix, { opacity: 0.3 }]}>·</Text>
@@ -159,7 +159,7 @@ export default function Page17VehiclePractice({ data }: Props) {
 
       {/* Amber footer band */}
       <View style={S.amberFooterBand}>
-        <Text style={S.amberFooterLeft}>The Vehicle · Section 3 Complete</Text>
+        <Text style={S.amberFooterLeft}>The Vehicle · Section III Complete</Text>
         <Text style={S.amberFooterRight}>
           Continue to The Road, Section IV
         </Text>

@@ -22,10 +22,10 @@ const S23 = StyleSheet.create({
 
   challengeList: { flexDirection: 'column', gap: 0 },
   challengeRow: {
-    paddingVertical: 10, borderBottomWidth: 0.5, borderBottomColor: C.base,
+    paddingVertical: 8, borderBottomWidth: 0.5, borderBottomColor: C.base,
     borderBottomStyle: 'solid', flexDirection: 'row', gap: 14, alignItems: 'flex-start',
   },
-  challengeRowLast: { paddingVertical: 10, flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  challengeRowLast: { paddingVertical: 8, flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
 
   challengeLeft: { width: 56, flexShrink: 0, alignItems: 'center', gap: 4 },
   challengeNumber: {
@@ -36,7 +36,7 @@ const S23 = StyleSheet.create({
   challengeNumText: { fontFamily: F.display, fontSize: 20, fontWeight: 400, color: C.base },
   challengePhaseLabel: { fontFamily: F.sans, fontSize: 6, fontWeight: 500, letterSpacing: 1, textTransform: 'uppercase', color: C.parchmentFaint, textAlign: 'center' },
 
-  challengeBody: { flex: 1, gap: 5 },
+  challengeBody: { flex: 1, gap: 4 },
   challengeTerrain: { fontFamily: F.display, fontSize: 12, fontWeight: 400, fontStyle: 'italic', color: C.base, lineHeight: 1.3 },
   challengeSkillLabel: { fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 1.8, textTransform: 'uppercase', color: C.emerald },
   challengeSkillText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: 300, color: C.base, lineHeight: 1.5, opacity: 0.85 },
@@ -50,7 +50,7 @@ const S23 = StyleSheet.create({
   pageNum: { fontFamily: F.sans, fontSize: 7, color: C.parchmentFaint },
 });
 
-const PHASE_LABELS = ['Early Life', 'Middle Phase', 'Later Phase', 'Lifelong'];
+const PHASE_LABELS = ['First Challenge', 'Second Challenge', 'Third Challenge · Lifelong', 'Fourth Challenge'];
 
 interface Page23Props {
   data: Pick<ReportData, 'challenges' | 'currentPinnacleIndex'>;
@@ -66,17 +66,18 @@ export function Page23Challenges({ data }: Page23Props) {
 
       <View style={S23.emeraldLine} />
       <View style={S23.content}>
-        <Text style={S23.sectionTag}>Section 4 — The Road</Text>
+        <Text style={S23.sectionTag}>Section IV — The Road</Text>
         <Text style={S23.heading}>Your Challenges</Text>
         <Text style={S23.subheading}>
-          Four recurring terrains — each paired with a Pinnacle phase. These are not obstacles. They are the specific friction your Road is designed to develop skill through.
+          Four recurring terrains, each paired with a Pinnacle phase. The third is your main one and runs your whole life.
         </Text>
         <View style={S23.headingRule} />
 
         <View style={S23.challengeList}>
           {challenges.map((num, i) => {
             const theme = CHALLENGE_THEMES[num] ?? CHALLENGE_THEMES[0]!;
-            const isCurrent = i === currentIdx || (i === 3);
+            // The third is the main Challenge and runs the whole life; the others keep to their own phase.
+            const isCurrent = i === currentIdx || i === 2;
             // The standard 4-Challenges formula can legitimately produce the
             // same number twice for a given birth date (Challenge 3 = |C1-C2|,
             // Challenge 4 = |month-year|). When that happens, repeating the
@@ -99,7 +100,7 @@ export function Page23Challenges({ data }: Page23Props) {
                     <>
                       <Text style={S23.challengeTerrain}>The same terrain returns.</Text>
                       <Text style={S23.challengeSkillText}>
-                        Challenge {num} also appeared in your {PHASE_LABELS[earlierMatchIdx]} phase above — a real feature of your numbers, not a different terrain. The skill described there is simply recurring in this phase of life.
+                        Challenge {num} is also your {PHASE_LABELS[earlierMatchIdx]!.split(' · ')[0]!.toLowerCase()}, above. That is a real feature of your numbers: {i === 2 ? 'the same skill also runs through your whole life.' : 'the same skill comes back in this phase of life.'}
                       </Text>
                     </>
                   ) : (
@@ -118,7 +119,7 @@ export function Page23Challenges({ data }: Page23Props) {
 
         <View style={S23.note}>
           <Text style={S23.noteText}>
-            The word "challenge" in numerology names recurring terrain — not a verdict. The skill developed here becomes genuine authority. The difficulty is the curriculum.
+            A challenge is recurring terrain, not a verdict. The difficulty is the curriculum.
           </Text>
         </View>
       </View>
@@ -188,7 +189,7 @@ export function Page24RoadFriction({ data }: Page24Props) {
 
       <View style={S24.emeraldLine} />
       <View style={S24.content}>
-        <Text style={S24.sectionTag}>Section 4 — The Road</Text>
+        <Text style={S24.sectionTag}>Section IV — The Road</Text>
         <Text style={S24.heading}>Road Friction & Recalibration</Text>
         <View style={S24.headingRule} />
 
@@ -284,7 +285,7 @@ export function Page25RoadPractice({ data }: Page25Props) {
 
       <View style={S25.emeraldLine} />
       <View style={S25.content}>
-        <Text style={S25.sectionTag}>Section 4 — The Road</Text>
+        <Text style={S25.sectionTag}>Section IV — The Road</Text>
         <View style={S25.headingRow}>
           <Text style={S25.headingPrefix}>Road</Text>
           <Text style={[S25.headingPrefix, { opacity: 0.3 }]}>·</Text>
@@ -328,7 +329,7 @@ export function Page25RoadPractice({ data }: Page25Props) {
       </View>
 
       <View style={S25.emeraldFooter}>
-        <Text style={S25.emeraldFooterLeft}>The Road · Section 4 Complete</Text>
+        <Text style={S25.emeraldFooterLeft}>The Road · Section IV Complete</Text>
         <Text style={S25.emeraldFooterRight}>Continue to The Stoplight, Section V</Text>
       </View>
     </Page>

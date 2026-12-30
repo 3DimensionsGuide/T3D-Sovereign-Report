@@ -17,6 +17,7 @@
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { TechnicalLines, TriadSeal } from '../shared/PageComponents';
+import { coverNameSize } from '../shared/fit';
 import { C, F, PAGE } from '../tokens';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -216,7 +217,7 @@ export default function Page1Cover({ data }: Props) {
         </View>
 
         {/* Reader's first name — the hero element */}
-        <Text style={S.firstName}>{data.firstName}</Text>
+        <Text style={[S.firstName, { fontSize: coverNameSize(data.firstName) }]}>{data.firstName}</Text>
 
         {/* Thin rule under name */}
         <View style={S.nameRule} />

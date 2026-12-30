@@ -107,7 +107,7 @@ export default function Page22Pinnacles({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 4 — The Road</Text>
+        <Text style={S.sectionTag}>Section IV — The Road</Text>
         <Text style={S.heading}>Your Pinnacles</Text>
         <Text style={S.subheading}>
           Four developmental phases mapped across your lifetime. The current Pinnacle is where the Road is most active right now.

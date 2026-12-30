@@ -69,12 +69,10 @@ export default function LibraryPage() {
 
           <h2 style={{ ...S.h2, color: 'var(--amber)' }}>Human Design — What&apos;s in the Report vs. the Full Chart</h2>
           <p style={S.p}>
-            Your report includes your Type, Strategy, Authority, Profile, and the centers most
-            relevant to daily decision-making. It does not include every one of your 64 gates,
-            every active channel with its full technical name, your Incarnation Cross, or your
-            Variable (arrows) — these are precise, technical layers that matter most to readers
-            already deep into Human Design study, and including all of them in a navigational
-            report would bury the parts most people actually use day to day.
+            The Base Report covers your Type, Strategy, Authority, Profile, and the centers most
+            relevant to daily decision-making. The Advanced Report goes further, into your
+            Definition, circuitry, Incarnation Cross, and Variables (arrows). They are kept apart
+            so the parts most people use day to day are easy to find.
           </p>
           <p style={S.p}>
             Your Bodygraph is calculated using the Swiss Ephemeris, at the traditional 88° solar

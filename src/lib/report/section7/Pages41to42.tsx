@@ -141,7 +141,7 @@ export function Page41Leave({ data }: Props) {
       <View style={S.triBar}><View style={S.barA} /><View style={S.barE} /><View style={S.barC} /></View>
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 7 — Integration & Close · Reflection</Text>
+        <Text style={S.sectionTag}>Section VII — Integration & Close · Reflection</Text>
         <Text style={S.headingSmall}>The Pattern</Text>
         <Text style={S.heading}>I Am Ready To Leave</Text>
         <Text style={S.sub}>
@@ -202,7 +202,7 @@ export function Page42Keep({ data }: Props) {
       <View style={S.triBar}><View style={S.barA} /><View style={S.barE} /><View style={S.barC} /></View>
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 7 — Integration & Close · Reflection</Text>
+        <Text style={S.sectionTag}>Section VII — Integration & Close · Reflection</Text>
         <Text style={S.headingSmall}>The Pattern</Text>
         <Text style={S.heading}>I Am Ready To Keep</Text>
         <Text style={S.sub}>

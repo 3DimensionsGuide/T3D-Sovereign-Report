@@ -106,7 +106,7 @@ export default function Page15OpenTerrain({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 3 — The Vehicle</Text>
+        <Text style={S.sectionTag}>Section III — The Vehicle</Text>
         <Text style={S.heading}>Your Open Terrain</Text>
         <Text style={S.subheading}>
           Open centers are places of sensitivity and amplification — not weakness. Over time, they become sources of nuanced wisdom that defined centers rarely produce.

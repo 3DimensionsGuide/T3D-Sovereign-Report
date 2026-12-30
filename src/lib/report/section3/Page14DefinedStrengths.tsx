@@ -95,13 +95,20 @@ export function Page14DefinedStrengths({ data }: Page14Props) {
       centerLabel: CENTER_DISPLAY[center] ?? center,
     }));
 
-  // Fallback if no defined centers found
-  if (capacities.length === 0) {
+  // A Reflector has no defined Centers, so the page says what is true for them instead.
+  const isReflector = capacities.length === 0;
+  if (isReflector) {
     capacities.push({
-      title: 'Consistent Energy Configuration',
-      description: 'Your defined centers provide you with a stable, reliable energy field in specific areas of life. These are places where you consistently show up in the same way — and where others can count on you.',
+      title: 'No Fixed Centers',
+      description: 'You are a Reflector: all nine of your Centers are open. Nothing here is missing. Where other people carry a fixed pattern into every room, you take in the room itself, and show its people how they are really doing.',
       centers: [],
-      centerLabel: 'Defined',
+      centerLabel: 'All Nine Centers — Open',
+    });
+    capacities.push({
+      title: 'What Is Consistent',
+      description: 'Your rhythm. Over about twenty-eight days the Moon passes through every gate, and it moves through your chart in the same order each month. The people and places you return to do the rest, so choosing them well is the strongest thing you can do.',
+      centers: [],
+      centerLabel: 'The Lunar Cycle',
     });
   }
 
@@ -111,10 +118,12 @@ export function Page14DefinedStrengths({ data }: Page14Props) {
 
       <View style={S14.amberLine} />
       <View style={S14.content}>
-        <Text style={S14.sectionTag}>Section 3 — The Vehicle</Text>
-        <Text style={S14.heading}>Your Defined Strengths</Text>
+        <Text style={S14.sectionTag}>Section III — The Vehicle</Text>
+        <Text style={S14.heading}>{isReflector ? 'Your Open Design' : 'Your Defined Strengths'}</Text>
         <Text style={S14.subheading}>
-          These are your consistent capacities — what you reliably bring into every room, regardless of the environment or the people around you.
+          {isReflector
+            ? 'Most people have a few defined Centers that stay the same everywhere. You have none, and that is the design.'
+            : 'These are your consistent capacities — what you reliably bring into every room, regardless of the environment or the people around you.'}
         </Text>
         <View style={S14.headingRule} />
 
@@ -125,7 +134,7 @@ export function Page14DefinedStrengths({ data }: Page14Props) {
               <View style={S14.capacityBody}>
                 <Text style={S14.capacityTitle}>{cap.title}</Text>
                 <Text style={S14.capacityDesc}>{cap.description}</Text>
-                <Text style={S14.capacityCenters}>{cap.centerLabel} Center — Defined</Text>
+                <Text style={S14.capacityCenters}>{isReflector ? cap.centerLabel : `${cap.centerLabel} Center — Defined`}</Text>
               </View>
             </View>
           ))}
@@ -133,7 +142,9 @@ export function Page14DefinedStrengths({ data }: Page14Props) {
 
         <View style={S14.note}>
           <Text style={S14.noteText}>
-            Defined centers are not achievements — they are your baseline. You don't have to try to express these qualities. They express themselves whether or not you intend them to.
+            {isReflector
+              ? 'If a place feels wrong, believe it. For a Reflector, the right surroundings are not a luxury. They are where your clarity comes from.'
+              : 'Defined centers are not achievements — they are your baseline. You don\'t have to try to express these qualities. They express themselves whether or not you intend them to.'}
           </Text>
         </View>
       </View>

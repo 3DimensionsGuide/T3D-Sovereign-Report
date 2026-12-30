@@ -154,7 +154,7 @@ export default function Page20BirthdayAttitude({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 4 — The Road</Text>
+        <Text style={S.sectionTag}>Section IV — The Road</Text>
         <Text style={S.heading}>Your Birthday & Attitude</Text>
         <Text style={S.subheading}>
           Two secondary Road numbers that shape daily stance and first impression.

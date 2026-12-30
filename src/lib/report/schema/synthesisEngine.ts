@@ -60,6 +60,8 @@ STRUCTURAL REQUIREMENTS — include all five in this order:
 5. Cross-system friction: name one specific tension that arises when these three systems are confused or placed in the wrong order
 6. Close with one concrete seven-day experiment using all three systems
 
+DECISION ORDER: whenever you describe making a decision, the order is Stoplight (notice the conditions), then Road (which chapter this falls in), then Vehicle (Strategy and Authority make the decision). Only the Vehicle decides. Never tell the reader to check the Vehicle first and the others after it. Items 2–4 above explain the systems; they are not the decision order.
+
 LENGTH: 180–230 words, in one or two paragraphs. The page has no room for more.
 
 VOICE: Direct, warm, discerning. You sound like a guide who has noticed a pattern — not an oracle performing certainty. Write as though you are speaking to someone intelligent who is skeptical of generalizations.
@@ -110,7 +112,7 @@ ROAD (Numerology):
 STOPLIGHT (Astrology):
   Sun: ${data.sunSign}
   Moon: ${data.moonSign}
-  Rising: ${data.risingSign}
+  Rising: ${data.risingSign === '—' ? 'not known: no birth time was given, so do not mention a Rising sign' : data.risingSign}
   Element pattern: ${getElementSummary(data.sunSign, data.moonSign, data.risingSign)}
 
 Write the T3D Signature paragraph now. Begin directly — no preamble, no "Here is the synthesis." Start with the thesis sentence.`;
@@ -243,15 +245,15 @@ function buildFallbackSynthesis(data: ReportData): string {
   const terrain  = lpTerrain[lifePath] ?? `deepening what Life Path ${lifePathDisplay} is asking for`;
   const stoplight = sunAction[sunSign] ?? `moving when the environment supports ${sunSign} energy`;
 
-  return `${data.firstName} carries a configuration that asks for precision in a specific sequence: Vehicle first, Road second, Stoplight third. As a ${hdType}, the most consistent point of failure is the moment before a decision — not the decision itself. ${hdStrategy.charAt(0).toUpperCase()}${hdStrategy.slice(1).toLowerCase()} means ${action}. When that sequence is honored, the rest of the system has something to work with.
+  return `${data.firstName} carries a configuration that asks for precision in a specific sequence when there is a choice to make: Stoplight first, Road second, and then the Vehicle decides. As a ${hdType}, the most consistent point of failure is the moment before a decision — not the decision itself. ${hdStrategy.charAt(0).toUpperCase()}${hdStrategy.slice(1).toLowerCase()} means ${action}. When that sequence is honored, the rest of the system has something to work with.
 
 The Life Path ${lifePathDisplay} sets the long-range terrain: ${terrain}. This isn't the drama of the current year — it's the quiet curriculum that keeps returning regardless of circumstances. Personal Year ${personalYear} is the current chapter inside that longer arc.
 
 The ${sunSign} Sun ${stoplight}. This isn't a preference — it's a condition. When the environment contradicts the Stoplight, effort increases and output drops.
 
-The most common friction in this configuration is using the Stoplight to override the Vehicle. The emotional weather or the current season seems to argue against what the ${hdAuthority} Authority has already confirmed. The sequence exists for this reason: Vehicle answers the how, Road answers the why, Stoplight answers the when. None of them replaces the others.
+The most common friction in this configuration is using the Stoplight to override the Vehicle. The emotional weather or the current season seems to argue against what the ${hdAuthority} Authority has already confirmed. The sequence exists for this reason: the Stoplight shows the when, the Road shows the why, and only the Vehicle makes the choice.
 
-This week: make one decision using only your ${hdAuthority} Authority. Then check whether it aligns with the ${lifePathDisplay} direction. Then check the conditions. Notice what shifts.`;
+This week: take one real choice. Check the conditions first, then whether it fits the ${lifePathDisplay} direction, and then let your ${hdAuthority} Authority decide. Notice what shifts.`;
 }
 
 // ─── Main synthesis generator ─────────────────────────────────────────────────

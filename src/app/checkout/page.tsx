@@ -126,7 +126,7 @@ const HEADLINE_BY_SLUG: Record<string, string> = {
 
 const SUBTITLE_BY_SLUG: Record<string, string> = {
   'base-report':               '40+ PAGES · INSTANT DELIVERY · ONE-TIME',
-  'advanced-sovereign-report': '38 PAGES · INSTANT DELIVERY · ONE-TIME',
+  'advanced-sovereign-report': '30+ PAGES · INSTANT DELIVERY · ONE-TIME',
   'sovereign-report':          '80+ PAGES · TWO COMPLETE REPORTS · ONE-TIME',
 };
 

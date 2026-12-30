@@ -143,7 +143,7 @@ export default function Page19LifePath({ data }: Props) {
       <View style={S.emeraldLine} />
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 4 — The Road</Text>
+        <Text style={S.sectionTag}>Section IV — The Road</Text>
         <Text style={S.heading}>Your Life Path</Text>
         <View style={S.headingRule} />
 

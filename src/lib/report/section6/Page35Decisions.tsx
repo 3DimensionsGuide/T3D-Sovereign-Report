@@ -6,9 +6,9 @@
  * Road and Stoplight do NOT overrule Vehicle Authority.
  *
  * Flow: A choice appears
- *   → VEHICLE — What is my correct decision process?
- *   → ROAD — Does this move honor my deeper pattern and current phase?
  *   → STOPLIGHT — What conditions, timing, or environment need acknowledging?
+ *   → ROAD — Does this move honor my deeper pattern and current phase?
+ *   → VEHICLE — What does my Authority say? The only step with a vote.
  *   → ACT / WAIT / DECLINE / GATHER MORE INFORMATION
  */
 import React from 'react';
@@ -92,11 +92,11 @@ export default function Page35Decisions({ data }: Props) {
 
   const steps = [
     {
-      color:    C.amber,
-      system:   'VEHICLE — Human Design',
-      title:    'What is my correct decision process?',
-      question: authorityPrompt,
-      answer:   `${data.hdType}: ${data.hdStrategy}. Your Authority (${data.hdAuthority}) is the mechanism — use it before Road or Stoplight.`,
+      color:    C.crimson,
+      system:   'STOPLIGHT — Astrology',
+      title:    'What conditions need acknowledging?',
+      question: `What is the ${data.sunSign} Sun's relationship to this timing? What seasonal or environmental factors are active?`,
+      answer:   'The Stoplight informs timing and conditions. It is information, not a vote.',
       isFirst:  true,
     },
     {
@@ -104,15 +104,15 @@ export default function Page35Decisions({ data }: Props) {
       system:   'ROAD — Numerology',
       title:    'Does this move honor my deeper pattern?',
       question: `Does this choice align with Life Path ${data.lifePath} and what a Personal Year ${data.personalYear} is asking for?`,
-      answer:   'The Road contextualizes meaning and developmental timing. It does not overrule the Vehicle\'s answer.',
+      answer:   'The Road gives the signal its context: which chapter you are in, and what it asks. Still not a vote.',
       isFirst:  false,
     },
     {
-      color:    C.crimson,
-      system:   'STOPLIGHT — Astrology',
-      title:    'What conditions need acknowledging?',
-      question: `What is the ${data.sunSign} Sun's relationship to this timing? What seasonal or environmental factors are active?`,
-      answer:   'The Stoplight informs timing and conditions. It does not overrule the Vehicle or the Road.',
+      color:    C.amber,
+      system:   'VEHICLE — Human Design',
+      title:    'What does my Authority say?',
+      question: authorityPrompt,
+      answer:   `${data.hdType}: ${data.hdStrategy}. Your Authority (${data.hdAuthority}) is the only step with a vote.`,
       isFirst:  false,
     },
   ];
@@ -127,10 +127,10 @@ export default function Page35Decisions({ data }: Props) {
         <View style={S.barCrimson} />
       </View>
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 6 — The Sovereign Operating System</Text>
+        <Text style={S.sectionTag}>Section VI — The Sovereign Operating System</Text>
         <Text style={S.heading}>How You Make Decisions</Text>
         <Text style={S.subheading}>
-          A three-step sequence designed to be simple enough to use under real pressure. Run the steps in order. Don't skip the Vehicle.
+          A three-step sequence designed to be simple enough to use under real pressure. Run the steps in order. The Vehicle always has the last word.
         </Text>
         <View style={S.rule} />
 
@@ -164,7 +164,7 @@ export default function Page35Decisions({ data }: Props) {
         {/* Hierarchy note */}
         <View style={S.hierarchyNote}>
           <Text style={S.hierarchyText}>
-            The Vehicle is the immediate decision mechanism. The Road and Stoplight add meaning and timing — they do not overrule what the Authority already said.
+            The Stoplight and the Road come first because they are context. The Vehicle comes last because it decides. Nothing before it can overrule your Authority.
           </Text>
         </View>
 

@@ -458,7 +458,7 @@ function Panel({ role, sign, formatted, content, birthTimeUncertain, certainty }
           </View>
         </>
       ) : isMissing ? (
-        <Text style={S.unknownText}>Data not available.</Text>
+        <Text style={S.unknownText}>{role.startsWith('Rising') ? 'Your Rising sign needs an exact birth time, and none was given. It changes about every two hours, so it is left out rather than guessed. When you find your time, go to 3dimensions.guide/update-time.' : 'Data not available for this placement.'}</Text>
       ) : (
         <>
           <Text style={S.signName}>{sign}</Text>

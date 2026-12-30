@@ -83,20 +83,45 @@ const DECISION_PACE: Record<string, string> = {
   'Lunar':           'Across a full lunar cycle. How you feel about this person at several points in the month is the data. A major commitment deserves the whole cycle, and someone else\'s urgency does not shorten it.',
 };
 
+// ─── THE FEELING THAT SAYS THE VEHICLE WAS BYPASSED ─────────────────────────
+// Each Type has its own not-self feeling, so the first state on the page is named for the reader's.
+const VEHICLE_STATE: Record<string, { state: string; sub: string; signal: string }> = {
+  Generator: {
+    state: 'FRUSTRATED', sub: 'frustrated',
+    signal: 'Frustration is a Generator\'s signal that something was started from the mind instead of answered from the gut. It usually means the decision skipped your Authority.',
+  },
+  'Manifesting Generator': {
+    state: 'FRUSTRATED', sub: 'frustrated or angry',
+    signal: 'Frustration, anger or both are a Manifesting Generator\'s signal that you moved before your gut had answered, or skipped a step that mattered. It usually means the decision skipped your Authority.',
+  },
+  Projector: {
+    state: 'BITTER', sub: 'bitter',
+    signal: 'Bitterness is a Projector\'s signal that you gave guidance where you were not invited or recognized. It usually means the decision skipped your Authority.',
+  },
+  Manifestor: {
+    state: 'ANGRY', sub: 'angry',
+    signal: 'Anger is a Manifestor\'s signal that you met resistance, often because people were not told before you moved. It usually means the decision skipped your Authority.',
+  },
+  Reflector: {
+    state: 'LET DOWN', sub: 'disappointed',
+    signal: 'Disappointment is a Reflector\'s signal that a choice was rushed, or that you are in the wrong place or with the wrong people. It usually means the decision skipped your lunar cycle.',
+  },
+};
+
 // ─── RECALIBRATION STATES ────────────────────────────────────────────────────
 const RECALIBRATION = [
   {
     state:    'FRUSTRATED',
     color:    C.amber,
-    check:    'Check the Vehicle first',
-    signal:   'Frustration is the signal that your Vehicle\'s strategy or authority isn\'t being honored. This is HD\'s native not-self signal for Generators, and for Manifesting Generators, often alongside anger — and a near-universal indicator that the decision mechanism was bypassed.',
-    protocol: 'Return to your Authority. Ask one yes/no question of your correct mechanism. Don\'t explain — just check.',
+    check:    'Check the Vehicle',
+    signal:   '', // written per Type: see VEHICLE_STATE
+    protocol: 'Return to your Authority and give it the time it needs. Don\'t explain it — just check.',
     question: 'Am I acting from my correct decision process — or from what I thought I should do?',
   },
   {
     state:    'STUCK',
     color:    C.emerald,
-    check:    'Check the Road second',
+    check:    'Check the Road',
     signal:   'Stuck often means you\'re at a developmental crossroads — a Pinnacle transition, or a Life Path moment where the old approach no longer works but the new one isn\'t yet visible. The Road provides context.',
     protocol: 'Ask: am I stuck, or am I in the pause between one developmental phase and the next? Name your current Pinnacle. Ask what this phase is designed to teach.',
     question: 'Is this stuck-ness a problem to solve — or a passage to move through?',
@@ -104,7 +129,7 @@ const RECALIBRATION = [
   {
     state:    'DEPLETED',
     color:    C.crimson,
-    check:    'Check the Stoplight third',
+    check:    'Check the Stoplight',
     signal:   'Depletion often comes from absorbing environmental or emotional conditions that aren\'t yours — or from operating against the seasonal flow. The Stoplight asks: whose energy are you running on?',
     protocol: 'Ask: is this depletion mine, or have I been carrying something from the environment? Remove yourself briefly from the conditions and notice if the depletion shifts.',
     question: 'Is this feeling coming from inside my own system — or am I running someone else\'s weather?',
@@ -114,7 +139,7 @@ const RECALIBRATION = [
     color:    C.parchmentDim,
     check:    'Run all three in sequence',
     signal:   'Confusion usually means the wrong instrument is being used for the question at hand. The three systems answer different questions — running them simultaneously produces noise.',
-    protocol: 'Slow down. Run Vehicle → Road → Stoplight in order. Each one answers a distinct question: the how, the why and pattern, and the when and conditions.',
+    protocol: 'Slow down. Run Stoplight → Road → Vehicle in order: what the conditions are, what this chapter is asking, then what your Authority says.',
     question: 'Which question am I actually asking — and which instrument is designed to answer it?',
   },
 ];
@@ -140,7 +165,7 @@ export function Page36CreativeWork({ data }: P36Props) {
 
       <View style={BASE.triBar}><View style={BASE.barA} /><View style={BASE.barE} /><View style={BASE.barC} /></View>
       <View style={BASE.content}>
-        <Text style={BASE.tag}>Section 6 — The Sovereign Operating System</Text>
+        <Text style={BASE.tag}>Section VI — The Sovereign Operating System</Text>
         <Text style={BASE.heading}>How You Create & Work</Text>
         <Text style={BASE.sub}>Your creative compass — three dimensions of how your best work actually happens.</Text>
         <View style={BASE.rule} />
@@ -208,7 +233,7 @@ export function Page37Relate({ data }: P37Props) {
 
       <View style={BASE.triBar}><View style={BASE.barA} /><View style={BASE.barE} /><View style={BASE.barC} /></View>
       <View style={BASE.content}>
-        <Text style={BASE.tag}>Section 6 — The Sovereign Operating System</Text>
+        <Text style={BASE.tag}>Section VI — The Sovereign Operating System</Text>
         <Text style={BASE.heading}>How You Relate</Text>
         <Text style={BASE.sub}>Your relational compass — decision pace, needs, boundaries, and patterns. Not diagnostic — navigational.</Text>
         <View style={BASE.rule} />
@@ -230,7 +255,7 @@ export function Page37Relate({ data }: P37Props) {
 
         <View style={[BASE.block, { backgroundColor: '#F0EEE9', marginTop: 12 }]}>
           <Text style={BASE.italic}>
-            The most useful relational insight from the T3D system: your Vehicle tells you how to make decisions about relationships, your Moon tells you what you need inside them, and your Sun tells you where you tend to project or over-adapt. These are patterns — not verdicts about what\'s possible.
+            The most useful relational insight from the T3D system: your Vehicle tells you how to make decisions about relationships, your Moon tells you what you need inside them, and your Sun tells you where you tend to project or over-adapt. These are patterns — not verdicts about what's possible.
           </Text>
         </View>
       </View>
@@ -243,40 +268,39 @@ export function Page37Relate({ data }: P37Props) {
 interface P38Props { data: Pick<ReportData, 'hdType' | 'hdAuthority' | 'lifePath' | 'personalYear'>; }
 
 export function Page38Recalibration({ data }: P38Props) {
+  const own = VEHICLE_STATE[data.hdType] ?? VEHICLE_STATE['Generator']!;
+  const states = RECALIBRATION.map((r, i) => (i === 0 ? { ...r, state: own.state, signal: own.signal } : r));
   return (
     <Page size="LETTER" style={BASE.page}>
       <TechnicalLines />
 
       <View style={BASE.triBar}><View style={BASE.barA} /><View style={BASE.barE} /><View style={BASE.barC} /></View>
       <View style={BASE.content}>
-        <Text style={BASE.tag}>Section 6 — The Sovereign Operating System</Text>
+        <Text style={BASE.tag}>Section VI — The Sovereign Operating System</Text>
         <Text style={BASE.heading}>Your Recalibration Sequence</Text>
         <Text style={BASE.sub}>
-          What to do when you are frustrated, stuck, depleted, or confused. A practical protocol — not a diagnosis.
+          What to do when you are {own.sub}, stuck, depleted, or confused.
         </Text>
         <View style={BASE.rule} />
 
-        {RECALIBRATION.map((r, i) => (
+        {states.map((r, i) => (
           <View key={r.state} style={{
-            paddingVertical: 12, flexDirection: 'row', gap: 12,
-            borderBottomWidth: i < RECALIBRATION.length - 1 ? 0.5 : 0,
+            paddingVertical: 9, flexDirection: 'row', gap: 12,
+            borderBottomWidth: i < states.length - 1 ? 0.5 : 0,
             borderBottomColor: 'rgba(13,13,14,0.1)',
           }}>
             {/* State badge */}
-            <View style={{ width: 52, flexShrink: 0, alignItems: 'center', gap: 4, paddingTop: 2 }}>
-              <View style={{ width: 44, height: 24, backgroundColor: r.color, justifyContent: 'center', alignItems: 'center', opacity: r.state === 'CONFUSED' ? 0.35 : 1 }}>
-                <Text style={{ fontFamily: F.sans, fontSize: 5.5, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: C.parchment }}>
+            <View style={{ width: 66, flexShrink: 0, paddingTop: 2 }}>
+              <View style={{ width: 66, paddingVertical: 6, backgroundColor: r.state === 'CONFUSED' ? C.parchmentFaint : r.color, alignItems: 'center' }}>
+                <Text style={{ fontFamily: F.sans, fontSize: 7, fontWeight: 700, letterSpacing: 0.6, color: r.color === C.amber ? C.base : C.parchment }}>
                   {r.state}
                 </Text>
               </View>
-              <Text style={[BASE.label, { color: r.color, fontSize: 5.5, textAlign: 'center', letterSpacing: 1, opacity: 0.75 }]}>
-                {r.check.split(' ')[1]}
-              </Text>
             </View>
 
             {/* Content */}
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={[BASE.label, { color: r.color }]}>{r.check}</Text>
+              <Text style={[BASE.label, { color: r.state === 'CONFUSED' ? C.parchmentFaint : r.color }]}>{r.check}</Text>
               <Text style={BASE.body}>{r.signal}</Text>
               <Text style={[BASE.body, { fontStyle: 'italic', opacity: 0.7 }]}>{r.protocol}</Text>
               <View style={{ padding: '6 10', backgroundColor: '#F5F3EE', marginTop: 2 }}>
@@ -300,8 +324,8 @@ const SEVEN_DAYS = [
   { num: '01', focus: 'Vehicle',     color: C.amber,   title: 'Authority Only', instruction: 'Make one real decision today using only your Authority mechanism. Before acting, return to your correct process. Notice what the Authority says before your reasoning begins. Log one word for what it produced.' },
   { num: '02', focus: 'Road',        color: C.emerald, title: 'Pattern Check',  instruction: 'Identify one thing you\'re currently doing that feels aligned with your Life Path — and one that doesn\'t. Name both without fixing either. Notice the difference in how they sit in your body.' },
   { num: '03', focus: 'Stoplight',   color: C.crimson, title: 'Conditions',     instruction: 'Before one significant action, check conditions: what season am I in? What is the emotional weather around this? What does the environment signal? Act only when you\'ve heard all three.' },
-  { num: '04', focus: 'Synthesis',   color: C.parchmentDim, title: 'Full Sequence', instruction: 'Use the decision tree in Section VI on one real pending choice. Vehicle first. Road second. Stoplight third. Note where they aligned and where they created tension — and what you did with it.' },
-  { num: '05', focus: 'Recalibration', color: C.parchmentDim, title: 'Protocol Practice', instruction: 'At some point today you\'ll feel frustrated, stuck, depleted, or confused. When it arrives, use the Recalibration sequence in Section VI. Notice which state it was, which instrument it returned you to, and what shifted.' },
+  { num: '04', focus: 'Synthesis',   color: C.parchmentDim, title: 'Full Sequence', instruction: 'Use the decision tree in Section VI on one real pending choice. Stoplight first. Road second. Then the Vehicle decides. Note where they aligned and where they created tension — and what you did with it.' },
+  { num: '05', focus: 'Recalibration', color: C.parchmentDim, title: 'Protocol Practice', instruction: 'If you feel off, stuck, depleted, or confused at some point today, use the Recalibration sequence in Section VI. Notice which state it was, which instrument it returned you to, and what shifted.' },
   { num: '06', focus: 'Creation',    color: C.amber,   title: 'Creative Compass', instruction: 'Apply your creative compass (in Section VI) to one task or project today. Is your cadence right? Is the work the right kind? Is the environment supporting or depleting? Adjust one thing and observe the result.' },
   { num: '07', focus: 'Integration', color: C.emerald, title: 'Reflection',     instruction: 'Look back at six days. Which instrument gave you the most useful information? Where did you use the sequence correctly? Where did you default to something else? What do you want to carry forward?' },
 ];
@@ -313,7 +337,7 @@ export function Page39SevenDay({ data }: P39Props) {
 
       <View style={BASE.triBar}><View style={BASE.barA} /><View style={BASE.barE} /><View style={BASE.barC} /></View>
       <View style={BASE.content}>
-        <Text style={BASE.tag}>Section 6 — The Sovereign Operating System</Text>
+        <Text style={BASE.tag}>Section VI — The Sovereign Operating System</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}>
           <Text style={{ fontFamily: F.sans, fontSize: 10.5, fontWeight: 400, color: C.parchmentFaint }}>Integrated</Text>
           <Text style={{ fontFamily: F.sans, fontSize: 10.5, opacity: 0.3, color: C.parchmentFaint }}>·</Text>

@@ -128,7 +128,7 @@ export default function Page08Variables({ data }: Props) {
         <Text style={S.heading}>Your Variables</Text>
         <Text style={S.subheading}>
           Four more arrows, read separately from Type, Profile, and your Incarnation Cross —
-          the specific operating conditions your Vehicle runs on: how you digest, where you
+          the specific operating conditions your Vehicle runs on: how you take things in, where you
           thrive physically, how you naturally see, and what actually drives your mind.
         </Text>
         <View style={S.headingRule} />

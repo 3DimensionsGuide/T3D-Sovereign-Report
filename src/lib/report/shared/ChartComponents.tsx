@@ -75,7 +75,7 @@ export function T3DSystemDiagram({ variant = 'full' }: T3DSystemDiagramProps) {
       color:  C.amber,
       label:  'The Vehicle',
       system: 'Human Design',
-      job:    'Your energy type and the mechanism through which you make decisions. Use first — always.',
+      job:    'Your energy type and the mechanism through which you make decisions. It always has the last word.',
       role:   'DECIDES',
     },
     {

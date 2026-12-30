@@ -13,6 +13,7 @@ import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
 import { TechnicalLines } from '../shared/PageComponents';
+import { wholePhrases } from '../shared/fit';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
 import { TYPE_CONTENT } from '../section3/hd-content';
 import { LIFE_PATH_CONTENT } from '../section4/road-content';
@@ -109,7 +110,7 @@ const S = StyleSheet.create({
   protocolStep:  { paddingHorizontal: 8, paddingVertical: 4, borderWidth: 0.5, borderStyle: 'solid',},
   protocolText:  { fontFamily: F.sans, fontSize: 7, fontWeight: 500, letterSpacing: 1.2, textTransform: 'uppercase' },
   protocolArrow: { fontFamily: F.sans, fontSize: 8, color: C.parchmentFaint, opacity: 0.5 },
-  outcomeRow:    { flexDirection: 'row', gap: 4, marginTop: 6 },
+  outcomeRow:    { flexDirection: 'row', gap: 4 },
   outcomePill:   {
     paddingHorizontal: 8, paddingVertical: 3,
     borderWidth: 0.5, borderColor: 'rgba(13,13,14,0.2)',
@@ -149,10 +150,10 @@ export default function Page40NavigationCard({ data }: Props) {
     year: 'numeric', month: 'long', day: 'numeric',
   });
 
-  const tropSun = data.sunSign, tropMoon = data.moonSign, tropRising = data.risingSign;
+  const tropSun = data.sunSign, tropMoon = data.moonSign, tropRising = data.risingSign === '—' ? 'needs time' : data.risingSign;
   const sidSun  = getSign(data.siderealSun);
   const sidMoon = data.siderealMoon ? getSign(data.siderealMoon) : '—';
-  const sidRising = getSign(data.siderealAsc);
+  const sidRising = data.risingSign === '—' ? 'needs time' : getSign(data.siderealAsc);
 
   const vehicleRows = [
     { key: 'Type',      val: data.hdType,      large: false },
@@ -172,7 +173,7 @@ export default function Page40NavigationCard({ data }: Props) {
 
   const frictionItems = [
     { key: 'Vehicle signal',  color: C.amber,   val: `${tc.notSelf}: ${tc.watchFor.split('—')[0]?.trim() ?? tc.watchFor}` },
-    { key: 'Road pattern',    color: C.emerald, val: lp.shadow.length > 55 ? lp.shadow.substring(0, 55) + '…' : lp.shadow },
+    { key: 'Road pattern',    color: C.emerald, val: wholePhrases(lp.shadow, 80) },
     { key: 'Stoplight check', color: C.crimson, val: 'Use the Stoplight to notice context. Use Authority to decide.' },
   ];
 
@@ -284,9 +285,9 @@ export default function Page40NavigationCard({ data }: Props) {
         <Text style={S.protocolLabel}>Decision Protocol — Run In Order</Text>
         <View style={S.protocolFlow}>
           {[
-            { label: 'VEHICLE', color: C.amber },
-            { label: 'ROAD',    color: C.emerald },
             { label: 'STOPLIGHT', color: C.crimson },
+            { label: 'ROAD',    color: C.emerald },
+            { label: 'VEHICLE DECIDES', color: C.amber },
           ].map((step, i, arr) => (
             <React.Fragment key={step.label}>
               <View style={[S.protocolStep, { borderColor: step.color }]}>

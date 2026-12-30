@@ -151,11 +151,11 @@ const S = StyleSheet.create({
 // ─── Notice text by certainty level ──────────────────────────────────────────
 const NOTICE_TEXT: Record<BirthTimeCertainty, string> = {
   missing:
-    'No birth time was submitted for this report. Outputs that depend on birth time — including the Rising sign, all house positions, and some Human Design gate activations — cannot be calculated accurately without it.',
+    'No birth time was given, so this report was worked out from noon. The Rising sign and houses are left out, because they need the real time. Your Type, Authority, Profile and Moon could change with it. Your Life Path and name numbers do not depend on it.',
   unknown:
-    'Birth time is recorded as unknown. Outputs that depend on birth time — including the Rising sign, all house positions, and some Human Design gate activations — may not reflect your actual chart.',
+    'No birth time was given, so this report was worked out from noon. The Rising sign and houses are left out, because they need the real time. Your Type, Authority, Profile and Moon could change with it. Your Life Path and name numbers do not depend on it.',
   approximate:
-    'Birth time was recorded as approximate. The Rising sign and house-based interpretations shown are based on this approximate time and may shift if a precise birth time is confirmed.',
+    'Your birth time was recorded as approximate. The Rising sign and houses are left out until it is confirmed, because they can change within minutes. Your Type, Authority, Profile and Moon could also change.',
   exact: '',
 };
 
@@ -163,15 +163,15 @@ const NOTICE_TEXT: Record<BirthTimeCertainty, string> = {
 const PAGE_SPECIFIC_OUTPUTS: Record<string, { affected: string[]; stable: string[] }> = {
   Page27BigThree: {
     affected: ['Rising Sign (Ascendant)', 'Rising sign interpretation'],
-    stable:   ['Sun Sign', 'Moon Sign', 'Element and Modality patterns'],
+    stable:   ['Sun Sign'],
   },
   Page29RulerArenas: {
     affected: ['Chart ruler (derived from Rising)', 'Sun house placement'],
     stable:   ['Life Path direction', 'Personal Year context'],
   },
   Page13Profile: {
-    affected: ['Profile (may shift near gate boundary transitions)'],
-    stable:   ['Type', 'Strategy', 'Authority'],
+    affected: ['Profile', 'Type', 'Authority'],
+    stable:   ['Life Path', 'Personal Year'],
   },
 };
 
@@ -196,7 +196,7 @@ export function BirthTimeSensitivityBanner({
     return (
       <View style={S.compact}>
         <Text style={[S.compactText, { color: C.amberDim, fontWeight: 500, fontSize: 6.5 }]}>
-          ⚠
+          !
         </Text>
         <Text style={S.compactText}>
           Birth time is {certainty} — this output may shift with a confirmed time.
@@ -225,7 +225,7 @@ export function BirthTimeSensitivityBanner({
               <Text style={[S.colLabel, { color: C.crimson }]}>May be inaccurate</Text>
               {pageOutputs.affected.map((item, i) => (
                 <View key={i} style={S.listItem}>
-                  <Text style={[S.bullet, { color: C.crimson }]}>✗</Text>
+                  <Text style={[S.bullet, { color: C.crimson }]}>–</Text>
                   <Text style={S.listText}>{item}</Text>
                 </View>
               ))}
@@ -234,7 +234,7 @@ export function BirthTimeSensitivityBanner({
               <Text style={[S.colLabel, { color: C.emerald }]}>Reliable regardless</Text>
               {pageOutputs.stable.map((item, i) => (
                 <View key={i} style={S.listItem}>
-                  <Text style={[S.bullet, { color: C.emerald }]}>✓</Text>
+                  <Text style={[S.bullet, { color: C.emerald }]}>+</Text>
                   <Text style={S.listText}>{item}</Text>
                 </View>
               ))}
@@ -260,6 +260,8 @@ export function BirthTimeSensitivityBanner({
  * Includes methodology, birth-time status, and any warnings.
  */
 interface DataQualityBlockProps {
+  /** Whose chart: name and date of birth. */
+  born:              string;
   birthTimeStatus:   BirthTimeCertainty;
   timezoneId?:       string;
   calculationDate?:  string;
@@ -288,13 +290,14 @@ const DQ = StyleSheet.create({
 });
 
 const CERTAINTY_LABELS: Record<BirthTimeCertainty, { label: string; style: { color: string; fontWeight: number } }> = {
-  exact:       { label: 'Confirmed', style: DQ.valGood },
-  approximate: { label: 'Approximate — see sensitivity notice', style: DQ.valWarn },
-  unknown:     { label: 'Unknown — time-sensitive outputs may be inaccurate', style: DQ.valWarn },
-  missing:     { label: 'Not provided — time-sensitive outputs withheld', style: DQ.valError },
+  exact:       { label: 'Given', style: DQ.valGood },
+  approximate: { label: 'Approximate. Rising sign and houses left out', style: DQ.valWarn },
+  unknown:     { label: 'Not given. Rising sign and houses left out', style: DQ.valWarn },
+  missing:     { label: 'Not given. Rising sign and houses left out', style: DQ.valError },
 };
 
 export function DataQualityBlock({
+  born,
   birthTimeStatus,
   timezoneId = '—',
   calculationDate,
@@ -311,13 +314,9 @@ export function DataQualityBlock({
 
   const rows = [
     { key: 'Report generated',    val: genDate,     style: DQ.val },
-    { key: 'Birth time status',   val: timeLabel.label, style: timeLabel.style },
+    { key: 'Calculated for',      val: born,        style: DQ.val },
+    { key: 'Birth time',          val: timeLabel.label, style: timeLabel.style },
     { key: 'Timezone resolved',   val: timezoneId,  style: DQ.val },
-    { key: 'HD ephemeris',        val: 'Swiss Ephemeris (swisseph)', style: DQ.val },
-    { key: 'HD zodiac',           val: 'Tropical', style: DQ.val },
-    { key: 'Astrology zodiac',    val: 'Tropical (Western)', style: DQ.val },
-    { key: 'House system',        val: 'Whole Sign Houses', style: DQ.val },
-    { key: 'Numerology method',   val: 'Pythagorean — master numbers 11, 22, 33 preserved', style: DQ.val },
   ];
 
   return (
@@ -328,7 +327,8 @@ export function DataQualityBlock({
           <Text style={[DQ.val, row.style]}>{row.val}</Text>
         </View>
       ))}
-      {warnings.length > 0 && warnings.map((w, i) => (
+      {/* The birth-time warning has its own notice under this table, so it is not said twice. */}
+      {warnings.filter((w) => !w.startsWith('No exact birth time')).map((w, i) => (
         <View key={i} style={DQ.row}>
           <Text style={DQ.key}>Quality note</Text>
           <Text style={[DQ.val, DQ.valWarn]}>{w}</Text>

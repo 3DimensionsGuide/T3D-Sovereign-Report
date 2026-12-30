@@ -165,7 +165,7 @@ export default function Page44ClosingLetter({ data }: Props) {
 
         {/* Field Library note */}
         <View style={S.libraryNote}>
-          <Text style={S.libraryLabel}>Complete technical data →</Text>
+          <Text style={S.libraryLabel}>How it is all calculated →</Text>
           <Text style={S.libraryLink}>3dimensions.guide/library</Text>
         </View>
 

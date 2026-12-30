@@ -220,8 +220,8 @@ export default function Page31cActivatedYear({ data }: Props) {
           <Text style={S.methodText}>
             Annual Profections advance one Whole Sign house per year of life, counted from the
             natal Ascendant — age 0 profects to the 1st House, age 1 to the 2nd, and so on. That
-            house's ruling planet becomes the year's Lord. Full year-by-year profection tables
-            are available at <Text style={S.methodLink}>3dimensions.guide/library</Text>.
+            house's ruling planet becomes the year's Lord. The count moves on at each birthday.
+            {risingKnown ? '' : ' No birth time was given, so yours is counted from your Sun sign instead of the Ascendant, and could change with the real time.'}
           </Text>
         </View>
       </View>

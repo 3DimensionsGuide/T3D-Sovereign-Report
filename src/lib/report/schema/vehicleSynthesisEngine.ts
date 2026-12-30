@@ -161,7 +161,9 @@ function buildFallbackSynthesis(data: ReportData): string {
     ?? 'a distorted version of your own archetype taking over the wheel')
     .replace(/[.!?]+\s*$/, '');
 
-  const definitionNote = definition.groups.length > 1
+  const definitionNote = data.hdType === 'Reflector' || definition.groups.length === 0
+    ? 'No Definition — every Center open, sampling the people and places around you instead of holding one fixed pattern'
+    : definition.groups.length > 1
     ? `a ${definition.type} — energy that runs as ${definition.groups.length} separate circuits rather than one continuous system`
     : `a ${definition.type} — one continuous circuit with nothing to bridge`;
 
@@ -173,7 +175,7 @@ function buildFallbackSynthesis(data: ReportData): string {
 
   return `${data.firstName}, the throughline across your Vehicle is consistency under a single condition: everything here works when you let ${data.hdAuthority} Authority decide first, and works against you the moment the mind tries to decide instead. Your ${data.hdType} runs on ${definitionNote}, with ${circuitNote} — mechanics that reward waiting for the correct signal rather than reasoning your way to a decision in advance.
 
-Your ${crossFamily.label} cross and your ${godheadName} Godhead point to the same theme from two directions: a life built to run through ${data.hdStrategy.toLowerCase()}, not around it. The friction shows up as a specific shadow — ${godheadShadow} — and it resolves the same way every time, not through more effort, but by handing the decision back to ${data.hdAuthority} Authority before the mind gets a vote.
+Your ${crossFamily.label} cross and your ${godheadName} Godhead point to the same theme from two directions: a life built to run on your own Strategy (${data.hdStrategy.toLowerCase()}), not around it. The friction has a specific shape: ${godheadShadow.charAt(0).toLowerCase()}${godheadShadow.slice(1)}. It resolves the same way every time, not through more effort, but by handing the decision back to ${data.hdAuthority} Authority before the mind gets a vote.
 
 This week: pick one decision, small or large, and run it through ${data.hdAuthority} Authority alone before you let yourself reason about it. Notice what's different about how it lands.`;
 }

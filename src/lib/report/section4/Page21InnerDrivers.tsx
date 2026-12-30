@@ -238,7 +238,7 @@ export default function Page21InnerDrivers({ data }: Props) {
 
       <View style={S.emeraldLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 4 — The Road</Text>
+        <Text style={S.sectionTag}>Section IV — The Road</Text>
         <Text style={S.heading}>Your Inner Drivers</Text>
         <Text style={S.subheading}>
           {data.hasFullName

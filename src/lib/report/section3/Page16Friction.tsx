@@ -106,14 +106,14 @@ export default function Page16Friction({ data }: Props) {
 
       <View style={S.amberLine} />
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 3 — The Vehicle</Text>
+        <Text style={S.sectionTag}>Section III — The Vehicle</Text>
         <Text style={S.heading}>Vehicle Friction & Recalibration</Text>
         <View style={S.headingRule} />
 
         {/* Not-Self voice */}
         <Text style={S.forcedLabel}>When This Vehicle Is Forced, It Sounds Like…</Text>
         <Text style={S.forcedIntro}>
-          The {data.hdNotSelf || 'Not-Self'} theme has a voice. These are the sentences it uses — the ones that feel like reasoning but are actually signals that you\'ve moved outside your design.
+          The {data.hdNotSelf || 'Not-Self'} theme has a voice. These are the sentences it uses — the ones that feel like reasoning but are actually signals that you've moved outside your design.
         </Text>
 
         <View style={S.voiceList}>

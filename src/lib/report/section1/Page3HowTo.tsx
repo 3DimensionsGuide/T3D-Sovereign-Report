@@ -274,8 +274,8 @@ const MODES = [
     num:   '02',
     title: 'Use before a decision',
     when:  'For · A specific choice',
-    pages: 'Section 2, then III–V',
-    desc:  'Start with Your Coordinates (Section 2), then navigate to the dimension most relevant to your question. Human Design when the question is about how to act. Numerology when it\'s about timing. Astrology when it\'s about external conditions.',
+    pages: 'Section II, then III–V',
+    desc:  'Start with Your Coordinates (Section II), then navigate to the dimension most relevant to your question. Human Design when the question is about how to act. Numerology when it\'s about timing. Astrology when it\'s about external conditions.',
   },
   {
     num:   '03',
@@ -297,7 +297,7 @@ export default function Page3HowTo() {
 
       <View style={S.content}>
 
-        <Text style={S.sectionTag}>Section 1 — Arrival</Text>
+        <Text style={S.sectionTag}>Section I — Arrival</Text>
         <Text style={S.heading}>How to Use This Guide</Text>
         <Text style={S.subheading}>
           Three modes, depending on what you need right now.
@@ -334,7 +334,7 @@ export default function Page3HowTo() {
           <View style={S.pathStep}>
             <Text style={S.stepNumber}>Step 1</Text>
             <Text style={S.stepTitle}>Orient</Text>
-            <Text style={S.stepPages}>Sections 1–2</Text>
+            <Text style={S.stepPages}>Sections I–II</Text>
             <Text style={S.stepDesc}>Understand the lens before the data.</Text>
           </View>
 

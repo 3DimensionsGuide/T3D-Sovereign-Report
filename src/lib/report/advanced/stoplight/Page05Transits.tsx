@@ -242,7 +242,7 @@ const S = StyleSheet.create({
   // (re-applied in full every time `fixed` repeats this block) rather
   // than on the content box, whose own paddingTop silently drops on a
   // reflowed continuation page.
-  runningHeader: { marginTop: 40 },
+  runningHeader: { marginTop: 40, marginBottom: 8 },
   upcomingDivider: { width: PAGE.contentWidth, height: 0.5, backgroundColor: C.base, opacity: 0.1, marginBottom: 16 },
   upcomingSectionTag: {
     fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2,
@@ -297,12 +297,12 @@ interface Props {
 // in. Pulled out so the component below can render either one page (the
 // ordinary case) or two (see PAGE05TRANSITS_SPLIT note) without
 // duplicating the surrounding markup.
-function TransitsPageShell({ children, flushTop = false }: { children: React.ReactNode; flushTop?: boolean }) {
+function TransitsPageShell({ children }: { children: React.ReactNode }) {
   return (
     <Page size="LETTER" style={S.page}>
       <TechnicalLines />
       <View style={S.crimsonLine} />
-      <View style={flushTop ? S.contentFlushTop : S.content}>{children}</View>
+      <View style={S.contentFlushTop}>{children}</View>
       <View style={S.footer} fixed>
         <Text style={S.footerText}><EditionText standalone="T3D Advanced Sovereign Report" sovereign={SOVEREIGN_FOOTER} /></Text>
         <Text style={S.pageNum} render={({ pageNumber }) => pageNumber} />
@@ -312,7 +312,10 @@ function TransitsPageShell({ children, flushTop = false }: { children: React.Rea
 }
 
 export default function Page05Transits({ data }: Props) {
+  // No Ascendant means no birth time was given: the Sun is still read, the Moon and the houses are not.
   const hasAsc = !!data.tropicalAsc;
+  const points = hasAsc ? 'Sun, Moon, and Ascendant' : 'Sun';
+  const pointsOr = hasAsc ? 'Sun, Moon, or Ascendant' : 'Sun';
   const transits = data.activeTransits ?? [];
   const upcoming = data.upcomingTransits ?? [];
 
@@ -326,12 +329,15 @@ export default function Page05Transits({ data }: Props) {
   // (it's still two breaks). Splitting into two top-level <Page> elements
   // means each one only ever has to handle its own overflow, which is the
   // single-break case already confirmed to paginate cleanly.
-  const splitToOwnPage = hasAsc && transits.length >= UPCOMING_FORCE_BREAK_AT_ACTIVE_COUNT;
+  const splitToOwnPage = transits.length >= UPCOMING_FORCE_BREAK_AT_ACTIVE_COUNT;
 
   const header = (
     <>
-      <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
-      <Text style={S.heading}>Your Current Transits</Text>
+      {/* `fixed`: a card that runs on to a second sheet still sits under the page's title, inside the frame. */}
+      <View style={S.runningHeader} fixed>
+        <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
+        <Text style={S.heading}>Your Current Transits</Text>
+      </View>
       <Text style={S.subheading}>
         Not your birth chart — the sky as it stands right now, relative to it. This is the
         only page in your report that will read differently if you come back to it later.
@@ -344,8 +350,8 @@ export default function Page05Transits({ data }: Props) {
           Jupiter, Saturn, Uranus, Neptune, and Pluto move slowly enough that a transit from
           one of them stays true for weeks or months, not hours — which is what makes them
           worth reporting in a page you&rsquo;ll come back to more than once. Each is checked
-          against your Sun, Moon, and Ascendant for a live major aspect (conjunction, sextile,
-          square, trine, or opposition, within a tight 3° orb).
+          against your {points} for a live major aspect (conjunction, sextile,
+          square, trine, or opposition, within a tight 3° orb).{hasAsc ? '' : ' No birth time was given, so your Moon and Ascendant are left out: both move too fast in a day to be sure of.'}
         </Text>
       </View>
     </>
@@ -353,20 +359,11 @@ export default function Page05Transits({ data }: Props) {
 
   const activeSection = (
     <>
-      {!hasAsc ? (
-          <View style={S.missingBlock}>
-            <Text style={S.missingTitle}>Transit Data Unavailable</Text>
-            <Text style={S.missingText}>
-              Transits are read against your natal Ascendant, which requires a confirmed birth
-              time. This layer will populate once that data is on file.
-            </Text>
-          </View>
-        ) : transits.length === 0 ? (
+      {transits.length === 0 ? (
           <View style={S.quietBlock}>
             <Text style={S.quietTitle}>Currently Quiet</Text>
             <Text style={S.quietText}>
-              None of the five timing planets are forming a major aspect to your Sun, Moon, or
-              Ascendant right now — and that&rsquo;s a real reading, not a gap in the data. The
+              None of the five timing planets are forming a major aspect to your {pointsOr} right now — and that&rsquo;s a real reading, not a gap in the data. The
               sky isn&rsquo;t pressing on anything foundational at the moment. Consider this a
               season for consolidating what&rsquo;s already in motion, rather than one for
               waiting on a sign to act.
@@ -452,8 +449,7 @@ export default function Page05Transits({ data }: Props) {
   ) : (
     <View style={S.noneUpcomingBlock}>
       <Text style={S.noneUpcomingText}>
-        None of the five timing planets are projected to reach your Sun, Moon, or
-        Ascendant within the next decade. The slowest planets — Neptune and Pluto in
+        None of the five timing planets are projected to reach your {pointsOr} within the next decade. The slowest planets — Neptune and Pluto in
         particular — only sweep a small arc of the sky over that span, so this reflects
         where they are in their long cycle, not a gap in the reading.
       </Text>
@@ -463,14 +459,17 @@ export default function Page05Transits({ data }: Props) {
   // Merged case (ordinary day, everything fits on one page): "Looking
   // Ahead" flows right after the active cards on the same physical page,
   // so its own tag/heading/divider only ever need to appear once, inline.
-  const upcomingSection = hasAsc && (
-    <View style={S.upcomingSection}>
-      <View style={S.upcomingDivider} />
-      <Text style={S.upcomingSectionTag}>Looking Ahead</Text>
-      <Text style={S.upcomingHeading}>What&rsquo;s Coming Next</Text>
-      {upcomingSubtextNode}
+  const upcomingSection = (
+    <>
+      {/* Kept with the first card: a heading alone at the foot of a sheet points at nothing. */}
+      <View style={S.upcomingSection} wrap={false} minPresenceAhead={165}>
+        <View style={S.upcomingDivider} />
+        <Text style={S.upcomingSectionTag}>Looking Ahead</Text>
+        <Text style={S.upcomingHeading}>What&rsquo;s Coming Next</Text>
+        {upcomingSubtextNode}
+      </View>
       {upcomingCardsContent}
-    </View>
+    </>
   );
 
   // UPCOMING_RUNNING_HEADER: split case only. This section becomes its own
@@ -499,7 +498,7 @@ export default function Page05Transits({ data }: Props) {
           {header}
           {activeSection}
         </TransitsPageShell>
-        <TransitsPageShell flushTop>
+        <TransitsPageShell>
           {upcomingRunningHeader}
           {upcomingSubtextNode}
           {upcomingCardsContent}

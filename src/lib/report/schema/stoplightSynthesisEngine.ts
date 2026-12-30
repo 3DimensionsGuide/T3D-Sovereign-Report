@@ -146,7 +146,7 @@ function buildDataPrompt(data: StoplightSynthesisInput): string {
 
   const activeLines = data.activeTransits.length > 0
     ? data.activeTransits.map(h => summarizeTransit(h, 'Active now')).join('\n  ')
-    : 'None of the five timing planets (Jupiter–Pluto) are currently within orb of the Sun, Moon, or Ascendant.';
+    : 'None of the five timing planets (Jupiter–Pluto) are currently within orb of the points that could be checked.';
 
   const upcomingLines = data.upcomingTransits.length > 0
     ? data.upcomingTransits.map(h => summarizeTransit(h, 'Coming next')).join('\n  ')
@@ -154,7 +154,7 @@ function buildDataPrompt(data: StoplightSynthesisInput): string {
 
   return `READER DATA — STOPLIGHT SECTION ONLY:
 Name: {{NAME}}  (write the token {{NAME}} exactly wherever the reader's first name belongs; it is swapped in after writing)
-Sun: ${data.sunSign} · Ascendant: ${data.tropicalAsc}
+Sun: ${data.sunSign} · Ascendant: ${data.tropicalAsc || 'not known: no birth time was given, so do not mention an Ascendant or any house'}
 
 PERSONAL PLANETS (by sign):
   Mercury in ${data.tropicalMercury}: ${mercury?.theme ?? 'Unavailable'}
@@ -218,7 +218,7 @@ function buildFallbackSynthesis(data: StoplightSynthesisInput): string {
 
   const activeNote = activeHit
     ? `Right now, transiting ${getPlanetLabel(activeHit.transitingPlanet)} is forming a ${getAspectLabel(activeHit.aspect).toLowerCase()} to ${NATAL_TARGET_CONTENT[activeHit.natalTarget].label}, active through ${formatTransitWindow(activeHit.window)} — that's a direct signal to notice, not background noise.`
-    : `Nothing from Jupiter through Pluto is currently within a tight orb of your Sun, Moon, or Ascendant, which just means the sky isn't insisting on anything urgent right now — the pattern below is running on its own.`;
+    : `Nothing from Jupiter through Pluto is currently within a tight orb of your ${data.tropicalAsc ? 'Sun, Moon, or Ascendant' : 'Sun'}, which just means the sky isn't insisting on anything urgent right now — the pattern above is running on its own.`;
 
   const upcomingNote = upcomingHit
     ? `Watch for ${getPlanetLabel(upcomingHit.transitingPlanet)} ${getAspectLabel(upcomingHit.aspect).toLowerCase()} ${NATAL_TARGET_CONTENT[upcomingHit.natalTarget].label} arriving around ${formatTransitWindow(upcomingHit.window)}, as the next chapter after this one.`
@@ -226,7 +226,7 @@ function buildFallbackSynthesis(data: StoplightSynthesisInput): string {
 
   return `${data.firstName}, the throughline across your Stoplight is how your fast-moving planets and your slower ones talk to each other. Mercury in ${data.tropicalMercury}, Venus in ${data.tropicalVenus}, and Mars in ${data.tropicalMars} set the pace of how you think, love, and act day to day, while Jupiter in ${data.tropicalJupiter} and Saturn in ${data.tropicalSaturn} decide where that energy gets to expand and where it has to hold a real line.
 
-Underneath all of it sits a slower undercurrent: Uranus in your ${ordinalHouse(uranusHouse)} house, Neptune in your ${ordinalHouse(neptuneHouse)}, and Pluto in your ${ordinalHouse(plutoHouse)} are each running a generational theme through one specific, personal area of your life — disruption, dissolution, and transformation, respectively, each working quietly beneath the faster pattern above.
+Underneath all of it sits a slower undercurrent: ${uranusHouse === null ? `Uranus in ${data.tropicalUranus}, Neptune in ${data.tropicalNeptune}, and Pluto in ${data.tropicalPluto} are each running a theme you share with your whole generation` : `Uranus in your ${ordinalHouse(uranusHouse)} house, Neptune in your ${ordinalHouse(neptuneHouse)}, and Pluto in your ${ordinalHouse(plutoHouse)} are each running a generational theme through one specific, personal area of your life`} — disruption, dissolution, and transformation, respectively, each working quietly beneath the faster pattern above.
 
 ${activeNote} ${upcomingNote}
 

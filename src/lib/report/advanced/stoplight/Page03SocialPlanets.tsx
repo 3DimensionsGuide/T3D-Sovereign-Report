@@ -130,7 +130,7 @@ export default function Page03SocialPlanets({ data }: Props) {
       content: SATURN_CONTENT[data.tropicalSaturn],
     },
   ];
-  const hasData = rows.every(r => r.tropicalSign && r.tropicalHouse !== null && r.content);
+  const hasData = rows.every(r => r.tropicalSign && r.content);
 
   return (
     <Page size="LETTER" style={S.page}>
@@ -162,11 +162,11 @@ export default function Page03SocialPlanets({ data }: Props) {
                     <View style={S.headerText}>
                       <View style={S.signRow}>
                         <Text style={S.signLabel}>{r.tropicalSign}</Text>
-                        <Text style={S.housePill}>{ORDINAL[r.tropicalHouse!]} House</Text>
+                        {r.tropicalHouse !== null && <Text style={S.housePill}>{ORDINAL[r.tropicalHouse]} House</Text>}
                       </View>
                       {differs && (
                         <Text style={S.siderealNote}>
-                          Sidereal lens: {r.siderealSign} · {ORDINAL[r.siderealHouse!]} House
+                          Sidereal lens: {r.siderealSign}{r.siderealHouse !== null ? ` · ${ORDINAL[r.siderealHouse]} House` : ''}
                         </Text>
                       )}
                     </View>

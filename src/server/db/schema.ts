@@ -47,7 +47,8 @@ export const leads = pgTable(
     // Birth data (serialised for reproducibility)
     birthData: jsonb('birth_data').$type<{
       date: string;       // YYYY-MM-DD
-      time: string;       // HH:MM
+      time: string;       // HH:MM, or 12:00 standing in when no time was given
+      timeKnown?: boolean; // did the person give a time? Missing on charts saved before December 30, 2026
       place: {
         city: string;
         country: string;

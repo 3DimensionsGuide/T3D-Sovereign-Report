@@ -20,7 +20,7 @@ import { SECTION } from '../shared/sections';
 const S = StyleSheet.create({
   // Top and bottom padding on the page itself (not the content), so the sheet this page runs onto
   // also starts below the frame and stops above the footer.
-  page: { paddingTop: 40, paddingBottom: 72, paddingHorizontal: 0, backgroundColor: '#F5F5F3', fontFamily: F.sans },
+  page: { paddingTop: 40, paddingBottom: 62, paddingHorizontal: 0, backgroundColor: '#F5F5F3', fontFamily: F.sans },
   triBar: { position: 'absolute', top: 18.75, left: PAGE.marginH, flexDirection: 'row', width: 96, height: 2.5 },
   barA: { flex: 1, height: 1.5, backgroundColor: C.amber },
   barE: { flex: 1, height: 1.5, backgroundColor: C.emerald },
@@ -34,7 +34,7 @@ const S = StyleSheet.create({
   twoCol: { flexDirection: 'row', gap: 24 },
   col: { flex: 1, flexDirection: 'column', gap: 0 },
 
-  section: { marginBottom: 16 },
+  section: { marginBottom: 12 },
   sectionLabel: {
     fontFamily: F.sans, fontSize: 8, fontWeight: 500, letterSpacing: 2,
     textTransform: 'uppercase', color: C.parchmentFaint, marginBottom: 6,
@@ -56,12 +56,6 @@ const S = StyleSheet.create({
 interface Props { data: ReportData; }
 
 export default function Page43DataNotes({ data }: Props) {
-  const genDate = new Date(data.generatedAt).toLocaleDateString('en-US', {
-    year: 'numeric', month: 'long', day: 'numeric',
-  });
-
-  // Format birth date for display
-  const birthParts = data.birthDate.split('-');
   // Parse birth date as local date to avoid UTC timezone shift (e.g., Sept 30 → Sept 29)
   const birthDateFormatted = (() => {
     if (!data.birthDate) return '—';
@@ -71,35 +65,12 @@ export default function Page43DataNotes({ data }: Props) {
     return `${months[(m ?? 1) - 1]} ${d}, ${y}`;
   })();
 
-  const birthDataRows = [
-    { key: 'Full Name',    val: `${data.firstName} ${data.lastName}` },
-    { key: 'Date of Birth', val: birthDateFormatted },
-    { key: 'Report Generated', val: genDate },
-    { key: 'Email',        val: data.email },
-  ];
 
   const systemsRows = [
-    { key: 'Human Design', val: 'Ra Uru Hu\'s original system. Bodygraph calculated using Swiss Ephemeris at ±88 days from birth date.' },
-    { key: 'Numerology',  val: 'Pythagorean method. Life Path, Expression, Soul Urge, Personality derived from birth date and full name.' },
-    { key: 'Astrology',   val: 'Western Tropical with Whole Sign Houses. Calculations based on birth date, time, and coordinates.' },
-    { key: 'House System', val: 'Whole Sign Houses. Each sign = one complete house, beginning at 0° of the Rising sign.' },
-  ];
-
-  // Birth-time status label per spec (Verified / Uncertain / Missing)
-  const birthTimeStatusLabel = (() => {
-    const status = data.dataQuality?.birthTimeStatus;
-    if (status === 'exact') return 'Verified';
-    if (status === 'missing') return 'Missing';
-    return 'Uncertain';   // 'approximate' or 'unknown'
-  })();
-
-  const astrologyMethodRows = [
-    { key: 'Astrology method',
-      val: 'Tropical zodiac and Sidereal zodiac calculated from the same validated birth data.' },
-    { key: 'Sidereal reference',
-      val: `${data.ayanamsha ?? 'Lahiri'} ayanamsha` },
-    { key: 'Birth-time status',
-      val: birthTimeStatusLabel },
+    { key: 'Human Design', val: 'Ra Uru Hu\'s original system, read at your birth and 88 degrees of the Sun\'s path earlier (about 88 days).' },
+    { key: 'Numerology',   val: 'Pythagorean, from your birth date and full birth name. 11, 22 and 33 are kept whole.' },
+    { key: 'Astrology',    val: `Tropical and Sidereal (${data.ayanamsha ?? 'Lahiri'}), from the same birth date, time and place. Planet positions: Swiss Ephemeris.` },
+    { key: 'Houses',       val: 'Whole Sign, counted from the Rising sign.' },
   ];
 
   return (
@@ -108,15 +79,18 @@ export default function Page43DataNotes({ data }: Props) {
 
       <View style={S.triBar}><View style={S.barA} /><View style={S.barE} /><View style={S.barC} /></View>
       <View style={S.content}>
-        <Text style={S.tag}>Section 7 — Integration & Close</Text>
-        <Text style={S.heading}>Data, Scope & Reference Notes</Text>
+        {/* `fixed`: when the birth-time notice pushes this onto a second sheet, that sheet has its title too. */}
+        <View fixed>
+          <Text style={S.tag}>Section VII — Integration & Close</Text>
+          <Text style={S.heading}>Data, Scope & Reference Notes</Text>
+        </View>
         <View style={S.rule} />
 
         {/* ── Ethical Scope Note ───────────────────────────────────────── */}
         <View style={{
-          padding: 16,
+          padding: 13,
           backgroundColor: C.base,
-          marginBottom: 20,
+          marginBottom: 14,
           gap: 6,
         }}>
           <Text style={{
@@ -153,6 +127,7 @@ export default function Page43DataNotes({ data }: Props) {
           <>
             <Text style={[S.sectionLabel, { marginBottom: 8 }]}>Calculation Quality Report</Text>
             <DataQualityBlock
+              born={`${data.firstName} ${data.lastName}, ${birthDateFormatted}`}
               birthTimeStatus={data.dataQuality.birthTimeStatus}
               timezoneId={data.dataQuality.timezoneId}
               calculationDate={data.dataQuality.calculationDate}
@@ -163,76 +138,59 @@ export default function Page43DataNotes({ data }: Props) {
                 certainty={data.dataQuality.birthTimeStatus}
               />
             )}
-            <View style={[S.rule, { marginTop: 16 }]} />
+            <View style={[S.rule, { marginTop: 10, marginBottom: 14 }]} />
           </>
         )}
 
-        <View style={S.twoCol}>
-          {/* Left column */}
+        {/* Two rows rather than two long columns: a column that breaks across sheets loses its place. */}
+        <View style={S.twoCol} wrap={false}>
           <View style={S.col}>
-            {/* Birth data */}
-            <View style={S.section}>
-              <Text style={S.sectionLabel}>Birth Data Used</Text>
-              {birthDataRows.map(r => (
-                <View key={r.key} style={S.dataRow}>
-                  <Text style={S.dataKey}>{r.key}</Text>
-                  <Text style={S.dataVal}>{r.val}</Text>
-                </View>
-              ))}
-            </View>
-
             {/* Systems */}
             <View style={S.section}>
               <Text style={S.sectionLabel}>Systems Included</Text>
               {systemsRows.map(r => (
                 <View key={r.key} style={[S.dataRow, { alignItems: 'flex-start' }]}>
-                  <Text style={[S.dataKey, { paddingTop: 1 }]}>{r.key}</Text>
-                  <Text style={[S.dataVal, { fontSize: 7 }]}>{r.val}</Text>
+                  <Text style={[S.dataKey, { width: 66 }]}>{r.key}</Text>
+                  <Text style={[S.dataVal, { fontSize: 8 }]}>{r.val}</Text>
                 </View>
               ))}
-            </View>
-
-            {/* Astrology Methodology — dual-zodiac note */}
-            <View style={S.section}>
-              <Text style={S.sectionLabel}>Astrology Methodology</Text>
-              {astrologyMethodRows.map(r => (
-                <View key={r.key} style={[S.dataRow, { alignItems: 'flex-start' }]}>
-                  <Text style={[S.dataKey, { paddingTop: 1 }]}>{r.key}</Text>
-                  <Text style={[S.dataVal, { fontSize: 7 }]}>{r.val}</Text>
-                </View>
-              ))}
-            </View>
-
-            {/* Field Library */}
-            <View style={S.section}>
-              <Text style={S.sectionLabel}>Field Library</Text>
-              <Text style={S.bodyText}>
-                Complete technical data — every planetary position, gate activation, Pinnacle calculation, and aspect — is available at:
-              </Text>
-              <Text style={[S.linkText, { marginTop: 4 }]}>3dimensions.guide/library</Text>
-              <Text style={[S.smallText, { marginTop: 6 }]}>
-                Includes: "Why Do My Tropical and Sidereal Placements Differ?" — a concise
-                explanation of reference systems, ayanamsha, and birth-time sensitivity.
-              </Text>
             </View>
           </View>
-
-          {/* Right column */}
           <View style={S.col}>
             {/* Scope */}
             <View style={S.section}>
               <Text style={S.sectionLabel}>Scope of This Report</Text>
               <Text style={S.bodyText}>
-                This report presents a curated selection of placements — chosen for behavioral and navigational usefulness rather than exhaustive coverage. Gates, lines, incarnation cross, every individual planetary degree, full aspect tables, and twelve-house inventory are in the Field Library.
+                This report presents a curated selection of placements — chosen because they are useful in daily life. <EditionText standalone="Your gates, Incarnation Cross, Variables and the slower planets are read in the Advanced Report." sovereign="Your gates, Incarnation Cross, Variables and the slower planets are read in Book Two." /> It does not print every planetary degree, a full aspect table, or all twelve houses.
               </Text>
               <Text style={[S.bodyText, { marginTop: 6 }]}>
-                This is a navigation guide, not a traditional birth-chart report with T3D branding.
-              </Text>
-              <Text style={[S.bodyText, { marginTop: 6 }]}>
-                The Tropical and Sidereal readings in this report are complementary reflective lenses. They do not provide clinical, financial, legal, scientific, or deterministic guidance. Where birth time is uncertain, Ascendant-dependent material is limited rather than inferred.
+                The Tropical and Sidereal readings in this report are complementary reflective lenses. They do not provide clinical, financial, legal, scientific, or deterministic guidance. Where no birth time was given, the Rising sign and houses are left out.
               </Text>
             </View>
-
+          </View>
+        </View>
+        <View style={S.twoCol} wrap={false}>
+          <View style={S.col}>
+            {/* Field Library */}
+            <View style={S.section}>
+              <Text style={S.sectionLabel}>Field Library</Text>
+              <Text style={S.bodyText}>
+                How each system is calculated, and why, is explained at:
+              </Text>
+              <Text style={[S.linkText, { marginTop: 4 }]}>3dimensions.guide/library</Text>
+            </View>
+            {/* Privacy */}
+            <View style={S.section}>
+              <Text style={S.sectionLabel}>Privacy & Data Removal</Text>
+              <Text style={S.smallText}>
+                Your birth data is used to work out your chart and readings, and is kept only as described in the T3D Privacy Policy at 3dimensions.guide/privacy.
+              </Text>
+              <Text style={[S.smallText, { marginTop: 5 }]}>
+                {`To request removal of your data from T3D systems, email: ${PRIVACY_EMAIL}`}
+              </Text>
+            </View>
+          </View>
+          <View style={S.col}>
             {/* Disclaimer */}
             <View style={S.section}>
               <Text style={S.sectionLabel}>Reflective Framework Disclaimer</Text>
@@ -241,17 +199,6 @@ export default function Page43DataNotes({ data }: Props) {
               </Text>
               <Text style={[S.bodyText, { marginTop: 6 }]}>
                 You are the authority on your own experience. This report offers lenses — not verdicts.
-              </Text>
-            </View>
-
-            {/* Privacy */}
-            <View style={S.section}>
-              <Text style={S.sectionLabel}>Privacy & Data Removal</Text>
-              <Text style={S.smallText}>
-                Your birth data is used exclusively to generate this report and is retained only as described in the T3D Privacy Policy at 3dimensions.guide/privacy.
-              </Text>
-              <Text style={[S.smallText, { marginTop: 5 }]}>
-                {`To request removal of your data from T3D systems, email: ${PRIVACY_EMAIL}`}
               </Text>
             </View>
           </View>

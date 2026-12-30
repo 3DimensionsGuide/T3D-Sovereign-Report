@@ -201,7 +201,7 @@ export default function Page2Note({ data }: Props) {
       <View style={S.content}>
 
         {/* Section tag */}
-        <Text style={S.sectionTag}>Section 1 — Arrival</Text>
+        <Text style={S.sectionTag}>Section I — Arrival</Text>
 
         {/* Heading */}
         <Text style={S.headingSmall}>A Note to</Text>
@@ -239,7 +239,7 @@ export default function Page2Note({ data }: Props) {
         <View style={S.instructionBlock}>
           <Text style={S.instructionLabel}>Your First Instruction</Text>
           <Text style={S.instructionText}>
-            Before going any further into the data, read Section 2, Your Coordinates. Those pages establish how the three systems work together. Everything else in this report will mean more once you have that foundation.
+            Before going any further into the data, read Section II, Your Coordinates. Those pages establish how the three systems work together. Everything else in this report will mean more once you have that foundation.
           </Text>
         </View>
 

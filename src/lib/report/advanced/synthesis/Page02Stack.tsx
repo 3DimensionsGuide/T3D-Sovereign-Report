@@ -166,7 +166,7 @@ export default function Page02Stack({ data }: Props) {
             <View style={S.yoursRow}>
               <Text style={S.yoursLabel}>Yours</Text>
               <Text style={S.yoursText}>
-                {`${data.sunSign} Sun · ${data.tropicalAsc} Rising`}
+                {`${data.sunSign} Sun${data.tropicalAsc ? ` · ${data.tropicalAsc} Rising` : ''}`}
               </Text>
             </View>
           </View>
@@ -176,7 +176,7 @@ export default function Page02Stack({ data }: Props) {
           <Text style={S.closerText}>
             Read in that order — Vehicle, Road, Stoplight — these aren&rsquo;t three separate
             readings of you. They&rsquo;re one system, described at three different zoom levels.
-            The next page covers exactly how they work together.
+            To make a decision, the order turns around: the next page shows how.
           </Text>
         </View>
       </View>

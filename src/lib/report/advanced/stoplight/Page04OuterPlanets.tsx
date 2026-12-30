@@ -170,10 +170,9 @@ export default function Page04OuterPlanets({ data }: Props) {
           </View>
         ) : (
           <View style={S.missingBlock}>
-            <Text style={S.missingTitle}>Placement Data Unavailable</Text>
+            <Text style={S.missingTitle}>{data.tropicalAsc ? 'Placement Data Unavailable' : 'These Need Your Birth Time'}</Text>
             <Text style={S.missingText}>
-              Your Uranus, Neptune, and Pluto houses are calculated from your full birth data
-              and Ascendant. This layer will populate once that data is on file.
+              {`Uranus is in ${data.tropicalUranus}, Neptune in ${data.tropicalNeptune}, and Pluto in ${data.tropicalPluto}: signs you share with your whole generation. The personal part is the house each one sits in, and houses are counted from the Ascendant, which needs an exact birth time. When you find yours, go to 3dimensions.guide/update-time and your report is remade at no charge.`}
             </Text>
           </View>
         )}

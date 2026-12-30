@@ -31,7 +31,7 @@
 
 import React from 'react';
 import path from 'path';
-import { View, Image, Text, Svg, Defs, RadialGradient, Stop, Rect, Polygon, Circle, G } from '@react-pdf/renderer';
+import { View, Image, Text, Svg, Defs, RadialGradient, Stop, Rect, Polygon, Circle, Path, G } from '@react-pdf/renderer';
 
 // ── The page backdrop ─────────────────────────────────────────────────────────
 //
@@ -244,3 +244,18 @@ export function PageDivider({ opacity = 0.10 }: { opacity?: number }) {
  * magic number.
  */
 export const CARD_MIN_PRESENCE_AHEAD = 30;
+
+/**
+ * Small marks drawn as shapes. The report's fonts have no check mark, cross or dot, and a missing letter prints as a
+ * stray character ("Ï"), so these are never typed as text.
+ */
+export function DrawnMark({ kind, color, size = 8 }: { kind: 'check' | 'cross' | 'dot' | 'ring'; color: string; size?: number }) {
+  return (
+    <Svg viewBox="0 0 10 10" width={size} height={size}>
+      {kind === 'check' ? <Path d="M1.5 5.4 L4 8 L8.6 2.2" stroke={color} strokeWidth={1.5} fill="none" /> : null}
+      {kind === 'cross' ? <Path d="M2 2 L8 8 M8 2 L2 8" stroke={color} strokeWidth={1.5} fill="none" /> : null}
+      {kind === 'dot' ? <Circle cx={5} cy={5} r={3.4} fill={color} /> : null}
+      {kind === 'ring' ? <Circle cx={5} cy={5} r={3} stroke={color} strokeWidth={0.9} fill="none" /> : null}
+    </Svg>
+  );
+}

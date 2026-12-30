@@ -97,8 +97,7 @@ export default function Page08Synthesis({ data }: Props) {
         <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Road" sovereign="Book Two · The Road" /></Text>
         <Text style={S.heading}>Your Road, Synthesized</Text>
         <Text style={S.subheading}>
-          Seven pages, one throughline — written specifically for this configuration, not
-          pulled from a template.
+          Everything in this section, read as one pattern: what your numbers ask of you, together.
         </Text>
         <View style={S.headingRule} />
 

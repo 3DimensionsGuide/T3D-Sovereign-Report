@@ -96,8 +96,10 @@ export async function buildAdvancedPages(lead: Lead): Promise<{ pages: React.Rea
 
   // Bare sign names — see file header for why these differ from
   // ReportData.tropicalAsc / siderealAsc.
-  const tropicalAscSign = reportData.risingSign;
-  const siderealAscSign = extractSign(reportData.siderealAsc);
+  // Empty when no birth time was given: every house and Ascendant line below then leaves itself out.
+  const known = (sign: string) => (sign === '—' ? '' : sign);
+  const tropicalAscSign = known(reportData.risingSign);
+  const siderealAscSign = known(extractSign(reportData.siderealAsc));
 
   // `data` is the shape every Advanced page component actually reads:
   // ReportData plus the two bare-sign-name overrides above. Everything
@@ -112,7 +114,8 @@ export async function buildAdvancedPages(lead: Lead): Promise<{ pages: React.Rea
 
   const natalTransitPoints = {
     sunLongitude:  reportData.tropicalSunLongitude,
-    moonLongitude: reportData.tropicalMoonLongitude,
+    // The Moon moves about 13 degrees a day, so from a noon guess it could sit on either side of a 3 degree contact.
+    moonLongitude: tropicalAscSign ? reportData.tropicalMoonLongitude : null,
     ascLongitude:  reportData.tropicalAscLongitude,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ascSign:       tropicalAscSign as any, // ReportData.risingSign is a plain string; TransitNatalPoints wants the narrower ZodiacSign union (same pattern as preview-advanced-full/route.ts)

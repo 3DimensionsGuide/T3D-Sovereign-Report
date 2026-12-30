@@ -797,7 +797,7 @@ export const VARIABLES_MECHANISM =
   "different pair of planetary activations. Left is rooted in an older, more strategic, " +
   "focused evolutionary pattern; Right is rooted in a newer, more receptive, peripheral " +
   "one. Neither side is better than the other — they're simply different operating " +
-  "conditions your Vehicle actually runs on, quietly shaping how you eat and process " +
+  "conditions your Vehicle actually runs on, quietly shaping how you take in and process " +
   "information, where your body physically thrives, how you naturally see, and how your " +
   "conscious mind takes things in.";
 
@@ -818,8 +818,8 @@ export const VARIABLE_ARROW_MEANING: Record<
   Record<ArrowDirection, string>
 > = {
   digestion: {
-    Left: "Your brain runs hot and needs steady fuel — skipping meals brings on fog and a real ‘hangry’ edge fast. Keep something to eat within reach, and eat on a regular rhythm rather than waiting until you're starving.",
-    Right: "Your brain runs as a quiet, receptive sponge that doesn't need heavy, constant fuel to function well. Three forced meals a day dulls you down — keep food simple, and eat only when you're genuinely hungry.",
+    Left: "Your mind takes things in actively, sorting, labeling and linking as it goes. Asking questions, writing things down and keeping a steady rhythm help new information settle. This is about how you take in life, not what to eat.",
+    Right: "Your mind takes things in whole, like a quiet well, without sorting them as they arrive. You absorb more when nothing is forced: calm surroundings, an easy pace, and no pressure to explain it straight away. This is about how you take in life, not what to eat.",
   },
   environment: {
     Left: "Your body is built to be active and visible — moving, doing, working in a space where people can see you in motion. A place that makes you sleepy or still is the wrong one; the right one energizes you.",

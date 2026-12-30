@@ -78,7 +78,7 @@ export const T3D_METHODOLOGY: CalculationMethodology = {
     system:          'Ra Uru Hu\'s original Human Design system',
     ephemeris:       'Swiss Ephemeris (swisseph)',
     zodiac:          'Tropical',
-    unconsciousCalc: 'Unconscious positions calculated 88 days prior to birth',
+    unconsciousCalc: 'Design positions calculated 88 degrees of solar movement before birth (about 88 days)',
     gateLogic:       'Binary gate activation (on/off); channels require both gates defined',
   },
   numerology: {
@@ -102,15 +102,13 @@ export const BIRTH_TIME_AFFECTED_OUTPUTS = [
   'All planetary house positions — require accurate birth time',
   'Chart ruler — derived from Rising sign',
   'Sun house placement — dependent on Ascendant',
-  'Human Design Profile — may shift if personality Sun is near a gate boundary',
-  'Some HD gate activations near hexagram line transitions',
+  'Human Design Type, Authority, Profile and centers — all read from the exact moment of birth',
+  'Incarnation Cross and Variables — the most time-sensitive parts of the chart',
 ] as const;
 
 export const BIRTH_TIME_STABLE_OUTPUTS = [
   'Sun Sign (tropical) — based on date only',
   'Moon Sign (in most cases — Moon changes sign every ~2.5 days)',
-  'HD Type, Strategy, and Authority — robust across most birth times',
-  'HD defined and open centers — mostly stable',
   'All numerology calculations — date-based only, unaffected by birth time',
   'Life Path, Personal Year, Pinnacles, Challenges, Birthday, Attitude numbers',
 ] as const;
@@ -132,8 +130,10 @@ export function classifyBirthTimeCertainty(birthData: {
   time?:          string | null;
   timeUncertain?: boolean | null;
   timeSource?:    string | null;   // e.g., 'birth_certificate', 'memory', 'unknown'
+  /** Saved with the chart since December 30, 2026: did the person give a time, or did noon stand in? */
+  timeKnown?:     boolean | null;
 }): BirthTimeCertainty {
-  const { time, timeUncertain, timeSource } = birthData;
+  const { time, timeUncertain, timeSource, timeKnown } = birthData;
 
   // Explicit uncertainty flag
   if (timeUncertain === true) return 'unknown';
@@ -144,7 +144,11 @@ export function classifyBirthTimeCertainty(birthData: {
   // Missing time field
   if (!time || time.trim() === '') return 'missing';
 
-  // Common system defaults that indicate no real time was provided
+  // Charts saved with the answer need no guessing: a real noon or midnight birth is exact.
+  if (timeKnown === true) return 'exact';
+  if (timeKnown === false) return 'unknown';
+
+  // Older charts did not save the answer. These are common system defaults that indicate no real time was provided
   const SUSPICIOUS_DEFAULTS = [
     '00:00', '00:00:00',   // midnight — almost never the real birth time
     '12:00', '12:00:00',   // noon default
@@ -184,6 +188,7 @@ export function validateInputCompleteness(birthData: {
   location?: string | null;
   lat?:      number | null;
   lng?:      number | null;
+  timeKnown?: boolean | null;
 }): InputValidationResult {
   const errors:   string[] = [];
   const warnings: string[] = [];
@@ -210,10 +215,10 @@ export function validateInputCompleteness(birthData: {
   }
 
   // Time is optional but noted when missing
-  const timeCertainty = classifyBirthTimeCertainty({ time: birthData.time });
+  const timeCertainty = classifyBirthTimeCertainty({ time: birthData.time, timeKnown: birthData.timeKnown });
   if (timeCertainty !== 'exact') {
     warnings.push(
-      `Birth time is ${timeCertainty} — Rising sign, houses, and some HD gates may be inaccurate`
+      'No exact birth time: the Rising sign and houses are left out. Type, Authority, Profile and Moon could change with the real time.'
     );
   }
 
@@ -241,21 +246,24 @@ export function runIntegrityCheck(
 ): DataQualityReport {
   const time       = birthData['time'] as string | null;
   const date       = birthData['date'] as string | null;
-  const location   = birthData['location'] as string | null;
-  const lat        = birthData['lat']  as number | null;
-  const lng        = birthData['lng']  as number | null;
+  // The site and the app save the birthplace under `place`; the flat fields are the older shape.
+  const place      = (birthData['place'] ?? {}) as { city?: string; latitude?: number; longitude?: number; timezone?: string };
+  const location   = (birthData['location'] as string | null) ?? place.city ?? null;
+  const lat        = (birthData['lat'] as number | null) ?? place.latitude ?? null;
+  const lng        = (birthData['lng'] as number | null) ?? place.longitude ?? null;
   const uncertain  = birthData['timeUncertain'] as boolean | null;
   const timeSource = birthData['timeSource']    as string | null;
+  const timeKnown  = birthData['timeKnown']     as boolean | null | undefined;
 
   // Check #1: Input completeness
-  const inputValidation = validateInputCompleteness({ date, time, location, lat, lng });
+  const inputValidation = validateInputCompleteness({ date, time, location, lat, lng, timeKnown });
 
   // Birth-time certainty
-  const birthTimeStatus = classifyBirthTimeCertainty({ time, timeUncertain: uncertain, timeSource });
+  const birthTimeStatus = classifyBirthTimeCertainty({ time, timeUncertain: uncertain, timeSource, timeKnown });
   const birthTimeSensitive = birthTimeStatus !== 'exact';
 
   // Check #2: Timezone resolution
-  const tz = timezoneId ?? 'UTC';
+  const tz = timezoneId ?? place.timezone ?? 'UTC';
   const timezoneResolved = tz !== 'UTC' || (!lat && !lng);
 
   return {

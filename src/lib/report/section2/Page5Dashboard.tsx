@@ -13,6 +13,7 @@ import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { C, F, PAGE } from '../tokens';
 import { TechnicalLines } from '../shared/PageComponents';
+import { BirthTimeSensitivityBanner } from '../shared/BirthTimeSensitivity';
 import { GRID } from '../shared/grid';
 import type { ReportData } from '../tokens';
 import { EditionText, SOVEREIGN_FOOTER } from '../shared/edition';
@@ -48,7 +49,7 @@ const S = StyleSheet.create({
     backgroundColor: C.base, opacity: 0.1, marginBottom: 20,
   },
 
-  dashRow: { flexDirection: 'row', gap: MODULE_GAP, flex: 1 },
+  dashRow: { flexDirection: 'row', gap: MODULE_GAP, marginBottom: 24 },
   module:  { flex: GRID.dashboard.module, flexDirection: 'column', gap: 0 },
   moduleBar: { height: 2.5, width: '100%', marginBottom: 12 },
 
@@ -172,14 +173,19 @@ interface Props {
   > & { siderealMoon?: string };
 }
 
+/** A Rising sign needs a real birth time. Without one, say so rather than leave a dash to be puzzled over. */
+function risingOrNote(sign: string): string {
+  return !sign || sign === '—' ? 'Needs birth time' : sign;
+}
+
 export default function Page5Dashboard({ data }: Props) {
   const tropSun    = data.sunSign;
   const tropMoon   = data.moonSign;
-  const tropRising = data.risingSign;
+  const tropRising = risingOrNote(data.risingSign);
 
   const sidSun    = getSign(data.siderealSun);
   const sidMoon   = data.siderealMoon ? getSign(data.siderealMoon) : '—';
-  const sidRising = getSign(data.siderealAsc);
+  const sidRising = risingOrNote(getSign(data.siderealAsc));
 
   const vehicleRows = [
     { key: 'Type',      val: data.hdType,      large: false },
@@ -201,7 +207,7 @@ export default function Page5Dashboard({ data }: Props) {
       </View>
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 2 — Your Coordinates</Text>
+        <Text style={S.sectionTag}>Section II — Your Coordinates</Text>
         <Text style={S.heading}>At A Glance</Text>
         <Text style={S.sub}>
           Three systems. Your essential configuration at a glance.
@@ -308,6 +314,9 @@ export default function Page5Dashboard({ data }: Props) {
             </View>
           </View>
         </View>
+
+        {/* Said here, on the first page of results, not only in the notes at the back. */}
+        {data.risingSign === '—' && <BirthTimeSensitivityBanner certainty="unknown" />}
       </View>
 
       <View style={S.footer} fixed>

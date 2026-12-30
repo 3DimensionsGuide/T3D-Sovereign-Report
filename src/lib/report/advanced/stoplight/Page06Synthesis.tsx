@@ -113,8 +113,7 @@ export default function Page06Synthesis({ data }: Props) {
         <Text style={S.sectionTag}><EditionText standalone="Advanced Sovereign Report · The Stoplight" sovereign="Book Two · The Stoplight" /></Text>
         <Text style={S.heading}>Your Stoplight, Synthesized</Text>
         <Text style={S.subheading}>
-          Four pages, one throughline — your fixed chart and today&rsquo;s sky, written
-          specifically for this configuration, not pulled from a template.
+          Everything in this section, read as one pattern: your birth chart and today&rsquo;s sky together.
         </Text>
         <View style={S.headingRule} />
 
@@ -134,7 +133,7 @@ export default function Page06Synthesis({ data }: Props) {
         <View style={S.configRef}>
           <View style={S.configItem}>
             <Text style={S.configKey}>Sun · Ascendant</Text>
-            <Text style={S.configVal}>{data.sunSign} · {data.tropicalAsc}</Text>
+            <Text style={S.configVal}>{[data.sunSign, data.tropicalAsc].filter(Boolean).join(' · ')}</Text>
           </View>
           <View style={S.configItem}>
             <Text style={S.configKey}>Mercury · Venus · Mars</Text>

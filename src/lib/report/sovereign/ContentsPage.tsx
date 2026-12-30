@@ -38,8 +38,8 @@ const S = StyleSheet.create({
 type Entry = { key: SectionKey; label: string; title: string; what: string; dot?: string };
 
 const BOOK_ONE: Entry[] = [
-  { key: 'arrival', label: 'Section 1', title: 'Arrival', what: 'A note to you, and how to read this guide.' },
-  { key: 'coordinates', label: 'Section 2', title: 'Your Coordinates', what: 'Your dashboard, map and current season.' },
+  { key: 'arrival', label: 'Section I', title: 'Arrival', what: 'A note to you, and how to read this guide.' },
+  { key: 'coordinates', label: 'Section II', title: 'Your Coordinates', what: 'Your dashboard, map and current season.' },
   { key: 'vehicle', label: 'Section III', title: 'The Vehicle', what: 'Human Design: how you are built to decide.', dot: C.amber },
   { key: 'road', label: 'Section IV', title: 'The Road', what: 'Numerology: the arc you are walking.', dot: C.emerald },
   { key: 'stoplight', label: 'Section V', title: 'The Stoplight', what: 'Astrology: the conditions around you.', dot: C.crimson },

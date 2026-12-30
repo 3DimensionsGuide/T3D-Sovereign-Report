@@ -212,15 +212,17 @@ export default function Page7DecisionProtocol({ data }: Props) {
   // Get the authority-specific protocol
   const protocol = forAuthority(AUTHORITY_PROTOCOL, data.hdAuthority);
 
+  // Stoplight, Road, then the Vehicle decides (Tyler, December 30, 2026). "Vehicle, Road, Stoplight" is only the
+  // order in which T3D itself is explained.
   const steps = [
     {
       num:    '1',
-      system: 'The Vehicle — Human Design',
-      title:  'Check Your Authority',
-      color:  C.amber,
-      prompt:      protocol.prompt,
-      instruction: protocol.instruction,
-      signal:      protocol.signal,
+      system: 'The Stoplight — Astrology',
+      title:  'Read The Current Signal',
+      color:  C.crimson,
+      prompt:      'What are the current conditions signaling?',
+      instruction: `Your ${data.sunSign} Sun shapes how you meet decisions by nature. The current season — your Personal Year ${data.personalYear} — sets the broader timing context. Green means conditions support movement. Yellow means proceed with awareness. Red means conditions ask for a pause. It is information, not a vote.`,
+      signal:      'Timing is not an excuse to avoid. It is information about when effort will meet the least resistance.',
     },
     {
       num:    '2',
@@ -233,12 +235,12 @@ export default function Page7DecisionProtocol({ data }: Props) {
     },
     {
       num:    '3',
-      system: 'The Stoplight — Astrology',
-      title:  'Read The Current Signal',
-      color:  C.crimson,
-      prompt:      'What are the current conditions signaling?',
-      instruction: `Your ${data.sunSign} Sun shapes how you meet decisions by nature. The current season — your Personal Year ${data.personalYear} — sets the broader timing context. Green means conditions support movement. Yellow means proceed with awareness. Red means wait for the signal to change.`,
-      signal:      'Timing is not an excuse to avoid. It is information about when effort will meet the least resistance.',
+      system: 'The Vehicle — Human Design',
+      title:  'Let Your Authority Decide',
+      color:  C.amber,
+      prompt:      protocol.prompt,
+      instruction: protocol.instruction,
+      signal:      protocol.signal,
     },
   ];
 
@@ -251,11 +253,11 @@ export default function Page7DecisionProtocol({ data }: Props) {
       <View style={[S.topRule, { opacity: 0.85 }]} />
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 2 — Your Coordinates</Text>
+        <Text style={S.sectionTag}>Section II — Your Coordinates</Text>
         <Text style={S.heading}>Your Sovereign Decision Protocol</Text>
         <Text style={S.subheading}>
           When you must choose and you're not sure — move through these three checks in order.
-          Authority first. Pattern second. Timing third.
+          Timing first. Pattern second. Then your Authority decides.
         </Text>
         <View style={S.headingRule} />
 

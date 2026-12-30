@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
-import { TechnicalLines } from '../shared/PageComponents';
+import { DrawnMark, TechnicalLines } from '../shared/PageComponents';
 import { C, F, PAGE } from '../tokens';
 import { forAuthority } from '@/lib/report/schema/authority';
 import { AUTHORITY_CONTENT } from './hd-content';
@@ -98,10 +98,7 @@ const S = StyleSheet.create({
   tableItemLast: {
     flexDirection: 'row', gap: 8, padding: '7 12', alignItems: 'flex-start',
   },
-  tableBullet: {
-    fontFamily: F.sans, fontSize: 7, fontWeight: 500,
-    marginTop: 1, flexShrink: 0,
-  },
+  tableMark: { width: 10, paddingTop: 3, flexShrink: 0 },
   tableText: {
     flex: 1, fontFamily: F.sans, fontSize: 10.5,
     fontWeight: 300, color: C.base, lineHeight: 1.55, opacity: 0.85,
@@ -148,7 +145,7 @@ export default function Page12Authority({ data }: Props) {
       <View style={S.amberLine} />
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 3 — The Vehicle</Text>
+        <Text style={S.sectionTag}>Section III — The Vehicle</Text>
         <View style={S.headingRow}>
           <Text style={S.heading}>Your Authority:</Text>
           <Text style={S.authorityBadge}>{data.hdAuthority}</Text>
@@ -181,7 +178,7 @@ export default function Page12Authority({ data }: Props) {
             </View>
             {ac.doList.map((item, i) => (
               <View key={i} style={i === ac.doList.length - 1 ? S.tableItemLast : S.tableItem}>
-                <Text style={[S.tableBullet, { color: C.emerald }]}>✓</Text>
+                <View style={S.tableMark}><DrawnMark kind="check" color={C.emerald} /></View>
                 <Text style={S.tableText}>{item}</Text>
               </View>
             ))}
@@ -194,7 +191,7 @@ export default function Page12Authority({ data }: Props) {
             </View>
             {ac.doNotList.map((item, i) => (
               <View key={i} style={i === ac.doNotList.length - 1 ? S.tableItemLast : S.tableItem}>
-                <Text style={[S.tableBullet, { color: C.crimson }]}>✗</Text>
+                <View style={S.tableMark}><DrawnMark kind="cross" color={C.crimson} size={7} /></View>
                 <Text style={S.tableText}>{item}</Text>
               </View>
             ))}

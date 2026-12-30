@@ -220,12 +220,17 @@ export function buildReportData(lead: LeadRecord): ReportData {
   const sidSunRaw   = sidObj['sun']   ?? rawAst['siderealSun'];
   const sidMoonRaw  = sidObj['moon']  ?? rawAst['siderealMoon'];
 
+  // Integrity check comes first: with no real birth time, noon stood in for it, and a Rising sign worked out from
+  // noon is a guess. It is left out here, once, so no page can print it as fact.
+  const dataQuality = runIntegrityCheck(rawBirth, rawBirth['timezoneId'] as string | undefined);
+  const timeGiven = !dataQuality.birthTimeSensitive;
+
   // Ascendant from houses (tries all known swisseph formats)
-  const tropAscRaw = extractAscendantFromHouses(tropObj) ?? rawAst['tropicalAscendant'];
-  const sidAscRaw  = extractAscendantFromHouses(sidObj)  ?? rawAst['siderealAscendant'];
+  const tropAscRaw = timeGiven ? extractAscendantFromHouses(tropObj) ?? rawAst['tropicalAscendant'] : undefined;
+  const sidAscRaw  = timeGiven ? extractAscendantFromHouses(sidObj)  ?? rawAst['siderealAscendant'] : undefined;
 
   // MC
-  const tropMCRaw = extractMCFromHouses(tropObj) ?? rawAst['tropicalMC'];
+  const tropMCRaw = timeGiven ? extractMCFromHouses(tropObj) ?? rawAst['tropicalMC'] : undefined;
 
   // Ayanamsha — always named explicitly, never just "Sidereal"
   const ayanamsha = String(
@@ -302,12 +307,6 @@ export function buildReportData(lead: LeadRecord): ReportData {
       ? lead.createdAt.toISOString()
       : new Date().toISOString(),
   };
-
-  // ── 7b. Integrity check ────────────────────────────────────────────────────
-  const dataQuality = runIntegrityCheck(
-    rawBirth,
-    (rawBirth['timezoneId'] as string | undefined)
-  );
 
   // ── 8. Assemble clean ReportData ───────────────────────────────────────────
   const reportData: ReportData = {

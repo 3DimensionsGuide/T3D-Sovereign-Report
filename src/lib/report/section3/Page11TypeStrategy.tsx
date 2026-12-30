@@ -150,7 +150,7 @@ export default function Page11TypeStrategy({ data }: Props) {
       <View style={S.amberLine} />
 
       <View style={S.content}>
-        <Text style={S.sectionTag}>Section 3 — The Vehicle</Text>
+        <Text style={S.sectionTag}>Section III — The Vehicle</Text>
         <Text style={S.heading}>Your Type & Strategy</Text>
         <View style={S.headingRule} />
         {/* Visual Chart Reference — Field Library */}
